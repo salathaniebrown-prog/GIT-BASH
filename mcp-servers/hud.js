@@ -209,7 +209,7 @@ draw = function(t) {
     ctx.strokeStyle = "#38bdf8"; ctx.fillStyle = "rgba(14,165,233,0.32)"; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.rect(p.x - sz / 2, p.y - sz / 2, sz, sz); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#bae6fd"; ctx.font = "600 8px monospace";
-    ctx.fillText((j.name.replace(".json", "").length > 18 ? j.name.slice(0, 8) + ".." + j.name.replace(".json", "").slice(-6) : j.name.replace(".json", "")), p.x + sz, p.y + 3);
+    ctx.fillText(((j.name.replace(".json", "").length > 18 ? j.name.slice(0, 8) + ".." + j.name.replace(".json", "").slice(-6) : j.name.replace(".json", "")).length > 18 ? j.name.slice(0, 8) + ".." + (j.name.replace(".json", "").length > 18 ? j.name.slice(0, 8) + ".." + j.name.replace(".json", "").slice(-6) : j.name.replace(".json", "")).slice(-6) : (j.name.replace(".json", "").length > 18 ? j.name.slice(0, 8) + ".." + j.name.replace(".json", "").slice(-6) : j.name.replace(".json", ""))), p.x + sz, p.y + 3);
   }
 };
 
@@ -510,7 +510,7 @@ syncCosmosLive = async function() {
     if (r.ok) {
       const d = await r.json();
       if (d.jsons && Array.isArray(d.jsons.items)) {
-        state.allVaultItems = d.jsons.items; state.totalVaultCount = d.jsons.count;
+        state.allVaultItems = d.jsons.items; state.totalVaultCount = d.jsons.count; state.totalVaultCount = d.jsons.count;
         const q = document.getElementById("vault-search");
         filterVault(q ? q.value : "");
       }
@@ -957,7 +957,7 @@ async function syncPureRealData() {
     prevNetTs = now;
 
     if (d.jsons && Array.isArray(d.jsons.items)) {
-      state.allVaultItems = d.jsons.items; state.totalVaultCount = d.jsons.count;
+      state.allVaultItems = d.jsons.items; state.totalVaultCount = d.jsons.count; state.totalVaultCount = d.jsons.count;
       const q = document.getElementById("vault-search");
       filterVault(q ? q.value : "");
     }
