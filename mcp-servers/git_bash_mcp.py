@@ -117,5 +117,27 @@ def synthesize_omni_artifact() -> dict:
     from omni_artifact_forge import forge_omni_artifact
     return forge_omni_artifact()
 
+
+@mcp.tool()
+def mint_quorum_proof(proposal: str = "MCP_STATE_COMMIT") -> dict:
+    """Compute and sign a 4-voter Byzantine Fault-Tolerant quorum attestation across Termux, MCP, Alstra, and UAV nodes."""
+    from mesh_quorum import compute_byzantine_quorum
+    return compute_byzantine_quorum(proposal)
+
+@mcp.tool()
+def transmit_fsk_beacon(play_speaker: bool = False) -> dict:
+    """Modulate the active Ed25519 quorum proof into a 1250Hz/1850Hz BFSK WAV beacon."""
+    from acoustic_modem import encode_proof_to_fsk_wav
+    return encode_proof_to_fsk_wav(play_audio=play_speaker)
+
+@mcp.tool()
+def decode_fsk_beacon(listen_mic_seconds: int = 0) -> dict:
+    """Demodulate an acoustic FSK proof via Goertzel frequency bins from WAV or live Termux microphone."""
+    if listen_mic_seconds > 0:
+        from acoustic_mic_rx import listen_and_demodulate
+        return listen_and_demodulate(listen_mic_seconds)
+    from acoustic_demod import demodulate_fsk_wav
+    return demodulate_fsk_wav()
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
