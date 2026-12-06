@@ -35,3 +35,4 @@ mcp-servers/proof_fsk_beacon.wav
 mcp-servers/acoustic_demod_result.json
 mcp-servers/mic_capture_rx.wav
 mcp-servers/autopilot_overnight.json
+mcp-servers/morning_digest_report.json

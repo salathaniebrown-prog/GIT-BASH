@@ -17,6 +17,7 @@ from acoustic_mic_rx import listen_and_demodulate
 from satellite_flock_cam import compute_flock_state, OUTBOX as ALSTRA_OUTBOX
 from nasa_gibs_earth import fetch_nasa_gibs_earth, TEX_PATH as EARTH_TEX
 from stack_doctor import run_full_doctor
+from morning_report import generate_morning_report
 from omni_artifact_forge import forge_omni_artifact
 from drone_flock_swarm import step_ai_drone_swarm
 
@@ -96,6 +97,7 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/fsk_beacon.wav":
             if not WAV_OUT.exists(): encode_proof_to_fsk_wav(False)
             return self.send_raw(WAV_OUT.read_bytes(), "audio/wav")
+        if self.path == "/api/morning_report": return self.send_raw(json.dumps(generate_morning_report(False)).encode(), "application/json")
         if self.path == "/api/doctor":
             return self.send_raw(json.dumps(run_full_doctor()).encode(), "application/json")
         if self.path == "/api/public_key":
