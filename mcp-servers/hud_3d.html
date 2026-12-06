@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="/hud.css"></head><body>
+<div id="hud">
+  <div class="pill" id="sn">NODES:0/0</div>
+  <button class="pill" id="lk">ORBIT:FREE</button>
+  <div class="pill" id="sol">SOLAR:SYNC</div>
+  <div class="pill" id="sj">JSONS:0</div>
+</div>
+<div id="lbls"></div>
+<div id="ed">
+  <div id="bar">
+    <span id="tp">TARGET:NONE</span>
+    <div>
+      <input id="fn" style="width:90px" placeholder="node.json">
+      <button id="nw">NEW</button>
+      <button id="sv">SAVE</button>
+      <button id="dl">DEL</button>
+      <input id="to" style="width:120px" placeholder="sync@email.com">
+      <button id="em">SYNC</button>
+      <span id="st">READY</span>
+    </div>
+  </div>
+  <svg id="spk" viewBox="0 0 240 34" preserveAspectRatio="none"></svg>
+  <textarea id="txt" spellcheck="false">{}</textarea>
+</div>
+<canvas id="gl"></canvas>
+<script src="/hud.js"></script>
+</body></html>

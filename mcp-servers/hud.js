@@ -1,0 +1,224 @@
+const c = document.getElementById('gl');
+const gl = c.getContext('webgl', { antialias: true });
+const lblBox = document.getElementById('lbls');
+const spk = document.getElementById('spk');
+const lkBtn = document.getElementById('lk');
+let W, H, yaw = 0.4, pitch = 0.35, zoom = 11, locked = false, camInit = false;
+let drag = false, lx = 0, ly = 0, pDist = 0, hits = [], cur = null;
+let md = { nodes: [], jsons: {}, manifest: {}, orbit: null };
+
+function sz() {
+  W = c.width = innerWidth;
+  H = c.height = innerHeight;
+  gl.viewport(0, 0, W, H);
+}
+addEventListener('resize', sz);
+sz();
+
+const vs = 'attribute vec3 p,c;attribute float s;uniform mat4 m;varying vec3 v;void main(){gl_Position=m*vec4(p,1.);gl_PointSize=s;v=c;}';
+const fs = 'precision mediump float;varying vec3 v;uniform float pt;void main(){if(pt>.5){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(v*(1.6-d*2.),1.);}else gl_FragColor=vec4(v,.45);}';
+
+function sh(t, s) {
+  const x = gl.createShader(t);
+  gl.shaderSource(x, s);
+  gl.compileShader(x);
+  return x;
+}
+const pr = gl.createProgram();
+gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
+gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(pr);
+gl.useProgram(pr);
+
+const aP = gl.getAttribLocation(pr, 'p'), aC = gl.getAttribLocation(pr, 'c');
+const aS = gl.getAttribLocation(pr, 's'), uM = gl.getUniformLocation(pr, 'm');
+const uPt = gl.getUniformLocation(pr, 'pt');
+const lb = gl.createBuffer(), pb = gl.createBuffer();
+
+function mm(a, b) {
+  const o = new Float32Array(16);
+  for (let r = 0; r < 4; r++)
+    for (let k = 0; k < 4; k++)
+      o[k*4+r] = a[r]*b[k*4] + a[4+r]*b[k*4+1] + a[8+r]*b[k*4+2] + a[12+r]*b[k*4+3];
+  return o;
+}
+
+function mvp() {
+  const a = W / Math.max(1, H), f = 1 / Math.tan(Math.PI / 6), nf = 1 / (0.1 - 100);
+  const pj = new Float32Array([f/a,0,0,0, 0,f,0,0, 0,0,100.1*nf,-1, 0,0,20*nf,0]);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const tr = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0.7,-zoom,1]);
+  const rx = new Float32Array([1,0,0,0, 0,cp,sp,0, 0,-sp,cp,0, 0,0,0,1]);
+  const ry = new Float32Array([cy,0,-sy,0, 0,1,0,0, sy,0,cy,0, 0,0,0,1]);
+  return mm(pj, mm(tr, mm(rx, ry)));
+}
+
+function p2(m, x, y, z) {
+  const cx = m[0]*x + m[4]*y + m[8]*z + m[12];
+  const cy = m[1]*x + m[5]*y + m[9]*z + m[13];
+  const cw = m[3]*x + m[7]*y + m[11]*z + m[15];
+  return cw <= 0.01 ? null : { sx: (cx/cw*0.5 + 0.5)*W, sy: (1 - (cy/cw*0.5 + 0.5))*H };
+}
+
+function drawSpark(arr) {
+  if (!arr || !arr.length) { spk.style.display = 'none'; return; }
+  spk.style.display = 'block';
+  const mx = Math.max(1, ...arr);
+  const pts = arr.map((v, i) => `${(i/Math.max(1, arr.length-1))*240},${32-(v/mx)*28}`).join(' ');
+  spk.innerHTML = `<polyline fill="none" stroke="#ffd740" stroke-width="1.6" points="${pts}"/>`;
+}
+
+async function api(u, b) {
+  const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+  return r.json();
+}
+function syncCam() { api('/api/orbit', { yaw, pitch, zoom, locked }); }
+function updLk() {
+  lkBtn.textContent = locked ? 'ORBIT:LOCKED' : 'ORBIT:FREE';
+  lkBtn.style.borderColor = locked ? '#ffd740' : '#00ff88';
+  lkBtn.style.color = locked ? '#ffd740' : '#00ff88';
+}
+lkBtn.onclick = () => { locked = !locked; updLk(); syncCam(); };
+
+c.onpointerdown = e => {
+  drag = true; lx = e.clientX; ly = e.clientY;
+  for (const h of hits) {
+    if (Math.hypot(e.clientX - h.sx, e.clientY - h.sy) < 20) {
+      cur = h.path || null;
+      document.getElementById('tp').textContent = cur || h.lbl;
+      document.getElementById('txt').value = JSON.stringify(h.pay, null, 2);
+      document.getElementById('st').textContent = cur ? 'EDIT' : 'VERIFIED';
+      if (h.lbl === 'SOLAR_SPINE' && h.pay && h.pay.solar_spine) drawSpark(h.pay.solar_spine.sparkline_24h_wm2);
+      else spk.style.display = 'none';
+      break;
+    }
+  }
+};
+onpointerup = () => { if (drag) { drag = false; syncCam(); } };
+onpointermove = e => {
+  if (!drag || pDist > 0 || locked) return;
+  yaw += (e.clientX - lx) * 0.008;
+  pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - ly) * 0.008));
+  lx = e.clientX; ly = e.clientY;
+};
+c.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) pDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+}, { passive: false });
+c.addEventListener('touchmove', e => {
+  if (e.touches.length === 2) {
+    e.preventDefault();
+    if (locked) return;
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    zoom = Math.max(4.5, Math.min(24, zoom + (pDist - d) * 0.03));
+    pDist = d;
+  }
+}, { passive: false });
+c.addEventListener('touchend', () => { if (pDist > 0) { pDist = 0; syncCam(); } });
+c.onwheel = e => { if (!locked) { zoom = Math.max(4.5, Math.min(24, zoom + e.deltaY * 0.005)); syncCam(); } };
+
+document.getElementById('nw').onclick = async () => {
+  const st = document.getElementById('st'), fn = document.getElementById('fn').value.trim();
+  if (!fn) { st.textContent = 'NO_NAME'; return; }
+  let d; try { d = JSON.parse(document.getElementById('txt').value); } catch (e) { st.textContent = 'BAD_JSON'; return; }
+  const j = await api('/api/create', { name: fn, data: d });
+  st.textContent = j.ok ? 'CREATED' : j.err;
+  if (j.ok) { cur = j.path; document.getElementById('tp').textContent = cur; poll(); }
+};
+document.getElementById('sv').onclick = async () => {
+  const st = document.getElementById('st');
+  if (!cur) { st.textContent = 'NO_FILE'; return; }
+  let d; try { d = JSON.parse(document.getElementById('txt').value); } catch (e) { st.textContent = 'BAD_JSON'; return; }
+  const j = await api('/api/save', { path: cur, data: d });
+  st.textContent = j.ok ? 'SAVED' : j.err;
+  if (j.ok) poll();
+};
+document.getElementById('dl').onclick = async () => {
+  const st = document.getElementById('st');
+  if (!cur) { st.textContent = 'NO_FILE'; return; }
+  const j = await api('/api/delete', { path: cur });
+  st.textContent = j.ok ? 'DELETED' : j.err;
+  if (j.ok) { cur = null; document.getElementById('tp').textContent = 'TARGET:NONE'; document.getElementById('txt').value = '{}'; poll(); }
+};
+document.getElementById('em').onclick = async () => {
+  const st = document.getElementById('st'), to = document.getElementById('to').value.trim();
+  st.textContent = 'SYNCING';
+  const j = await api('/api/email_sync', { to });
+  st.textContent = j.ok ? 'SENT:' + j.manifest_sha256.slice(0, 8) : j.err;
+};
+
+function draw() {
+  if (!drag && !pDist && !locked) yaw += 0.0025;
+  gl.clearColor(0.008, 0.02, 0.04, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  const m = mvp();
+  gl.uniformMatrix4fv(uM, false, m);
+  const L = [], P = [0, 0, 0, 0, 0.94, 1, 24];
+  hits = [];
+  let htm = '';
+  for (let i = -5; i <= 5; i++) {
+    L.push(i,-1.6,-5,0,.5,.7,1, i,-1.6,5,0,.5,.7,1, -5,-1.6,i,0,.5,.7,1, 5,-1.6,i,0,.5,.7,1);
+  }
+  md.nodes.forEach((n, i) => {
+    const a = i / Math.max(1, md.nodes.length) * Math.PI * 2;
+    const x = Math.cos(a)*3.8, y = 0.7, z = Math.sin(a)*3.8;
+    const r = n.online ? 0 : 1, g = n.online ? 1 : 0.16, b = n.online ? 0.53 : 0.33;
+    P.push(x, y, z, r, g, b, 15);
+    L.push(0, 0, 0, r, g, b, 1, x, y, z, r, g, b, 1);
+    const s = p2(m, x, y, z);
+    if (s) {
+      const lbl = n.id + ':' + n.port;
+      hits.push({ ...s, lbl, pay: n, path: null });
+      htm += `<div class="tag" style="left:${s.sx}px;top:${s.sy}px;color:${n.online?'#00ff88':'#ff2a55'}">${lbl}</div>`;
+    }
+  });
+  const jk = Object.keys(md.jsons);
+  jk.forEach((k, i) => {
+    const a = i / Math.max(1, jk.length) * Math.PI * 2 + 0.35;
+    const x = Math.cos(a)*2.3, y = -0.35, z = Math.sin(a)*2.3;
+    P.push(x, y, z, 0, 0.85, 1, 13);
+    L.push(0, 0, 0, 0, 0.85, 1, 1, x, y, z, 0, 0.85, 1, 1);
+    const s = p2(m, x, y, z);
+    if (s) {
+      const lbl = k + '.json';
+      hits.push({ ...s, lbl, pay: md.jsons[k].data, path: md.jsons[k].path });
+      htm += `<div class="tag" style="left:${s.sx}px;top:${s.sy}px;color:#00f0ff">${lbl}</div>`;
+    }
+  });
+  const sp = p2(m, 0, 1.6, 0);
+  if (sp) {
+    P.push(0, 1.6, 0, 1, 0.85, 0, 18);
+    L.push(0, 0, 0, 1, 0.85, 0, 1, 0, 1.6, 0, 1, 0.85, 0, 1);
+    hits.push({ ...sp, lbl: 'SOLAR_SPINE', pay: md.manifest, path: null });
+    htm += `<div class="tag" style="left:${sp.sx}px;top:${sp.sy}px;color:#ffd740">SOLAR_SPINE</div>`;
+  }
+  lblBox.innerHTML = htm;
+  gl.uniform1f(uPt, 0); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(aP);
+  gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, 28, 12); gl.enableVertexAttribArray(aC);
+  gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 28, 24); gl.enableVertexAttribArray(aS);
+  gl.drawArrays(gl.LINES, 0, L.length / 7);
+  gl.uniform1f(uPt, 1); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, 28, 12);
+  gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 28, 24); gl.drawArrays(gl.POINTS, 0, P.length / 7);
+  requestAnimationFrame(draw);
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/api/mesh3d');
+    md = await r.json();
+    if (!camInit && md.orbit) { yaw = md.orbit.yaw; pitch = md.orbit.pitch; zoom = md.orbit.zoom; locked = md.orbit.locked; updLk(); camInit = true; }
+    document.getElementById('sn').textContent = 'NODES:' + md.online + '/' + md.total;
+    document.getElementById('sj').textContent = 'JSONS:' + Object.keys(md.jsons).length;
+    if (md.manifest && md.manifest.solar_spine) {
+      const s = md.manifest.solar_spine;
+      document.getElementById('sol').textContent = (s.verified_live ? 'LIVE:' : 'ERR:') + s.irradiance_wm2 + 'W/m2';
+    }
+  } catch (e) {}
+}
+poll();
+setInterval(poll, 3000);
+draw();

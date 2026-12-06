@@ -1,0 +1,15 @@
+logs/
+*.pid
+*.log
+__pycache__/
+*.pyc
+.env.smtp
+mcp-servers/.json_vault/
+mcp-servers/mesh_snapshot.json
+mcp-servers/manifest_telemetry.json
+mcp-servers/watchdog_sync_state.json
+mcp-servers/coding_core_audit.json
+mcp-servers/orbit_camera_state.json
+mcp-servers/context_telemetry.json
+mcp-servers/mesh_telemetry_ledger.jsonl
+mcp-servers/.ledger_hmac.key

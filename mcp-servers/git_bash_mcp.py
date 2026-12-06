@@ -1,0 +1,55 @@
+import os, subprocess, sys
+from pathlib import Path
+from mcp.server.fastmcp import FastMCP
+
+BASE = Path.home() / "projects/GIT-BASH/mcp-servers"
+if str(BASE) not in sys.path:
+    sys.path.insert(0, str(BASE))
+
+from coding_core import audit_codebase, repair_code_endings
+from orbit_persist import load_orbit, save_orbit
+
+HOST = os.getenv("MCP_HOST", "127.0.0.1")
+PORT = int(os.getenv("MCP_PORT", "8310"))
+mcp = FastMCP("GIT-BASH-Mesh-Node", host=HOST, port=PORT)
+
+@mcp.tool()
+def local_git_status(repo_path: str = ".") -> str:
+    """Check local git status without remote network calls."""
+    res = subprocess.run(["git", "-C", repo_path, "status", "-s"], capture_output=True, text=True)
+    return res.stdout or res.stderr or "Clean working tree"
+
+@mcp.tool()
+def run_local_bash(command: str, workdir: str = ".") -> str:
+    """Run a local bash command inside the GIT BASH workspace."""
+    res = subprocess.run(command, shell=True, cwd=workdir, capture_output=True, text=True, timeout=30)
+    return f"STDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}".strip()
+
+@mcp.tool()
+def mesh_node_health() -> dict:
+    """Return local Termux mesh node status and active workspace."""
+    return {"node": "termux-git-bash", "status": "online", "cwd": os.getcwd(), "port": PORT}
+
+@mcp.tool()
+def self_audit_codebase() -> dict:
+    """Compile-check, AST-inspect, and verify live daemon PIDs across all mesh Python modules."""
+    return audit_codebase()
+
+@mcp.tool()
+def auto_fix_code_endings(file_path: str) -> dict:
+    """Repair truncated trailing blocks, unclosed brackets, and EOF newlines on .py, .json, or .sh files."""
+    return repair_code_endings(file_path)
+
+@mcp.tool()
+def set_3d_orbit_camera(yaw: float = None, pitch: float = None, zoom: float = None, locked: bool = None) -> dict:
+    """Get or update the 3D WebGL mesh camera yaw, pitch, zoom, and orbit lock state."""
+    cur = load_orbit()
+    patch = {}
+    if yaw is not None: patch["yaw"] = yaw
+    if pitch is not None: patch["pitch"] = pitch
+    if zoom is not None: patch["zoom"] = zoom
+    if locked is not None: patch["locked"] = locked
+    return save_orbit(patch) if patch else {"ok": True, "orbit": cur}
+
+if __name__ == "__main__":
+    mcp.run(transport="sse")
