@@ -302,6 +302,18 @@ document.getElementById('kev-go').onclick = async () => {
   st.textContent = `KEV_${j.match_count ?? 0}_HITS`;
 };
 
+
+document.getElementById('sbom-go').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'SBOM_SCAN...';
+  const r = await fetch('/api/sbom');
+  const j = await r.json();
+  document.getElementById('tp').textContent = 'CYCLONEDX_1.5_SBOM';
+  document.getElementById('txt').value = JSON.stringify(j.summary || {}, null, 2);
+  st.textContent = `SBOM_${j.summary?.total_components ?? 0}`;
+  poll();
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);
@@ -662,6 +674,13 @@ function applyState(d) {
     const kevCnt = md.roc_posture.cisa_kev.total_kev_cves || 0;
     const pct = md.roc_posture.inherited_controls?.compliance_pct || 100;
     rp.textContent = `ROC:${pct}%|KEV:${kevCnt}`;
+  }
+
+
+  if (md.sat) document.getElementById('u-sat').textContent = `SATS:${md.sat.total_tracked_satellites || 0}`;
+  if (md.drone_swarm) document.getElementById('u-uav').textContent = `CAR_UAVS:${md.drone_swarm.active_uavs || 0}`;
+  if (md.sbom_summary && md.sbom_summary.total_components) {
+    document.getElementById('u-sbom').textContent = `SBOM:${md.sbom_summary.total_components}(KEV:${md.sbom_summary.kev_exposure_count || 0})`;
   }
 
   document.getElementById('sj').textContent = 'JSONS:' + Object.keys(md.jsons).length;

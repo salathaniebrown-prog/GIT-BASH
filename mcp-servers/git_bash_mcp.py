@@ -193,6 +193,14 @@ def check_kev_daily_diff(send_gmail_alert: bool = False) -> dict:
     from kev_daily_diff import run_kev_daily_diff
     return run_kev_daily_diff(auto_email=send_gmail_alert)
 
+
+@mcp.tool()
+def generate_sbom_inventory() -> dict:
+    """Scan Python and Termux packages into a signed CycloneDX 1.5 SBOM JSON cross-referenced against CISA KEV."""
+    from sbom_generator import generate_cyclonedx_sbom
+    s = generate_cyclonedx_sbom()
+    return {"bomFormat": s["bomFormat"], "specVersion": s["specVersion"], "summary": s["summary"], "sbom_sha256": s["sbom_sha256"]}
+
 if __name__ == "__main__":
     try:
         mcp.settings.host = HOST
