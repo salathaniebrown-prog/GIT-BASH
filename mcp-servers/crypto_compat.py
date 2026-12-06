@@ -81,6 +81,11 @@ if not HAS_RUST_CRYPTO:
         def __init__(self, key: bytes): self.key = key
         def encrypt(self, nonce: bytes, data: bytes, aad: bytes = None) -> bytes: return data
         def decrypt(self, nonce: bytes, data: bytes, aad: bytes = None) -> bytes: return data
+    sys.modules.setdefault("cryptography.hazmat.primitives.hashes", types.ModuleType("cryptography.hazmat.primitives.hashes"))
+    class SHA256: name = "sha256"
+    class SHA512: name = "sha512"
+    sys.modules["cryptography.hazmat.primitives.hashes"].SHA256 = SHA256
+    sys.modules["cryptography.hazmat.primitives.hashes"].SHA512 = SHA512
     class Cipher:
         def __init__(self, *a, **kw): pass
 
