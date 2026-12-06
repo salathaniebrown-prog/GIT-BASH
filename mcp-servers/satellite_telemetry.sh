@@ -87,6 +87,11 @@ pulse = {
 canonical = json.dumps(pulse, sort_keys=True).encode("utf-8")
 pulse["cryptographic_proof"] = hmac.new(hmac_key, canonical, hashlib.sha256).hexdigest()
 
+sys.path.insert(0, str(out_p.parent))
+from ed25519_signer import sign_payload
+sig_info = sign_payload(pulse)
+pulse["ed25519_sig"] = sig_info["ed25519_sig"]
+pulse["ed25519_pub_fingerprint"] = sig_info["ed25519_pub_fingerprint"]
 out_p.write_text(json.dumps(pulse, indent=2) + "\n")
 with led_p.open("a", encoding="utf-8") as f:
     f.write(json.dumps({"seq": seq, "epoch": pulse["epoch"], "sats": total_sats, "merkle": merkle_root, "cryptographic_proof": pulse["cryptographic_proof"]}) + "\n")

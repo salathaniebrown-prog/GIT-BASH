@@ -4,12 +4,13 @@ from pathlib import Path
 from telemetry_spine import BASE, STATE, ROOTS, build_manifest, sync_email
 from orbit_persist import load_orbit, save_orbit
 from context_ledger import record_ledger
+from ed25519_signer import ensure_keys, verify_payload
 
 SNAP = BASE / "mesh_snapshot.json"
+SAT_FILE = BASE / "sat_proof_pulse.json"
 PORT = int(os.getenv("MESH_HUD_PORT", "8320"))
 LOCKED = {
-    STATE.resolve(),
-    SNAP.resolve(),
+    STATE.resolve(), SNAP.resolve(),
     (BASE / "manifest_telemetry.json").resolve(),
     (BASE / "orbit_camera_state.json").resolve(),
 }
@@ -47,7 +48,8 @@ def snap():
         nodes.append({"id": k, "host": v["host"], "port": v["port"], "online": ok, "ms": ms})
     jsons = scan()
     manifest = build_manifest(nodes, jsons)
-    res = {"online": on, "total": len(nodes), "nodes": nodes, "jsons": jsons, "manifest": manifest, "orbit": load_orbit()}
+    sat = json.loads(SAT_FILE.read_text()) if SAT_FILE.exists() else {}
+    res = {"online": on, "total": len(nodes), "nodes": nodes, "jsons": jsons, "manifest": manifest, "sat": sat, "orbit": load_orbit()}
     res["ledger"] = record_ledger(res)
     SNAP.write_text(json.dumps(res, indent=2))
     return res
@@ -61,6 +63,12 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path == "/api/public_key":
+            _, pub_pem = ensure_keys()
+            return self.send_raw(json.dumps({"algorithm": "Ed25519", "public_key_pem": pub_pem}).encode(), "application/json")
+        if self.path == "/api/verify_proof":
+            sat = json.loads(SAT_FILE.read_text()) if SAT_FILE.exists() else {}
+            return self.send_raw(json.dumps(verify_payload(sat)).encode(), "application/json")
         if self.path == "/api/stream":
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -69,18 +77,17 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             try:
                 while True:
-                    payload = f"data: {json.dumps(snap())}\n\n".encode("utf-8")
-                    self.wfile.write(payload)
+                    self.wfile.write(f"data: {json.dumps(snap())}\n\n".encode("utf-8"))
                     self.wfile.flush()
                     time.sleep(2.5)
-            except Exception:
-                return
+            except Exception: return
         if self.path == "/api/mesh3d": return self.send_raw(json.dumps(snap()).encode(), "application/json")
         if self.path == "/hud.css": return self.send_raw((BASE / "hud.css").read_bytes(), "text/css; charset=utf-8")
         if self.path == "/hud.js": return self.send_raw((BASE / "hud.js").read_bytes(), "application/javascript; charset=utf-8")
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+        if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
         if self.path == "/api/orbit": return self.send_raw(json.dumps(save_orbit(req)).encode(), "application/json")
         if self.path == "/api/email_sync": return self.send_raw(json.dumps(sync_email(snap()["manifest"], req.get("to", "").strip())).encode(), "application/json")
         if self.path == "/api/create":
@@ -101,5 +108,6 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(b'{"ok":true}', "application/json")
 
 if __name__ == "__main__":
+    ensure_keys()
     snap()
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

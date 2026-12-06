@@ -16,3 +16,4 @@ mcp-servers/.ledger_hmac.key
 mcp-servers/hyper_solar_pulse.json
 mcp-servers/sat_proof_pulse.json
 mcp-servers/sat_proof_ledger.jsonl
+mcp-servers/.ed25519_private.pem
