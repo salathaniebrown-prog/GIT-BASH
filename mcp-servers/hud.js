@@ -314,6 +314,26 @@ document.getElementById('sbom-go').onclick = async () => {
   poll();
 };
 
+
+const layers = { earth: true, sats: true, uavs: true, rf: true, cage: true };
+document.querySelectorAll('.lyr').forEach(btn => {
+  btn.onclick = () => {
+    const k = btn.dataset.k;
+    layers[k] = !layers[k];
+    btn.textContent = `${k.toUpperCase()}:${layers[k] ? 'ON' : 'OFF'}`;
+    btn.style.opacity = layers[k] ? '1.0' : '0.45';
+  };
+});
+document.getElementById('ctn-go').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'CONTAINING...';
+  const j = await api('/api/contain', { email: false });
+  document.getElementById('tp').textContent = 'ROC_INCIDENT_PLAYBOOK';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = `ACT_${j.actions_count ?? 0}`;
+  poll();
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);
@@ -323,7 +343,7 @@ function draw() {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   const m = mvp();
 
-  if (earthReady) {
+  if (earthReady && layers.earth) {
     gl.useProgram(prE);
     gl.uniformMatrix4fv(eM, false, m);
     gl.bindTexture(gl.TEXTURE_2D, eTex);
@@ -524,6 +544,7 @@ function draw() {
 
 
   // Outer 3D Orbital Satellite Ring (Constellations + Live ISS)
+  if (layers.sats) {
   const cons = (md.sat && md.sat.constellations) ? md.sat.constellations : {};
   const cKeys = Object.keys(cons);
   const sPts = [];
@@ -596,7 +617,9 @@ function draw() {
     }
   }
 
+  }
   // 3D RF Proximity Radar Blips Around Greensboro Pin
+  if (layers.rf) {
   const blips = (md.rf_radar && md.rf_radar.blips) ? md.rf_radar.blips : [];
   blips.forEach(b => {
     const bLat = b.lat * Math.PI / 180, bLon = b.lon * Math.PI / 180;
@@ -611,6 +634,7 @@ function draw() {
     }
   });
 
+  }
   // Top Spine Node: SOLAR_SPINE
   const sp = p2(m, 0, 2.0, 0);
   if (sp) {

@@ -201,6 +201,13 @@ def generate_sbom_inventory() -> dict:
     s = generate_cyclonedx_sbom()
     return {"bomFormat": s["bomFormat"], "specVersion": s["specVersion"], "summary": s["summary"], "sbom_sha256": s["sbom_sha256"]}
 
+
+@mcp.tool()
+def run_incident_playbook(send_gmail_receipt: bool = False) -> dict:
+    """Execute automated ROC containment playbook across unknown RF/LAN entities and CISA KEV matches with BFT Quorum + Ed25519 proof."""
+    from incident_playbook import execute_containment_playbook
+    return execute_containment_playbook(auto_email=send_gmail_receipt)
+
 if __name__ == "__main__":
     try:
         mcp.settings.host = HOST

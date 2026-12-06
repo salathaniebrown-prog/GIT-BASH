@@ -47,3 +47,4 @@ mcp-servers/cisa_kev_full_catalog.json
 mcp-servers/kev_seen_cves.json
 mcp-servers/kev_daily_diff_report.json
 mcp-servers/alstra_astra_sbom.json
+mcp-servers/incident_quarantine_ledger.json
