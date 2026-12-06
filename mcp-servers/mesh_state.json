@@ -66,17 +66,17 @@
   },
   "carbon-node": {
     "host": "127.0.0.1",
-    "port": 8095,
+    "port": 8105,
     "role": "Carbon Core"
   },
   "neon-node": {
     "host": "127.0.0.1",
-    "port": 8097,
+    "port": 8115,
     "role": "Neon Mesh"
   },
   "hydrogen-node": {
     "host": "127.0.0.1",
-    "port": 8105,
+    "port": 8119,
     "role": "Hydrogen Spine"
   }
 }
