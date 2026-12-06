@@ -242,6 +242,17 @@ document.getElementById('fsk-rx').onclick = async () => {
   st.textContent = j.bit_exact_match ? 'BIT_EXACT_OK' : 'DEMOD_OK';
 };
 
+
+document.getElementById('rf-lk').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'RF_LOCK...';
+  const j = await api('/api/rf_lock', {});
+  document.getElementById('tp').textContent = 'RF_BASELINE_LOCKED';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = `RF_${j.known_count ?? 0}_OK`;
+  poll();
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);

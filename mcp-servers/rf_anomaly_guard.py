@@ -46,5 +46,11 @@ def evaluate_rf_anomalies(auto_email: bool = False) -> dict:
 
     return res
 
+
+def reset_rf_baseline() -> dict:
+    BASELINE_FILE.unlink(missing_ok=True)
+    ALERT_FILE.unlink(missing_ok=True)
+    return evaluate_rf_anomalies(auto_email=False)
+
 if __name__ == "__main__":
     print(json.dumps(evaluate_rf_anomalies(auto_email=False), indent=2))
