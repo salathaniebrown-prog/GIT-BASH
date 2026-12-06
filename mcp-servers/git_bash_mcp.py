@@ -215,6 +215,13 @@ def get_five_node_matrix() -> dict:
     from node_health_matrix import build_health_matrix
     return build_health_matrix()
 
+
+@mcp.tool()
+def heal_five_node_cluster(node: str = "ALL") -> dict:
+    """Spin up any standby node across Carbon, Astra, Alstra, Neon, and Hydrogen so the 5-node mesh is 5/5 online."""
+    from timeline_and_healer import heal_standby_nodes
+    return heal_standby_nodes(node)
+
 if __name__ == "__main__":
     import json
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

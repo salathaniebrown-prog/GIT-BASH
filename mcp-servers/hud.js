@@ -368,6 +368,40 @@ document.getElementById('mtx-go').onclick = async () => {
   }
 };
 
+
+let tlReplay = false, tlFrames = [];
+const tlRng = document.getElementById('tl-rng'), tlLbl = document.getElementById('tl-lbl');
+document.getElementById('tl-live').onclick = () => {
+  tlReplay = false;
+  tlLbl.textContent = 'SEQ:LIVE';
+  poll();
+};
+tlRng.oninput = async () => {
+  if (!tlFrames.length) {
+    const r = await fetch('/api/timeline');
+    const j = await r.json();
+    tlFrames = j.frames || [];
+    tlRng.max = Math.max(0, tlFrames.length - 1);
+  }
+  const idx = Math.min(tlFrames.length - 1, parseInt(tlRng.value, 10));
+  const fr = tlFrames[idx];
+  if (fr) {
+    tlReplay = true;
+    tlLbl.textContent = `REPLAY#${fr.seq}`;
+    document.getElementById('tp').textContent = `TIMELINE_SEQ_${fr.seq}`;
+    document.getElementById('txt').value = JSON.stringify(fr, null, 2);
+  }
+};
+document.getElementById('heal-go').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'HEALING_5...';
+  const j = await api('/api/node_heal', { node: 'ALL' });
+  document.getElementById('tp').textContent = `5NODE_HEAL (${j.active_nodes})`;
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = `ONLINE_${j.active_nodes}`;
+  poll();
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);
@@ -698,6 +732,7 @@ function draw() {
 }
 
 function applyState(d) {
+  if (tlReplay) return;
   md = d;
   if (md.flock_cam && (md.flock_cam.mode === 'SAT_FLOCK_LOCK' || md.flock_cam.mode === 'CAR_POV') && flockMode !== 'FREE') { yaw = md.flock_cam.yaw; pitch = md.flock_cam.pitch; zoom = md.flock_cam.zoom; } else if (md.orbit && (!camInit || md.orbit.locked)) {
     yaw = md.orbit.yaw; pitch = md.orbit.pitch; zoom = md.orbit.zoom;
