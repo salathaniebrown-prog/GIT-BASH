@@ -3,11 +3,10 @@ set -euo pipefail
 
 BASE="$HOME/projects/GIT-BASH/mcp-servers"
 OUT="$BASE/hyper_solar_pulse.json"
-LAT="36.0726"
-LON="-79.7920"
-URL="https://open-meteo.com{LAT}&longitude=${LON}&current=shortwave_radiation,direct_radiation,diffuse_radiation,cloud_cover,temperature_2m,wind_speed_10m&timezone=America%2FNew_York"
+HOST="https://open-meteo.com"
+PATH_Q="/v1/forecast?latitude=36.0726&longitude=-79.7920&current=shortwave_radiation,direct_radiation,diffuse_radiation,cloud_cover,temperature_2m,wind_speed_10m&timezone=America%2FNew_York"
 
-RAW=$(curl -fsSL --max-time 6 "$URL")
+RAW=$(curl -fsSL --max-time 6 "https://${HOST}${PATH_Q}")
 SHA=$(printf '%s' "$RAW" | sha256sum | awk '{print $1}')
 
 python - "$RAW" "$SHA" "$OUT" << 'PY'

@@ -5,34 +5,21 @@ const spk = document.getElementById('spk');
 const lkBtn = document.getElementById('lk');
 let W, H, yaw = 0.4, pitch = 0.35, zoom = 11, locked = false, camInit = false;
 let drag = false, lx = 0, ly = 0, pDist = 0, hits = [], cur = null;
-let md = { nodes: [], jsons: {}, manifest: {}, orbit: null };
+let md = { nodes: [], jsons: {}, manifest: {}, ledger: {}, orbit: null };
 
-function sz() {
-  W = c.width = innerWidth;
-  H = c.height = innerHeight;
-  gl.viewport(0, 0, W, H);
-}
-addEventListener('resize', sz);
-sz();
+function sz() { W = c.width = innerWidth; H = c.height = innerHeight; gl.viewport(0, 0, W, H); }
+addEventListener('resize', sz); sz();
 
 const vs = 'attribute vec3 p,c;attribute float s;uniform mat4 m;varying vec3 v;void main(){gl_Position=m*vec4(p,1.);gl_PointSize=s;v=c;}';
-const fs = 'precision mediump float;varying vec3 v;uniform float pt;void main(){if(pt>.5){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(v*(1.6-d*2.),1.);}else gl_FragColor=vec4(v,.45);}';
+const fs = 'precision mediump float;varying vec3 v;uniform float pt;void main(){if(pt>.5){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(v*(1.6-d*2.),1.);}else gl_FragColor=vec4(v,.55);}';
 
-function sh(t, s) {
-  const x = gl.createShader(t);
-  gl.shaderSource(x, s);
-  gl.compileShader(x);
-  return x;
-}
+function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }
 const pr = gl.createProgram();
-gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
-gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
-gl.linkProgram(pr);
-gl.useProgram(pr);
+gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(pr); gl.useProgram(pr);
 
 const aP = gl.getAttribLocation(pr, 'p'), aC = gl.getAttribLocation(pr, 'c');
-const aS = gl.getAttribLocation(pr, 's'), uM = gl.getUniformLocation(pr, 'm');
-const uPt = gl.getUniformLocation(pr, 'pt');
+const aS = gl.getAttribLocation(pr, 's'), uM = gl.getUniformLocation(pr, 'm'), uPt = gl.getUniformLocation(pr, 'pt');
 const lb = gl.createBuffer(), pb = gl.createBuffer();
 
 function mm(a, b) {
@@ -42,24 +29,21 @@ function mm(a, b) {
       o[k*4+r] = a[r]*b[k*4] + a[4+r]*b[k*4+1] + a[8+r]*b[k*4+2] + a[12+r]*b[k*4+3];
   return o;
 }
-
 function mvp() {
   const a = W / Math.max(1, H), f = 1 / Math.tan(Math.PI / 6), nf = 1 / (0.1 - 100);
   const pj = new Float32Array([f/a,0,0,0, 0,f,0,0, 0,0,100.1*nf,-1, 0,0,20*nf,0]);
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const tr = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0.7,-zoom,1]);
+  const tr = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0.4,-zoom,1]);
   const rx = new Float32Array([1,0,0,0, 0,cp,sp,0, 0,-sp,cp,0, 0,0,0,1]);
   const ry = new Float32Array([cy,0,-sy,0, 0,1,0,0, sy,0,cy,0, 0,0,0,1]);
   return mm(pj, mm(tr, mm(rx, ry)));
 }
-
 function p2(m, x, y, z) {
   const cx = m[0]*x + m[4]*y + m[8]*z + m[12];
   const cy = m[1]*x + m[5]*y + m[9]*z + m[13];
   const cw = m[3]*x + m[7]*y + m[11]*z + m[15];
   return cw <= 0.01 ? null : { sx: (cx/cw*0.5 + 0.5)*W, sy: (1 - (cy/cw*0.5 + 0.5))*H };
 }
-
 function drawSpark(arr) {
   if (!arr || !arr.length) { spk.style.display = 'none'; return; }
   spk.style.display = 'block';
@@ -158,15 +142,23 @@ function draw() {
   const L = [], P = [0, 0, 0, 0, 0.94, 1, 24];
   hits = [];
   let htm = '';
+
+  // Vertical Spine Axis (Solar Top -> Core -> Ledger Bottom)
+  L.push(0, -1.6, 0, 1, 0.85, 0, 1,  0, 2.0, 0, 1, 0.85, 0, 1);
   for (let i = -5; i <= 5; i++) {
-    L.push(i,-1.6,-5,0,.5,.7,1, i,-1.6,5,0,.5,.7,1, -5,-1.6,i,0,.5,.7,1, 5,-1.6,i,0,.5,.7,1);
+    L.push(i,-1.6,-5,0,.4,.6,1, i,-1.6,5,0,.4,.6,1, -5,-1.6,i,0,.4,.6,1, 5,-1.6,i,0,.4,.6,1);
   }
+
+  // Front-Back Service Mesh Ring
+  const nPts = [];
   md.nodes.forEach((n, i) => {
     const a = i / Math.max(1, md.nodes.length) * Math.PI * 2;
-    const x = Math.cos(a)*3.8, y = 0.7, z = Math.sin(a)*3.8;
+    const x = Math.cos(a)*3.8, y = 0.65, z = Math.sin(a)*3.8;
     const r = n.online ? 0 : 1, g = n.online ? 1 : 0.16, b = n.online ? 0.53 : 0.33;
+    nPts.push([x, y, z, r, g, b]);
     P.push(x, y, z, r, g, b, 15);
     L.push(0, 0, 0, r, g, b, 1, x, y, z, r, g, b, 1);
+    L.push(0, 2.0, 0, 1, 0.85, 0, 1, x, y, z, r, g, b, 1);
     const s = p2(m, x, y, z);
     if (s) {
       const lbl = n.id + ':' + n.port;
@@ -174,12 +166,21 @@ function draw() {
       htm += `<div class="tag" style="left:${s.sx}px;top:${s.sy}px;color:${n.online?'#00ff88':'#ff2a55'}">${lbl}</div>`;
     }
   });
+  for (let i = 0; i < nPts.length; i++) {
+    const a = nPts[i], b = nPts[(i + 1) % nPts.length];
+    L.push(a[0], a[1], a[2], a[3], a[4], a[5], 1, b[0], b[1], b[2], b[3], b[4], b[5], 1);
+  }
+
+  // All JSONs Locked Into 3D Orbital Mesh + Spine Cross-Links
   const jk = Object.keys(md.jsons);
+  const jPts = [];
   jk.forEach((k, i) => {
     const a = i / Math.max(1, jk.length) * Math.PI * 2 + 0.35;
     const x = Math.cos(a)*2.3, y = -0.35, z = Math.sin(a)*2.3;
+    jPts.push([x, y, z]);
     P.push(x, y, z, 0, 0.85, 1, 13);
     L.push(0, 0, 0, 0, 0.85, 1, 1, x, y, z, 0, 0.85, 1, 1);
+    L.push(0, -1.6, 0, 0.7, 0.3, 1, 1, x, y, z, 0, 0.85, 1, 1);
     const s = p2(m, x, y, z);
     if (s) {
       const lbl = k + '.json';
@@ -187,13 +188,27 @@ function draw() {
       htm += `<div class="tag" style="left:${s.sx}px;top:${s.sy}px;color:#00f0ff">${lbl}</div>`;
     }
   });
-  const sp = p2(m, 0, 1.6, 0);
+  for (let i = 0; i < jPts.length; i++) {
+    const a = jPts[i], b = jPts[(i + 1) % jPts.length];
+    L.push(a[0], a[1], a[2], 0, 0.85, 1, 1, b[0], b[1], b[2], 0, 0.85, 1, 1);
+  }
+
+  // Top Spine Node: SOLAR_SPINE
+  const sp = p2(m, 0, 2.0, 0);
   if (sp) {
-    P.push(0, 1.6, 0, 1, 0.85, 0, 18);
-    L.push(0, 0, 0, 1, 0.85, 0, 1, 0, 1.6, 0, 1, 0.85, 0, 1);
+    P.push(0, 2.0, 0, 1, 0.85, 0, 18);
     hits.push({ ...sp, lbl: 'SOLAR_SPINE', pay: md.manifest, path: null });
     htm += `<div class="tag" style="left:${sp.sx}px;top:${sp.sy}px;color:#ffd740">SOLAR_SPINE</div>`;
   }
+
+  // Bottom Spine Node: CONTEXT_LEDGER
+  const lg = p2(m, 0, -1.6, 0);
+  if (lg) {
+    P.push(0, -1.6, 0, 0.75, 0.35, 1.0, 17);
+    hits.push({ ...lg, lbl: 'CONTEXT_LEDGER', pay: md.ledger, path: null });
+    htm += `<div class="tag" style="left:${lg.sx}px;top:${lg.sy}px;color:#d580ff">LEDGER#${(md.ledger&&md.ledger.seq)||0}</div>`;
+  }
+
   lblBox.innerHTML = htm;
   gl.uniform1f(uPt, 0); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(aP);
@@ -206,19 +221,27 @@ function draw() {
   requestAnimationFrame(draw);
 }
 
+function applyState(d) {
+  md = d;
+  if (md.orbit && (!camInit || md.orbit.locked)) {
+    yaw = md.orbit.yaw; pitch = md.orbit.pitch; zoom = md.orbit.zoom;
+    locked = md.orbit.locked; updLk(); camInit = true;
+  }
+  document.getElementById('sn').textContent = 'NODES:' + md.online + '/' + md.total;
+  document.getElementById('sj').textContent = 'JSONS:' + Object.keys(md.jsons).length;
+  if (md.manifest && md.manifest.solar_spine) {
+    const s = md.manifest.solar_spine;
+    document.getElementById('sol').textContent = (s.verified_live ? 'LIVE:' : 'ERR:') + s.irradiance_wm2 + 'W/m2';
+  }
+}
 async function poll() {
-  try {
-    const r = await fetch('/api/mesh3d');
-    md = await r.json();
-    if (!camInit && md.orbit) { yaw = md.orbit.yaw; pitch = md.orbit.pitch; zoom = md.orbit.zoom; locked = md.orbit.locked; updLk(); camInit = true; }
-    document.getElementById('sn').textContent = 'NODES:' + md.online + '/' + md.total;
-    document.getElementById('sj').textContent = 'JSONS:' + Object.keys(md.jsons).length;
-    if (md.manifest && md.manifest.solar_spine) {
-      const s = md.manifest.solar_spine;
-      document.getElementById('sol').textContent = (s.verified_live ? 'LIVE:' : 'ERR:') + s.irradiance_wm2 + 'W/m2';
-    }
-  } catch (e) {}
+  try { const r = await fetch('/api/mesh3d'); applyState(await r.json()); } catch (e) {}
+}
+function startSSE() {
+  const es = new EventSource('/api/stream');
+  es.onmessage = e => { try { applyState(JSON.parse(e.data)); } catch (err) {} };
+  es.onerror = () => { es.close(); setTimeout(startSSE, 3000); };
 }
 poll();
-setInterval(poll, 3000);
+startSSE();
 draw();

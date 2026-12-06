@@ -13,3 +13,4 @@ mcp-servers/orbit_camera_state.json
 mcp-servers/context_telemetry.json
 mcp-servers/mesh_telemetry_ledger.jsonl
 mcp-servers/.ledger_hmac.key
+mcp-servers/hyper_solar_pulse.json
