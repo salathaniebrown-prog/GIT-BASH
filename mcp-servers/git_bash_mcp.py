@@ -208,6 +208,13 @@ def run_incident_playbook(send_gmail_receipt: bool = False) -> dict:
     from incident_playbook import execute_containment_playbook
     return execute_containment_playbook(auto_email=send_gmail_receipt)
 
+
+@mcp.tool()
+def get_five_node_matrix() -> dict:
+    """Compare live CPU %, RSS memory MB, TCP latency ms, and heartbeat state across Carbon, Astra, Alstra, Neon, and Hydrogen."""
+    from node_health_matrix import build_health_matrix
+    return build_health_matrix()
+
 if __name__ == "__main__":
     import json
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

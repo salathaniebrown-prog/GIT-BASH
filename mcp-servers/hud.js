@@ -348,6 +348,26 @@ document.querySelectorAll('.bm').forEach(btn => {
   };
 });
 
+
+let mtxOpen = false;
+const mtxBox = document.getElementById('mtx-box');
+function renderMatrix(m) {
+  if (!m || !m.matrix) return;
+  let rows = m.matrix.map(r => `<tr><td>${r.node}</td><td>${r.heartbeat}</td><td>${r.cpu_pct}%</td><td>${r.mem_rss_mb}MB</td><td>${r.latency_ms}ms</td><td>${r.uptime}</td></tr>`).join('');
+  mtxBox.innerHTML = `<table style="width:100%;border-collapse:collapse;color:#80deea;text-align:left"><tr style="color:#ffd740;border-bottom:1px solid #00f0ff44"><th>NODE</th><th>HB</th><th>CPU</th><th>MEM</th><th>RTT</th><th>UP</th></tr>${rows}</table>`;
+}
+document.getElementById('mtx-go').onclick = async () => {
+  mtxOpen = !mtxOpen;
+  mtxBox.style.display = mtxOpen ? 'block' : 'none';
+  if (mtxOpen) {
+    const r = await fetch('/api/matrix');
+    const j = await r.json();
+    renderMatrix(j);
+    document.getElementById('tp').textContent = '5-NODE_HEALTH_MATRIX';
+    document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  }
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);
@@ -721,6 +741,7 @@ function applyState(d) {
     document.getElementById('u-sbom').textContent = `SBOM:${md.sbom_summary.total_components}(KEV:${md.sbom_summary.kev_exposure_count || 0})`;
   }
 
+  if (mtxOpen && md.health_matrix) renderMatrix(md.health_matrix);
   document.getElementById('sj').textContent = 'JSONS:' + Object.keys(md.jsons).length;
   if (md.manifest && md.manifest.solar_spine) {
     const s = md.manifest.solar_spine;
