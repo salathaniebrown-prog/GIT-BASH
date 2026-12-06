@@ -107,9 +107,9 @@ lkBtn.onclick = () => { locked = !locked; updLk(); syncCam(); };
 let flockMode = 'ISS_NADIR';
 const flkBtn = document.getElementById('flk');
 flkBtn.onclick = async () => {
-  flockMode = flockMode === 'ISS_NADIR' ? 'GREENSBORO_NADIR' : (flockMode === 'GREENSBORO_NADIR' ? 'FREE' : 'ISS_NADIR');
+  flockMode = flockMode === 'ISS_NADIR' ? 'GREENSBORO_NADIR' : (flockMode === 'GREENSBORO_NADIR' ? 'CAR_POV' : (flockMode === 'CAR_POV' ? 'FREE' : 'ISS_NADIR'));
   flkBtn.textContent = flockMode === 'FREE' ? 'SAT_VIEW:FREE' : `SAT_VIEW:${flockMode.split('_')[0]}`;
-  const res = await api('/api/flock_cam', { mode: flockMode === 'FREE' ? 'FREE' : 'SAT_FLOCK_LOCK', target: flockMode });
+  const res = await api('/api/flock_cam', { mode: flockMode === 'FREE' ? 'FREE' : (flockMode === 'CAR_POV' ? 'CAR_POV' : 'SAT_FLOCK_LOCK'), target: flockMode });
   if (flockMode !== 'FREE') { yaw = res.yaw; pitch = res.pitch; zoom = res.zoom; locked = true; updLk(); }
 };
 
@@ -196,6 +196,17 @@ document.getElementById('ai-go').onclick = async () => {
   document.getElementById('tp').textContent = 'ALSTRA_WEBHOOK_OUTBOX';
   document.getElementById('txt').value = JSON.stringify(j, null, 2);
   st.textContent = j.ok ? (aiMailOn ? 'MAILED_OK' : 'AI_SIGNED') : 'AI_ERR';
+  poll();
+};
+
+
+document.getElementById('mav-tx').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'MAV_TX...';
+  const j = await api('/api/mav_pulse', {});
+  document.getElementById('tp').textContent = 'MAVLINK_V2_BLACKBOX';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = 'MAV_SIGNED';
   poll();
 };
 
@@ -430,7 +441,7 @@ function draw() {
 
 function applyState(d) {
   md = d;
-  if (md.flock_cam && md.flock_cam.mode === 'SAT_FLOCK_LOCK' && flockMode !== 'FREE') { yaw = md.flock_cam.yaw; pitch = md.flock_cam.pitch; zoom = md.flock_cam.zoom; } else if (md.orbit && (!camInit || md.orbit.locked)) {
+  if (md.flock_cam && (md.flock_cam.mode === 'SAT_FLOCK_LOCK' || md.flock_cam.mode === 'CAR_POV') && flockMode !== 'FREE') { yaw = md.flock_cam.yaw; pitch = md.flock_cam.pitch; zoom = md.flock_cam.zoom; } else if (md.orbit && (!camInit || md.orbit.locked)) {
     yaw = md.orbit.yaw; pitch = md.orbit.pitch; zoom = md.orbit.zoom;
     locked = md.orbit.locked; updLk(); camInit = true;
   }

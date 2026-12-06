@@ -1,5 +1,6 @@
 import os, subprocess, sys
 from pathlib import Path
+import sys; sys.path.insert(0, '/data/data/com.termux/files/home/projects/GIT-BASH/mcp-servers'); import crypto_compat
 from mcp.server.fastmcp import FastMCP
 
 BASE = Path.home() / "projects/GIT-BASH/mcp-servers"
@@ -108,6 +109,13 @@ def command_ai_drone_swarm(mode: str = "ORBIT_PATROL") -> dict:
     """Command and step the 3-UAV AI autonomous aerial mesh (ORBIT_PATROL, RTL_HOLD, ISS_SYNC) with Ed25519 telemetry."""
     from drone_flock_swarm import step_ai_drone_swarm
     return step_ai_drone_swarm(mode)
+
+
+@mcp.tool()
+def synthesize_omni_artifact() -> dict:
+    """Fuse all 7 ecosystem domains (3D Spatial, Orbital, UAV Swarm, Solar, Quad-AI, Crypto, AST Core) into one signed Omni-Artifact."""
+    from omni_artifact_forge import forge_omni_artifact
+    return forge_omni_artifact()
 
 if __name__ == "__main__":
     mcp.run(transport="sse")

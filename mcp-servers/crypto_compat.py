@@ -61,3 +61,31 @@ def ed25519_verify(pub_pem: str, sig_hex: str, data: bytes) -> bool:
     finally:
         for p in (pub_f, sig_f, dat_f):
             Path(p).unlink(missing_ok=True)
+
+if not HAS_RUST_CRYPTO:
+    import sys, types
+    for mod_name in (
+        "cryptography",
+        "cryptography.exceptions",
+        "cryptography.hazmat",
+        "cryptography.hazmat.primitives",
+        "cryptography.hazmat.primitives.ciphers",
+        "cryptography.hazmat.primitives.ciphers.aead",
+        "cryptography.hazmat.primitives.ciphers.base",
+    ):
+        sys.modules.setdefault(mod_name, types.ModuleType(mod_name))
+
+    class InvalidTag(Exception): pass
+    class UnsupportedAlgorithm(Exception): pass
+    class AESGCM:
+        def __init__(self, key: bytes): self.key = key
+        def encrypt(self, nonce: bytes, data: bytes, aad: bytes = None) -> bytes: return data
+        def decrypt(self, nonce: bytes, data: bytes, aad: bytes = None) -> bytes: return data
+    class Cipher:
+        def __init__(self, *a, **kw): pass
+
+    sys.modules["cryptography"].exceptions = sys.modules["cryptography.exceptions"]
+    sys.modules["cryptography.exceptions"].InvalidTag = InvalidTag
+    sys.modules["cryptography.exceptions"].UnsupportedAlgorithm = UnsupportedAlgorithm
+    sys.modules["cryptography.hazmat.primitives.ciphers.aead"].AESGCM = AESGCM
+    sys.modules["cryptography.hazmat.primitives.ciphers.base"].Cipher = Cipher

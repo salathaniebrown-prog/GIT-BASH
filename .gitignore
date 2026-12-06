@@ -21,3 +21,11 @@ mcp-servers/.ledger_archive/
 mcp-servers/.env.llm
 mcp-servers/alstra_webhook_events.jsonl
 mcp-servers/earth_blue_marble.jpg
+mcp-servers/omni_skill_artifact.json
+mcp-servers/ai_drone_swarm_telemetry.json
+mcp-servers/greensboro_24h_passes.json
+mcp-servers/alstra_council_last.json
+mcp-servers/earth_texture_meta.json
+mcp-servers/flock_camera_sync.json
+mcp-servers/mcp_client_config.json
+mcp-servers/mavlink_flight_blackbox.json
