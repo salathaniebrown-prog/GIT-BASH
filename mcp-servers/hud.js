@@ -169,7 +169,7 @@ function triggerHeal() {
   document.getElementById("drawer").classList.remove("collapsed");
   document.getElementById("drawer-icon").textContent = "-";
 }
-setInterval(() => { document.getElementById("pkt-val").textContent = (1410 + Math.floor(Math.random() * 210)) + " /s"; }, 1800);
+
 state.layers.jsons = true;
 state.jsonVault = [];
 
@@ -209,7 +209,7 @@ draw = function(t) {
     ctx.strokeStyle = "#38bdf8"; ctx.fillStyle = "rgba(14,165,233,0.32)"; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.rect(p.x - sz / 2, p.y - sz / 2, sz, sz); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#bae6fd"; ctx.font = "600 8px monospace";
-    ctx.fillText(j.name.replace(".json", ""), p.x + sz, p.y + 3);
+    ctx.fillText((j.name.replace(".json", "").length > 18 ? j.name.slice(0, 8) + ".." + j.name.replace(".json", "").slice(-6) : j.name.replace(".json", "")), p.x + sz, p.y + 3);
   }
 };
 
@@ -481,7 +481,7 @@ function filterVault(q) {
     elev: ((i % 5) - 2) * 0.24
   }));
   const jp = document.getElementById("m-json");
-  if (jp) jp.textContent = term ? `MATCH ${list.length}/${state.allVaultItems.length}` : `JSONS ${state.allVaultItems.length}`;
+  if (jp) jp.textContent = term ? `MATCH ${list.length}/${state.totalVaultCount || state.allVaultItems.length}` : `JSONS ${state.totalVaultCount || state.allVaultItems.length}`;
   if (term && list.length) {
     document.getElementById("telemetry-out").textContent = JSON.stringify({
       filter: term,
@@ -510,7 +510,7 @@ syncCosmosLive = async function() {
     if (r.ok) {
       const d = await r.json();
       if (d.jsons && Array.isArray(d.jsons.items)) {
-        state.allVaultItems = d.jsons.items;
+        state.allVaultItems = d.jsons.items; state.totalVaultCount = d.jsons.count;
         const q = document.getElementById("vault-search");
         filterVault(q ? q.value : "");
       }
@@ -934,3 +934,83 @@ async function takeMasterSnapshot() {
   if (cv && res.hmac24) cv.textContent = `${res.hmac24.slice(0, 16)} // SNAPSHOT`;
   await syncCosmosLive();
 }
+state.layers.uavs = false;
+let prevNetPkts = 0, prevNetTs = 0;
+
+function toggleSideHud() {
+  const s = document.querySelector(".hud-side.left");
+  if (s) s.style.display = s.style.display === "none" ? "flex" : "none";
+}
+
+async function syncPureRealData() {
+  try {
+    const r = await fetch("/api/real");
+    if (!r.ok) return;
+    const d = await r.json();
+    const now = Date.now() / 1000;
+    if (d.net_pkts && prevNetTs > 0) {
+      const rate = Math.max(0, Math.round((d.net_pkts - prevNetPkts) / Math.max(1, now - prevNetTs)));
+      const pv = document.getElementById("pkt-val");
+      if (pv) pv.textContent = `${rate.toLocaleString()} pkt/s (OS)`;
+    }
+    prevNetPkts = d.net_pkts || 0;
+    prevNetTs = now;
+
+    if (d.jsons && Array.isArray(d.jsons.items)) {
+      state.allVaultItems = d.jsons.items; state.totalVaultCount = d.jsons.count;
+      const q = document.getElementById("vault-search");
+      filterVault(q ? q.value : "");
+    }
+    if (d.solar && (d.solar.wind_kms || d.solar.kp)) {
+      state.solar.wind_kms = d.solar.wind_kms || state.solar.wind_kms;
+      state.solar.kp_index = d.solar.kp || state.solar.kp_index;
+      const sv = document.getElementById("solar-val");
+      const mp = document.getElementById("m-solar");
+      if (sv && d.solar.wind_kms) sv.textContent = `${d.solar.wind_kms} km/s // ${d.solar.density || 0} p/cm³`;
+      if (mp && d.solar.kp) mp.textContent = `KP ${d.solar.kp}`;
+    }
+    if (d.iss) {
+      state.iss = { ...d.iss, live: true };
+      const iv = document.getElementById("iss-val");
+      if (iv) iv.textContent = `${d.iss.lat}°, ${d.iss.lon}° // ${d.quakes.length} QUAKES`;
+    }
+    if (Array.isArray(d.quakes)) state.quakes = d.quakes;
+  } catch (e) {}
+}
+
+const _drawV12 = draw;
+draw = function(t) {
+  _drawV12(t);
+  const R = Math.min(W, H) * 0.27, c0 = project(0, 0, 0);
+  if (state.layers.earth) {
+    const rim = ctx.createRadialGradient(c0.x, c0.y, R * 0.86 * c0.s, c0.x, c0.y, R * 1.12 * c0.s);
+    rim.addColorStop(0, "rgba(14, 165, 233, 0)");
+    rim.addColorStop(0.65, "rgba(56, 189, 248, 0.28)");
+    rim.addColorStop(1, "rgba(34, 211, 238, 0)");
+    ctx.fillStyle = rim;
+    ctx.beginPath();
+    ctx.arc(c0.x, c0.y, R * 1.12 * c0.s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+};
+
+syncPureRealData();
+setInterval(syncPureRealData, 6000);
+
+
+const _origFillText = ctx.fillText.bind(ctx);
+let _placedLabels = [];
+const _resetLabelsDraw = draw;
+draw = function(t) {
+  _placedLabels = [];
+  _resetLabelsDraw(t);
+};
+ctx.fillText = function(text, x, y, maxW) {
+  for (const b of _placedLabels) {
+    if (Math.abs(b.x - x) < 58 && Math.abs(b.y - y) < 11) {
+      y = b.y + 11;
+    }
+  }
+  _placedLabels.push({ x, y });
+  return maxW !== undefined ? _origFillText(text, x, y, maxW) : _origFillText(text, x, y);
+};

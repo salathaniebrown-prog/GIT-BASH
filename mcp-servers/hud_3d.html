@@ -16,15 +16,16 @@
     <span class="pill ok" id="m-json">JSONS 0</span>
     <span class="pill warn" id="m-kev">KEV SHIELD</span>
     <span class="pill ok" id="m-fps">60 FPS</span>
+    <button class="pill" onclick="toggleSideHud()" style="cursor:pointer;color:#38bdf8">HUD</button>
   </div>
 </header>
 <div class="hud-side left">
   <div class="stat-card"><span>GREENSBORO LOS</span><strong>36.07°N 79.79°W</strong></div>
-  <div class="stat-card"><span>MESH THROUGHPUT</span><strong id="pkt-val">1,480 /s</strong></div>
+  <div class="stat-card"><span>MESH THROUGHPUT</span><strong id="pkt-val">MEASURING...</strong></div>
   <div class="stat-card warn"><span>THREAT VECTOR</span><strong id="kev-val">0 ACTIVE // LOCKED</strong></div>
-  <div class="stat-card solar"><span>SOLAR WIND // NOAA</span><strong id="solar-val">442 km/s // KP 3.7</strong></div>
+  <div class="stat-card solar"><span>SOLAR WIND // NOAA</span><strong id="solar-val">NOAA SYNC...</strong></div>
   <div class="stat-card"><span>MCP 8310 // CISA KEV</span><strong id="mcp-val">SYNCING...</strong></div>
-  <div class="stat-card iss"><span>ISS ORBIT // USGS</span><strong id="iss-val">SYNCING ORBIT...</strong></div>
+  <div class="stat-card iss"><span>ISS ORBIT // USGS</span><strong id="iss-val">ORBIT SYNC...</strong></div>
   <div class="stat-card crypto"><span>CRYPTO // ED25519+HMAC</span><strong id="crypto-val">VERIFYING KEYS...</strong></div>
   <div class="stat-card"><span>ASTRA MSP // PSA</span><strong id="cw-val">SYNCING PSA...</strong></div>
   <div class="stat-card horizon"><span>HORIZON // EXO+ARTIFACTS</span><strong id="hor-val">COMPUTING...</strong></div>
