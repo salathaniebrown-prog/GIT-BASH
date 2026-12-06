@@ -172,5 +172,12 @@ def export_oscal_compliance_package() -> dict:
         "ed25519_pub_fingerprint": pkg["ed25519_pub_fingerprint"],
     }
 
+
+@mcp.tool()
+def archive_and_mail_oscal(recipient: str = "Salathaniebrown@gmail.com") -> dict:
+    """Encrypt the NIST OSCAL 1.1.2 SSP/POA&M bundle with AES-256-GCM into GIT-BASH-VAULT and email a signed receipt."""
+    from oscal_vault_mailer import archive_and_email_oscal
+    return archive_and_email_oscal(recipient)
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

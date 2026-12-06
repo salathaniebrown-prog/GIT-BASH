@@ -275,13 +275,11 @@ document.getElementById('ci-go').onclick = async () => {
 
 document.getElementById('oscal-go').onclick = async () => {
   const st = document.getElementById('st');
-  st.textContent = 'OSCAL_GEN...';
-  const r = await fetch('/api/export_oscal');
-  const j = await r.json();
-  const sum = j['plan-of-action-and-milestones']?.summary || {};
-  document.getElementById('tp').textContent = 'NIST_OSCAL_1.1.2_SSP_POAM';
-  document.getElementById('txt').value = JSON.stringify(sum, null, 2);
-  st.textContent = `OSCAL_${sum.total_controls_exported || 546}`;
+  st.textContent = 'OSCAL+VAULT...';
+  const j = await api('/api/oscal_vault_mail', { to: 'Salathaniebrown@gmail.com' });
+  document.getElementById('tp').textContent = 'OSCAL_VAULT_RECEIPT';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = j.aes256_gcm_vault?.uploaded ? 'VAULT+MAIL_OK' : 'OSCAL_VAULTED';
 };
 
 
