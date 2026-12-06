@@ -547,6 +547,21 @@ function applyState(d) {
     document.getElementById('aos').textContent = `AOS:${np.satellite.split(' ')[0]} ${mins}m (${np.max_el}°)`;
   }
 
+
+  if (md.quorum) {
+    const bp = document.getElementById('bft-pill');
+    bp.textContent = `BFT:${md.quorum.yes_votes}/${md.quorum.total_voters}`;
+    bp.style.borderColor = md.quorum.quorum_reached ? '#00ff88' : '#ff2a55';
+    bp.style.color = md.quorum.quorum_reached ? '#00ff88' : '#ff2a55';
+  }
+  if (md.rf_guard) {
+    const rp = document.getElementById('rf-pill');
+    const anom = md.rf_guard.anomaly_detected;
+    rp.textContent = anom ? `RF:ALERT(${md.rf_guard.unknown_count})` : `RF:CLEAR(${(md.rf_radar&&md.rf_radar.blip_count)||0})`;
+    rp.style.borderColor = anom ? '#ff2a55' : '#00ff88';
+    rp.style.color = anom ? '#ff2a55' : '#00ff88';
+  }
+
   document.getElementById('sj').textContent = 'JSONS:' + Object.keys(md.jsons).length;
   if (md.manifest && md.manifest.solar_spine) {
     const s = md.manifest.solar_spine;

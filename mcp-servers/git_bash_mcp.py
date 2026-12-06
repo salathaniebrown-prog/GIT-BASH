@@ -152,5 +152,12 @@ def check_rf_anomalies(send_gmail_alert: bool = False) -> dict:
     from rf_anomaly_guard import evaluate_rf_anomalies
     return evaluate_rf_anomalies(auto_email=send_gmail_alert)
 
+
+@mcp.tool()
+def trigger_github_workflow(target: str = "ci") -> dict:
+    """Trigger GitHub Actions workflow ('ci' for AST/Mesh gate or 'release' for weekly signed Omni-Artifact release)."""
+    from gh_workflow_dispatch import dispatch_github_workflow
+    return dispatch_github_workflow(target)
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

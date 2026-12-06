@@ -22,6 +22,7 @@ from omni_artifact_forge import forge_omni_artifact
 from drone_flock_swarm import step_ai_drone_swarm
 from rf_proximity_radar import scan_rf_proximity
 from rf_anomaly_guard import evaluate_rf_anomalies, reset_rf_baseline
+from gh_workflow_dispatch import dispatch_github_workflow
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
@@ -75,6 +76,7 @@ def snap():
         "drone_swarm": step_ai_drone_swarm(),
         "quorum": compute_byzantine_quorum(),
         "rf_radar": scan_rf_proximity(),
+        "rf_guard": evaluate_rf_anomalies(False),
         "orbit": load_orbit(),
         "flock_cam": compute_flock_state(),
         "alstra_outbox": json.loads(ALSTRA_OUTBOX.read_text(errors="ignore")) if ALSTRA_OUTBOX.exists() else {},
@@ -137,6 +139,7 @@ class H(BaseHTTPRequestHandler):
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
         if self.path == "/api/fsk_mic_listen": return self.send_raw(json.dumps(listen_and_demodulate(int(req.get("seconds", 4)))).encode(), "application/json")
+        if self.path == "/api/gh_dispatch": return self.send_raw(json.dumps(dispatch_github_workflow(req.get("target", "ci"))).encode(), "application/json")
         if self.path == "/api/rf_lock": return self.send_raw(json.dumps(reset_rf_baseline()).encode(), "application/json")
         if self.path == "/api/fsk_modem": return self.send_raw(json.dumps(encode_proof_to_fsk_wav(bool(req.get("play", False)))).encode(), "application/json")
         if self.path == "/api/mav_pulse": return self.send_raw(json.dumps(emit_mavlink_v2_heartbeat_and_pos()).encode(), "application/json")
