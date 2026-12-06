@@ -231,6 +231,17 @@ document.getElementById('fsk-tx').onclick = async () => {
   poll();
 };
 
+
+document.getElementById('fsk-rx').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'DEMOD...';
+  const r = await fetch('/api/fsk_demod');
+  const j = await r.json();
+  document.getElementById('tp').textContent = 'GOERTZEL_FSK_DEMOD';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = j.bit_exact_match ? 'BIT_EXACT_OK' : 'DEMOD_OK';
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);
@@ -330,6 +341,19 @@ function draw() {
       hits.push({ ...gPin, lbl: gLbl, pay: los, path: null });
       htm += `<div class="tag" style="left:${gPin.sx}px;top:${gPin.sy}px;color:${los.acquired?'#ffd740':'#00ff88'}">${gLbl}</div>`;
     }
+
+
+  // Live Pulsing BFT Quorum Ring Around Core (Green/Gold when quorum_reached)
+  const qOk = md.quorum && md.quorum.quorum_reached;
+  const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.005);
+  const qRad = 1.62 + pulse * 0.14;
+  const qr = qOk ? (0.1 + pulse * 0.9) : 1.0;
+  const qg = qOk ? 0.92 : 0.16;
+  const qb = qOk ? (0.45 * (1.0 - pulse)) : 0.33;
+  for (let s = 0; s < 48; s++) {
+    const a1 = (s / 48) * Math.PI * 2, a2 = ((s + 1) / 48) * Math.PI * 2;
+    L.push(Math.cos(a1)*qRad, 0.0, Math.sin(a1)*qRad, qr, qg, qb, 1, Math.cos(a2)*qRad, 0.0, Math.sin(a2)*qRad, qr, qg, qb, 1);
+  }
 
   // Vertical Spine Axis (Solar Top -> Core -> Ledger Bottom)
   L.push(0, -1.6, 0, 1, 0.85, 0, 1,  0, 2.0, 0, 1, 0.85, 0, 1);

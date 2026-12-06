@@ -12,6 +12,7 @@ from alstra_webhook import handle_alstra_webhook
 from mavlink_sim_pulse import emit_mavlink_v2_heartbeat_and_pos
 from mesh_quorum import compute_byzantine_quorum
 from acoustic_modem import encode_proof_to_fsk_wav, WAV_OUT
+from acoustic_demod import demodulate_fsk_wav
 from satellite_flock_cam import compute_flock_state, OUTBOX as ALSTRA_OUTBOX
 from nasa_gibs_earth import fetch_nasa_gibs_earth, TEX_PATH as EARTH_TEX
 from stack_doctor import run_full_doctor
@@ -68,6 +69,7 @@ def snap():
         "online": on, "total": len(nodes), "nodes": nodes, "jsons": jsons,
         "manifest": manifest, "sat": sat, "ground_los": compute_greensboro_los(),
         "drone_swarm": step_ai_drone_swarm(),
+        "quorum": compute_byzantine_quorum(),
         "orbit": load_orbit(),
         "flock_cam": compute_flock_state(),
         "alstra_outbox": json.loads(ALSTRA_OUTBOX.read_text(errors="ignore")) if ALSTRA_OUTBOX.exists() else {},
@@ -89,6 +91,7 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/omni_artifact":
             return self.send_raw(json.dumps(forge_omni_artifact()).encode(), "application/json")
         if self.path == "/api/quorum": return self.send_raw(json.dumps(compute_byzantine_quorum()).encode(), "application/json")
+        if self.path == "/api/fsk_demod": return self.send_raw(json.dumps(demodulate_fsk_wav()).encode(), "application/json")
         if self.path == "/api/fsk_beacon.wav":
             if not WAV_OUT.exists(): encode_proof_to_fsk_wav(False)
             return self.send_raw(WAV_OUT.read_bytes(), "audio/wav")

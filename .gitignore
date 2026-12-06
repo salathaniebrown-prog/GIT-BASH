@@ -32,3 +32,4 @@ mcp-servers/mavlink_flight_blackbox.json
 mcp-servers/byzantine_quorum_proof.json
 mcp-servers/acoustic_modem_telemetry.json
 mcp-servers/proof_fsk_beacon.wav
+mcp-servers/acoustic_demod_result.json
