@@ -29,3 +29,6 @@ mcp-servers/earth_texture_meta.json
 mcp-servers/flock_camera_sync.json
 mcp-servers/mcp_client_config.json
 mcp-servers/mavlink_flight_blackbox.json
+mcp-servers/byzantine_quorum_proof.json
+mcp-servers/acoustic_modem_telemetry.json
+mcp-servers/proof_fsk_beacon.wav

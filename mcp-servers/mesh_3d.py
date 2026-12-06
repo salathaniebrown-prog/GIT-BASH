@@ -10,6 +10,8 @@ from mcp_manifest_gen import generate_client_config
 from llm_router import run_tri_model_council
 from alstra_webhook import handle_alstra_webhook
 from mavlink_sim_pulse import emit_mavlink_v2_heartbeat_and_pos
+from mesh_quorum import compute_byzantine_quorum
+from acoustic_modem import encode_proof_to_fsk_wav, WAV_OUT
 from satellite_flock_cam import compute_flock_state, OUTBOX as ALSTRA_OUTBOX
 from nasa_gibs_earth import fetch_nasa_gibs_earth, TEX_PATH as EARTH_TEX
 from stack_doctor import run_full_doctor
@@ -86,6 +88,10 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/omni_artifact":
             return self.send_raw(json.dumps(forge_omni_artifact()).encode(), "application/json")
+        if self.path == "/api/quorum": return self.send_raw(json.dumps(compute_byzantine_quorum()).encode(), "application/json")
+        if self.path == "/api/fsk_beacon.wav":
+            if not WAV_OUT.exists(): encode_proof_to_fsk_wav(False)
+            return self.send_raw(WAV_OUT.read_bytes(), "audio/wav")
         if self.path == "/api/doctor":
             return self.send_raw(json.dumps(run_full_doctor()).encode(), "application/json")
         if self.path == "/api/public_key":
@@ -119,6 +125,7 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(b'{"ok":false,"err":"READ_ONLY_MIRROR"}', "application/json", 403)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
+        if self.path == "/api/fsk_modem": return self.send_raw(json.dumps(encode_proof_to_fsk_wav(bool(req.get("play", False)))).encode(), "application/json")
         if self.path == "/api/mav_pulse": return self.send_raw(json.dumps(emit_mavlink_v2_heartbeat_and_pos()).encode(), "application/json")
         if self.path == "/api/drone_cmd": return self.send_raw(json.dumps(step_ai_drone_swarm(req.get("mode", "ORBIT_PATROL"))).encode(), "application/json")
         if self.path == "/api/flock_cam": return self.send_raw(json.dumps(compute_flock_state(req)).encode(), "application/json")

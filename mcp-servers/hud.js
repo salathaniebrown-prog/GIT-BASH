@@ -210,6 +210,27 @@ document.getElementById('mav-tx').onclick = async () => {
   poll();
 };
 
+
+document.getElementById('qrm-go').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'QUORUM...';
+  const r = await fetch('/api/quorum');
+  const j = await r.json();
+  document.getElementById('tp').textContent = 'BYZANTINE_QUORUM_PROOF';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = j.quorum_reached ? `BFT_${j.yes_votes}/${j.total_voters}` : 'NO_QUORUM';
+  poll();
+};
+document.getElementById('fsk-tx').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'MODULATING...';
+  const j = await api('/api/fsk_modem', { play: false });
+  document.getElementById('tp').textContent = 'ACOUSTIC_FSK_MODEM';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = `WAV_${j.duration_sec}s`;
+  poll();
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);
