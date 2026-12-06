@@ -14,3 +14,5 @@ mcp-servers/context_telemetry.json
 mcp-servers/mesh_telemetry_ledger.jsonl
 mcp-servers/.ledger_hmac.key
 mcp-servers/hyper_solar_pulse.json
+mcp-servers/sat_proof_pulse.json
+mcp-servers/sat_proof_ledger.jsonl

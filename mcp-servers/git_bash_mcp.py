@@ -60,5 +60,14 @@ def run_hyper_solar_pulse() -> dict:
     pulse_f = BASE / "hyper_solar_pulse.json"
     return json.loads(pulse_f.read_text()) if pulse_f.exists() else {"ok": False, "err": res.stderr}
 
+
+@mcp.tool()
+def run_satellite_proof() -> dict:
+    """Fetch live multi-constellation satellite catalogs + ISS/GOES telemetry and mint an HMAC-SHA256 cryptographic proof."""
+    import json
+    res = subprocess.run([str(BASE / "satellite_telemetry.sh")], capture_output=True, text=True, timeout=25)
+    out_f = BASE / "sat_proof_pulse.json"
+    return json.loads(out_f.read_text()) if out_f.exists() else {"ok": False, "err": res.stderr}
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

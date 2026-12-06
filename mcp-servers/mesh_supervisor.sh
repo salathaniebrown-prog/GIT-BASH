@@ -19,6 +19,7 @@ while true; do
   ensure_proc "git_bash_mcp" "git_bash_mcp.py"
   ensure_proc "mesh_3d" "mesh_3d.py"
   "$BASE/hyper_solar_telemetry.sh" >/dev/null 2>&1 || true
+  "$BASE/satellite_telemetry.sh" >/dev/null 2>&1 || true
   python "$BASE/json_watchdog.py" >/dev/null 2>&1 || true
   CUR_HR=$(date +%Y%m%d%H)
   if [ "$CUR_HR" != "$LAST_HR" ] && [ -f "$BASE/.env.smtp" ]; then
