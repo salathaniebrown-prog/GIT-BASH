@@ -34,3 +34,4 @@ mcp-servers/acoustic_modem_telemetry.json
 mcp-servers/proof_fsk_beacon.wav
 mcp-servers/acoustic_demod_result.json
 mcp-servers/mic_capture_rx.wav
+mcp-servers/autopilot_overnight.json

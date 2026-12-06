@@ -1,15 +1,82 @@
 {
-  "git-bash-mcp": {"host": "127.0.0.1", "port": 8310, "role": "MCP SSE Node"},
-  "mesh-hub-hud": {"host": "127.0.0.1", "port": 8320, "role": "Mesh Router & HUD"},
-  "astra-ws-hub": {"host": "127.0.0.1", "port": 8088, "role": "WebSocket Hub"},
-  "alstra-core": {"host": "127.0.0.1", "port": 8090, "role": "Core Engine"},
-  "node-8098": {"host": "127.0.0.1", "port": 8098, "role": "Local Service"},
-  "node-8117": {"host": "127.0.0.1", "port": 8117, "role": "Local Service"},
-  "node-8132": {"host": "127.0.0.1", "port": 8132, "role": "Local Service"},
-  "node-8151": {"host": "127.0.0.1", "port": 8151, "role": "Local Service"},
-  "node-8152": {"host": "127.0.0.1", "port": 8152, "role": "Telemetry Node"},
-  "node-8159": {"host": "127.0.0.1", "port": 8159, "role": "Local Service"},
-  "node-8160": {"host": "127.0.0.1", "port": 8160, "role": "Local Service"},
-  "node-8170": {"host": "127.0.0.1", "port": 8170, "role": "Local Service"},
-  "node-8230": {"host": "127.0.0.1", "port": 8230, "role": "Local Service"}
+  "git-bash-mcp": {
+    "host": "127.0.0.1",
+    "port": 8310,
+    "role": "MCP SSE Node"
+  },
+  "mesh-hub-hud": {
+    "host": "127.0.0.1",
+    "port": 8320,
+    "role": "Mesh Router & HUD"
+  },
+  "astra-ws-hub": {
+    "host": "127.0.0.1",
+    "port": 8088,
+    "role": "Astra Telemetry"
+  },
+  "alstra-core": {
+    "host": "127.0.0.1",
+    "port": 8090,
+    "role": "Alstra Engine"
+  },
+  "node-8098": {
+    "host": "127.0.0.1",
+    "port": 8098,
+    "role": "Local Service"
+  },
+  "node-8117": {
+    "host": "127.0.0.1",
+    "port": 8117,
+    "role": "Local Service"
+  },
+  "node-8132": {
+    "host": "127.0.0.1",
+    "port": 8132,
+    "role": "Local Service"
+  },
+  "node-8151": {
+    "host": "127.0.0.1",
+    "port": 8151,
+    "role": "Local Service"
+  },
+  "node-8152": {
+    "host": "127.0.0.1",
+    "port": 8152,
+    "role": "Telemetry Node"
+  },
+  "node-8159": {
+    "host": "127.0.0.1",
+    "port": 8159,
+    "role": "Local Service"
+  },
+  "node-8160": {
+    "host": "127.0.0.1",
+    "port": 8160,
+    "role": "Local Service"
+  },
+  "node-8170": {
+    "host": "127.0.0.1",
+    "port": 8170,
+    "role": "Local Service"
+  },
+  "node-8230": {
+    "host": "127.0.0.1",
+    "port": 8230,
+    "role": "Local Service"
+  },
+  "carbon-node": {
+    "host": "127.0.0.1",
+    "port": 8330,
+    "role": "Carbon Core"
+  },
+  "neon-node": {
+    "host": "127.0.0.1",
+    "port": 8331,
+    "role": "Neon Mesh"
+  },
+  "hydrogen-node": {
+    "host": "127.0.0.1",
+    "port": 8332,
+    "role": "Hydrogen Spine"
+  }
 }
