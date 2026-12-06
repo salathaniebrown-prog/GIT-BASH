@@ -130,6 +130,17 @@ document.getElementById('em').onclick = async () => {
   st.textContent = j.ok ? 'SENT:' + j.manifest_sha256.slice(0, 8) : j.err;
 };
 
+
+document.getElementById('ai-go').onclick = async () => {
+  const st = document.getElementById('st'), q = document.getElementById('ai-q').value.trim() || 'Synthesize Alstra + Solar + Satellite mesh status';
+  st.textContent = 'COUNCIL...';
+  const j = await api('/api/alstra_council', { prompt: q, email: false });
+  document.getElementById('tp').textContent = 'ALSTRA_QUAD_COUNCIL';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = j.ok ? 'AI_SIGNED' : 'AI_ERR';
+  poll();
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);

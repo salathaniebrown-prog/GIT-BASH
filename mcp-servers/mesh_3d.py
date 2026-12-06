@@ -7,6 +7,7 @@ from context_ledger import record_ledger
 from ed25519_signer import ensure_keys, verify_payload
 from ground_station_pass import compute_greensboro_los
 from mcp_manifest_gen import generate_client_config
+from llm_router import run_tri_model_council
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
@@ -100,6 +101,8 @@ class H(BaseHTTPRequestHandler):
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
         if self.path == "/api/orbit": return self.send_raw(json.dumps(save_orbit(req)).encode(), "application/json")
+        if self.path == "/api/alstra_council":
+            return self.send_raw(json.dumps(run_tri_model_council(req.get("prompt", "Audit Alstra mesh"), bool(req.get("email", False)))).encode(), "application/json")
         if self.path == "/api/email_sync": return self.send_raw(json.dumps(sync_email(snap()["manifest"], req.get("to", "").strip())).encode(), "application/json")
         if self.path == "/api/create":
             fn = os.path.basename(req.get("name", "")).strip()
