@@ -73,5 +73,12 @@ PY
     python -c "import sys; sys.path.insert(0,'$BASE'); import morning_report; morning_report.generate_morning_report(send_email=True)" >> "$LOGS/morning_report.log" 2>&1 && touch "$LOGS/morning_${TODAY_TAG}.done"
   fi
 
+
+  HOUR_NOW=$(date +%H)
+  TODAY_TAG=$(date +%Y%m%d)
+  if [ "$HOUR_NOW" = "07" ] && [ ! -f "$LOGS/morning_${TODAY_TAG}.done" ]; then
+    python -c "import sys; sys.path.insert(0,'$BASE'); import morning_report; morning_report.generate_morning_report(send_email=True)" >> "$LOGS/morning_report.log" 2>&1 && touch "$LOGS/morning_${TODAY_TAG}.done"
+  fi
+
   sleep 15
 done
