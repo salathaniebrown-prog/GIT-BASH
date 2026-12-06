@@ -1014,3 +1014,513 @@ ctx.fillText = function(text, x, y, maxW) {
   _placedLabels.push({ x, y });
   return maxW !== undefined ? _origFillText(text, x, y, maxW) : _origFillText(text, x, y);
 };
+
+
+// === 3D THREE.JS FORCE VECTORS & VISION NODE MESH ===
+(function attach3DVisionPhysics() {
+  function hookScene() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!sc || typeof THREE === "undefined") {
+      setTimeout(hookScene, 500);
+      return;
+    }
+    if (window._vp3dAttached) return;
+    window._vp3dAttached = true;
+
+    const vpGroup = new THREE.Group();
+    vpGroup.name = "VisionPhysics3DCore";
+    sc.add(vpGroup);
+
+    // 1. Physics Force Vectors (Velocity = Cyan, Gravity = Magenta, Torque = Amber)
+    const origin = new THREE.Vector3(0, 0, 0);
+    const vecVel = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), origin, 12, 0x00f0ff, 2.2, 1.1);
+    const vecGrav = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), origin, 10, 0xff2a85, 2.0, 1.0);
+    const vecTorq = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 1).normalize(), origin, 9, 0xffbe55, 1.8, 0.9);
+    vpGroup.add(vecVel, vecGrav, vecTorq);
+
+    // 2. Vision Optical Landmark Node Mesh (21 Nodes + Neural Lattice)
+    const visionNodes = [];
+    const nodeGeo = new THREE.SphereGeometry(0.45, 12, 12);
+    const nodeMat = new THREE.MeshBasicMaterial({ color: 0x7ef9a9 });
+    for (let i = 0; i < 21; i++) {
+      const m = new THREE.Mesh(nodeGeo, nodeMat);
+      const phi = Math.acos(-1 + (2 * i) / 21);
+      const theta = Math.sqrt(21 * Math.PI) * phi;
+      const r = 16;
+      m.position.set(
+        r * Math.cos(theta) * Math.sin(phi),
+        r * Math.sin(theta) * Math.sin(phi),
+        r * Math.cos(phi)
+      );
+      vpGroup.add(m);
+      visionNodes.push(m);
+    }
+
+    const lineGeo = new THREE.BufferGeometry();
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.35 });
+    const lattice = new THREE.LineSegments(lineGeo, lineMat);
+    vpGroup.add(lattice);
+
+    function updateLattice() {
+      const pts = [];
+      for (let i = 0; i < visionNodes.length; i++) {
+        const next = (i + 1) % visionNodes.length;
+        const cross = (i + 5) % visionNodes.length;
+        pts.push(visionNodes[i].position.x, visionNodes[i].position.y, visionNodes[i].position.z);
+        pts.push(visionNodes[next].position.x, visionNodes[next].position.y, visionNodes[next].position.z);
+        pts.push(visionNodes[i].position.x, visionNodes[i].position.y, visionNodes[i].position.z);
+        pts.push(visionNodes[cross].position.x, visionNodes[cross].position.y, visionNodes[cross].position.z);
+      }
+      lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    }
+    updateLattice();
+
+    // 3. Live Telemetry Sync Loop
+    async function sync3DTelemetry() {
+      try {
+        const res = await fetch("/api/vision_physics");
+        const d = await res.json();
+        const t = performance.now() * 0.001;
+
+        if (d.physics && Array.isArray(d.physics.vectors)) {
+          d.physics.vectors.forEach(v => {
+            const dir = new THREE.Vector3(v.x, v.y, v.z);
+            const len = Math.max(4, Math.min(22, dir.length() * 1.1));
+            dir.normalize();
+            if (v.id === "VEC_VEL") { vecVel.setDirection(dir); vecVel.setLength(len, 2.2, 1.1); }
+            if (v.id === "VEC_GRAV") { vecGrav.setDirection(dir); vecGrav.setLength(len, 2.0, 1.0); }
+            if (v.id === "VEC_TORQ") { vecTorq.setDirection(dir); vecTorq.setLength(len, 1.8, 0.9); }
+          });
+        }
+
+        const conf = (d.vision && d.vision.confidence) ? d.vision.confidence : 0.98;
+        const activeCount = (d.vision && d.vision.tracked_nodes) ? d.vision.tracked_nodes : 21;
+        visionNodes.forEach((node, idx) => {
+          node.visible = idx < activeCount;
+          const pulse = 1 + Math.sin(t * 4 + idx) * 0.25 * conf;
+          node.scale.set(pulse, pulse, pulse);
+        });
+        vpGroup.rotation.y += 0.018;
+        updateLattice();
+      } catch (e) {}
+    }
+
+    sync3DTelemetry();
+    setInterval(sync3DTelemetry, 1000);
+    console.log("[ASTRA 3D] Vision Node Mesh & Physics Force Vectors mounted.");
+  }
+  hookScene();
+})();
+
+
+// === PORT 8113 LIVE VISION CAMERA VIEWPORT ===
+(function initPort8113Viewport() {
+  function mountFeed() {
+    const panel = document.getElementById("vp-telemetry-hud");
+    if (!panel) {
+      setTimeout(mountFeed, 400);
+      return;
+    }
+    if (document.getElementById("vp-cam-wrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "vp-cam-wrap";
+    wrap.style.cssText = "position:relative;margin-top:8px;border:1px solid rgba(0,240,255,0.45);border-radius:4px;overflow:hidden;height:132px;background:#020813;";
+    wrap.innerHTML = `
+      <img id="vp-cam-img" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Port 8113 Feed"/>
+      <canvas id="vp-cam-fallback" width="250" height="132" style="width:100%;height:100%;display:block;"></canvas>
+      <div id="vp-cam-badge" style="position:absolute;top:4px;left:6px;font-size:9px;padding:1px 5px;background:rgba(0,0,0,0.7);color:#7ef9a9;border:1px solid rgba(126,249,169,0.4);border-radius:3px;">
+        8113 // SYNCING
+      </div>
+    `;
+    panel.appendChild(wrap);
+
+    const img = document.getElementById("vp-cam-img");
+    const cvs = document.getElementById("vp-cam-fallback");
+    const ctx = cvs.getContext("2d");
+    const badge = document.getElementById("vp-cam-badge");
+    let liveActive = false;
+
+    // Fallback optical wireframe scanner when 8113 stream is standby
+    function drawOpticalGrid() {
+      if (!liveActive) {
+        const t = performance.now() * 0.002;
+        ctx.fillStyle = "rgba(2, 8, 19, 0.35)";
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+        ctx.lineWidth = 1;
+        const scanY = ((Math.sin(t) + 1) * 0.5) * cvs.height;
+        ctx.beginPath();
+        ctx.moveTo(0, scanY);
+        ctx.lineTo(cvs.width, scanY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#7ef9a9";
+        for (let i = 0; i < 21; i++) {
+          const x = (cvs.width * 0.5) + Math.cos(t + i * 0.6) * (35 + (i % 4) * 14);
+          const y = (cvs.height * 0.5) + Math.sin(t * 1.3 + i * 0.5) * (22 + (i % 3) * 10);
+          ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+        }
+      }
+      requestAnimationFrame(drawOpticalGrid);
+    }
+    drawOpticalGrid();
+
+    // Poll /api/vision_frame for real port 8113 frames
+    async function refreshFrame() {
+      try {
+        const res = await fetch("/api/vision_frame?ts=" + Date.now());
+        if (res.status === 200) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const oldUrl = img.dataset.objUrl;
+          img.src = url;
+          img.dataset.objUrl = url;
+          if (oldUrl) URL.revokeObjectURL(oldUrl);
+          img.style.display = "block";
+          cvs.style.display = "none";
+          badge.textContent = "8113 // LIVE OPTICAL";
+          badge.style.color = "#00f0ff";
+          liveActive = true;
+        } else {
+          throw new Error("standby");
+        }
+      } catch (e) {
+        liveActive = false;
+        img.style.display = "none";
+        cvs.style.display = "block";
+        badge.textContent = "8113 // MESH RADAR";
+        badge.style.color = "#7ef9a9";
+      }
+    }
+    refreshFrame();
+    setInterval(refreshFrame, 250);
+  }
+  mountFeed();
+})();
+
+
+// === 3D SPATIAL HOLOGRAM PLANE & CORNER FEED TOGGLE ===
+(function initHoloFeedToggle() {
+  let holoMode = false;
+  let holoMesh = null;
+  let holoTex = null;
+  const offCvs = document.createElement("canvas");
+  offCvs.width = 256;
+  offCvs.height = 144;
+  const offCtx = offCvs.getContext("2d");
+
+  function setupToggleAndPlane() {
+    const panel = document.getElementById("vp-telemetry-hud");
+    const camWrap = document.getElementById("vp-cam-wrap");
+    const sc = window.scene || (window.astra && window.astra.scene);
+
+    if (!panel || !camWrap || !sc || typeof THREE === "undefined") {
+      setTimeout(setupToggleAndPlane, 400);
+      return;
+    }
+    if (document.getElementById("vp-holo-toggle")) return;
+
+    // 1. Add Toggle Button to Telemetry Header
+    const btn = document.createElement("button");
+    btn.id = "vp-holo-toggle";
+    btn.textContent = "FEED: CORNER";
+    btn.style.cssText = "float:right;background:rgba(0,240,255,0.16);color:#00f0ff;border:1px solid #00f0ff;border-radius:3px;font-family:monospace;font-size:9px;padding:1px 6px;cursor:pointer;";
+    const header = panel.firstElementChild;
+    if (header) header.appendChild(btn);
+
+    // 2. Build 3D Hologram Plane Inside Central Core
+    holoTex = new THREE.CanvasTexture(offCvs);
+    holoTex.minFilter = THREE.LinearFilter;
+    holoTex.magFilter = THREE.LinearFilter;
+
+    const planeGeo = new THREE.PlaneGeometry(18, 10.125);
+    const planeMat = new THREE.MeshBasicMaterial({
+      map: holoTex,
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    holoMesh = new THREE.Mesh(planeGeo, planeMat);
+    holoMesh.name = "SpatialCoreHoloFeed";
+    holoMesh.visible = false;
+
+    // Neon Cyan Frame Border around 3D Plane
+    const edges = new THREE.EdgesGeometry(planeGeo);
+    const frame = new THREE.LineSegments(
+      edges,
+      new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.75 })
+    );
+    holoMesh.add(frame);
+
+    const vpGroup = sc.getObjectByName("VisionPhysics3DCore") || sc;
+    vpGroup.add(holoMesh);
+
+    // 3. Toggle Handler (Corner Panel <-> 3D Core Plane)
+    btn.addEventListener("click", () => {
+      holoMode = !holoMode;
+      if (holoMode) {
+        camWrap.style.display = "none";
+        holoMesh.visible = true;
+        btn.textContent = "FEED: 3D CORE";
+        btn.style.background = "rgba(126,249,169,0.22)";
+        btn.style.color = "#7ef9a9";
+        btn.style.borderColor = "#7ef9a9";
+      } else {
+        camWrap.style.display = "block";
+        holoMesh.visible = false;
+        btn.textContent = "FEED: CORNER";
+        btn.style.background = "rgba(0,240,255,0.16)";
+        btn.style.color = "#00f0ff";
+        btn.style.borderColor = "#00f0ff";
+      }
+    });
+
+    // 4. Sync Active Frame (Live 8113 Image or Mesh Radar Canvas) to 3D Texture
+    function updateHoloTexture() {
+      if (holoMode && holoMesh && holoMesh.visible) {
+        const img = document.getElementById("vp-cam-img");
+        const cvs = document.getElementById("vp-cam-fallback");
+        offCtx.clearRect(0, 0, offCvs.width, offCvs.height);
+
+        if (img && img.style.display !== "none" && img.complete && img.naturalWidth > 0) {
+          offCtx.drawImage(img, 0, 0, offCvs.width, offCvs.height);
+        } else if (cvs) {
+          offCtx.drawImage(cvs, 0, 0, offCvs.width, offCvs.height);
+        }
+
+        // Subtle Hologram Scanline Tint
+        offCtx.fillStyle = "rgba(0, 240, 255, 0.08)";
+        for (let y = 0; y < offCvs.height; y += 4) {
+          offCtx.fillRect(0, y, offCvs.width, 1);
+        }
+        holoTex.needsUpdate = true;
+
+        // Billboard gently toward camera if available
+        const cam = window.camera || (window.astra && window.astra.camera);
+        if (cam && holoMesh.parent) {
+          holoMesh.lookAt(cam.position);
+        }
+      }
+      requestAnimationFrame(updateHoloTexture);
+    }
+    updateHoloTexture();
+    console.log("[ASTRA 3D] Spatial Hologram Feed Toggle ready.");
+  }
+
+  setupToggleAndPlane();
+})();
+
+
+// === LIVE 21-NODE MEDIAPIPE SKELETAL & KINEMATIC DRIVER ===
+(function initMediaPipeNodeDriver() {
+  // Standard 21-point hand skeletal topology + cross-stabilizer links
+  const HAND_EDGES = [
+    [0,1],[1,2],[2,3],[3,4],       // Thumb
+    [0,5],[5,6],[6,7],[7,8],       // Index
+    [5,9],[9,10],[10,11],[11,12],  // Middle
+    [9,13],[13,14],[14,15],[15,16],// Ring
+    [13,17],[0,17],[17,18],[18,19],[19,20] // Pinky & Palm
+  ];
+
+  function hookNodes() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    const vpGroup = sc && sc.getObjectByName("VisionPhysics3DCore");
+    if (!vpGroup || typeof THREE === "undefined") {
+      setTimeout(hookNodes, 400);
+      return;
+    }
+    if (window._mpDriverActive) return;
+    window._mpDriverActive = true;
+
+    const spheres = vpGroup.children.filter(o => o.isMesh && o.geometry && o.geometry.type === "SphereGeometry");
+    const lattice = vpGroup.children.find(o => o.isLineSegments);
+    const targets = spheres.map(s => s.position.clone());
+    let isLiveMP = false;
+
+    async function pollCoords() {
+      try {
+        const res = await fetch("/api/vision_physics");
+        const d = await res.json();
+        const v = d.vision || {};
+        isLiveMP = (v.source === "PORT_8113_MEDIAPIPE");
+        if (Array.isArray(v.coords)) {
+          v.coords.forEach((c, idx) => {
+            if (targets[idx] && c.length >= 3) {
+              targets[idx].set(c[0], c[1], c[2]);
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    function animateNodes() {
+      if (spheres.length >= 21) {
+        // Stop auto-spin when tracking real MediaPipe orientation so movement mirrors 1:1
+        if (isLiveMP) {
+          vpGroup.rotation.y *= 0.85;
+        }
+        for (let i = 0; i < 21; i++) {
+          spheres[i].position.lerp(targets[i], 0.35);
+          spheres[i].material.color.setHex(isLiveMP ? 0x00f0ff : 0x7ef9a9);
+        }
+        if (lattice && lattice.geometry) {
+          const pts = [];
+          const edges = isLiveMP ? HAND_EDGES : HAND_EDGES.concat([[4,8],[8,12],[12,16],[16,20]]);
+          edges.forEach(([a, b]) => {
+            if (spheres[a] && spheres[b]) {
+              pts.push(
+                spheres[a].position.x, spheres[a].position.y, spheres[a].position.z,
+                spheres[b].position.x, spheres[b].position.y, spheres[b].position.z
+              );
+            }
+          });
+          lattice.geometry.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+        }
+      }
+      requestAnimationFrame(animateNodes);
+    }
+
+    pollCoords();
+    setInterval(pollCoords, 120); // ~8.3 Hz live coordinate sync
+    animateNodes();
+    console.log("[ASTRA 3D] 21-Node MediaPipe skeletal driver active.");
+  }
+
+  hookNodes();
+})();
+
+
+// === 3D FLOATING VECTOR LABELS & PHYSICS ARROW TOGGLE ===
+(function initVectorLabelsAndToggle() {
+  function makeLabelSprite(text, hexColor) {
+    const cvs = document.createElement("canvas");
+    cvs.width = 256;
+    cvs.height = 64;
+    const ctx = cvs.getContext("2d");
+    ctx.fillStyle = "rgba(4, 12, 24, 0.82)";
+    ctx.strokeStyle = hexColor;
+    ctx.lineWidth = 3;
+    ctx.fillRect(6, 10, 244, 44);
+    ctx.strokeRect(6, 10, 244, 44);
+    ctx.font = "bold 22px monospace";
+    ctx.fillStyle = hexColor;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 128, 33);
+
+    const tex = new THREE.CanvasTexture(cvs);
+    tex.minFilter = THREE.LinearFilter;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(7.5, 1.9, 1);
+    return sp;
+  }
+
+  function mountLabels() {
+    const panel = document.getElementById("vp-telemetry-hud");
+    const sc = window.scene || (window.astra && window.astra.scene);
+    const vpGroup = sc && sc.getObjectByName("VisionPhysics3DCore");
+
+    if (!panel || !vpGroup || typeof THREE === "undefined") {
+      setTimeout(mountLabels, 400);
+      return;
+    }
+    if (document.getElementById("vp-vec-toggle")) return;
+
+    const arrows = vpGroup.children.filter(o => o.type === "ArrowHelper");
+    if (arrows.length < 3) {
+      setTimeout(mountLabels, 400);
+      return;
+    }
+
+    const specs = [
+      { arrow: arrows[0], label: "VEC_VEL", color: "#00f0ff" },
+      { arrow: arrows[1], label: "VEC_GRAV", color: "#ff2a85" },
+      { arrow: arrows[2], label: "VEC_TORQ", color: "#ffbe55" }
+    ];
+
+    const labelSprites = specs.map(s => {
+      const sp = makeLabelSprite(s.label, s.color);
+      vpGroup.add(sp);
+      return { arrow: s.arrow, sprite: sp };
+    });
+
+    // Add VEC: ON/OFF toggle button in header
+    const btn = document.createElement("button");
+    btn.id = "vp-vec-toggle";
+    btn.textContent = "VEC: ON";
+    btn.style.cssText = "float:right;margin-right:4px;background:rgba(255,190,85,0.18);color:#ffbe55;border:1px solid #ffbe55;border-radius:3px;font-family:monospace;font-size:9px;padding:1px 6px;cursor:pointer;";
+    const header = panel.firstElementChild;
+    if (header) header.appendChild(btn);
+
+    let vecVisible = true;
+    btn.addEventListener("click", () => {
+      vecVisible = !vecVisible;
+      labelSprites.forEach(item => {
+        item.arrow.visible = vecVisible;
+        item.sprite.visible = vecVisible;
+      });
+      btn.textContent = vecVisible ? "VEC: ON" : "VEC: OFF";
+      btn.style.opacity = vecVisible ? "1.0" : "0.55";
+    });
+
+    // Keep floating labels anchored just past each arrow tip
+    function trackArrowTips() {
+      if (vecVisible) {
+        labelSprites.forEach(({ arrow, sprite }) => {
+          const dir = new THREE.Vector3(0, 1, 0).applyQuaternion(arrow.quaternion).normalize();
+          const len = (arrow.line ? arrow.line.scale.y : 10) + (arrow.cone ? arrow.cone.scale.y : 2) + 1.6;
+          sprite.position.copy(arrow.position).addScaledVector(dir, len);
+        });
+      }
+      requestAnimationFrame(trackArrowTips);
+    }
+    trackArrowTips();
+    console.log("[ASTRA 3D] Floating vector labels & VEC toggle mounted.");
+  }
+
+  mountLabels();
+})();
+
+
+// === GESTURE RECOGNITION ACTION TRIGGER (ZOOM & SNAPSHOT) ===
+(function initGestureActions() {
+  let lastSnapTs = 0;
+  let lastGesture = "NONE";
+
+  async function pollGestures() {
+    try {
+      const res = await fetch("/api/vision_physics");
+      const d = await res.json();
+      const v = d.vision || {};
+      const g = v.gesture || "NONE";
+      const badge = document.getElementById("vp-cam-badge");
+      if (badge && g !== "NONE") {
+        badge.textContent = `8113 // ${g}`;
+      }
+
+      const cam = window.camera || (window.astra && window.astra.camera);
+      if (g === "PINCH_ZOOM" && cam) {
+        cam.position.multiplyScalar(0.94);
+        cam.position.clampLength(14, 95);
+      } else if (g === "OPEN_PALM_SNAPSHOT" && lastGesture !== "OPEN_PALM_SNAPSHOT") {
+        const now = Date.now();
+        if (now - lastSnapTs > 10000) {
+          lastSnapTs = now;
+          fetch("/api/snapshot").catch(() => {});
+          if (badge) {
+            badge.textContent = "8113 // SNAPSHOT SAVED";
+            badge.style.color = "#ffbe55";
+          }
+        }
+      }
+      lastGesture = g;
+    } catch (e) {}
+  }
+
+  setInterval(pollGestures, 250);
+})();
