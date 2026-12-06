@@ -11,6 +11,7 @@ from llm_router import run_tri_model_council
 from alstra_webhook import handle_alstra_webhook
 from satellite_flock_cam import compute_flock_state, OUTBOX as ALSTRA_OUTBOX
 from nasa_gibs_earth import fetch_nasa_gibs_earth, TEX_PATH as EARTH_TEX
+from stack_doctor import run_full_doctor
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
@@ -79,6 +80,8 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path == "/api/doctor":
+            return self.send_raw(json.dumps(run_full_doctor()).encode(), "application/json")
         if self.path == "/api/public_key":
             _, pub_pem = ensure_keys()
             return self.send_raw(json.dumps({"algorithm": "Ed25519", "public_key_pem": pub_pem}).encode(), "application/json")
