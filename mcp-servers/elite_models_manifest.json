@@ -1,0 +1,30 @@
+{
+  "schema": "GIT-BASH-ZERO-FOOTPRINT-MODELS-V1",
+  "local_disk_mb": 0,
+  "models": {
+    "qwen25_7b": {
+      "hf_repo": "unsloth/Qwen2.5-7B-Instruct-bnb-4bit",
+      "arch": "Qwen2",
+      "params_b": 7.6,
+      "quant": "nf4-4bit",
+      "lora_r": 16,
+      "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    },
+    "llama31_8b": {
+      "hf_repo": "unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit",
+      "arch": "Llama3",
+      "params_b": 8.0,
+      "quant": "nf4-4bit",
+      "lora_r": 16,
+      "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    },
+    "deepseek_r1_distill": {
+      "hf_repo": "unsloth/DeepSeek-R1-Distill-Llama-8B-unsloth-bnb-4bit",
+      "arch": "DeepSeek-R1-Llama",
+      "params_b": 8.0,
+      "quant": "nf4-4bit",
+      "lora_r": 16,
+      "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    }
+  }
+}
