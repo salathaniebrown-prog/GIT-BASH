@@ -27,6 +27,7 @@ from alstra_astra_roc import run_defensive_hardening_audit
 from oscal_exporter import generate_oscal_package
 from oscal_vault_mailer import archive_and_email_oscal
 from kev_inspector import query_cisa_kev
+from kev_daily_diff import run_kev_daily_diff
 from gh_actions_status import fetch_gh_actions_runs
 
 SNAP = BASE / "mesh_snapshot.json"
@@ -113,6 +114,7 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(WAV_OUT.read_bytes(), "audio/wav")
         if self.path == "/api/morning_report": return self.send_raw(json.dumps(generate_morning_report(False)).encode(), "application/json")
         if self.path == "/api/export_oscal": return self.send_raw(json.dumps(generate_oscal_package()).encode(), "application/json")
+        if self.path == "/api/kev_diff": return self.send_raw(json.dumps(run_kev_daily_diff(False)).encode(), "application/json")
         if self.path == "/api/roc": return self.send_raw(json.dumps(run_defensive_hardening_audit()).encode(), "application/json")
         if self.path == "/api/gh_runs": return self.send_raw(json.dumps(fetch_gh_actions_runs()).encode(), "application/json")
         if self.path == "/api/doctor":

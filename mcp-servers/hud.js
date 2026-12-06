@@ -292,6 +292,16 @@ document.getElementById('shd-tg').onclick = () => {
   b.style.color = shdVisible ? '#00ff9d' : '#80deea';
 };
 
+
+document.getElementById('kev-go').onclick = async () => {
+  const st = document.getElementById('st'), q = document.getElementById('kev-q').value.trim();
+  st.textContent = 'KEV_SEARCH...';
+  const j = await api('/api/kev_search', { query: q, ransomware_only: false, limit: 8 });
+  document.getElementById('tp').textContent = `CISA_KEV:${q || 'LATEST'}`;
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = `KEV_${j.match_count ?? 0}_HITS`;
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);

@@ -42,6 +42,7 @@ while true; do
   "$BASE/satellite_telemetry.sh" >/dev/null 2>&1 || true
   python "$BASE/json_watchdog.py" >/dev/null 2>&1 || true
   python "$BASE/rf_anomaly_guard.py" >/dev/null 2>&1 || true
+  python -c "import sys; sys.path.insert(0,'$BASE'); import kev_daily_diff; kev_daily_diff.run_kev_daily_diff(auto_email=True)" >/dev/null 2>&1 || true
   python "$BASE/mesh_quorum.py" >/dev/null 2>&1 || true
   python "$BASE/omni_artifact_forge.py" >/dev/null 2>&1 || true
   python "$BASE/vault_backup_sync.py" >/dev/null 2>&1 || true

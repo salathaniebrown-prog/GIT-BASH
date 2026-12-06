@@ -186,5 +186,12 @@ def search_cisa_kev(query: str = "", ransomware_only: bool = False, limit: int =
     from kev_inspector import query_cisa_kev
     return query_cisa_kev(query=query, ransomware_only=ransomware_only, limit=limit)
 
+
+@mcp.tool()
+def check_kev_daily_diff(send_gmail_alert: bool = False) -> dict:
+    """Check for newly added CISA KEV advisories since baseline and optionally email a signed alert to Gmail."""
+    from kev_daily_diff import run_kev_daily_diff
+    return run_kev_daily_diff(auto_email=send_gmail_alert)
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
