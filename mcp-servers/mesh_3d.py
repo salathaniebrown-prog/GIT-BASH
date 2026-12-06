@@ -23,6 +23,8 @@ from drone_flock_swarm import step_ai_drone_swarm
 from rf_proximity_radar import scan_rf_proximity
 from rf_anomaly_guard import evaluate_rf_anomalies, reset_rf_baseline
 from gh_workflow_dispatch import dispatch_github_workflow
+from alstra_astra_roc import run_defensive_hardening_audit
+from gh_actions_status import fetch_gh_actions_runs
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
@@ -77,6 +79,8 @@ def snap():
         "quorum": compute_byzantine_quorum(),
         "rf_radar": scan_rf_proximity(),
         "rf_guard": evaluate_rf_anomalies(False),
+        "roc_posture": run_defensive_hardening_audit(),
+        "gh_ci": fetch_gh_actions_runs(),
         "orbit": load_orbit(),
         "flock_cam": compute_flock_state(),
         "alstra_outbox": json.loads(ALSTRA_OUTBOX.read_text(errors="ignore")) if ALSTRA_OUTBOX.exists() else {},
@@ -105,6 +109,8 @@ class H(BaseHTTPRequestHandler):
             if not WAV_OUT.exists(): encode_proof_to_fsk_wav(False)
             return self.send_raw(WAV_OUT.read_bytes(), "audio/wav")
         if self.path == "/api/morning_report": return self.send_raw(json.dumps(generate_morning_report(False)).encode(), "application/json")
+        if self.path == "/api/roc": return self.send_raw(json.dumps(run_defensive_hardening_audit()).encode(), "application/json")
+        if self.path == "/api/gh_runs": return self.send_raw(json.dumps(fetch_gh_actions_runs()).encode(), "application/json")
         if self.path == "/api/doctor":
             return self.send_raw(json.dumps(run_full_doctor()).encode(), "application/json")
         if self.path == "/api/public_key":

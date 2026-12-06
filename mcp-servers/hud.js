@@ -253,6 +253,25 @@ document.getElementById('rf-lk').onclick = async () => {
   poll();
 };
 
+
+document.getElementById('roc-go').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'ROC_AUDIT...';
+  const r = await fetch('/api/roc');
+  const j = await r.json();
+  document.getElementById('tp').textContent = 'ALSTRA_ASTRA_ROC_546';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = `KEV:${j.cisa_kev?.total_kev_cves ?? 0}`;
+};
+document.getElementById('ci-go').onclick = async () => {
+  const st = document.getElementById('st');
+  st.textContent = 'DISPATCH_CI...';
+  const j = await api('/api/gh_dispatch', { target: 'ci' });
+  document.getElementById('tp').textContent = 'GITHUB_ACTIONS_DISPATCH';
+  document.getElementById('txt').value = JSON.stringify(j, null, 2);
+  st.textContent = j.ok ? 'CI_QUEUED' : 'CI_ERR';
+};
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);
@@ -560,6 +579,14 @@ function applyState(d) {
     rp.textContent = anom ? `RF:ALERT(${md.rf_guard.unknown_count})` : `RF:CLEAR(${(md.rf_radar&&md.rf_radar.blip_count)||0})`;
     rp.style.borderColor = anom ? '#ff2a55' : '#00ff88';
     rp.style.color = anom ? '#ff2a55' : '#00ff88';
+  }
+
+
+  if (md.roc_posture && md.roc_posture.cisa_kev) {
+    const rp = document.getElementById('roc-pill');
+    const kevCnt = md.roc_posture.cisa_kev.total_kev_cves || 0;
+    const pct = md.roc_posture.inherited_controls?.compliance_pct || 100;
+    rp.textContent = `ROC:${pct}%|KEV:${kevCnt}`;
   }
 
   document.getElementById('sj').textContent = 'JSONS:' + Object.keys(md.jsons).length;
