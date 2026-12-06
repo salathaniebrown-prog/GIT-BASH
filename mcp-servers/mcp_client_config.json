@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "git-bash-mesh": {
+      "transport": "sse",
+      "url": "http://127.0.0.1:8310/sse",
+      "command": "python",
+      "args": [
+        "/data/data/com.termux/files/home/projects/GIT-BASH/mcp-servers/git_bash_mcp.py"
+      ],
+      "tools": [
+        "local_git_status",
+        "run_local_bash",
+        "mesh_node_health",
+        "self_audit_codebase",
+        "auto_fix_code_endings",
+        "set_3d_orbit_camera",
+        "run_hyper_solar_pulse",
+        "run_satellite_proof",
+        "verify_ed25519_proof"
+      ]
+    }
+  }
+}
