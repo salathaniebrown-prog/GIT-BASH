@@ -1777,3 +1777,49 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+(function mountTopGitSealBadge() {
+  function boot() {
+    const els = Array.from(document.querySelectorAll("button, span, div"));
+    const anchor = els.find(e => e.textContent && e.textContent.trim() === "KEY SHIELD");
+    if (!anchor || !anchor.parentElement) return setTimeout(boot, 400);
+    if (document.getElementById("top-git-seal-badge")) return;
+
+    const badge = anchor.cloneNode(true);
+    badge.id = "top-git-seal-badge";
+    badge.textContent = "GIT // SYNCING";
+    badge.style.cursor = "pointer";
+    badge.style.borderColor = "#7ef9a9";
+    badge.style.color = "#7ef9a9";
+    badge.style.marginLeft = "4px";
+
+    let latest = { short_sha: "LOCAL", short_seal: "SEALED", full_sha: "", seal: "" };
+
+    async function refresh() {
+      const d = await fetch("/api/git_seal").then(r => r.json()).catch(() => null);
+      if (d && d.short_sha) {
+        latest = d;
+        badge.textContent = `GIT ${d.short_sha} // ${d.short_seal}`;
+      }
+    }
+
+    badge.onclick = () => {
+      const stamp = `COMMIT:${latest.full_sha} | SHA256-SEAL:${latest.seal}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(stamp).catch(() => {});
+      fetch("/api/snapshot").catch(() => {});
+      badge.textContent = `SEALED // COPIED`;
+      badge.style.color = "#ffbe55";
+      badge.style.borderColor = "#ffbe55";
+      setTimeout(() => {
+        badge.textContent = `GIT ${latest.short_sha} // ${latest.short_seal}`;
+        badge.style.color = "#7ef9a9";
+        badge.style.borderColor = "#7ef9a9";
+      }, 1600);
+    };
+
+    anchor.parentElement.appendChild(badge);
+    refresh();
+    setInterval(refresh, 15000);
+  }
+  boot();
+})();
