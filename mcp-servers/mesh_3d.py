@@ -10,6 +10,7 @@ from mcp_manifest_gen import generate_client_config
 from llm_router import run_tri_model_council
 from alstra_webhook import handle_alstra_webhook
 from satellite_flock_cam import compute_flock_state, OUTBOX as ALSTRA_OUTBOX
+from nasa_gibs_earth import fetch_nasa_gibs_earth, TEX_PATH as EARTH_TEX
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
@@ -100,6 +101,9 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/mesh3d": return self.send_raw(json.dumps(snap()).encode(), "application/json")
         if self.path == "/hud.css": return self.send_raw((BASE / "hud.css").read_bytes(), "text/css; charset=utf-8")
         if self.path == "/hud.js": return self.send_raw((BASE / "hud.js").read_bytes(), "application/javascript; charset=utf-8")
+        if self.path == "/earth.jpg":
+            if not EARTH_TEX.exists(): fetch_nasa_gibs_earth()
+            return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
         if self.read_only:

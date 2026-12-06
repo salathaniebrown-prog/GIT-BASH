@@ -20,3 +20,4 @@ mcp-servers/.ed25519_private.pem
 mcp-servers/.ledger_archive/
 mcp-servers/.env.llm
 mcp-servers/alstra_webhook_events.jsonl
+mcp-servers/earth_blue_marble.jpg

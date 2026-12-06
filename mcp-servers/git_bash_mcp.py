@@ -89,5 +89,12 @@ def ask_tri_model_council(prompt: str, email_to_gmail: bool = False) -> dict:
     from llm_router import run_tri_model_council
     return run_tri_model_council(prompt, email_receipt=email_to_gmail)
 
+
+@mcp.tool()
+def set_satellite_flock_camera(mode: str = "SAT_FLOCK_LOCK", target: str = "ISS_NADIR", zoom: float = 5.4) -> dict:
+    """Snap the 3D satellite camera between ISS_NADIR, GREENSBORO_NADIR, or FREE with GSD resolution sync."""
+    from satellite_flock_cam import compute_flock_state
+    return compute_flock_state({"mode": mode, "target": target, "zoom": zoom, "locked": mode != "FREE"})
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
