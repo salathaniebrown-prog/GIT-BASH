@@ -64,6 +64,16 @@ function updLk() {
 }
 lkBtn.onclick = () => { locked = !locked; updLk(); syncCam(); };
 
+let flockMode = 'ISS_NADIR';
+const flkBtn = document.getElementById('flk');
+flkBtn.onclick = async () => {
+  flockMode = flockMode === 'ISS_NADIR' ? 'GREENSBORO_NADIR' : (flockMode === 'GREENSBORO_NADIR' ? 'FREE' : 'ISS_NADIR');
+  flkBtn.textContent = flockMode === 'FREE' ? 'SAT_VIEW:FREE' : `SAT_VIEW:${flockMode.split('_')[0]}`;
+  const res = await api('/api/flock_cam', { mode: flockMode === 'FREE' ? 'FREE' : 'SAT_FLOCK_LOCK', target: flockMode });
+  if (flockMode !== 'FREE') { yaw = res.yaw; pitch = res.pitch; zoom = res.zoom; locked = true; updLk(); }
+};
+
+
 c.onpointerdown = e => {
   drag = true; lx = e.clientX; ly = e.clientY;
   for (const h of hits) {
@@ -163,24 +173,44 @@ function draw() {
   let htm = '';
 
 
-  // 3D WebGL Earth Wireframe Sphere & Real-Time ISS Ground Track Projection
+
+  // High-Density 10° Satellite Earth Graticule + Equatorial & Tropic Rings
   const R_E = 1.25;
-  for (let lat = -60; lat <= 60; lat += 30) {
+  for (let lat = -80; lat <= 80; lat += 10) {
     const phi = lat * Math.PI / 180, y = Math.sin(phi) * R_E, r = Math.cos(phi) * R_E;
-    for (let s = 0; s < 24; s++) {
-      const t1 = (s / 24) * Math.PI * 2, t2 = ((s + 1) / 24) * Math.PI * 2;
-      L.push(Math.cos(t1)*r, y, Math.sin(t1)*r, 0.0, 0.45, 0.75, 1, Math.cos(t2)*r, y, Math.sin(t2)*r, 0.0, 0.45, 0.75, 1);
+    const isEq = lat === 0, isTrop = Math.abs(lat) === 20;
+    const cr = isEq ? 0.0 : 0.02, cg = isEq ? 0.95 : (isTrop ? 0.65 : 0.42), cb = isEq ? 0.85 : 0.72;
+    for (let s = 0; s < 36; s++) {
+      const t1 = (s / 36) * Math.PI * 2, t2 = ((s + 1) / 36) * Math.PI * 2;
+      L.push(Math.cos(t1)*r, y, Math.sin(t1)*r, cr, cg, cb, 1, Math.cos(t2)*r, y, Math.sin(t2)*r, cr, cg, cb, 1);
     }
   }
-  for (let lon = 0; lon < 180; lon += 30) {
+  for (let lon = 0; lon < 180; lon += 10) {
     const th = lon * Math.PI / 180;
-    for (let s = 0; s < 24; s++) {
-      const p1 = (s / 24) * Math.PI * 2, p2 = ((s + 1) / 24) * Math.PI * 2;
+    const isPrime = lon === 0 || lon === 90;
+    const cg = isPrime ? 0.72 : 0.36, cb = isPrime ? 0.92 : 0.62;
+    for (let s = 0; s < 36; s++) {
+      const p1 = (s / 36) * Math.PI * 2, p2 = ((s + 1) / 36) * Math.PI * 2;
       const x1 = Math.cos(p1)*R_E*Math.cos(th), y1 = Math.sin(p1)*R_E, z1 = Math.cos(p1)*R_E*Math.sin(th);
       const x2 = Math.cos(p2)*R_E*Math.cos(th), y2 = Math.sin(p2)*R_E, z2 = Math.cos(p2)*R_E*Math.sin(th);
-      L.push(x1, y1, z1, 0.0, 0.35, 0.65, 1, x2, y2, z2, 0.0, 0.35, 0.65, 1);
+      L.push(x1, y1, z1, 0.02, cg, cb, 1, x2, y2, z2, 0.02, cg, cb, 1);
     }
   }
+  // 3D ALSTRA_OUTBOX Orbital Node (Lights Up Bright Magenta-Gold When alstra-core:8090 Responds)
+  const hasOutbox = md.alstra_outbox && md.alstra_outbox.epoch;
+  const obAge = hasOutbox ? (Math.floor(Date.now()/1000) - md.alstra_outbox.epoch) : 9999;
+  const obFresh = hasOutbox && obAge < 120;
+  const obA = yaw * 0.5 + 1.1;
+  const obX = Math.cos(obA) * 3.1, obY = 0.25, obZ = Math.sin(obA) * 3.1;
+  P.push(obX, obY, obZ, obFresh ? 1.0 : 0.85, obFresh ? 0.9 : 0.35, obFresh ? 0.1 : 1.0, obFresh ? 22 : 15);
+  L.push(0, 0, 0, 0.85, 0.35, 1.0, 1, obX, obY, obZ, 1.0, 0.85, 0.1, 1);
+  const obScr = p2(m, obX, obY, obZ);
+  if (obScr) {
+    const obLbl = obFresh ? 'ALSTRA_OUTBOX:ACTIVE' : 'ALSTRA_OUTBOX';
+    hits.push({ ...obScr, lbl: obLbl, pay: md.alstra_outbox || {}, path: null });
+    htm += `<div class="tag" style="left:${obScr.sx}px;top:${obScr.sy}px;border-color:${obFresh?'#ffd740':'#d580ff'};color:${obFresh?'#ffd740':'#d580ff'}">${obLbl}</div>`;
+  }
+
   // Greensboro Home Ground Pin (36.0726N, -79.7920W)
   const gLat = 36.0726 * Math.PI / 180, gLon = -79.7920 * Math.PI / 180;
   const gx = Math.cos(gLat)*Math.cos(gLon)*R_E, gy = Math.sin(gLat)*R_E, gz = Math.cos(gLat)*Math.sin(gLon)*R_E;
@@ -324,7 +354,7 @@ function draw() {
 
 function applyState(d) {
   md = d;
-  if (md.orbit && (!camInit || md.orbit.locked)) {
+  if (md.flock_cam && md.flock_cam.mode === 'SAT_FLOCK_LOCK' && flockMode !== 'FREE') { yaw = md.flock_cam.yaw; pitch = md.flock_cam.pitch; zoom = md.flock_cam.zoom; } else if (md.orbit && (!camInit || md.orbit.locked)) {
     yaw = md.orbit.yaw; pitch = md.orbit.pitch; zoom = md.orbit.zoom;
     locked = md.orbit.locked; updLk(); camInit = true;
   }

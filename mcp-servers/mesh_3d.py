@@ -9,6 +9,7 @@ from ground_station_pass import compute_greensboro_los
 from mcp_manifest_gen import generate_client_config
 from llm_router import run_tri_model_council
 from alstra_webhook import handle_alstra_webhook
+from satellite_flock_cam import compute_flock_state, OUTBOX as ALSTRA_OUTBOX
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
@@ -19,6 +20,7 @@ LOCKED = {
     (BASE / "manifest_telemetry.json").resolve(),
     (BASE / "orbit_camera_state.json").resolve(),
     (BASE / "mcp_client_config.json").resolve(),
+    (BASE / "flock_camera_sync.json").resolve(),
 }
 
 def safe(p: Path) -> bool:
@@ -59,6 +61,8 @@ def snap():
         "online": on, "total": len(nodes), "nodes": nodes, "jsons": jsons,
         "manifest": manifest, "sat": sat, "ground_los": compute_greensboro_los(),
         "orbit": load_orbit(),
+        "flock_cam": compute_flock_state(),
+        "alstra_outbox": json.loads(ALSTRA_OUTBOX.read_text(errors="ignore")) if ALSTRA_OUTBOX.exists() else {},
     }
     res["ledger"] = record_ledger(res)
     SNAP.write_text(json.dumps(res, indent=2))
@@ -92,6 +96,7 @@ class H(BaseHTTPRequestHandler):
                     self.wfile.flush()
                     time.sleep(2.5)
             except Exception: return
+        if self.path == "/api/flock_cam": return self.send_raw(json.dumps(compute_flock_state()).encode(), "application/json")
         if self.path == "/api/mesh3d": return self.send_raw(json.dumps(snap()).encode(), "application/json")
         if self.path == "/hud.css": return self.send_raw((BASE / "hud.css").read_bytes(), "text/css; charset=utf-8")
         if self.path == "/hud.js": return self.send_raw((BASE / "hud.js").read_bytes(), "application/javascript; charset=utf-8")
@@ -101,6 +106,7 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(b'{"ok":false,"err":"READ_ONLY_MIRROR"}', "application/json", 403)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
+        if self.path == "/api/flock_cam": return self.send_raw(json.dumps(compute_flock_state(req)).encode(), "application/json")
         if self.path == "/api/orbit": return self.send_raw(json.dumps(save_orbit(req)).encode(), "application/json")
         if self.path == "/api/alstra_webhook":
             return self.send_raw(json.dumps(handle_alstra_webhook(req)).encode(), "application/json")
