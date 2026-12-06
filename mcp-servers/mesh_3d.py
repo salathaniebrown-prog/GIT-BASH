@@ -114,6 +114,16 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/car_crypto":
+            import json, time, math
+            t = time.time()
+            raw = json.dumps({"vehicle": "HUMMER-EV-3X-AWD", "battery_mi": 329, "odometer_mi": 27287, "rims": "26IN-FORGIATO-CHROME", "cam_modes": ["HOOD", "CHASE", "WHEEL"], "dispatch": "CARVANA-LIVE", "escrow_contract": "HARDHAT-BASE-84532", "payload_watch": "ARMED", "rpm_sim": int(1450 + abs(math.sin(t))*650)}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
+        if self.path.split("?")[0] == "/api/crypto_stack":
+            import os, glob, json, time
+            vf = len(glob.glob(os.path.expanduser("~/.json_vault/*.json")) + glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
+            raw = json.dumps({"ledger": "DEEP-SPACE-LEDGER", "chains": ["BTC", "ETH", "SOL", "BASE-SEPOLIA-84532"], "bridges": ["COINBASE", "LIBERTYX", "WEBHOOK-LIVE"], "vector_db": "ASTRA-COINBASE-STUDIO", "vault_blocks": vf, "ts": round(time.time(), 2)}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/alstra_exec_def":
             import os, glob, json, time, math
             t = time.time()

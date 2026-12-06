@@ -99,7 +99,7 @@ def evaluate_rmm_alerts(st: dict) -> dict:
         alerts.append(("RMM-MCP-8310", "MCP Port 8310 Unreachable — Auto-Recovery Required"))
     if float(rmm.get("load_1m", 0)) > 4.0:
         alerts.append(("RMM-CPU-LOAD", f"High 1m CPU Load ({rmm['load_1m']}) on GREENSBORO_NOC"))
-    if float(rmm.get("disk_pct", 0)) > 99.5:
+    if float(rmm.get("disk_pct", 0)) > 90.0:
         alerts.append(("RMM-DISK-CAP", f"Disk Capacity Alert ({rmm['disk_pct']}%) on Local Storage"))
     open_tags = {t.get("rmm_tag") for t in st.get("tickets", []) if t.get("status") != "CLOSED" and t.get("rmm_tag")}
     for tag, msg in alerts:

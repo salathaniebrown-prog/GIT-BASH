@@ -1,8 +1,8 @@
 # GIT-BASH // ALSTRA & ASTRA Risk Operations Center — System Architecture
 
-- **Generated:** 2026-12-06 11:36:35 EST
+- **Generated:** 2026-12-06 14:39:51 EST
 - **Hub Coordinates:** Greensboro, NC (`36.0726°N, -79.7920°W`)
-- **Codebase Gate:** `100/104 NO_FAIL_NO_ERROR` (6131 LOC / 144 verified functions)
+- **Codebase Gate:** `108/108 NO_FAIL_NO_ERROR` (7521 LOC / 170 verified functions)
 
 ## 1. Active Network & Mesh Ports
 | Service | Bind Address | Port | Role |
@@ -61,7 +61,7 @@
 | `speak_briefing` | Read the live 5-node cluster, CISA KEV, and orbital telemetry briefing aloud via Android TTS. |
 | `toggle_readonly_tunnel` | Start, stop, or inspect the read-only Cloudflare tunnel exposing port 8321 safely. |
 
-## 4. Verified Python Modules (104 Modules)
+## 4. Verified Python Modules (108 Modules)
 | Module | Lines | Functions | Classes | SHA-256 (12) |
 | :--- | :--- | :--- | :--- | :--- |
 | `acoustic_demod.py` | 85 | 2 | 0 | `71039ae3ac0f` |
@@ -70,16 +70,19 @@
 | `alstra_astra_roc.py` | 116 | 2 | 0 | `ef1a7276f133` |
 | `alstra_webhook.py` | 34 | 1 | 0 | `812182b7005b` |
 | `arch_blueprint_gen.py` | 71 | 1 | 0 | `2eebec872e2c` |
+| `astra_msp_engine.py` | 173 | 11 | 0 | `8822cf1d3711` |
+| `astra_rmm_agent.py` | 25 | 1 | 0 | `850b3239da66` |
 | `code_transfer_mesh.py` | 101 | 2 | 0 | `db5511149a14` |
 | `coding_core.py` | 78 | 2 | 0 | `57701cccbc3f` |
 | `context_ledger.py` | 74 | 3 | 0 | `cff81c80f9e6` |
 | `crypto_compat.py` | 96 | 10 | 4 | `efc932774c1b` |
+| `cw_msp_bridge.py` | 50 | 3 | 0 | `6c02275bf676` |
 | `drone_flock_swarm.py` | 60 | 1 | 0 | `18183c04456f` |
 | `ed25519_signer.py` | 40 | 3 | 0 | `353cb601bf66` |
 | `force_fast_bind.py` | 19 | 0 | 0 | `caeb8691e880` |
 | `gh_actions_status.py` | 41 | 2 | 0 | `d4df894ed8d5` |
 | `gh_workflow_dispatch.py` | 43 | 2 | 0 | `5f6de0e7c97f` |
-| `git_bash_mcp.py` | 278 | 35 | 1 | `db4e0a0f4cbe` |
+| `git_bash_mcp.py` | 309 | 35 | 1 | `7685c3e01b2a` |
 | `gpu_trainer_suite.py` | 59 | 2 | 0 | `7d640d132787` |
 | `ground_station_pass.py` | 99 | 4 | 0 | `8ed3f14d2731` |
 | `harden_servers.py` | 56 | 0 | 0 | `77b4bc2bbbdc` |
@@ -91,7 +94,8 @@
 | `log_rotator.py` | 53 | 3 | 0 | `5861018a29ae` |
 | `mavlink_sim_pulse.py` | 44 | 1 | 0 | `fdcea5d93013` |
 | `mcp_manifest_gen.py` | 34 | 1 | 0 | `f6079680de77` |
-| `mesh_3d.py` | 225 | 9 | 4 | `31fc29133f25` |
+| `mediapipe_edge_ml.py` | 193 | 7 | 1 | `92301f4ae34e` |
+| `mesh_3d.py` | 832 | 11 | 4 | `b991f89c7533` |
 | `mesh_hub.py` | 190 | 5 | 1 | `50f4aafc483f` |
 | `mesh_quorum.py` | 68 | 2 | 0 | `88dff7d1f58f` |
 | `morning_report.py` | 76 | 3 | 0 | `f4cf0ce40f37` |
@@ -120,7 +124,7 @@
 | `patch_hud_earth.py` | 51 | 0 | 0 | `9a0d60b59149` |
 | `patch_hud_earth_tex.py` | 65 | 0 | 0 | `576579d54aca` |
 | `patch_hud_sat_ring.py` | 38 | 0 | 0 | `2642e93a297a` |
-| `patch_hud_sat_view.py` | 0 | 0 | 0 | `n/a` |
+| `patch_hud_sat_view.py` | 80 | 0 | 0 | `0f6a39b6b37b` |
 | `patch_instant_bind.py` | 27 | 0 | 0 | `78ce81010e03` |
 | `patch_kev_hud_and_diff.py` | 73 | 0 | 0 | `383fd452924a` |
 | `patch_kev_search_wires.py` | 36 | 0 | 0 | `f1cfb1671b45` |
@@ -139,7 +143,7 @@
 | `patch_omni_wire.py` | 31 | 0 | 0 | `b559f6a99ccc` |
 | `patch_oscal_vault_wires.py` | 60 | 0 | 0 | `b4f12191fce3` |
 | `patch_oscal_wires.py` | 70 | 0 | 0 | `281682f9f9b0` |
-| `patch_playbook_and_layers.py` | 0 | 0 | 0 | `n/a` |
+| `patch_playbook_and_layers.py` | 77 | 0 | 0 | `50c83dbdf9f5` |
 | `patch_quorum_and_modem.py` | 70 | 0 | 0 | `43973c2cefbb` |
 | `patch_rf_guard_and_mcp.py` | 52 | 0 | 0 | `d403a91117f9` |
 | `patch_rf_lock_hud.py` | 58 | 0 | 0 | `3010348e10cb` |
@@ -147,7 +151,7 @@
 | `patch_sat_ed25519.py` | 20 | 0 | 0 | `ff193de3404d` |
 | `patch_sbom_and_unified_panel.py` | 81 | 0 | 0 | `c40ecad68148` |
 | `patch_suite_dispatch.py` | 27 | 0 | 0 | `45de828ed8f2` |
-| `patch_timeline_and_heal_hud.py` | 0 | 0 | 0 | `n/a` |
+| `patch_timeline_and_heal_hud.py` | 86 | 0 | 0 | `cc942ef0dbd4` |
 | `patch_top_hud_badges.py` | 47 | 0 | 0 | `86ce486686ee` |
 | `patch_tts_and_tunnel_hud.py` | 80 | 0 | 0 | `e1f2ae0b9c1b` |
 | `patch_wildcard_crypto_shim.py` | 44 | 0 | 0 | `b92f16a98c5d` |
@@ -155,7 +159,7 @@
 | `publish_omni_release.py` | 45 | 2 | 0 | `c9e0f57d59c9` |
 | `register_5_nodes.py` | 21 | 0 | 0 | `02f7e15bb62b` |
 | `rf_anomaly_guard.py` | 56 | 2 | 0 | `4ad32a168eeb` |
-| `rf_proximity_radar.py` | 0 | 0 | 0 | `n/a` |
+| `rf_proximity_radar.py` | 68 | 2 | 0 | `11ddb5c8b0ef` |
 | `satellite_flock_cam.py` | 68 | 1 | 0 | `846ed1271b76` |
 | `sbom_generator.py` | 91 | 2 | 0 | `f7c81c8d389d` |
 | `stack_doctor.py` | 56 | 2 | 0 | `30ed7349658b` |
