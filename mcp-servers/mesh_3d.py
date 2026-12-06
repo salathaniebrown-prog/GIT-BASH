@@ -188,6 +188,9 @@ class ReadOnlyHandler(H):
 class FastHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
 
+class FastHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
 if __name__ == "__main__":
     ensure_keys()
     generate_client_config()
