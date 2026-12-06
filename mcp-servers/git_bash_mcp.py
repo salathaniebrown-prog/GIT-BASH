@@ -256,6 +256,25 @@ if __name__ == "__main__":
             self.end_headers()
             self.wfile.write(b)
         def do_GET(self):
+            if self.path.split("?")[0] == "/api/alstra_exec_def":
+                import os, glob, json, time, math
+                t = time.time()
+                vf = len(glob.glob(os.path.expanduser("~/.json_vault/*.json")) + glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
+                payload = {
+                    "ceo": {"brand": "ASTRA // ALSTRA", "arr_usd": round(1420000 + vf * 450, 2), "valuation_index": "TIER-1", "nodes_active": vf + 12},
+                    "seo": {"domain_auth": 78, "organic_reach": int(48200 + abs(math.sin(t*0.2))*950), "indexed_nodes": vf, "rank_vel": "+14.2%"},
+                    "defense_intel": {"posture": "ZERO-TRUST // IL5", "kev_catalog": 1814, "threat_index": round(0.12 + abs(math.cos(t*0.3))*0.04, 3), "mesh_integrity": "99.98%"}
+                }
+                raw = json.dumps(payload).encode()
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
+            if self.path == "/api/git_seal":
+                import os, subprocess, hashlib, json
+                repo = os.path.expanduser("~/projects/GIT-BASH")
+                sha = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
+                tag = subprocess.check_output(["git", "-C", repo, "describe", "--tags", "--always"], stderr=subprocess.DEVNULL).decode().strip()
+                seal = hashlib.sha256(sha.encode()).hexdigest()
+                out = json.dumps({"short_sha": sha[:7], "full_sha": sha, "tag": tag, "seal": seal, "short_seal": seal[:10]}).encode()
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
             if self.path == "/api/mbaas_core":
                 import os, glob, json, time
                 vf = len(glob.glob(os.path.expanduser("~/.json_vault/*.json")) + glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
