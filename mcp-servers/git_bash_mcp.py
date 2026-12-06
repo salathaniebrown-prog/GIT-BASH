@@ -139,5 +139,18 @@ def decode_fsk_beacon(listen_mic_seconds: int = 0) -> dict:
     from acoustic_demod import demodulate_fsk_wav
     return demodulate_fsk_wav()
 
+
+@mcp.tool()
+def scan_rf_proximity() -> dict:
+    """Sweep nearby Wi-Fi APs and kernel ARP LAN neighbors into signed 3D Greensboro RF radar coordinates."""
+    from rf_proximity_radar import scan_rf_proximity as _scan
+    return _scan()
+
+@mcp.tool()
+def check_rf_anomalies(send_gmail_alert: bool = False) -> dict:
+    """Compare live RF radar blips against locked baseline; mints BFT Quorum + Ed25519 alert and optional Gmail notice on unknown devices."""
+    from rf_anomaly_guard import evaluate_rf_anomalies
+    return evaluate_rf_anomalies(auto_email=send_gmail_alert)
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

@@ -37,3 +37,5 @@ mcp-servers/mic_capture_rx.wav
 mcp-servers/autopilot_overnight.json
 mcp-servers/morning_digest_report.json
 mcp-servers/rf_proximity_radar.json
+mcp-servers/rf_known_baseline.json
+mcp-servers/rf_anomaly_alert.json

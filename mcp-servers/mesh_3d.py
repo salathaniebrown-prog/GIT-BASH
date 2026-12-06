@@ -21,6 +21,7 @@ from morning_report import generate_morning_report
 from omni_artifact_forge import forge_omni_artifact
 from drone_flock_swarm import step_ai_drone_swarm
 from rf_proximity_radar import scan_rf_proximity
+from rf_anomaly_guard import evaluate_rf_anomalies
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
@@ -94,6 +95,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/omni_artifact":
             return self.send_raw(json.dumps(forge_omni_artifact()).encode(), "application/json")
+        if self.path == "/api/rf_guard": return self.send_raw(json.dumps(evaluate_rf_anomalies(False)).encode(), "application/json")
         if self.path == "/api/rf_scan": return self.send_raw(json.dumps(scan_rf_proximity()).encode(), "application/json")
         if self.path == "/api/quorum": return self.send_raw(json.dumps(compute_byzantine_quorum()).encode(), "application/json")
         if self.path == "/api/fsk_demod": return self.send_raw(json.dumps(demodulate_fsk_wav()).encode(), "application/json")
