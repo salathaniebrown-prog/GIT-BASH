@@ -30,6 +30,7 @@ FEEDS = {
     "weather": f"https://{celestrak}/NORAD/elements/gp.php?GROUP=weather&FORMAT=json",
     "iss_live": f"https://{iss_host}/v1/satellites/25544",
     "goes_xray": f"https://{noaa_host}/json/goes/primary/xrays-6-hour.json",
+    "noaa_kp_index": f"https://{noaa_host}/products/noaa-planetary-k-index.json",
 }
 
 constellations = {}
@@ -44,7 +45,7 @@ for name, url in FEEDS.items():
         sha = hashlib.sha256(raw).hexdigest()
         data = json.loads(raw.decode("utf-8", errors="ignore"))
         count = len(data) if isinstance(data, list) else 1
-        if name not in {"iss_live", "goes_xray"}:
+        if name not in {"iss_live", "goes_xray", "noaa_kp_index"}:
             total_sats += count
         sample = []
         if isinstance(data, list) and data and isinstance(data[0], dict):
@@ -54,6 +55,11 @@ for name, url in FEEDS.items():
             if name == "goes_xray":
                 last = data[-1]
                 sample = [{"flux": last.get("flux"), "energy": last.get("energy"), "time": last.get("time_tag")}]
+        elif isinstance(data, list) and name == "noaa_kp_index" and len(data) > 1:
+            row = data[-1]
+            kp_val = float(row[1]) if len(row) > 1 else 0.0
+            storm = "G0_QUIET" if kp_val < 5 else ("G1_MINOR" if kp_val < 6 else ("G2_MOD" if kp_val < 7 else "G3_STRONG"))
+            sample = [{"time_tag": row[0], "kp_index": kp_val, "storm_scale": storm}]
         elif isinstance(data, dict) and name == "iss_live":
             sample = [{"lat": data.get("latitude"), "lon": data.get("longitude"), "alt_km": round(float(data.get("altitude", 0)), 2), "vel_kmh": round(float(data.get("velocity", 0)), 1)}]
         constellations[name] = {"verified": True, "count": count, "sha256": sha, "sample": sample}

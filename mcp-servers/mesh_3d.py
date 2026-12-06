@@ -20,6 +20,7 @@ from stack_doctor import run_full_doctor
 from morning_report import generate_morning_report
 from omni_artifact_forge import forge_omni_artifact
 from drone_flock_swarm import step_ai_drone_swarm
+from rf_proximity_radar import scan_rf_proximity
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
@@ -72,6 +73,7 @@ def snap():
         "manifest": manifest, "sat": sat, "ground_los": compute_greensboro_los(),
         "drone_swarm": step_ai_drone_swarm(),
         "quorum": compute_byzantine_quorum(),
+        "rf_radar": scan_rf_proximity(),
         "orbit": load_orbit(),
         "flock_cam": compute_flock_state(),
         "alstra_outbox": json.loads(ALSTRA_OUTBOX.read_text(errors="ignore")) if ALSTRA_OUTBOX.exists() else {},
@@ -92,6 +94,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/omni_artifact":
             return self.send_raw(json.dumps(forge_omni_artifact()).encode(), "application/json")
+        if self.path == "/api/rf_scan": return self.send_raw(json.dumps(scan_rf_proximity()).encode(), "application/json")
         if self.path == "/api/quorum": return self.send_raw(json.dumps(compute_byzantine_quorum()).encode(), "application/json")
         if self.path == "/api/fsk_demod": return self.send_raw(json.dumps(demodulate_fsk_wav()).encode(), "application/json")
         if self.path == "/api/fsk_beacon.wav":
