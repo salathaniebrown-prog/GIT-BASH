@@ -26,6 +26,7 @@ from gh_workflow_dispatch import dispatch_github_workflow
 from alstra_astra_roc import run_defensive_hardening_audit
 from oscal_exporter import generate_oscal_package
 from oscal_vault_mailer import archive_and_email_oscal
+from kev_inspector import query_cisa_kev
 from gh_actions_status import fetch_gh_actions_runs
 
 SNAP = BASE / "mesh_snapshot.json"
@@ -148,6 +149,7 @@ class H(BaseHTTPRequestHandler):
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
         if self.path == "/api/fsk_mic_listen": return self.send_raw(json.dumps(listen_and_demodulate(int(req.get("seconds", 4)))).encode(), "application/json")
+        if self.path == "/api/kev_search": return self.send_raw(json.dumps(query_cisa_kev(req.get("query", ""), bool(req.get("ransomware_only", False)), int(req.get("limit", 10)))).encode(), "application/json")
         if self.path == "/api/oscal_vault_mail": return self.send_raw(json.dumps(archive_and_email_oscal(req.get("to", "Salathaniebrown@gmail.com"))).encode(), "application/json")
         if self.path == "/api/gh_dispatch": return self.send_raw(json.dumps(dispatch_github_workflow(req.get("target", "ci"))).encode(), "application/json")
         if self.path == "/api/rf_lock": return self.send_raw(json.dumps(reset_rf_baseline()).encode(), "application/json")

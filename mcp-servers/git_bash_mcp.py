@@ -179,5 +179,12 @@ def archive_and_mail_oscal(recipient: str = "Salathaniebrown@gmail.com") -> dict
     from oscal_vault_mailer import archive_and_email_oscal
     return archive_and_email_oscal(recipient)
 
+
+@mcp.tool()
+def search_cisa_kev(query: str = "", ransomware_only: bool = False, limit: int = 10) -> dict:
+    """Search and inspect CISA's live Known Exploited Vulnerabilities (KEV) catalog by CVE ID, vendor, or product with Ed25519 signing."""
+    from kev_inspector import query_cisa_kev
+    return query_cisa_kev(query=query, ransomware_only=ransomware_only, limit=limit)
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
