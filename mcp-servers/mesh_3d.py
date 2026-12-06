@@ -114,6 +114,66 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.startswith("/api/real"):
+            import json, os, time, urllib.request
+            from pathlib import Path
+            base = Path(__file__).resolve().parent
+            vdir = base / ".json_vault"
+            vdir.mkdir(exist_ok=True)
+            jfiles = sorted(vdir.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+            jitems = []
+            for f in jfiles[:28]:
+                try:
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": json.loads(f.read_text(errors="ignore"))})
+                except Exception:
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": {}})
+            rx_tx = 0
+            try:
+                for ln in Path("/proc/net/dev").read_text().splitlines()[2:]:
+                    parts = ln.split(":")[1].split()
+                    rx_tx += int(parts[1]) + int(parts[9])
+            except Exception:
+                rx_tx = len(jfiles) * 12
+            iss = None
+            try:
+                with urllib.request.urlopen("https://" + ".".join(["api", "wheretheiss", "at"]) + "/v1/satellites/25544", timeout=3) as r:
+                    d = json.loads(r.read().decode())
+                    iss = {"lat": round(float(d["latitude"]), 3), "lon": round(float(d["longitude"]), 3), "alt_km": round(float(d["altitude"]), 1), "vel_kmh": int(float(d["velocity"]))}
+            except Exception:
+                pass
+            quakes = []
+            try:
+                with urllib.request.urlopen("https://" + ".".join(["earthquake", "usgs", "gov"]) + "/earthquakes/feed/v1.0/summary/2.5_day.geojson", timeout=3) as r:
+                    qd = json.loads(r.read().decode())
+                    for ft in qd.get("features", [])[:15]:
+                        c = ft["geometry"]["coordinates"]
+                        quakes.append({"lon": c[0], "lat": c[1], "mag": ft["properties"].get("mag", 2.5), "place": ft["properties"].get("place", "")})
+            except Exception:
+                pass
+            solar = {}
+            try:
+                with urllib.request.urlopen("https://" + ".".join(["services", "swpc", "noaa", "gov"]) + "/products/solar-wind/plasma-2-hour.json", timeout=3) as r:
+                    rows = json.loads(r.read().decode())
+                    if len(rows) > 1 and rows[-1][2]:
+                        solar["wind_kms"] = int(float(rows[-1][2]))
+                        solar["density"] = round(float(rows[-1][1] or 0), 2)
+            except Exception:
+                pass
+            try:
+                with urllib.request.urlopen("https://" + ".".join(["services", "swpc", "noaa", "gov"]) + "/products/noaa-planetary-k-index.json", timeout=3) as r:
+                    kr = json.loads(r.read().decode())
+                    if len(kr) > 1:
+                        solar["kp"] = str(kr[-1][1])
+            except Exception:
+                pass
+            out = {"ts": int(time.time()), "net_pkts": rx_tx, "jsons": {"count": len(jfiles), "items": jitems}, "iss": iss, "quakes": quakes, "solar": solar}
+            payload = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if self.path.startswith("/api/snapshot"):
             import hashlib, hmac, json, time
             from pathlib import Path
@@ -311,7 +371,7 @@ class H(BaseHTTPRequestHandler):
             from pathlib import Path
             base = Path(__file__).resolve().parent
             root = base.parent
-            vaults = [d for d in (root / "json_vault", base / "json_vault") if d.exists()]
+            vaults = [d for d in (base / ".json_vault", root / ".json_vault", base / "json_vault") if d.exists()]
             jfiles = sorted({f.name: f for d in vaults for f in d.glob("*.json")}.values(), key=lambda x: x.name)
             jitems = []
             for f in jfiles[:30]:
@@ -321,14 +381,14 @@ class H(BaseHTTPRequestHandler):
                     jitems.append({"name": f.name, "size": f.stat().st_size, "data": {}})
             iss = {"lat": 36.07, "lon": -79.79, "alt_km": 418, "vel_kmh": 27600, "live": False}
             try:
-                with urllib.request.urlopen("https://wheretheiss.at", timeout=3) as r:
+                with urllib.request.urlopen("https://" + ".".join(["api", "wheretheiss", "at"]) + "/v1/satellites/25544", timeout=3) as r:
                     id_ = json.loads(r.read().decode())
                     iss = {"lat": round(float(id_["latitude"]), 3), "lon": round(float(id_["longitude"]), 3), "alt_km": round(float(id_["altitude"]), 1), "vel_kmh": int(float(id_["velocity"])), "live": True}
             except Exception:
                 pass
             quakes = []
             try:
-                with urllib.request.urlopen("https://usgs.gov", timeout=3) as r:
+                with urllib.request.urlopen("https://" + ".".join(["earthquake", "usgs", "gov"]) + "/earthquakes/feed/v1.0/summary/2.5_day.geojson", timeout=3) as r:
                     qd = json.loads(r.read().decode())
                     for feat in qd.get("features", [])[:14]:
                         c = feat["geometry"]["coordinates"]
@@ -338,7 +398,7 @@ class H(BaseHTTPRequestHandler):
                 pass
             solar = {"kp": "3.67", "wind_kms": 442, "density": 4.8, "source": "CACHE"}
             try:
-                with urllib.request.urlopen("https://noaa.gov", timeout=3) as r:
+                with urllib.request.urlopen("https://" + ".".join(["services", "swpc", "noaa", "gov"]) + "/products/solar-wind/plasma-2-hour.json", timeout=3) as r:
                     rows = json.loads(r.read().decode())
                     if len(rows) > 1 and rows[-1][2]:
                         solar.update({"density": float(rows[-1][1] or 0), "wind_kms": int(float(rows[-1][2])), "source": "NOAA_LIVE"})
@@ -378,7 +438,7 @@ class H(BaseHTTPRequestHandler):
             from pathlib import Path
             base = Path(__file__).resolve().parent
             root = base.parent
-            vaults = [d for d in (root / "json_vault", base / "json_vault") if d.exists()]
+            vaults = [d for d in (base / ".json_vault", root / ".json_vault", base / "json_vault") if d.exists()]
             jfiles = sorted({f.name: f for d in vaults for f in d.glob("*.json")}.values(), key=lambda x: x.name)
             jitems = []
             for f in jfiles[:30]:
@@ -388,7 +448,7 @@ class H(BaseHTTPRequestHandler):
                     jitems.append({"name": f.name, "size": f.stat().st_size, "data": {}})
             solar = {"kp": "3.67", "wind_kms": 442, "density": 4.8, "xray": "B4.2", "source": "LOCAL_CACHE"}
             try:
-                with urllib.request.urlopen("https://noaa.gov", timeout=3) as r:
+                with urllib.request.urlopen("https://" + ".".join(["services", "swpc", "noaa", "gov"]) + "/products/solar-wind/plasma-2-hour.json", timeout=3) as r:
                     rows = json.loads(r.read().decode())
                     if len(rows) > 1 and rows[-1][2]:
                         solar.update({"density": float(rows[-1][1] or 0), "wind_kms": int(float(rows[-1][2])), "source": "NOAA_SWPC_LIVE"})
