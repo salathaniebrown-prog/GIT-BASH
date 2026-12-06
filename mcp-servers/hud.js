@@ -131,13 +131,21 @@ document.getElementById('em').onclick = async () => {
 };
 
 
+let aiMailOn = false;
+const aiMailBtn = document.getElementById('ai-mail');
+aiMailBtn.onclick = () => {
+  aiMailOn = !aiMailOn;
+  aiMailBtn.textContent = aiMailOn ? 'MAIL:ON' : 'MAIL:OFF';
+  aiMailBtn.style.borderColor = aiMailOn ? '#00ff88' : '#80deea';
+  aiMailBtn.style.color = aiMailOn ? '#00ff88' : '#80deea';
+};
 document.getElementById('ai-go').onclick = async () => {
   const st = document.getElementById('st'), q = document.getElementById('ai-q').value.trim() || 'Synthesize Alstra + Solar + Satellite mesh status';
-  st.textContent = 'COUNCIL...';
-  const j = await api('/api/alstra_council', { prompt: q, email: false });
-  document.getElementById('tp').textContent = 'ALSTRA_QUAD_COUNCIL';
+  st.textContent = aiMailOn ? 'COUNCIL+MAIL...' : 'COUNCIL...';
+  const j = await api('/api/alstra_webhook', { source: 'hud-8320', task: q, email: aiMailOn });
+  document.getElementById('tp').textContent = 'ALSTRA_WEBHOOK_OUTBOX';
   document.getElementById('txt').value = JSON.stringify(j, null, 2);
-  st.textContent = j.ok ? 'AI_SIGNED' : 'AI_ERR';
+  st.textContent = j.ok ? (aiMailOn ? 'MAILED_OK' : 'AI_SIGNED') : 'AI_ERR';
   poll();
 };
 
