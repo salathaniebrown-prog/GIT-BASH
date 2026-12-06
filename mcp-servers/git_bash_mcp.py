@@ -82,5 +82,12 @@ def verify_ed25519_proof(payload_json: str = "") -> dict:
         obj = json.loads(f.read_text()) if f.exists() else {}
     return verify_payload(obj)
 
+
+@mcp.tool()
+def ask_tri_model_council(prompt: str, email_to_gmail: bool = False) -> dict:
+    """Query Qwen 2.5 7B, Llama 3.1 8B, and DeepSeek-R1-Distill in parallel with Ed25519 signing and optional Gmail delivery."""
+    from llm_router import run_tri_model_council
+    return run_tri_model_council(prompt, email_receipt=email_to_gmail)
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
