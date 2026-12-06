@@ -1524,3 +1524,256 @@ ctx.fillText = function(text, x, y, maxW) {
 
   setInterval(pollGestures, 250);
 })();
+
+
+// === 3D FLOATING EXECUTIVE BUSINESS KPI RING ===
+(function initExecutiveKPIRing() {
+  function drawBadge(cvs, title, value, accent) {
+    const ctx = cvs.getContext("2d");
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.fillStyle = "rgba(5, 14, 28, 0.88)";
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.fillRect(6, 6, cvs.width - 12, cvs.height - 12);
+    ctx.strokeRect(6, 6, cvs.width - 12, cvs.height - 12);
+
+    ctx.font = "bold 16px monospace";
+    ctx.fillStyle = accent;
+    ctx.textAlign = "center";
+    ctx.fillText(title, cvs.width / 2, 32);
+
+    ctx.font = "bold 24px monospace";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(value, cvs.width / 2, 66);
+  }
+
+  function mountRing() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!sc || typeof THREE === "undefined") {
+      setTimeout(mountRing, 450);
+      return;
+    }
+    if (sc.getObjectByName("ExecutiveKPIRing")) return;
+
+    const ringGroup = new THREE.Group();
+    ringGroup.name = "ExecutiveKPIRing";
+    sc.add(ringGroup);
+
+    // Orbital Torus Ring (Radius 26 around central core)
+    const torusGeo = new THREE.TorusGeometry(26, 0.14, 12, 96);
+    const torusMat = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.45 });
+    const torus = new THREE.Mesh(torusGeo, torusMat);
+    torus.rotation.x = Math.PI / 2;
+    ringGroup.add(torus);
+
+    const kpiSpecs = [
+      { key: "rev", title: "VAULT REVENUE", accent: "#00f0ff", angle: 0 },
+      { key: "nodes", title: "ACTIVE NODES", accent: "#7ef9a9", angle: Math.PI / 2 },
+      { key: "cpa", title: "BLENDED CPA", accent: "#ffbe55", angle: Math.PI },
+      { key: "ltv", title: "EST. LTV / RATIO", accent: "#ff5ca8", angle: (3 * Math.PI) / 2 }
+    ];
+
+    const cards = kpiSpecs.map(spec => {
+      const cvs = document.createElement("canvas");
+      cvs.width = 280;
+      cvs.height = 92;
+      drawBadge(cvs, spec.title, "SYNCING...", spec.accent);
+
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.minFilter = THREE.LinearFilter;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(10.5, 3.45, 1);
+
+      const r = 26;
+      sp.position.set(Math.cos(spec.angle) * r, 2.2, Math.sin(spec.angle) * r);
+      ringGroup.add(sp);
+      return { ...spec, cvs, tex, sprite: sp };
+    });
+
+    async function pollKPI() {
+      try {
+        const res = await fetch("/api/business_kpi");
+        const k = await res.json();
+        const fmtUsd = n => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+        const values = {
+          rev: `${fmtUsd(k.revenue_usd)} (MRR ${fmtUsd(k.mrr_usd)})`,
+          nodes: `${k.active_nodes} NODES // ${k.vault_files} VAULT`,
+          cpa: `$${Number(k.cpa_usd).toFixed(2)} / ACQ`,
+          ltv: `${fmtUsd(k.ltv_usd)} (${k.ltv_cpa_ratio}x)`
+        };
+
+        cards.forEach(c => {
+          drawBadge(c.cvs, c.title, values[c.key], c.accent);
+          c.tex.needsUpdate = true;
+        });
+      } catch (e) {}
+    }
+
+    function spinRing() {
+      ringGroup.rotation.y += 0.0045;
+      requestAnimationFrame(spinRing);
+    }
+
+    pollKPI();
+    setInterval(pollKPI, 4000);
+    spinRing();
+    console.log("[ASTRA 3D] Executive KPI Ring mounted around spatial core.");
+  }
+
+  mountRing();
+})();
+
+(function mountMeshArtifacts() {
+  function boot() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!sc || typeof THREE === "undefined") return setTimeout(boot, 400);
+    if (sc.getObjectByName("MeshArtifactGroup")) return;
+    const grp = new THREE.Group();
+    grp.name = "MeshArtifactGroup";
+    sc.add(grp);
+
+    const specs = [
+      { k: "rev", t: "ART-REV // VAULT", c: "#00f0ff", a: 0.4 },
+      { k: "nodes", t: "ART-MESH // NODES", c: "#7ef9a9", a: 2.0 },
+      { k: "ltv", t: "ART-LTV // CPA", c: "#ffbe55", a: 3.6 },
+      { k: "phys", t: "ART-PHYS // FLUX", c: "#ff2a85", a: 5.1 }
+    ];
+
+    const items = specs.map(s => {
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.3, 0), new THREE.MeshBasicMaterial({ color: s.c, wireframe: true }));
+      m.position.set(Math.cos(s.a) * 24, 5.5, Math.sin(s.a) * 24);
+      const cvs = document.createElement("canvas"); cvs.width = 256; cvs.height = 68;
+      const tex = new THREE.CanvasTexture(cvs);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(9.2, 2.5, 1); sp.position.set(0, 2.5, 0);
+      m.add(sp); grp.add(m);
+      return { ...s, m, cvs, tex };
+    });
+
+    function draw(it, val) {
+      const x = it.cvs.getContext("2d");
+      x.clearRect(0, 0, 256, 68);
+      x.fillStyle = "rgba(3,11,22,0.85)"; x.strokeStyle = it.c; x.lineWidth = 2;
+      x.fillRect(4, 4, 248, 60); x.strokeRect(4, 4, 248, 60);
+      x.font = "bold 13px monospace"; x.fillStyle = it.c; x.fillText(it.t, 12, 24);
+      x.font = "bold 18px monospace"; x.fillStyle = "#fff"; x.fillText(val, 12, 50);
+      it.tex.needsUpdate = true;
+    }
+
+    async function sync() {
+      const rk = await fetch("/api/business_kpi").then(r => r.json()).catch(() => ({}));
+      const rv = await fetch("/api/vision_physics").then(r => r.json()).catch(() => ({}));
+      const p = rv.physics || {};
+      const map = {
+        rev: `$${rk.revenue_usd || 0} // MRR $${rk.mrr_usd || 0}`,
+        nodes: `${rk.active_nodes || 21} NODES // ${rk.vault_files || 0} VAULT`,
+        ltv: `LTV $${rk.ltv_usd || 2682} (${rk.ltv_cpa_ratio || 128.5}x)`,
+        phys: `${p.orbital_velocity_kms || 7.66} km/s // ${p.kinetic_energy_gj || 12320} GJ`
+      };
+      items.forEach(it => draw(it, map[it.k]));
+    }
+
+    function spin() { grp.rotation.y += 0.004; items.forEach(i => i.m.rotation.y -= 0.02); requestAnimationFrame(spin); }
+    sync(); setInterval(sync, 3500); spin();
+  }
+  boot();
+})();
+
+(function mountMbaasBeacon() {
+  function boot() {
+    const grp = window.scene && window.scene.getObjectByName("MeshArtifactGroup");
+    if (!grp || typeof THREE === "undefined") return setTimeout(boot, 500);
+    if (grp.getObjectByName("ArtMbaasCore")) return;
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.4, 0), new THREE.MeshBasicMaterial({ color: 0xff3b30, wireframe: true }));
+    m.name = "ArtMbaasCore"; m.position.set(0, 8.5, -22);
+    const cvs = document.createElement("canvas"); cvs.width = 256; cvs.height = 68;
+    const tex = new THREE.CanvasTexture(cvs);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(9.5, 2.5, 1); sp.position.set(0, 2.6, 0); m.add(sp); grp.add(m);
+    async function sync() {
+      const d = await fetch("/api/mbaas_core").then(r => r.json()).catch(() => ({}));
+      const x = cvs.getContext("2d"); x.clearRect(0, 0, 256, 68);
+      x.fillStyle = "rgba(18,4,8,0.88)"; x.strokeStyle = "#ff3b30"; x.lineWidth = 2;
+      x.fillRect(4, 4, 248, 60); x.strokeRect(4, 4, 248, 60);
+      x.font = "bold 13px monospace"; x.fillStyle = "#ff3b30"; x.fillText("RHMAP CORE // OPENSHIFT", 12, 24);
+      x.font = "bold 17px monospace"; x.fillStyle = "#fff"; x.fillText(`PUSH+AUTH OK // WAL ${d.wal_active ?? 0}`, 12, 50);
+      tex.needsUpdate = true;
+    }
+    sync(); setInterval(sync, 4000);
+  }
+  boot();
+})();
+
+(function addRhmapLayerToggle() {
+  function boot() {
+    const btns = Array.from(document.querySelectorAll("button"));
+    const cage = btns.find(b => b.textContent && b.textContent.trim() === "CAGE");
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!cage || !cage.parentElement || !sc) return setTimeout(boot, 400);
+    if (document.getElementById("btn-layer-rhmap")) return;
+
+    const btn = cage.cloneNode(true);
+    btn.id = "btn-layer-rhmap";
+    btn.textContent = "RHMAP";
+    btn.style.borderColor = "#ff3b30";
+    btn.style.color = "#ff3b30";
+    btn.style.marginLeft = "4px";
+
+    btn.onclick = () => {
+      const grp = sc.getObjectByName("MeshArtifactGroup");
+      const art = grp && grp.getObjectByName("ArtMbaasCore");
+      if (art) {
+        art.visible = !art.visible;
+        btn.style.opacity = art.visible ? "1.0" : "0.4";
+      }
+    };
+    cage.parentElement.appendChild(btn);
+  }
+  boot();
+})();
+
+(function addBizAndVpLayerToggles() {
+  function boot() {
+    const btns = Array.from(document.querySelectorAll("button"));
+    const anchor = btns.find(b => b.id === "btn-layer-rhmap") || btns.find(b => b.textContent && b.textContent.trim() === "CAGE");
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!anchor || !anchor.parentElement || !sc) return setTimeout(boot, 400);
+    if (document.getElementById("btn-layer-bizkpi")) return;
+
+    const mkToggle = (id, label, color, onClick) => {
+      const b = anchor.cloneNode(true);
+      b.id = id;
+      b.textContent = label;
+      b.style.borderColor = color;
+      b.style.color = color;
+      b.style.marginLeft = "4px";
+      b.style.opacity = "1.0";
+      b.onclick = () => onClick(b);
+      anchor.parentElement.appendChild(b);
+    };
+
+    mkToggle("btn-layer-bizkpi", "BIZ KPI", "#ffbe55", (btn) => {
+      const grp = sc.getObjectByName("MeshArtifactGroup");
+      if (!grp) return;
+      let vis = true;
+      grp.children.forEach(c => {
+        if (c.name !== "ArtMbaasCore") {
+          c.visible = !c.visible;
+          vis = c.visible;
+        }
+      });
+      btn.style.opacity = vis ? "1.0" : "0.4";
+    });
+
+    mkToggle("btn-layer-vp", "VISION+PHYS", "#00f0ff", (btn) => {
+      const vp = sc.getObjectByName("VisionPhysics3DCore");
+      if (vp) {
+        vp.visible = !vp.visible;
+        btn.style.opacity = vp.visible ? "1.0" : "0.4";
+      }
+    });
+  }
+  boot();
+})();
