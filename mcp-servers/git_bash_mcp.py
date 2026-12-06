@@ -159,5 +159,18 @@ def trigger_github_workflow(target: str = "ci") -> dict:
     from gh_workflow_dispatch import dispatch_github_workflow
     return dispatch_github_workflow(target)
 
+
+@mcp.tool()
+def export_oscal_compliance_package() -> dict:
+    """Generate and Ed25519-sign a NIST OSCAL v1.1.2 SSP + POA&M JSON package covering all 546 inherited controls."""
+    from oscal_exporter import generate_oscal_package
+    pkg = generate_oscal_package()
+    return {
+        "oscal_version": pkg["oscal-version"],
+        "summary": pkg["plan-of-action-and-milestones"]["summary"],
+        "oscal_bundle_sha256": pkg["oscal_bundle_sha256"],
+        "ed25519_pub_fingerprint": pkg["ed25519_pub_fingerprint"],
+    }
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

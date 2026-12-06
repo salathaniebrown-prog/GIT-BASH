@@ -41,3 +41,4 @@ mcp-servers/rf_known_baseline.json
 mcp-servers/rf_anomaly_alert.json
 mcp-servers/alstra_astra_roc_posture.json
 mcp-servers/cisa_kev_cache.json
+mcp-servers/alstra_astra_oscal_bundle.json
