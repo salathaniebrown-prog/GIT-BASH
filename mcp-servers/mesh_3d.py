@@ -1,18 +1,22 @@
-import json, os, socket, time
+import json, os, socket, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from telemetry_spine import BASE, STATE, ROOTS, build_manifest, sync_email
 from orbit_persist import load_orbit, save_orbit
 from context_ledger import record_ledger
 from ed25519_signer import ensure_keys, verify_payload
+from ground_station_pass import compute_greensboro_los
+from mcp_manifest_gen import generate_client_config
 
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
 PORT = int(os.getenv("MESH_HUD_PORT", "8320"))
+MIRROR_PORT = int(os.getenv("MESH_MIRROR_PORT", "8321"))
 LOCKED = {
     STATE.resolve(), SNAP.resolve(),
     (BASE / "manifest_telemetry.json").resolve(),
     (BASE / "orbit_camera_state.json").resolve(),
+    (BASE / "mcp_client_config.json").resolve(),
 }
 
 def safe(p: Path) -> bool:
@@ -27,7 +31,7 @@ def scan():
     for r in ROOTS:
         if not r.exists(): continue
         for p in r.rglob("*.json"):
-            if "node_modules" in p.parts or ".git" in p.parts or ".json_vault" in p.parts: continue
+            if "node_modules" in p.parts or ".git" in p.parts or ".json_vault" in p.parts or ".ledger_archive" in p.parts: continue
             try: out[p.stem] = {"path": str(p.resolve()), "data": json.loads(p.read_text(errors="ignore"))}
             except Exception: out[p.stem] = {"path": str(p.resolve()), "data": {}}
     return out
@@ -49,15 +53,20 @@ def snap():
     jsons = scan()
     manifest = build_manifest(nodes, jsons)
     sat = json.loads(SAT_FILE.read_text()) if SAT_FILE.exists() else {}
-    res = {"online": on, "total": len(nodes), "nodes": nodes, "jsons": jsons, "manifest": manifest, "sat": sat, "orbit": load_orbit()}
+    res = {
+        "online": on, "total": len(nodes), "nodes": nodes, "jsons": jsons,
+        "manifest": manifest, "sat": sat, "ground_los": compute_greensboro_los(),
+        "orbit": load_orbit(),
+    }
     res["ledger"] = record_ledger(res)
     SNAP.write_text(json.dumps(res, indent=2))
     return res
 
 class H(BaseHTTPRequestHandler):
+    read_only = False
     def log_message(self, *a): return
-    def send_raw(self, data: bytes, ct: str):
-        self.send_response(200)
+    def send_raw(self, data: bytes, ct: str, code: int = 200):
+        self.send_response(code)
         self.send_header("Content-Type", ct)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
@@ -86,6 +95,8 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/hud.js": return self.send_raw((BASE / "hud.js").read_bytes(), "application/javascript; charset=utf-8")
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+        if self.read_only:
+            return self.send_raw(b'{"ok":false,"err":"READ_ONLY_MIRROR"}', "application/json", 403)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
         if self.path == "/api/orbit": return self.send_raw(json.dumps(save_orbit(req)).encode(), "application/json")
@@ -107,7 +118,12 @@ class H(BaseHTTPRequestHandler):
             t.unlink()
             return self.send_raw(b'{"ok":true}', "application/json")
 
+class ReadOnlyHandler(H):
+    read_only = True
+
 if __name__ == "__main__":
     ensure_keys()
+    generate_client_config()
     snap()
+    threading.Thread(target=lambda: ThreadingHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever(), daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

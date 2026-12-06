@@ -36,14 +36,12 @@ def record_ledger(snapshot: dict) -> dict:
     wd = json.loads(wd_file.read_text()) if wd_file.exists() else {}
     prev_sig = "GENESIS"
     seq = 1
-    if LEDGER_FILE.exists():
-        lines = [l for l in LEDGER_FILE.read_text().splitlines() if l.strip()]
-        seq = len(lines) + 1
-        if lines:
-            try:
-                prev_sig = json.loads(lines[-1]).get("hmac_sig", "GENESIS")
-            except Exception:
-                pass
+    from log_rotator import tail_last_line, rotate_if_needed
+    rotate_if_needed(LEDGER_FILE)
+    last = tail_last_line(LEDGER_FILE)
+    if last:
+        seq = int(last.get("seq", 0)) + 1
+        prev_sig = last.get("hmac_sig", last.get("cryptographic_proof", "GENESIS"))
 
     entry = {
         "seq": seq,
