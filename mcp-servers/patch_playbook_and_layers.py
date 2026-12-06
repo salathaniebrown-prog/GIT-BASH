@@ -16,7 +16,7 @@ if "/api/contain" not in mtxt:
     )
     mtxt = mtxt.replace(
         'if self.path == "/api/rf_lock":',
-        'if self.path == "/api/contain": return self.send_raw(json.dumps(execute_containment_playbook(bool(req.get("email", False)))).encode(), "application/json")\n        if self.path == "/api/rf_lock":',
+        'if self.path == "/api/contain": return self.send_raw(json.dumps(execute_containment_playbook(bool(req.get("email", False)).encode(), "application/json")\n        if self.path == "/api/rf_lock":',
     )
     m3d.write_text(mtxt)
 
@@ -74,4 +74,4 @@ document.getElementById('ctn-go').onclick = async () => {
     jtxt = jtxt.replace("  // Top Spine Node: SOLAR_SPINE", "  }\n  // Top Spine Node: SOLAR_SPINE")
     js_p.write_text(jtxt)
 
-print("PLAYBOOK_AND_3D_LAYER_SELECTOR_PATCHED")})})})})}})
+print("PLAYBOOK_AND_3D_LAYER_SELECTOR_PTCHED")

@@ -77,4 +77,4 @@ if "flockMode" not in jtxt:
         "  if (md.flock_cam && md.flock_cam.mode === 'SAT_FLOCK_LOCK' && flockMode !== 'FREE') { yaw = md.flock_cam.yaw; pitch = md.flock_cam.pitch; zoom = md.flock_cam.zoom; } else if (md.orbit && (!camInit || md.orbit.locked)) {",
     )
     js_p.write_text(jtxt)
-    print("HUD_SAT_VIEW_AND_ALSTRA_OUTBOX_PATCHED")}})
+    print("HUD_SAT_VIEW_AND_ALSTRA_OUTBOX_PATCHED")

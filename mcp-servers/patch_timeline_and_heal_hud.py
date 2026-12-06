@@ -16,7 +16,7 @@ if "/api/timeline" not in mtxt:
     )
     mtxt = mtxt.replace(
         'if self.path == "/api/contain":',
-        'if self.path == "/api/node_heal": return self.send_raw(json.dumps(heal_standby_nodes(req.get("node", "ALL"))).encode(), "application/json")\n        if self.path == "/api/contain":',
+        'if self.path == "/api/node_heal": return self.send_raw(json.dumps(heal_standby_nodes(req.get("node", "ALL")).encode(), "application/json")\n        if self.path == "/api/contain":',
     )
     m3d.write_text(mtxt)
 
@@ -83,4 +83,4 @@ document.getElementById('heal-go').onclick = async () => {
     jtxt = jtxt.replace("function applyState(d) {", "function applyState(d) {\n  if (tlReplay) return;")
     js_p.write_text(jtxt)
 
-print("TIMELINE_SCRUBBER_AND_HEAL5_PATCHED")}})
+print("TIMELINE_SCRUBBER_AND_HEAL5_PATCHED")
