@@ -96,5 +96,18 @@ def set_satellite_flock_camera(mode: str = "SAT_FLOCK_LOCK", target: str = "ISS_
     from satellite_flock_cam import compute_flock_state
     return compute_flock_state({"mode": mode, "target": target, "zoom": zoom, "locked": mode != "FREE"})
 
+
+@mcp.tool()
+def run_stack_doctor() -> dict:
+    """Run full-stack diagnostics across Python modules, crypto ABI backend, NASA GIBS texture, and local ports."""
+    from stack_doctor import run_full_doctor
+    return run_full_doctor()
+
+@mcp.tool()
+def command_ai_drone_swarm(mode: str = "ORBIT_PATROL") -> dict:
+    """Command and step the 3-UAV AI autonomous aerial mesh (ORBIT_PATROL, RTL_HOLD, ISS_SYNC) with Ed25519 telemetry."""
+    from drone_flock_swarm import step_ai_drone_swarm
+    return step_ai_drone_swarm(mode)
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
