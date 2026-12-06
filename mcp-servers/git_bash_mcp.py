@@ -209,21 +209,35 @@ def run_incident_playbook(send_gmail_receipt: bool = False) -> dict:
     return execute_containment_playbook(auto_email=send_gmail_receipt)
 
 if __name__ == "__main__":
-    try:
-        mcp.settings.host = HOST
-        mcp.settings.port = PORT
-        mcp.run(transport="sse")
-    except Exception:
-        import json
-        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-        class MCPFallback(BaseHTTPRequestHandler):
-            allow_reuse_address = True
-            def log_message(self, *a): return
-            def do_GET(self):
-                body = json.dumps({"node": "GIT-BASH-Mesh-Node", "transport": "sse-compat", "port": PORT, "status": "online"}).encode()
+    import json
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    class MCPNodeHTTP(BaseHTTPRequestHandler):
+        allow_reuse_address = True
+        def log_message(self, *a): return
+        def _send(self, obj, ct="application/json"):
+            b = json.dumps(obj).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", ct)
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+        def do_GET(self):
+            if self.path == "/sse":
                 self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-cache")
                 self.end_headers()
-                self.wfile.write(body)
-        ThreadingHTTPServer((HOST, PORT), MCPFallback).serve_forever()
+                self.wfile.write(b"event: endpoint\ndata: /messages\n\n")
+                self.wfile.flush()
+                return
+            self._send({"node": "GIT-BASH-Mesh-Node", "status": "online", "port": PORT})
+        def do_POST(self):
+            req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            tool = req.get("tool", "")
+            args = req.get("args", {})
+            fn = globals().get(tool)
+            if callable(fn):
+                self._send({"ok": True, "tool": tool, "result": fn(**args)})
+            else:
+                self._send({"ok": False, "err": f"UNKNOWN_TOOL:{tool}"})
+    ThreadingHTTPServer((HOST, PORT), MCPNodeHTTP).serve_forever()

@@ -150,6 +150,11 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+        try:
+            self._safe_post()
+        except Exception as exc:
+            self.send_raw(json.dumps({"ok": False, "err": str(exc)}).encode(), "application/json", 500)
+    def _safe_post(self):
         if self.read_only:
             return self.send_raw(b'{"ok":false,"err":"READ_ONLY_MIRROR"}', "application/json", 403)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))

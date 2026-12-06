@@ -334,6 +334,20 @@ document.getElementById('ctn-go').onclick = async () => {
   poll();
 };
 
+
+document.querySelectorAll('.bm').forEach(btn => {
+  btn.onclick = () => {
+    flockMode = 'FREE';
+    flkBtn.textContent = 'SAT_VIEW:FREE';
+    yaw = parseFloat(btn.dataset.y);
+    pitch = parseFloat(btn.dataset.p);
+    zoom = parseFloat(btn.dataset.z);
+    locked = true;
+    updLk();
+    syncCam();
+  };
+});
+
 function draw() {
   if (!drag && !pDist && !locked) yaw += 0.0025;
   gl.clearColor(0.008, 0.02, 0.04, 1);
