@@ -51,5 +51,14 @@ def set_3d_orbit_camera(yaw: float = None, pitch: float = None, zoom: float = No
     if locked is not None: patch["locked"] = locked
     return save_orbit(patch) if patch else {"ok": True, "orbit": cur}
 
+
+@mcp.tool()
+def run_hyper_solar_pulse() -> dict:
+    """Execute Bash hyper-solar telemetry script and return verified PV yield + SHA256 pulse."""
+    import json
+    res = subprocess.run([str(BASE / "hyper_solar_telemetry.sh")], capture_output=True, text=True, timeout=15)
+    pulse_f = BASE / "hyper_solar_pulse.json"
+    return json.loads(pulse_f.read_text()) if pulse_f.exists() else {"ok": False, "err": res.stderr}
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
