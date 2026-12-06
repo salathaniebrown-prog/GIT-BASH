@@ -181,9 +181,12 @@ class H(BaseHTTPRequestHandler):
 class ReadOnlyHandler(H):
     read_only = True
 
+class FastHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
 if __name__ == "__main__":
     ensure_keys()
     generate_client_config()
-    snap()
-    threading.Thread(target=lambda: ThreadingHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever(), daemon=True).start()
-    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    threading.Thread(target=snap, daemon=True).start()
+    threading.Thread(target=lambda: FastHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever(), daemon=True).start()
+    FastHTTPServer(("127.0.0.1", PORT), H).serve_forever()
