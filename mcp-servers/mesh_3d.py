@@ -32,6 +32,7 @@ from sbom_generator import generate_cyclonedx_sbom, SBOM_OUT
 from incident_playbook import execute_containment_playbook
 from node_health_matrix import build_health_matrix
 from timeline_and_healer import get_timeline_frames, heal_standby_nodes
+from code_transfer_mesh import run_self_correcting_breakdown
 from gh_actions_status import fetch_gh_actions_runs
 
 SNAP = BASE / "mesh_snapshot.json"
@@ -90,6 +91,7 @@ def snap():
         "roc_posture": run_defensive_hardening_audit(),
         "gh_ci": fetch_gh_actions_runs(),
         "health_matrix": build_health_matrix(),
+        "code_mesh": run_self_correcting_breakdown(),
         "sbom_summary": json.loads(SBOM_OUT.read_text(errors="ignore")).get("summary", {}) if SBOM_OUT.exists() else {},
         "orbit": load_orbit(),
         "flock_cam": compute_flock_state(),
@@ -120,6 +122,7 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(WAV_OUT.read_bytes(), "audio/wav")
         if self.path == "/api/morning_report": return self.send_raw(json.dumps(generate_morning_report(False)).encode(), "application/json")
         if self.path == "/api/export_oscal": return self.send_raw(json.dumps(generate_oscal_package()).encode(), "application/json")
+        if self.path == "/api/code_mesh": return self.send_raw(json.dumps(run_self_correcting_breakdown()).encode(), "application/json")
         if self.path == "/api/timeline": return self.send_raw(json.dumps(get_timeline_frames(30)).encode(), "application/json")
         if self.path == "/api/matrix": return self.send_raw(json.dumps(build_health_matrix()).encode(), "application/json")
         if self.path == "/api/sbom": return self.send_raw(json.dumps(generate_cyclonedx_sbom()).encode(), "application/json")

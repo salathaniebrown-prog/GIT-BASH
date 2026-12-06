@@ -254,4 +254,5 @@ if __name__ == "__main__":
                 self._send({"ok": True, "tool": tool, "result": fn(**args)})
             else:
                 self._send({"ok": False, "err": f"UNKNOWN_TOOL:{tool}"})
+    ThreadingHTTPServer.allow_reuse_address = True
     ThreadingHTTPServer((HOST, PORT), MCPNodeHTTP).serve_forever()
