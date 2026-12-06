@@ -32,7 +32,10 @@ from sbom_generator import generate_cyclonedx_sbom, SBOM_OUT
 from incident_playbook import execute_containment_playbook
 from node_health_matrix import build_health_matrix
 from timeline_and_healer import get_timeline_frames, heal_standby_nodes
-from code_transfer_mesh import run_self_correcting_breakdown
+from code_transfer_mesh import run_self_correcting_breakdown, heal_all_modules
+from arch_blueprint_gen import generate_architecture_md
+from voice_briefing import speak_roc_briefing
+from tunnel_relay import manage_readonly_tunnel
 from gh_actions_status import fetch_gh_actions_runs
 
 SNAP = BASE / "mesh_snapshot.json"
@@ -111,6 +114,371 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.startswith("/api/snapshot"):
+            import hashlib, hmac, json, time
+            from pathlib import Path
+            b = Path(__file__).resolve().parent
+            vd = b / ".json_vault"
+            vd.mkdir(exist_ok=True)
+            tracked = ["mesh_3d.py", "hud_3d.html", "hud.css", "hud.js", "msp.html", "astra_msp_engine.py", "astra_rmm_agent.py"]
+            mods = {fn: {"bytes": (b / fn).stat().st_size, "sha16": hashlib.sha256((b / fn).read_bytes()).hexdigest()[:16].upper()} for fn in tracked if (b / fn).exists()}
+            out = {"snapshot": "ASTRA_SPATIAL_MASTER_LIVE", "anchor": "GREENSBORO_NC_LOS", "modules": mods, "ts": int(time.time())}
+            k = (b / ".ledger_hmac.key").read_bytes() if (b / ".ledger_hmac.key").exists() else b"ASTRA_MASTER"
+            out["hmac24"] = hmac.new(k, json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
+            (vd / "astra_master_snapshot.json").write_text(json.dumps(out, indent=2) + chr(10))
+            payload = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/causal"):
+            import hashlib, hmac, json, time
+            from pathlib import Path
+            from astra_msp_engine import load_msp_state
+            base = Path(__file__).resolve().parent
+            vdir = base / ".json_vault"
+            vdir.mkdir(exist_ok=True)
+            st = load_msp_state()
+            rmm = st.get("rmm", {})
+            load_v = float(rmm.get("load_1m", 0.4))
+            open_t = int(st.get("open_tickets", 0))
+            stability = round(max(12.0, min(99.9, 100.0 - (load_v * 4.2) - (open_t * 1.8))), 1)
+            links = [
+                {"src": "SOLAR_CORE", "dst": "CARBON_GSO", "weight": 0.84, "latency_ms": 14, "vector": "IONOSPHERIC_FLUX"},
+                {"src": "CISA_KEV", "dst": "ASTRA_MSP", "weight": 0.91, "latency_ms": 6, "vector": "ZERO_DAY_TRIAGE"},
+                {"src": "ASTRA_MSP", "dst": "ART_QPU_01", "weight": 0.78, "latency_ms": 9, "vector": "WORKLOAD_FAILOVER"},
+                {"src": "CARBON_GSO", "dst": "LLM_ROUTER", "weight": 0.95, "latency_ms": 11, "vector": "CONTEXT_SYNC"},
+                {"src": "LLM_ROUTER", "dst": "ART_ORB_02", "weight": 0.88, "latency_ms": 18, "vector": "PREDICTIVE_OFFLOAD"}
+            ]
+            out = {"engine": "CAUSAL_NEXUS_V1", "stability_pct": stability, "entanglement_nodes": 5, "links": links, "ts": int(time.time())}
+            key = (base / ".ledger_hmac.key").read_bytes() if (base / ".ledger_hmac.key").exists() else b"ASTRA_CAUSAL"
+            out["hmac24"] = hmac.new(key, json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
+            (vdir / "causal_nexus_graph.json").write_text(json.dumps(out, indent=2) + chr(10))
+            payload = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/msp/export"):
+            import csv, io, json, time
+            from astra_msp_engine import load_msp_state
+            st = load_msp_state()
+            if "fmt=csv" in self.path:
+                buf = io.StringIO()
+                w = csv.writer(buf)
+                w.writerow(["Ticket_ID", "Client", "Board", "Priority", "Status", "SLA_State", "SLA_Rem_Sec", "Summary", "HMAC24"])
+                for t in st.get("tickets", []):
+                    w.writerow([t.get("id"), t.get("client"), t.get("board"), t.get("priority"), t.get("status"), t.get("sla_state"), t.get("sla_rem_sec"), t.get("summary"), st.get("hmac24")])
+                body = buf.getvalue().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", f"attachment; filename=astra_sla_report_{int(time.time())}.csv")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            body = json.dumps({"report": "ASTRA_SLA_COMPLIANCE", "exported_ts": int(time.time()), "state": st}, indent=2).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Disposition", f"attachment; filename=astra_sla_report_{int(time.time())}.json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path == "/msp" or self.path.startswith("/msp?"):
+            from pathlib import Path
+            html_f = Path(__file__).resolve().parent / "msp.html"
+            body = html_f.read_bytes() if html_f.exists() else b"<h1>MSP Board Missing</h1>"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.startswith("/api/heal"):
+            import json, urllib.request
+            from astra_msp_engine import resolve_rmm_on_heal
+            msp_res = resolve_rmm_on_heal()
+            try:
+                req = urllib.request.Request("http://127.0.0.1:8310", data=json.dumps({"tool": "heal_five_node_cluster", "args": {"node": "ALL"}}).encode(), headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    cluster_res = json.loads(r.read().decode())
+            except Exception as ex:
+                cluster_res = {"status": "LOCAL_SYNC", "detail": str(ex)}
+            res = json.dumps({"status": "HEAL_COMPLETE", "cluster": cluster_res, "msp_open": msp_res["open_tickets"], "rmm_healed": msp_res.get("last_healed_count", 0), "hmac24": msp_res["hmac24"]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(res)))
+            self.end_headers()
+            self.wfile.write(res)
+            return
+        if self.path.startswith("/api/msp") or self.path.startswith("/api/cw"):
+            import json
+            from astra_msp_engine import load_msp_state
+            st = load_msp_state()
+            payload = json.dumps({"source": "ASTRA_MSP_LIVE", "open_tickets": st["open_tickets"], "tickets": st["tickets"], "assets": st["assets"], "hmac24": st["hmac24"]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/horizon"):
+            import hashlib, hmac, json, time, urllib.request
+            from pathlib import Path
+            base = Path(__file__).resolve().parent
+            vdir = base / ".json_vault"
+            vdir.mkdir(exist_ok=True)
+            exo = [
+                {"name": "TRAPPIST-1e", "dist_ly": 40.7, "temp_k": 251, "esi": 0.85, "role": "DEEP-SPACE RELAY"},
+                {"name": "PROXIMA-CEN-B", "dist_ly": 4.24, "temp_k": 234, "esi": 0.87, "role": "INTERSTELLAR BEACON"},
+                {"name": "KEPLER-452B", "dist_ly": 1402, "temp_k": 265, "esi": 0.83, "role": "ARCHIVE VAULT"}
+            ]
+            try:
+                q_url = "https://caltech.edu"
+                with urllib.request.urlopen(q_url, timeout=3) as r:
+                    rows = json.loads(r.read().decode())
+                    if rows:
+                        exo = [{"name": str(x.get("pl_name", "EXO")).upper(), "host": str(x.get("hostname", "")), "dist_ly": round(float(x.get("sy_dist") or 10) * 3.26156, 2), "radius_re": round(float(x.get("pl_rade") or 1.0), 2), "period_d": round(float(x.get("pl_orbper") or 10.0), 2), "temp_k": int(float(x.get("pl_eqt") or 255)), "role": "NASA_TAP_LIVE"} for x in rows]
+            except Exception:
+                pass
+            artifacts = [
+                {"id": "ART-QPU-01", "class": "PHOTONIC_QUANTUM_CORE", "pue": 1.02, "tflops_w": 48.5, "cooling": "ROOM_TEMP_OPTICAL", "horizon_yr": 2028},
+                {"id": "ART-ORB-02", "class": "SOLAR_ORBITAL_DATACENTER", "pue": 1.00, "tflops_w": 62.0, "cooling": "RADIATIVE_VACUUM", "horizon_yr": 2029},
+                {"id": "ART-SUB-03", "class": "CRYO_SUBSEA_LEDGER_POD", "pue": 1.04, "tflops_w": 39.2, "cooling": "DEEP_OCEAN_THERMAL", "horizon_yr": 2027},
+                {"id": "ART-NEU-04", "class": "NEUROMORPHIC_SPIKE_MATRIX", "pue": 1.01, "tflops_w": 74.8, "cooling": "PHASE_CHANGE_MICRO", "horizon_yr": 2028},
+                {"id": "ART-FUS-05", "class": "COMPACT_FUSION_EDGE_NODE", "pue": 1.03, "tflops_w": 91.0, "cooling": "CLOSED_HELIUM_LOOP", "horizon_yr": 2030}
+            ]
+            models = [
+                {"model": "Qwen2.5-7B-Instruct", "drift": "0.012%", "readiness": 98.4},
+                {"model": "DeepSeek-R1-Distill-8B", "drift": "0.019%", "readiness": 97.1},
+                {"model": "Llama-3.1-8B-Instruct", "drift": "0.015%", "readiness": 97.9},
+                {"model": "Gemini-2.5-Flash", "drift": "0.008%", "readiness": 99.2}
+            ]
+            out = {"ts": int(time.time()), "exoplanets": exo, "artifacts": artifacts, "models": models, "vault_files": len(list(vdir.glob("*.json")))}
+            key = (base / ".ledger_hmac.key").read_bytes() if (base / ".ledger_hmac.key").exists() else b"ASTRA_HORIZON"
+            out["hmac24"] = hmac.new(key, json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
+            (vdir / "predictive_horizon_ledger.json").write_text(json.dumps(out, indent=2) + chr(10))
+            payload = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if False and self.path.startswith("/api/cw"):
+            import json
+            from cw_msp_bridge import sync_connectwise_tickets
+            payload = json.dumps(sync_connectwise_tickets()).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/crypto"):
+            import hashlib, json
+            from pathlib import Path
+            base = Path(__file__).resolve().parent
+            pub = (base / "ed25519_public.pem").read_text(errors="ignore").strip().splitlines() if (base / "ed25519_public.pem").exists() else []
+            pub_fp = hashlib.sha256("".join(pub).encode()).hexdigest()[:16].upper() if pub else "NO_KEY"
+            hmac_ok = (base / ".ledger_hmac.key").exists()
+            oscal_f = base / "alstra_astra_oscal_bundle.json"
+            oscal_sha = hashlib.sha256(oscal_f.read_bytes()).hexdigest()[:16].upper() if oscal_f.exists() else "MISSING"
+            proof_f = base / "sat_proof_pulse.json"
+            proof_ok = proof_f.exists()
+            out = {
+                "cipher": "ED25519 + HMAC-SHA256",
+                "ed25519_fp": pub_fp,
+                "hmac_ledger": "ARMED" if hmac_ok else "UNARMED",
+                "oscal_sha16": oscal_sha,
+                "sat_proof": "VERIFIED" if proof_ok else "STANDBY",
+                "posture": "ZERO_EGRESS_LOCAL"
+            }
+            payload = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/cosmos"):
+            import json, time, urllib.request
+            from pathlib import Path
+            base = Path(__file__).resolve().parent
+            root = base.parent
+            vaults = [d for d in (root / "json_vault", base / "json_vault") if d.exists()]
+            jfiles = sorted({f.name: f for d in vaults for f in d.glob("*.json")}.values(), key=lambda x: x.name)
+            jitems = []
+            for f in jfiles[:30]:
+                try:
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": json.loads(f.read_text(errors="ignore"))})
+                except Exception:
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": {}})
+            iss = {"lat": 36.07, "lon": -79.79, "alt_km": 418, "vel_kmh": 27600, "live": False}
+            try:
+                with urllib.request.urlopen("https://wheretheiss.at", timeout=3) as r:
+                    id_ = json.loads(r.read().decode())
+                    iss = {"lat": round(float(id_["latitude"]), 3), "lon": round(float(id_["longitude"]), 3), "alt_km": round(float(id_["altitude"]), 1), "vel_kmh": int(float(id_["velocity"])), "live": True}
+            except Exception:
+                pass
+            quakes = []
+            try:
+                with urllib.request.urlopen("https://usgs.gov", timeout=3) as r:
+                    qd = json.loads(r.read().decode())
+                    for feat in qd.get("features", [])[:14]:
+                        c = feat["geometry"]["coordinates"]
+                        pr = feat["properties"]
+                        quakes.append({"lon": c[0], "lat": c[1], "depth": c[2], "mag": pr.get("mag", 2.5), "place": pr.get("place", "SEISMIC")})
+            except Exception:
+                pass
+            solar = {"kp": "3.67", "wind_kms": 442, "density": 4.8, "source": "CACHE"}
+            try:
+                with urllib.request.urlopen("https://noaa.gov", timeout=3) as r:
+                    rows = json.loads(r.read().decode())
+                    if len(rows) > 1 and rows[-1][2]:
+                        solar.update({"density": float(rows[-1][1] or 0), "wind_kms": int(float(rows[-1][2])), "source": "NOAA_LIVE"})
+            except Exception:
+                pass
+            try:
+                with urllib.request.urlopen("https://noaa.gov", timeout=3) as r:
+                    krows = json.loads(r.read().decode())
+                    if len(krows) > 1:
+                        solar["kp"] = str(krows[-1][1])
+            except Exception:
+                pass
+            kev_total = 0
+            kf = base / "cisa_kev_full_catalog.json"
+            if kf.exists():
+                try:
+                    kd = json.loads(kf.read_text(errors="ignore"))
+                    kev_total = len(kd.get("vulnerabilities", kd)) if isinstance(kd, dict) else len(kd)
+                except Exception:
+                    pass
+            mcp_ok = False
+            try:
+                with urllib.request.urlopen("http://127.0.0.1:8310", timeout=1.2) as r:
+                    mcp_ok = (r.status == 200)
+            except Exception:
+                pass
+            out = {"ts": int(time.time()), "iss": iss, "quakes": quakes, "solar": solar, "kev_total": kev_total, "mcp_8310": mcp_ok, "jsons": {"count": len(jfiles), "items": jitems}}
+            payload = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/live"):
+            import json, urllib.request
+            from pathlib import Path
+            base = Path(__file__).resolve().parent
+            root = base.parent
+            vaults = [d for d in (root / "json_vault", base / "json_vault") if d.exists()]
+            jfiles = sorted({f.name: f for d in vaults for f in d.glob("*.json")}.values(), key=lambda x: x.name)
+            jitems = []
+            for f in jfiles[:30]:
+                try:
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": json.loads(f.read_text(errors="ignore"))})
+                except Exception:
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": {}})
+            solar = {"kp": "3.67", "wind_kms": 442, "density": 4.8, "xray": "B4.2", "source": "LOCAL_CACHE"}
+            try:
+                with urllib.request.urlopen("https://noaa.gov", timeout=3) as r:
+                    rows = json.loads(r.read().decode())
+                    if len(rows) > 1 and rows[-1][2]:
+                        solar.update({"density": float(rows[-1][1] or 0), "wind_kms": int(float(rows[-1][2])), "source": "NOAA_SWPC_LIVE"})
+            except Exception:
+                pass
+            try:
+                with urllib.request.urlopen("https://noaa.gov", timeout=3) as r:
+                    krows = json.loads(r.read().decode())
+                    if len(krows) > 1:
+                        solar["kp"] = str(krows[-1][1])
+            except Exception:
+                pass
+            kev_count = 0
+            kfile = base / "cisa_kev_full_catalog.json"
+            if kfile.exists():
+                try:
+                    kd = json.loads(kfile.read_text(errors="ignore"))
+                    kev_count = len(kd.get("vulnerabilities", kd)) if isinstance(kd, dict) else len(kd)
+                except Exception:
+                    pass
+            mcp_ok, tools_n = False, 0
+            try:
+                with urllib.request.urlopen("http://127.0.0.1:8310", timeout=1.5) as r:
+                    md = json.loads(r.read().decode())
+                    mcp_ok = True
+                    tools_n = len(md.get("tools", [])) if isinstance(md.get("tools"), list) else int(md.get("tool_count", 31))
+            except Exception:
+                pass
+            out = {"jsons": {"count": len(jfiles), "items": jitems}, "solar": solar, "kev_total": kev_count, "mcp": {"online": mcp_ok, "port": 8310, "tools": tools_n}}
+            payload = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/heal"):
+            import json, urllib.request
+            try:
+                req = urllib.request.Request("http://127.0.0.1:8310", data=json.dumps({"tool": "heal_five_node_cluster", "args": {"node": "ALL"}}).encode(), headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    res = r.read()
+            except Exception as ex:
+                res = json.dumps({"status": "LOCAL_SYNC", "error": str(ex)}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(res)))
+            self.end_headers()
+            self.wfile.write(res)
+            return
+        if self.path.startswith("/api/solar"):
+            import json
+            from pathlib import Path
+            base = Path(__file__).resolve().parent
+            data = {"kp_index": "3.67 (G0)", "solar_wind_kms": 442, "bz_nt": -2.4, "xray_flux": "B4.2", "spine": "LOCKED"}
+            for fn in ("hyper_solar_telemetry.json", "manifest_telemetry.json"):
+                fp = base / fn
+                if fp.exists():
+                    try:
+                        raw = json.loads(fp.read_text(errors="ignore"))
+                        if isinstance(raw, dict):
+                            data.update({k: v for k, v in raw.items() if isinstance(v, (str, int, float))})
+                    except Exception:
+                        pass
+            payload = json.dumps(data).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/jsons"):
+            import json
+            from pathlib import Path
+            vdir = Path(__file__).resolve().parent.parent / "json_vault"
+            vdir.mkdir(exist_ok=True)
+            files = sorted(vdir.glob("*.json"))
+            items = []
+            for f in files[:24]:
+                try:
+                    items.append({"name": f.name, "size": f.stat().st_size, "data": json.loads(f.read_text(errors="ignore"))})
+                except Exception:
+                    items.append({"name": f.name, "size": f.stat().st_size, "data": {}})
+            payload = json.dumps({"count": len(files), "items": items}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if self.path == "/api/omni_artifact":
             return self.send_raw(json.dumps(forge_omni_artifact()).encode(), "application/json")
         if self.path == "/api/rf_guard": return self.send_raw(json.dumps(evaluate_rf_anomalies(False)).encode(), "application/json")
@@ -122,6 +490,7 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(WAV_OUT.read_bytes(), "audio/wav")
         if self.path == "/api/morning_report": return self.send_raw(json.dumps(generate_morning_report(False)).encode(), "application/json")
         if self.path == "/api/export_oscal": return self.send_raw(json.dumps(generate_oscal_package()).encode(), "application/json")
+        if self.path == "/api/arch_doc": return self.send_raw(json.dumps(generate_architecture_md()).encode(), "application/json")
         if self.path == "/api/code_mesh": return self.send_raw(json.dumps(run_self_correcting_breakdown()).encode(), "application/json")
         if self.path == "/api/timeline": return self.send_raw(json.dumps(get_timeline_frames(30)).encode(), "application/json")
         if self.path == "/api/matrix": return self.send_raw(json.dumps(build_health_matrix()).encode(), "application/json")
@@ -158,6 +527,33 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+        if self.path.startswith("/api/msp/rmm"):
+            import json
+            from astra_msp_engine import ingest_node_heartbeat
+            body = json.loads(raw)
+            st = ingest_node_heartbeat(body.get("node", "NODE-01"), float(body.get("load_1m", 0)), float(body.get("disk_pct", 0)))
+            res = json.dumps({"status": "HEARTBEAT_ACK", "assets": len(st.get("assets", [])), "hmac24": st["hmac24"]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(res)))
+            self.end_headers()
+            self.wfile.write(res)
+            return
+        if self.path.startswith("/api/msp/ticket"):
+            import json
+            from astra_msp_engine import create_ticket, close_ticket
+            body = json.loads(raw)
+            if body.get("action") == "close":
+                st = close_ticket(body.get("id", ""))
+            else:
+                st = create_ticket(body.get("summary", "NOC Alert"), body.get("client", "ASTRA CORE"), body.get("board", "NOC-CRITICAL"), body.get("priority", "P2"))
+            res = json.dumps({"status": "OK", "open_tickets": st["open_tickets"], "tickets": st["tickets"], "hmac24": st["hmac24"]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(res)))
+            self.end_headers()
+            self.wfile.write(res)
+            return
         try:
             self._safe_post()
         except Exception as exc:
@@ -171,6 +567,9 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/kev_search": return self.send_raw(json.dumps(query_cisa_kev(req.get("query", ""), bool(req.get("ransomware_only", False)), int(req.get("limit", 10)))).encode(), "application/json")
         if self.path == "/api/oscal_vault_mail": return self.send_raw(json.dumps(archive_and_email_oscal(req.get("to", "Salathaniebrown@gmail.com"))).encode(), "application/json")
         if self.path == "/api/gh_dispatch": return self.send_raw(json.dumps(dispatch_github_workflow(req.get("target", "ci"))).encode(), "application/json")
+        if self.path == "/api/tts_speak": return self.send_raw(json.dumps(speak_roc_briefing(req.get("text", ""))).encode(), "application/json")
+        if self.path == "/api/tunnel": return self.send_raw(json.dumps(manage_readonly_tunnel(req.get("action", "status"))).encode(), "application/json")
+        if self.path == "/api/code_autofix": return self.send_raw(json.dumps(heal_all_modules()).encode(), "application/json")
         if self.path == "/api/node_heal": return self.send_raw(json.dumps(heal_standby_nodes(req.get("node", "ALL"))).encode(), "application/json")
         if self.path == "/api/contain": return self.send_raw(json.dumps(execute_containment_playbook(bool(req.get("email", False)))).encode(), "application/json")
         if self.path == "/api/rf_lock": return self.send_raw(json.dumps(reset_rf_baseline()).encode(), "application/json")

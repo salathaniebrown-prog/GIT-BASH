@@ -65,4 +65,4 @@ def scan_rf_proximity() -> dict:
     return radar
 
 if __name__ == "__main__":
-    print(json.dumps(scan_rf_proximity(), indent=2))
+    print(json.dumps(scan_rf_proximity(), indent=2))])

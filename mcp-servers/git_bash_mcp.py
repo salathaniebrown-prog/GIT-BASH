@@ -222,6 +222,26 @@ def heal_five_node_cluster(node: str = "ALL") -> dict:
     from timeline_and_healer import heal_standby_nodes
     return heal_standby_nodes(node)
 
+
+@mcp.tool()
+def build_architecture_blueprint() -> dict:
+    """Auto-generate ARCHITECTURE.md documenting all live ports, 3D WebGL layers, MCP tools, and verified modules."""
+    from arch_blueprint_gen import generate_architecture_md
+    return generate_architecture_md()
+
+
+@mcp.tool()
+def speak_briefing(custom_text: str = "") -> dict:
+    """Read the live 5-node cluster, CISA KEV, and orbital telemetry briefing aloud via Android TTS."""
+    from voice_briefing import speak_roc_briefing
+    return speak_roc_briefing(custom_text)
+
+@mcp.tool()
+def toggle_readonly_tunnel(action: str = "status") -> dict:
+    """Start, stop, or inspect the read-only Cloudflare tunnel exposing port 8321 safely."""
+    from tunnel_relay import manage_readonly_tunnel
+    return manage_readonly_tunnel(action)
+
 if __name__ == "__main__":
     import json
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

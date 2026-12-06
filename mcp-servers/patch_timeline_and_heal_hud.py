@@ -83,4 +83,4 @@ document.getElementById('heal-go').onclick = async () => {
     jtxt = jtxt.replace("function applyState(d) {", "function applyState(d) {\n  if (tlReplay) return;")
     js_p.write_text(jtxt)
 
-print("TIMELINE_SCRUBBER_AND_HEAL5_PATCHED")
+print("TIMELINE_SCRUBBER_AND_HEAL5_PATCHED")}})

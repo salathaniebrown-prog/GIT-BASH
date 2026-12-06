@@ -50,3 +50,9 @@ mcp-servers/alstra_astra_sbom.json
 mcp-servers/incident_quarantine_ledger.json
 mcp-servers/five_node_health_matrix.json
 mcp-servers/code_transfer_matrix.json
+mcp-servers/voice_briefing_last.json
+mcp-servers/cloudflared_tunnel_state.json
+backups/
+.env*
+.ledger_hmac.key
+*.pem

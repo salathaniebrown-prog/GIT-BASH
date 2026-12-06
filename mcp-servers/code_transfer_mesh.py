@@ -90,6 +90,12 @@ def run_self_correcting_breakdown() -> dict:
     TRANSFER_OUT.write_text(json.dumps(report, indent=2) + "\n")
     return report
 
+
+def heal_all_modules() -> dict:
+    for f in sorted(BASE.glob("*.py")):
+        repair_code_endings(str(f))
+    return run_self_correcting_breakdown()
+
 if __name__ == "__main__":
     r = run_self_correcting_breakdown()
     print(json.dumps({"zero_error_status": r["zero_error_status"], "loc": r["total_lines_of_code"], "funcs": r["total_verified_functions"]}, indent=2))

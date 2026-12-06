@@ -1,33 +1,92 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="/hud.css"></head><body>
-<div id="hud">
-  <div class="pill" id="sn">NODES:0/0</div>
-  <button class="pill" id="lk">ORBIT:FREE</button> <button class="pill" id="flk" style="pointer-events:auto;cursor:pointer;border-color:#ff80df;color:#ff80df">SAT_VIEW:ISS</button>
-  <div class="pill" id="sol">SOLAR:SYNC</div> <div class="pill" id="aos" style="border-color:#ffd740;color:#ffd740">AOS:--</div>
-  <div class="pill" id="bft-pill" style="border-color:#00ff88;color:#00ff88">BFT:SYNC</div> <div class="pill" id="rf-pill" style="border-color:#00ff88;color:#00ff88">RF:CLEAR</div> <div class="pill" id="roc-pill" style="border-color:#00e5ff;color:#00e5ff">ROC:546_CTRL</div> <div class="pill" id="sj">JSONS:0</div>
-</div>
-<div id="uni-strip" style="position:fixed;top:36px;left:8px;right:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;z-index:3;pointer-events:none"><div class="pill" id="u-sat">SATS:0</div><div class="pill" id="u-uav">UAVS:3</div><div class="pill" id="u-sbom">SBOM:SYNC</div><div class="pill" id="u-code" style="border-color:#00ff88;color:#00ff88">CODE:0_ERR</div> <div class="pill" id="u-mcp">MCP:19_TOOLS</div></div>
-<div id="lyr-bar" style="position:fixed;top:64px;left:8px;display:flex;flex-wrap:wrap;gap:4px;z-index:3"><button class="lyr" data-k="earth" style="border-color:#00ff88;color:#00ff88">EARTH:ON</button><button class="lyr" data-k="sats" style="border-color:#7ef9ff;color:#7ef9ff">SATS:ON</button><button class="lyr" data-k="uavs" style="border-color:#00ffd5;color:#00ffd5">CARS:ON</button><button class="lyr" data-k="rf" style="border-color:#ff9100;color:#ff9100">RF:ON</button><button class="lyr" data-k="cage" style="border-color:#d580ff;color:#d580ff">CAGE:ON</button><button id="ctn-go" style="border-color:#ff2a55;color:#ff2a55">CONTAIN</button> <button id="mtx-go" style="border-color:#00f0ff;color:#00f0ff">5-NODE_MATRIX</button></div>
-<div id="bm-bar" style="position:fixed;top:92px;left:8px;display:flex;gap:4px;z-index:3"><button class="bm" data-y="-0.18" data-p="0.52" data-z="4.8">CAM:EARTH</button><button class="bm" data-y="0.4" data-p="0.15" data-z="7.5">CAM:SOLAR</button><button class="bm" data-y="-0.18" data-p="0.54" data-z="4.55">CAM:SWARM</button><button class="bm" data-y="0.4" data-p="0.35" data-z="13.5">CAM:CAGE</button></div>
-<div id="mtx-box" style="display:none;position:fixed;top:120px;left:8px;right:8px;background:#020814eb;border:1px solid #00f0ff88;border-radius:4px;padding:6px;z-index:4;font-size:10px;overflow-x:auto"></div>
-<div id="lbls"></div>
-<div id="tl-bar" style="position:fixed;bottom:218px;left:8px;right:8px;background:#040d1ae6;border:1px solid #00f0ff55;border-radius:4px;padding:4px 8px;display:flex;align-items:center;gap:8px;z-index:3;font-size:10px"><button id="tl-live" style="border-color:#00ff88;color:#00ff88">LIVE</button><input id="tl-rng" type="range" min="0" max="29" value="29" style="flex:1"><span id="tl-lbl">SEQ:LIVE</span><button id="heal-go" style="border-color:#ffd740;color:#ffd740">HEAL_5</button></div>
-<div id="ed">
-  <div id="bar">
-    <span id="tp">TARGET:NONE</span>
-    <div>
-      <input id="fn" style="width:90px" placeholder="node.json">
-      <button id="nw">NEW</button>
-      <button id="sv">SAVE</button>
-      <button id="dl">DEL</button>
-      <input id="to" style="width:120px" placeholder="sync@email.com">
-      <button id="em">SYNC</button> <input id="ai-q" style="width:120px" placeholder="Alstra prompt..."> <button id="ai-go" style="border-color:#d580ff;color:#d580ff">ALSTRA_AI</button> <button id="ai-mail" style="border-color:#80deea;color:#80deea">MAIL:OFF</button>
-      <span id="st">READY</span>
-    </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>ASTRA SPATIAL CORE // V3</title>
+<link rel="stylesheet" href="/hud.css" />
+</head>
+<body>
+<canvas id="stage"></canvas>
+<header class="glass top-bar">
+  <div class="brand"><span class="pulse"></span><span>ASTRA SPATIAL CORE</span></div>
+  <div class="metrics">
+    <span class="pill ok">NODES 5/5</span>
+    <span class="pill warn" id="m-solar">KP 3.7</span>
+    <span class="pill ok" id="m-json">JSONS 0</span>
+    <span class="pill warn" id="m-kev">KEV SHIELD</span>
+    <span class="pill ok" id="m-fps">60 FPS</span>
   </div>
-  <svg id="spk" viewBox="0 0 240 34" preserveAspectRatio="none"></svg>
-  <textarea id="txt" spellcheck="false">{}</textarea>
+</header>
+<div class="hud-side left">
+  <div class="stat-card"><span>GREENSBORO LOS</span><strong>36.07°N 79.79°W</strong></div>
+  <div class="stat-card"><span>MESH THROUGHPUT</span><strong id="pkt-val">1,480 /s</strong></div>
+  <div class="stat-card warn"><span>THREAT VECTOR</span><strong id="kev-val">0 ACTIVE // LOCKED</strong></div>
+  <div class="stat-card solar"><span>SOLAR WIND // NOAA</span><strong id="solar-val">442 km/s // KP 3.7</strong></div>
+  <div class="stat-card"><span>MCP 8310 // CISA KEV</span><strong id="mcp-val">SYNCING...</strong></div>
+  <div class="stat-card iss"><span>ISS ORBIT // USGS</span><strong id="iss-val">SYNCING ORBIT...</strong></div>
+  <div class="stat-card crypto"><span>CRYPTO // ED25519+HMAC</span><strong id="crypto-val">VERIFYING KEYS...</strong></div>
+  <div class="stat-card"><span>ASTRA MSP // PSA</span><strong id="cw-val">SYNCING PSA...</strong></div>
+  <div class="stat-card horizon"><span>HORIZON // EXO+ARTIFACTS</span><strong id="hor-val">COMPUTING...</strong></div>
+  <div class="stat-card causal"><span>CAUSAL NEXUS // STABILITY</span><strong id="cau-val">CALCULATING...</strong></div>
 </div>
-<canvas id="gl"></canvas>
+<div class="cam-bar">
+  <button class="cam-pill active" onclick="setCam('global',this)">GLOBAL</button>
+  <button class="cam-pill" onclick="setCam('gso',this)">GSO FOCUS</button>
+  <button class="cam-pill" onclick="setCam('iss',this)">ISS LOCK</button>
+  <button class="cam-pill" onclick="setCam('solar',this)">SOLAR</button>
+  <button class="cam-pill" onclick="setCam('top',this)">POLAR</button>
+</div>
+<aside id="drawer" class="glass drawer collapsed">
+  <div class="drawer-head" onclick="toggleDrawer()"><span>FULL MATRIX &amp; LAYER CONTROL</span><span id="drawer-icon">+</span></div>
+  <div class="drawer-body">
+    <div class="layers">
+      <button class="chip active" data-layer="earth" onclick="toggleLayer(this)">CORE</button>
+      <button class="chip active" data-layer="solar" onclick="toggleLayer(this)">SOLAR</button>
+      <button class="chip active" data-layer="rings" onclick="toggleLayer(this)">SATS</button>
+      <button class="chip active" data-layer="nodes" onclick="toggleLayer(this)">5-NODE</button>
+      <button class="chip active" data-layer="uavs" onclick="toggleLayer(this)">JETS</button>
+      <button class="chip active" data-layer="kev" onclick="toggleLayer(this)">KEV SHIELD</button>
+      <button class="chip active" data-layer="audio" onclick="toggleLayer(this)">AUDIO RING</button>
+      <button class="chip active" data-layer="jsons" onclick="toggleLayer(this)">JSONS</button>
+      <button class="chip active" data-layer="seismic" onclick="toggleLayer(this)">ISS+QUAKE</button>
+      <button class="chip active" data-layer="warp" onclick="toggleLayer(this)">GRAV-GRID</button>
+      <button class="chip active" data-layer="crypto" onclick="toggleLayer(this)">CRYPTO RING</button>
+      <button class="chip active" data-layer="horizon" onclick="toggleLayer(this)">EXO+ARTIFACTS</button>
+      <button class="chip active" data-layer="causal" onclick="toggleLayer(this)">CAUSAL WEB</button>
+      <button class="chip active" data-layer="cage" onclick="toggleLayer(this)">CAGE</button>
+    </div>
+    <input id="vault-search" type="search" placeholder="Filter .json_vault files (e.g. solar, crypto, snap, drone)..." oninput="filterVault(this.value)" style="width:100%;margin-bottom:6px;padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.35);background:rgba(2,6,23,.85);color:#e0f2fe;font-size:11px;outline:none" />
+    <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap">
+      <select id="msp-cli" style="padding:5px;border-radius:8px;border:1px solid rgba(56,189,248,.4);background:rgba(2,6,23,.9);color:#7dd3fc;font-size:9px">
+        <option value="GREENSBORO NOC">GSO NOC</option>
+        <option value="ASTRA CORE">ASTRA</option>
+        <option value="ALSTRA LABS">ALSTRA</option>
+        <option value="CARBON MESH">CARBON</option>
+      </select>
+      <input id="msp-sum" type="text" placeholder="New ticket summary..." style="flex:1;min-width:110px;padding:5px 8px;border-radius:8px;border:1px solid rgba(52,211,153,.4);background:rgba(2,6,23,.9);color:#e2e8f0;font-size:10px" />
+      <select id="msp-pri" style="padding:5px;border-radius:8px;border:1px solid rgba(52,211,153,.4);background:rgba(2,6,23,.9);color:#34d399;font-size:9px">
+        <option value="P1">P1 (15m)</option>
+        <option value="P2" selected>P2 (1h)</option>
+        <option value="P3">P3 (4h)</option>
+      </select>
+      <button class="act" onclick="addMspTicket()" style="padding:5px 8px;font-size:9px;border-color:#34d399;color:#34d399">+ ADD</button>
+    </div>
+    <div id="msp-queue" style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;max-height:84px;overflow:auto"></div>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <input id="vault-fname" type="text" value="active_telemetry.json" style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid rgba(56,189,248,.35);background:rgba(2,6,23,.9);color:#38bdf8;font-family:monospace;font-size:10px" />
+      <button class="act primary" onclick="signAndSaveVault()" style="padding:5px 9px;font-size:9px">SIGN &amp; SAVE</button>
+      <button class="act" onclick="takeMasterSnapshot()" style="padding:5px 9px;font-size:9px;border-color:#38bdf8;color:#38bdf8">SNAPSHOT</button>
+    </div>
+    <textarea id="telemetry-out" rows="6" style="width:100%;font-family:monospace;font-size:10px;color:#a5f3fc;background:rgba(2,6,23,.85);border:1px solid rgba(56,189,248,.25);border-radius:8px;padding:8px;resize:none">{"status":"READY","anchor":"GREENSBORO_LOS"}</textarea>
+  </div>
+</aside>
+<footer class="glass dock">
+  <button class="act primary" onclick="triggerHeal()">HEAL 5</button>
+  <button class="act" onclick="triggerCascade()">CASCADE SIM</button>
+  <button class="act" id="mic-btn" onclick="toggleMic(this)">MIC: SYNTH</button>
+  <button class="act" onclick="toggleDrawer()">MATRIX</button>
+</footer>
 <script src="/hud.js"></script>
-</body></html>
+</body>
+</html>
