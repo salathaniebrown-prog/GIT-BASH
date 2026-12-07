@@ -2184,3 +2184,97 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_MESH_GLOW_AMPLIFIER_V1
+(function initMeshGlowAmplifier() {
+  function boot() {
+    const cmdBtn = document.getElementById("btn-spatial-copilot") || document.getElementById("btn-astra-swarm");
+    if (!cmdBtn || !cmdBtn.parentElement) return setTimeout(boot, 400);
+    if (document.getElementById("btn-mesh-glow")) return;
+
+    // 1. Cleanly separate bottom drawers so TWIN, CMD-AI, and SENTINEL never overlap
+    const twin = document.getElementById("tactical-twin-drawer");
+    const sent = document.getElementById("sentinel-ap-card");
+    const cBar = document.getElementById("spatial-copilot-bar");
+    if (twin) { twin.style.bottom = "132px"; twin.style.left = "12px"; twin.style.width = "245px"; }
+    if (sent) { sent.style.bottom = "132px"; sent.style.right = "12px"; sent.style.width = "225px"; }
+    if (cBar) { cBar.style.bottom = "64px"; }
+
+    // 2. Add GLOW: ON toggle button right next to CMD-AI
+    const btn = cmdBtn.cloneNode(true);
+    btn.id = "btn-mesh-glow";
+    btn.textContent = "GLOW: ON";
+    btn.style.borderColor = "#00f0ff";
+    btn.style.color = "#00f0ff";
+    btn.style.marginLeft = "4px";
+    cmdBtn.parentElement.appendChild(btn);
+
+    let glowActive = true;
+    let haloGrp = null;
+
+    function buildHalo(sc) {
+      if (haloGrp || !sc || typeof THREE === "undefined") return;
+      haloGrp = new THREE.Group();
+      haloGrp.name = "AstraMeshGlowHalo";
+
+      // Boost existing wireframe & line brightness across the core mesh
+      sc.traverse((obj) => {
+        if (obj.isMesh && obj.material && obj.material.wireframe) {
+          obj.material.transparent = true;
+          obj.material.opacity = Math.min(1.0, (obj.material.opacity || 0.35) * 1.85);
+          obj.material.blending = THREE.AdditiveBlending;
+          obj.material.needsUpdate = true;
+        }
+        if (obj.isLine && obj.material) {
+          obj.material.transparent = true;
+          obj.material.opacity = 0.85;
+          obj.material.blending = THREE.AdditiveBlending;
+          obj.material.needsUpdate = true;
+        }
+      });
+
+      // Add dual luminous orbital rings & pulsing core aura
+      const mkRing = (r, tube, col, rx, ry) => {
+        const m = new THREE.Mesh(
+          new THREE.TorusGeometry(r, tube, 12, 96),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending })
+        );
+        m.rotation.set(rx, ry, 0);
+        haloGrp.add(m);
+        return m;
+      };
+      const r1 = mkRing(14.5, 0.14, 0x00f0ff, Math.PI / 2.3, 0.25);
+      const r2 = mkRing(16.2, 0.10, 0x00ff9d, -Math.PI / 3.1, -0.4);
+      const aura = new THREE.Mesh(
+        new THREE.SphereGeometry(12.2, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0x0088ff, wireframe: true, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending })
+      );
+      haloGrp.add(aura);
+      sc.add(haloGrp);
+
+      (function spin() {
+        if (haloGrp && haloGrp.visible) {
+          r1.rotation.z += 0.008;
+          r2.rotation.z -= 0.006;
+          aura.rotation.y += 0.004;
+        }
+        requestAnimationFrame(spin);
+      })();
+    }
+
+    const waitScene = setInterval(() => {
+      if (window.scene && typeof THREE !== "undefined") {
+        buildHalo(window.scene);
+        clearInterval(waitScene);
+      }
+    }, 300);
+
+    btn.onclick = () => {
+      glowActive = !glowActive;
+      if (haloGrp) haloGrp.visible = glowActive;
+      btn.textContent = glowActive ? "GLOW: ON" : "GLOW: OFF";
+      btn.style.opacity = glowActive ? "1.0" : "0.4";
+    };
+  }
+  boot();
+})();
