@@ -178,278 +178,40 @@
 
 </script>
 </body>
-</html>
-<script>
-(function mountCryptoStackBeacon() {
+</html><script>
+(function initAstraSpatialExtensions() {
   function boot() {
-    const sc = window.scene || (window.astra && window.astra.scene);
-    if (!sc || typeof THREE === "undefined") return setTimeout(boot, 400);
-    const grp = sc.getObjectByName("AlstraExecDefGroup") || sc;
-    if (grp.getObjectByName("ArtCryptoStack")) return;
-    const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.5, 0), new THREE.MeshBasicMaterial({ color: 0x00ff9d, wireframe: true }));
-    m.name = "ArtCryptoStack"; m.position.set(0, -8, 22);
-    const cvs = document.createElement("canvas"); cvs.width = 280; cvs.height = 72;
-    const tex = new THREE.CanvasTexture(cvs);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(10.5, 2.7, 1); sp.position.set(0, 2.7, 0); m.add(sp); grp.add(m);
-    async function sync() {
-      const d = await fetch("/api/crypto_stack").then(r => r.json()).catch(() => ({}));
-      const x = cvs.getContext("2d"); x.clearRect(0, 0, 280, 72);
-      x.fillStyle = "rgba(3,16,12,0.88)"; x.strokeStyle = "#00ff9d"; x.lineWidth = 2;
-      x.fillRect(4, 4, 272, 64); x.strokeRect(4, 4, 272, 64);
-      x.font = "bold 13px monospace"; x.fillStyle = "#00ff9d"; x.fillText("DEEP SPACE // CRYPTO-STACK", 12, 24);
-      x.font = "bold 16px monospace"; x.fillStyle = "#fff"; x.fillText(`BTC+ETH+SOL // ${d.vault_blocks || 0} BLKS`, 12, 52);
-      tex.needsUpdate = true;
-    }
-    sync(); setInterval(sync, 4000);
-  }
-  boot();
-})();
-</script>
-<script>
-(function mountCarCryptoAddon() {
-  function boot() {
-    const sc = window.scene || (window.astra && window.astra.scene);
-    if (!sc || typeof THREE === "undefined") return setTimeout(boot, 400);
-    const grp = sc.getObjectByName("AlstraExecDefGroup") || sc;
-    if (grp.getObjectByName("ArtCarCrypto")) return;
-
-    const m = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.35, 10, 24), new THREE.MeshBasicMaterial({ color: 0xff9f1c, wireframe: true }));
-    m.name = "ArtCarCrypto"; m.position.set(-20, -7, -16);
-    const cvs = document.createElement("canvas"); cvs.width = 290; cvs.height = 72;
-    const tex = new THREE.CanvasTexture(cvs);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(10.8, 2.7, 1); sp.position.set(0, 2.8, 0); m.add(sp); grp.add(m);
-
-    const cage = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
-    if (cage && cage.parentElement && !document.getElementById("btn-car-crypto")) {
-      const b = cage.cloneNode(true); b.id = "btn-car-crypto"; b.textContent = "CAR+CRYPTO";
-      b.style.borderColor = "#ff9f1c"; b.style.color = "#ff9f1c"; b.style.marginLeft = "4px";
-      b.onclick = () => { m.visible = !m.visible; b.style.opacity = m.visible ? "1.0" : "0.4"; };
-      cage.parentElement.appendChild(b);
-    }
-
-    async function sync() {
-      const d = await fetch("/api/car_crypto").then(r => r.json()).catch(() => ({}));
-      const x = cvs.getContext("2d"); x.clearRect(0, 0, 290, 72);
-      x.fillStyle = "rgba(18,10,2,0.88)"; x.strokeStyle = "#ff9f1c"; x.lineWidth = 2;
-      x.fillRect(4, 4, 282, 64); x.strokeRect(4, 4, 282, 64);
-      x.font = "bold 13px monospace"; x.fillStyle = "#ff9f1c"; x.fillText("HUMMER EV // PAYLOAD WATCH", 12, 24);
-      x.font = "bold 16px monospace"; x.fillStyle = "#fff"; x.fillText(`${d.battery_mi || 329}MI // 26" FORGIATO // ESCROW`, 12, 52);
-      tex.needsUpdate = true;
-    }
-    function spinRim() { m.rotation.z += 0.04; requestAnimationFrame(spinRim); }
-    sync(); setInterval(sync, 4000); spinRim();
-  }
-  boot();
-})();
-</script>
-<script>
-(function mountInfraNodesAddon() {
-  function boot() {
-    const sc = window.scene || (window.astra && window.astra.scene);
-    if (!sc || typeof THREE === "undefined") return setTimeout(boot, 400);
-    if (sc.getObjectByName("InfraNodesGroup")) return;
-
-    const grp = new THREE.Group();
-    grp.name = "InfraNodesGroup";
-    sc.add(grp);
-
-    const specs = [
-      { id: "ai", title: "AI-NODE // PX20-HDC", color: "#a855f7", pos: [20, -6, -18] },
-      { id: "cf", title: "CF-TUNNEL // EDGE", color: "#38bdf8", pos: [0, 14, 18] },
-      { id: "llm", title: "LLM-NODE // GATEWAY", color: "#34d399", pos: [-22, 6, -14] }
-    ];
-
-    const items = specs.map(s => {
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 0), new THREE.MeshBasicMaterial({ color: s.color, wireframe: true }));
-      m.position.set(...s.pos);
-      const cvs = document.createElement("canvas"); cvs.width = 285; cvs.height = 70;
-      const tex = new THREE.CanvasTexture(cvs);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-      sp.scale.set(10.6, 2.6, 1); sp.position.set(0, 2.7, 0); m.add(sp); grp.add(m);
-      return { ...s, m, cvs, tex };
-    });
-
-    const cage = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
-    if (cage && cage.parentElement && !document.getElementById("btn-infra-nodes")) {
-      const b = cage.cloneNode(true); b.id = "btn-infra-nodes"; b.textContent = "AI+CF+LLM";
-      b.style.borderColor = "#a855f7"; b.style.color = "#a855f7"; b.style.marginLeft = "4px";
-      b.onclick = () => { grp.visible = !grp.visible; b.style.opacity = grp.visible ? "1.0" : "0.4"; };
-      cage.parentElement.appendChild(b);
-    }
-
-    function draw(it, val) {
-      const x = it.cvs.getContext("2d"); x.clearRect(0, 0, 285, 70);
-      x.fillStyle = "rgba(6,10,22,0.88)"; x.strokeStyle = it.color; x.lineWidth = 2;
-      x.fillRect(4, 4, 277, 62); x.strokeRect(4, 4, 277, 62);
-      x.font = "bold 13px monospace"; x.fillStyle = it.color; x.fillText(it.title, 12, 24);
-      x.font = "bold 15px monospace"; x.fillStyle = "#fff"; x.fillText(val, 12, 50);
-      it.tex.needsUpdate = true;
-    }
-
-    async function sync() {
-      const d = await fetch("/api/infra_nodes").then(r => r.json()).catch(() => ({}));
-      if (!d.ai_node) return;
-      draw(items[0], `${d.ai_node.core} // ${d.ai_node.agents} AGENTS`);
-      draw(items[1], `${d.cf_tunnel.daemon} // ${d.cf_tunnel.edge}`);
-      draw(items[2], `${d.llm_node.gateway} // ${d.llm_node.models.join("+")}`);
-    }
-    function spin() { grp.rotation.y -= 0.003; items.forEach(i => i.m.rotation.y += 0.02); requestAnimationFrame(spin); }
-    sync(); setInterval(sync, 4000); spin();
-  }
-  boot();
-})();
-</script>
-<script>
-(function addCfTunnelLaunchBtn() {
-  function boot() {
-    const anchor = document.getElementById("btn-infra-nodes") || Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
-    if (!anchor || !anchor.parentElement) return setTimeout(boot, 400);
-    if (document.getElementById("btn-cf-launch")) return;
-
-    const b = anchor.cloneNode(true);
-    b.id = "btn-cf-launch";
-    b.textContent = "CF-TUNNEL: BOOT";
-    b.style.borderColor = "#38bdf8";
-    b.style.color = "#38bdf8";
-    b.style.marginLeft = "4px";
-    b.onclick = async () => {
-      b.textContent = "CF-TUNNEL: SYNC...";
-      const r = await fetch("/api/cf_restart").then(x => x.json()).catch(() => ({ status: "ERR" }));
-      b.textContent = `CF: ${r.status || "READY"}`;
-      setTimeout(() => { b.textContent = "CF-TUNNEL: BOOT"; }, 4000);
-    };
-    anchor.parentElement.appendChild(b);
-  }
-  boot();
-})();
-</script>
-<script>
-(function initBeaconRaycastInspector() {
-  function boot() {
-    const sc = window.scene || (window.astra && window.astra.scene);
-    const cam = window.camera || (window.astra && window.astra.camera);
-    const ren = window.renderer || (window.astra && window.astra.renderer);
-    if (!sc || !cam || typeof THREE === "undefined") return setTimeout(boot, 500);
-    if (window._rayInspectorReady) return;
-    window._rayInspectorReady = true;
-
-    const modal = document.createElement("div");
-    modal.id = "beacon-inspect-modal";
-    modal.style.cssText = "display:none;position:fixed;top:64px;right:14px;z-index:9999;background:rgba(4,12,24,0.94);border:1px solid #00f0ff;box-shadow:0 0 18px rgba(0,240,255,0.35);color:#e0f7ff;font-family:monospace;font-size:11px;padding:12px;border-radius:6px;width:290px;max-height:60vh;overflow:auto;";
-    document.body.appendChild(modal);
-
-    const routeMap = {
-      "ArtCarCrypto": "/api/car_crypto",
-      "ArtCryptoStack": "/api/crypto_stack",
-      "ArtMbaasCore": "/api/mbaas_core"
-    };
-
-    const ray = new THREE.Raycaster();
-    const ptr = new THREE.Vector2();
-    const dom = (ren && ren.domElement) ? ren.domElement : window;
-
-    dom.addEventListener("pointerdown", async (ev) => {
-      if (ev.target && ev.target.closest && ev.target.closest("#beacon-inspect-modal")) return;
-      const w = window.innerWidth, h = window.innerHeight;
-      ptr.x = (ev.clientX / w) * 2 - 1;
-      ptr.y = -(ev.clientY / h) * 2 + 1;
-      ray.setFromCamera(ptr, cam);
-
-      const hits = ray.intersectObjects(sc.children, true);
-      const target = hits.find(hit => {
-        let o = hit.object;
-        while (o) {
-          if (o.name && (o.name.startsWith("Art") || ["AlstraExecDefGroup", "InfraNodesGroup", "MeshArtifactGroup"].includes(o.name))) return true;
-          o = o.parent;
-        }
-        return false;
-      });
-
-      if (!target) return;
-      let node = target.object;
-      while (node && !node.name) node = node.parent;
-      const name = (node && node.name) || "SPATIAL_NODE";
-
-      let ep = routeMap[name] || "/api/alstra_exec_def";
-      if (node && node.parent && node.parent.name === "InfraNodesGroup") ep = "/api/infra_nodes";
-      if (node && node.parent && node.parent.name === "MeshArtifactGroup" && name !== "ArtMbaasCore") ep = "/api/business_kpi";
-
-      const data = await fetch(ep).then(r => r.json()).catch(() => ({ error: "OFFLINE" }));
-      modal.style.display = "block";
-      modal.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,240,255,0.3);padding-bottom:4px;margin-bottom:6px;">
-          <b style="color:#00f0ff;">[${name}]</b>
-          <button onclick="this.parentElement.parentElement.style.display='none'" style="background:none;border:1px solid #ff2a85;color:#ff2a85;font-family:monospace;font-size:10px;padding:0 5px;cursor:pointer;">X</button>
-        </div>
-        <div style="color:#7ef9a9;margin-bottom:4px;">ENDPOINT: ${ep}</div>
-        <pre style="white-space:pre-wrap;margin:0;color:#dff9ff;font-size:10px;">${JSON.stringify(data, null, 2)}</pre>
-      `;
-    });
-  }
-  boot();
-})();
-</script>
-<script>
-(function addCameraFocusPresets() {
-  function boot() {
-    const cam = window.camera || (window.astra && window.astra.camera);
-    const ctrls = window.controls || (window.astra && window.astra.controls);
-    const btns = Array.from(document.querySelectorAll("button"));
-    const polarBtn = btns.find(b => b.textContent && b.textContent.trim() === "POLAR");
-    if (!cam || !polarBtn || !polarBtn.parentElement) return setTimeout(boot, 400);
+    const sc = window.scene, cam = window.camera, ctrls = window.controls;
+    const polarBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "POLAR");
+    const cageBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!sc || !cam || !polarBtn || typeof THREE === "undefined") return setTimeout(boot, 350);
     if (document.getElementById("btn-cam-car")) return;
 
-    function flyTo(x, y, z, tx, ty, tz) {
-      const startPos = cam.position.clone();
-      const endPos = new THREE.Vector3(x, y, z);
-      const startTgt = ctrls ? ctrls.target.clone() : new THREE.Vector3(0, 0, 0);
-      const endTgt = new THREE.Vector3(tx, ty, tz);
-      let step = 0;
-      function anim() {
-        step += 0.06;
-        const k = Math.min(1, 1 - Math.pow(1 - step, 3));
-        cam.position.lerpVectors(startPos, endPos, k);
-        if (ctrls) {
-          ctrls.target.lerpVectors(startTgt, endTgt, k);
-          ctrls.update();
-        } else {
-          cam.lookAt(endTgt);
-        }
-        if (k < 1) requestAnimationFrame(anim);
-      }
-      anim();
+    const grp = new THREE.Group();
+    grp.name = "AstraExtensionsGroup";
+    sc.add(grp);
+
+    function makeBeacon(title, sub, color, pos, isRim) {
+      const geo = isRim ? new THREE.TorusGeometry(1.6, 0.35, 10, 24) : new THREE.OctahedronGeometry(1.4, 0);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: color, wireframe: true }));
+      m.position.set(pos[0], pos[1], pos[2]);
+      const cvs = document.createElement("canvas"); cvs.width = 280; cvs.height = 70;
+      const x = cvs.getContext("2d");
+      x.fillStyle = "rgba(4,12,24,0.88)"; x.strokeStyle = color; x.lineWidth = 2;
+      x.fillRect(4, 4, 272, 62); x.strokeRect(4, 4, 272, 62);
+      x.font = "bold 13px monospace"; x.fillStyle = color; x.fillText(title, 12, 24);
+      x.font = "bold 16px monospace"; x.fillStyle = "#ffffff"; x.fillText(sub, 12, 50);
+      const tex = new THREE.CanvasTexture(cvs);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(10.5, 2.6, 1); sp.position.set(0, 2.7, 0);
+      m.add(sp); grp.add(m);
+      return m;
     }
 
-    const presets = [
-      { id: "btn-cam-car", label: "CAR-CAM", color: "#ff9f1c", camPos: [-28, -2, -26], tgt: [-20, -7, -16] },
-      { id: "btn-cam-infra", label: "INFRA-CAM", color: "#a855f7", camPos:, tgt: [0, 4, 0] },
-      { id: "btn-cam-exec", label: "EXEC-CAM", color: "#ffd166", camPos:, tgt: [0, 6, 0] }
-    ];
-
-    presets.forEach(p => {
-      const b = polarBtn.cloneNode(true);
-      b.id = p.id;
-      b.textContent = p.label;
-      b.style.borderColor = p.color;
-      b.style.color = p.color;
-      b.style.marginTop = "4px";
-      b.onclick = () => flyTo(...p.camPos, ...p.tgt);
-      polarBtn.parentElement.appendChild(b);
-    });
-  }
-  boot();
-})();
-</script>
-<script>
-(function addWheelCamAndPatrol() {
-  function boot() {
-    const cam = window.camera || (window.astra && window.astra.camera);
-    const ctrls = window.controls || (window.astra && window.astra.controls);
-    const anchor = document.getElementById("btn-cam-exec") || document.getElementById("btn-cam-car");
-    if (!cam || !anchor || !anchor.parentElement) return setTimeout(boot, 400);
-    if (document.getElementById("btn-cam-wheel")) return;
+    const rim = makeBeacon("HUMMER EV // PAYLOAD WATCH", "329MI // 26\" FORGIATO // BASE", "#ff9f1c", [-20, -7, -16], true);
+    const crypto = makeBeacon("DEEP SPACE // CRYPTO-STACK", "BTC + ETH + SOL // BASE-84532", "#00ff9d", [0, -8, 22], false);
+    const infra = makeBeacon("AI + CF-TUNNEL + LLM-NODE", "PX20-HDC // STUDIO-GATEWAY", "#a855f7", [22, 6, -16], false);
+    const exec = makeBeacon("ASTRA CEO // SEO // DEF-IL5", "TIER-1 // KEV 1814 // ARMED", "#ffd166", [-20, 9, 12], false);
 
     function glide(px, py, pz, tx, ty, tz) {
       const sP = cam.position.clone(), eP = new THREE.Vector3(px, py, pz);
@@ -467,46 +229,146 @@
       tick();
     }
 
-    const mkBtn = (id, label, color) => {
-      const b = anchor.cloneNode(true);
-      b.id = id;
-      b.textContent = label;
-      b.style.borderColor = color;
-      b.style.color = color;
-      b.style.marginTop = "4px";
-      anchor.parentElement.appendChild(b);
+    const mkCamBtn = (id, label, color, fn) => {
+      const b = polarBtn.cloneNode(true);
+      b.id = id; b.textContent = label;
+      b.style.borderColor = color; b.style.color = color; b.style.marginTop = "4px";
+      b.onclick = fn;
+      polarBtn.parentElement.appendChild(b);
       return b;
     };
 
-    const wheelBtn = mkBtn("btn-cam-wheel", "WHEEL-CAM", "#fbbf24");
-    wheelBtn.onclick = () => glide(-23.5, -5.5, -20.5, -20, -7, -16);
+    mkCamBtn("btn-cam-car", "CAR-CAM", "#ff9f1c", () => glide(-29, -2, -26, -20, -7, -16));
+    mkCamBtn("btn-cam-wheel", "WHEEL-CAM", "#fbbf24", () => glide(-23.5, -5.5, -20.5, -20, -7, -16));
+    mkCamBtn("btn-cam-infra", "INFRA-CAM", "#a855f7", () => glide(30, 10, -24, 22, 6, -16));
 
     const stops = [
-      [-23.5, -5.5, -20.5, -20, -7, -16], // 26" Forgiato Rim Close-Up
-      [0, -4, 34, 0, -8, 22],             // Deep Space Crypto-Stack,              // AI + CF-Tunnel + LLM Nodes
-      [0, 14, -34, 0, 8.5, -22],          // RHMAP Core // OpenShift
-      [0, 24, 38, 0, 6, 0]                // CEO / SEO / Defense Exec Overview
+      [-23.5, -5.5, -20.5, -20, -7, -16],
+      [0, -4, 34, 0, -8, 22],
+      [30, 10, -24, 22, 6, -16],
+      [-28, 13, 22, -20, 9, 12],
+      [0, 22, 44, 0, 0, 0]
     ];
 
     let patrolTimer = null, idx = 0;
-    const patrolBtn = mkBtn("btn-cam-patrol", "PATROL: OFF", "#38bdf8");
-    patrolBtn.onclick = () => {
+    const patrolBtn = mkCamBtn("btn-cam-patrol", "PATROL: OFF", "#38bdf8", () => {
       if (patrolTimer) {
-        clearInterval(patrolTimer);
-        patrolTimer = null;
-        patrolBtn.textContent = "PATROL: OFF";
-        patrolBtn.style.background = "";
+        clearInterval(patrolTimer); patrolTimer = null;
+        patrolBtn.textContent = "PATROL: OFF"; patrolBtn.style.background = "";
       } else {
-        patrolBtn.textContent = "PATROL: ON";
-        patrolBtn.style.background = "rgba(56,189,248,0.22)";
-        glide(...stops[idx % stops.length]);
-        idx++;
-        patrolTimer = setInterval(() => {
-          glide(...stops[idx % stops.length]);
-          idx++;
-        }, 4500);
+        patrolBtn.textContent = "PATROL: ON"; patrolBtn.style.background = "rgba(56,189,248,0.22)";
+        glide(...stops[idx++ % stops.length]);
+        patrolTimer = setInterval(() => glide(...stops[idx++ % stops.length]), 4500);
       }
+    });
+
+    if (cageBtn && cageBtn.parentElement && !document.getElementById("btn-layer-all-ext")) {
+      const lb = cageBtn.cloneNode(true);
+      lb.id = "btn-layer-all-ext"; lb.textContent = "CAR+AI+EXEC";
+      lb.style.borderColor = "#ffd166"; lb.style.color = "#ffd166"; lb.style.marginLeft = "4px";
+      lb.onclick = () => { grp.visible = !grp.visible; lb.style.opacity = grp.visible ? "1.0" : "0.4"; };
+      cageBtn.parentElement.appendChild(lb);
+    }
+
+    function anim() {
+      rim.rotation.z += 0.04;
+      crypto.rotation.y += 0.02;
+      infra.rotation.y -= 0.02;
+      exec.rotation.y += 0.02;
+      requestAnimationFrame(anim);
+    }
+    anim();
+  }
+  boot();
+})();
+</script>
+<script>
+(function upgradeHorizonsExoLayer() {
+  function boot() {
+    const sc = window.scene, cam = window.camera, ctrls = window.controls;
+    const grp = sc && sc.getObjectByName("AstraExtensionsGroup");
+    const polarBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "POLAR");
+    if (!sc || !grp || !polarBtn || typeof THREE === "undefined") return setTimeout(boot, 400);
+    if (grp.getObjectByName("HorizonsExoOrbit")) return;
+
+    // 1. Build 3-World Exoplanet Orbital Ring + Telemetry Beacon
+    const exoGroup = new THREE.Group();
+    exoGroup.name = "HorizonsExoOrbit";
+    exoGroup.position.set(18, 12, 16);
+    grp.add(exoGroup);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(3.2, 3.45, 48),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+    );
+    ring.rotation.x = Math.PI / 2.4;
+    exoGroup.add(ring);
+
+    const wColors = [0x38bdf8, 0xa855f7, 0x00ff9d];
+    const planets = wColors.map((col, idx) => {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), new THREE.MeshBasicMaterial({ color: col }));
+      exoGroup.add(p);
+      return { mesh: p, angle: idx * 2.1, r: 3.3 };
+    });
+
+    const cvs = document.createElement("canvas"); cvs.width = 290; cvs.height = 72;
+    const tex = new THREE.CanvasTexture(cvs);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(11.0, 2.75, 1); sp.position.set(0, 3.4, 0);
+    exoGroup.add(sp);
+
+    // 2. Add HORIZON-CAM button right beneath POLAR
+    const hBtn = polarBtn.cloneNode(true);
+    hBtn.id = "btn-cam-horizon";
+    hBtn.textContent = "HORIZON-CAM";
+    hBtn.style.borderColor = "#38bdf8";
+    hBtn.style.color = "#38bdf8";
+    hBtn.style.marginTop = "4px";
+    hBtn.onclick = () => {
+      const sP = cam.position.clone(), eP = new THREE.Vector3(28, 18, 28);
+      const sT = ctrls ? ctrls.target.clone() : new THREE.Vector3(0, 0, 0);
+      const eT = new THREE.Vector3(18, 12, 16);
+      let step = 0;
+      function fly() {
+        step += 0.05;
+        const k = Math.min(1, 1 - Math.pow(1 - step, 3));
+        cam.position.lerpVectors(sP, eP, k);
+        if (ctrls) { ctrls.target.lerpVectors(sT, eT, k); ctrls.update(); }
+        else cam.lookAt(eT);
+        if (k < 1) requestAnimationFrame(fly);
+      }
+      fly();
     };
+    polarBtn.parentElement.appendChild(hBtn);
+
+    // 3. Live JSON Polling (3s interval) for Horizons Exo + Left-HUD Sync
+    async function syncHorizons() {
+      const d = await fetch("/api/horizons_exo").then(r => r.json()).catch(() => null);
+      if (!d) return;
+      const w0 = (d.worlds && d.worlds[0]) ? d.worlds[0] : { id: "TRAPPIST-1e", flux_tfw: 40.7 };
+      const x = cvs.getContext("2d");
+      x.clearRect(0, 0, 290, 72);
+      x.fillStyle = "rgba(3,12,26,0.9)"; x.strokeStyle = "#38bdf8"; x.lineWidth = 2;
+      x.fillRect(4, 4, 282, 64); x.strokeRect(4, 4, 282, 64);
+      x.font = "bold 13px monospace"; x.fillStyle = "#38bdf8"; x.fillText("HORIZON // 3 WORLDS // 5 ART", 12, 24);
+      x.font = "bold 16px monospace"; x.fillStyle = "#ffffff"; x.fillText(`${w0.id} // ${w0.flux_tfw} TF/W`, 12, 50);
+      tex.needsUpdate = true;
+
+      const leftEl = Array.from(document.querySelectorAll("div")).find(el => el.textContent && el.textContent.trim().startsWith("3 WORLDS // 5 ARTIFACTS"));
+      if (leftEl) leftEl.textContent = `3 WORLDS // 5 ARTIFACTS (${w0.flux_tfw} TF/W)`;
+    }
+
+    function orbit() {
+      planets.forEach((p, i) => {
+        p.angle += 0.02 + i * 0.006;
+        p.mesh.position.set(Math.cos(p.angle) * p.r, Math.sin(p.angle) * 0.8, Math.sin(p.angle) * p.r);
+      });
+      requestAnimationFrame(orbit);
+    }
+
+    syncHorizons();
+    setInterval(syncHorizons, 3000);
+    orbit();
   }
   boot();
 })();

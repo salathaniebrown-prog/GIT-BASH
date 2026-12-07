@@ -114,6 +114,17 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/horizons_exo":
+            import json, time, math
+            t = time.time()
+            worlds = [
+                {"id": "TRAPPIST-1e", "temp_k": 251, "flux_tfw": round(40.7 + math.sin(t*0.3)*0.4, 2)},
+                {"id": "KEPLER-442b", "temp_k": 233, "flux_tfw": round(62.0 + math.cos(t*0.4)*0.6, 2)},
+                {"id": "PROXIMA-CEN-b", "temp_k": 234, "flux_tfw": round(91.0 + math.sin(t*0.5)*0.8, 2)}
+            ]
+            data = {"sector": "HORIZON // EXO+ARTIFACTS", "worlds_count": 3, "artifacts_count": 5, "transit_lock": "KEPLER-TESS-SYNC", "worlds": worlds, "ts": round(t, 2)}
+            raw = json.dumps(data).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/cf_restart":
             import os, subprocess, json
             os.makedirs("logs", exist_ok=True)
