@@ -2641,3 +2641,48 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_SPLAT_RGBD_LIVE_BUFFER_V2
+(function bindLiveRgbdToSplats() {
+  function boot() {
+    if (!window.scene || typeof THREE === "undefined") return setTimeout(boot, 350);
+    const splatGrp = window.scene.getObjectByName("AstraGaussianSplatsQuadCore");
+    if (!splatGrp) return setTimeout(boot, 350);
+
+    const ptsObj = splatGrp.children.find(c => c.isPoints);
+    if (!ptsObj || !ptsObj.geometry || !ptsObj.geometry.attributes.aColor) return setTimeout(boot, 350);
+    if (ptsObj.userData.rgbdBound) return;
+    ptsObj.userData.rgbdBound = true;
+
+    const basePos = Float32Array.from(ptsObj.geometry.attributes.position.array);
+    const posArr = ptsObj.geometry.attributes.position.array;
+    const colArr = ptsObj.geometry.attributes.aColor.array;
+    const count = Math.min(1800, colArr.length / 3);
+
+    async function syncRgbdBuffer() {
+      const d = await fetch("/api/splat_rgbd_field").then(r => r.json()).catch(() => null);
+      if (!d || !Array.isArray(d.rgbd)) return;
+
+      const lim = Math.min(count, d.rgbd.length);
+      for (let i = 0; i < lim; i++) {
+        const px = d.rgbd[i];
+        colArr[i * 3]     = px[0];
+        colArr[i * 3 + 1] = px[1];
+        colArr[i * 3 + 2] = px[2];
+
+        // Displace radial depth along unit sphere normal using luminance depth
+        const depthScale = 0.88 + (px[3] * 0.28);
+        posArr[i * 3]     = basePos[i * 3]     * depthScale;
+        posArr[i * 3 + 1] = basePos[i * 3 + 1] * depthScale;
+        posArr[i * 3 + 2] = basePos[i * 3 + 2] * depthScale;
+      }
+      ptsObj.geometry.attributes.aColor.needsUpdate = true;
+      ptsObj.geometry.attributes.position.needsUpdate = true;
+      ptsObj.userData.rgbdSource = d.source;
+    }
+
+    syncRgbdBuffer();
+    setInterval(syncRgbdBuffer, 900);
+  }
+  boot();
+})();

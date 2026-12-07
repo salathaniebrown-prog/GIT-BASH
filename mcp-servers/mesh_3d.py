@@ -114,6 +114,39 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/splat_rgbd_field":
+            import json, time, math, urllib.request
+            t = time.time()
+            mode = "OPTICAL-SYNTH-RGBD"
+            samples = []
+            try:
+                jpg = urllib.request.urlopen("http://localhost:8113/frame", timeout=0.25).read()
+                if jpg and len(jpg) > 200:
+                    import cv2, numpy as np
+                    arr = np.frombuffer(jpg, dtype=np.uint8)
+                    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+                    if img is not None:
+                        small = cv2.resize(img, (45, 40))
+                        rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)
+                        for row in rgb:
+                            for px in row:
+                                r, g, b = round(int(px[0])/255.0, 3), round(int(px[1])/255.0, 3), round(int(px[2])/255.0, 3)
+                                d = round(0.299*r + 0.587*g + 0.114*b, 3)
+                                samples.append([r, g, b, d])
+                        mode = "PORT_8113_CAMERA_LIVE"
+            except Exception:
+                pass
+            if len(samples) < 1800:
+                samples = []
+                for idx in range(1800):
+                    ph = (idx * 0.035) + t * 1.6
+                    r = round(0.15 + 0.45 * (0.5 + 0.5 * math.sin(ph)), 3)
+                    g = round(0.55 + 0.45 * (0.5 + 0.5 * math.cos(ph * 0.7)), 3)
+                    b = round(0.75 + 0.25 * (0.5 + 0.5 * math.sin(ph * 1.3)), 3)
+                    d = round(0.35 + 0.65 * (0.5 + 0.5 * math.cos(ph * 0.5)), 3)
+                    samples.append([r, g, b, d])
+            out = json.dumps({"source": mode, "count": len(samples), "rgbd": samples[:1800], "ts": round(t, 2)}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/splat_asset_gen":
             import os, json, time, hashlib
             t = time.time()
