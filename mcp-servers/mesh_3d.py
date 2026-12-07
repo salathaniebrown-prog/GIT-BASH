@@ -114,6 +114,26 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/copilot_exec":
+            import os, json, time, urllib.parse
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            q = (qs.get("q", [""])[0]).strip().lower()
+            act, reply = "STATUS", "ASTRA CO-PILOT READY"
+            if any(k in q for k in ("heal", "fix", "msp", "ticket")): act, reply = "HEAL_ALL", "EXECUTING MSP TICKET AUTO-HEAL"
+            elif any(k in q for k in ("swarm", "agent", "quorum")): act, reply = "OPEN_SWARM", "OPENING 4-AGENT SWARM CONSENSUS"
+            elif any(k in q for k in ("twin", "hummer", "greensboro", "escrow")): act, reply = "OPEN_TWIN", "ENGAGING TACTICAL DIGITAL TWIN"
+            elif any(k in q for k in ("htop", "cpu", "ram", "load", "process")): act, reply = "OPEN_HTOP", "DISPLAYING LIVE HTOP TELEMETRY"
+            elif any(k in q for k in ("sentinel", "autopilot", "health")): act, reply = "OPEN_AP", "INSPECTING SENTINEL AUTOPILOT"
+            elif any(k in q for k in ("handoff", "doc", "manual")): act, reply = "OPEN_HANDOFF", "OPENING HANDOFF SPECIFICATION"
+            elif any(k in q for k in ("iss", "orbit")): act, reply = "CAM_ISS", "LOCKING CAMERA TO ISS ORBIT"
+            elif any(k in q for k in ("gso", "greensboro", "focus")): act, reply = "CAM_GSO", "FOCUSING GREENSBORO LOS"
+            elif any(k in q for k in ("global", "reset", "overview")): act, reply = "CAM_GLOBAL", "RESETTING TO GLOBAL ORBIT"
+            vp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/copilot_log.json")
+            logs = json.load(open(vp)) if os.path.exists(vp) else []
+            logs.append({"q": q, "action": act, "ts": round(time.time(), 2)})
+            open(vp, "w").write(json.dumps(logs[-40:], indent=2))
+            out = json.dumps({"query": q, "action": act, "reply": reply}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/astra_swarm":
             import os, glob, json, time, hashlib
             t = time.time()

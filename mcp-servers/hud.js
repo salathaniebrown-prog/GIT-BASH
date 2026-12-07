@@ -2080,3 +2080,79 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_VOICE_NL_COPILOT_V1
+(function mountSpatialCopilot() {
+  function boot() {
+    const swarmBtn = document.getElementById("btn-astra-swarm") || document.getElementById("btn-tactical-twin");
+    if (!swarmBtn || !swarmBtn.parentElement) return setTimeout(boot, 500);
+    if (document.getElementById("btn-spatial-copilot")) return;
+
+    const bar = document.createElement("div");
+    bar.id = "spatial-copilot-bar";
+    bar.style.cssText = "display:none;position:fixed;bottom:68px;left:50%;transform:translateX(-50%);z-index:100001;background:rgba(3,10,22,0.96);border:1px solid #ff2a85;box-shadow:0 0 20px rgba(255,42,133,0.35);color:#fff;font-family:monospace;font-size:11px;padding:7px 9px;border-radius:6px;width:90vw;max-width:440px;";
+    bar.innerHTML = `
+      <div style="display:flex;gap:5px;align-items:center;">
+        <input id="copilot-inp" placeholder="Ask ASTRA (e.g. open swarm, heal tickets, focus ISS)..." style="flex:1;background:#071324;border:1px solid #38bdf8;color:#fff;font-family:monospace;font-size:10px;padding:5px 7px;border-radius:4px;outline:none;" />
+        <button id="copilot-mic" style="background:rgba(255,42,133,0.2);border:1px solid #ff2a85;color:#ff2a85;font-family:monospace;font-size:10px;padding:5px 7px;border-radius:4px;cursor:pointer;">MIC</button>
+        <button id="copilot-go" style="background:rgba(0,255,157,0.2);border:1px solid #00ff9d;color:#00ff9d;font-family:monospace;font-size:10px;padding:5px 7px;border-radius:4px;cursor:pointer;">RUN</button>
+      </div>
+      <div id="copilot-out" style="margin-top:5px;color:#00f0ff;font-size:10px;">READY // VOICE & TEXT ORCHESTRATOR</div>
+    `;
+    document.body.appendChild(bar);
+
+    const btn = swarmBtn.cloneNode(true);
+    btn.id = "btn-spatial-copilot";
+    btn.textContent = "CMD-AI";
+    btn.style.borderColor = "#ff2a85";
+    btn.style.color = "#ff2a85";
+    btn.style.marginLeft = "4px";
+    btn.onclick = () => {
+      bar.style.display = bar.style.display === "block" ? "none" : "block";
+      if (bar.style.display === "block") document.getElementById("copilot-inp").focus();
+    };
+    swarmBtn.parentElement.appendChild(btn);
+
+    const clickLabel = (txt) => {
+      const b = Array.from(document.querySelectorAll("button")).find(x => x.textContent && x.textContent.trim().toUpperCase().includes(txt));
+      if (b) b.click();
+    };
+
+    async function runCmd(q) {
+      if (!q) return;
+      const outEl = document.getElementById("copilot-out");
+      outEl.textContent = "ROUTING INTENT...";
+      const d = await fetch("/api/copilot_exec?q=" + encodeURIComponent(q)).then(r => r.json()).catch(() => null);
+      if (!d) return;
+      outEl.innerHTML = `<span style="color:#00ff9d;">[${d.action}]</span> ${d.reply}`;
+      const map = {
+        HEAL_ALL: "HEAL", OPEN_SWARM: "SWARM", OPEN_TWIN: "TWIN",
+        OPEN_HTOP: "HTOP", OPEN_AP: "AP:", OPEN_HANDOFF: "HANDOFF",
+        CAM_ISS: "ISS LOCK", CAM_GSO: "GSO FOCUS", CAM_GLOBAL: "GLOBAL"
+      };
+      if (map[d.action]) clickLabel(map[d.action]);
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.speak(new SpeechSynthesisUtterance(d.reply)); } catch (e) {}
+      }
+    }
+
+    document.getElementById("copilot-go").onclick = () => runCmd(document.getElementById("copilot-inp").value);
+    document.getElementById("copilot-inp").addEventListener("keydown", (e) => { if (e.key === "Enter") runCmd(e.target.value); });
+
+    const micBtn = document.getElementById("copilot-mic");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.onresult = (ev) => {
+        const said = ev.results[0][0].transcript;
+        document.getElementById("copilot-inp").value = said;
+        runCmd(said);
+      };
+      micBtn.onclick = () => { micBtn.textContent = "..."; try { rec.start(); } catch (e) {} setTimeout(() => { micBtn.textContent = "MIC"; }, 3500); };
+    } else {
+      micBtn.onclick = () => { document.getElementById("copilot-out").textContent = "VOICE API UNAVAILABLE — USE TEXT INPUT"; };
+    }
+  }
+  boot();
+})();
