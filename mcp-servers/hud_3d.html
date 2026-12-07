@@ -887,6 +887,166 @@
   boot();
 })();
 </script>
+
+<!-- ASTRA_HTOP_MESH_DECK -->
+<script>
+(function initHtopMeshDeck() {
+  function boot() {
+    const sc = window.scene;
+    const anchor = document.getElementById("btn-infra-nodes") || Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!sc || !anchor || !anchor.parentElement) return setTimeout(boot, 400);
+    if (document.getElementById("htop-mesh-panel")) return;
+
+    // 1. Floating HTOP + Worlds Mesh Panel
+    const panel = document.createElement("div");
+    panel.id = "htop-mesh-panel";
+    panel.style.cssText = "position:fixed;top:54px;left:14px;z-index:9998;background:rgba(3,10,20,0.90);border:1px solid #00ff9d;box-shadow:0 0 14px rgba(0,255,157,0.25);color:#dff9ff;font-family:monospace;font-size:10px;padding:8px 10px;border-radius:5px;width:270px;pointer-events:auto;";
+    document.body.appendChild(panel);
+
+    // 2. Layer Control Button: HTOP
+    const btn = anchor.cloneNode(true);
+    btn.id = "btn-layer-htop";
+    btn.textContent = "HTOP";
+    btn.style.borderColor = "#00ff9d";
+    btn.style.color = "#00ff9d";
+    btn.style.marginLeft = "4px";
+    btn.onclick = () => {
+      const vis = panel.style.display !== "none";
+      panel.style.display = vis ? "none" : "block";
+      btn.style.opacity = vis ? "0.4" : "1.0";
+    };
+    anchor.parentElement.appendChild(btn);
+
+    // 3. 3D Core CPU/RAM Vertical Load Pillars beside Spatial Core
+    const grp = new THREE.Group();
+    grp.name = "Htop3DPillars";
+    grp.position.set(16, -6, 14);
+    sc.add(grp);
+
+    const mkBar = (x, col) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 6, 0.9), new THREE.MeshBasicMaterial({ color: col, wireframe: true }));
+      m.position.set(x, 3, 0);
+      grp.add(m);
+      return m;
+    };
+    const cpuBar = mkBar(-1.2, 0x00f0ff);
+    const ramBar = mkBar(1.2, 0x00ff9d);
+
+    async function pollHtop() {
+      const [ht, exo] = await Promise.all([
+        fetch("/api/htop_mesh").then(r => r.json()).catch(() => null),
+        fetch("/api/horizons_exo").then(r => r.json()).catch(() => null)
+      ]);
+      if (!ht) return;
+
+      const loadPct = Math.min(100, Math.round((ht.load[0] / 4.0) * 100));
+      cpuBar.scale.y = Math.max(0.15, loadPct / 50);
+      ramBar.scale.y = Math.max(0.15, ht.mem_pct / 50);
+
+      const barStr = (pct) => {
+        const fill = Math.min(12, Math.max(1, Math.round((pct / 100) * 12)));
+        return "[" + "|".repeat(fill) + ".".repeat(12 - fill) + "]";
+      };
+
+      const wCount = (exo && exo.worlds) ? exo.worlds.length : 3;
+      const rows = (ht.procs || []).slice(0, 5).map(p =>
+        `<div style="display:flex;justify-content:space-between;color:#cbd5e1;"><span>${p.pid} ${p.name}</span><span style="color:#7ef9a9;">${p.rss_mb}MB</span></div>`
+      ).join("");
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,255,157,0.3);padding-bottom:3px;margin-bottom:5px;">
+          <b style="color:#00ff9d;">HTOP // MESH + ${wCount} WORLDS</b>
+          <span style="color:#ffbe55;">LD ${ht.load[0]}</span>
+        </div>
+        <div style="color:#00f0ff;">CPU ${barStr(loadPct)} ${loadPct}%</div>
+        <div style="color:#7ef9a9;margin-bottom:5px;">MEM ${barStr(ht.mem_pct)} ${ht.mem_used_gb}/${ht.mem_tot_gb}G</div>
+        <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:4px;">${rows}</div>
+      `;
+    }
+
+    pollHtop();
+    setInterval(pollHtop, 2000);
+  }
+  boot();
+})();
+</script>
+
+<!-- ASTRA_HTOP_WORLD_ROWS -->
+<script>
+(function bindHtopWorldAllocation() {
+  function boot() {
+    const panel = document.getElementById("htop-mesh-panel");
+    if (!panel) return setTimeout(boot, 400);
+    if (document.getElementById("htop-world-table")) return;
+
+    const box = document.createElement("div");
+    box.id = "htop-world-table";
+    box.style.cssText = "margin-top:6px;padding-top:5px;border-top:1px solid rgba(56,189,248,0.35);font-family:monospace;font-size:10px;";
+    panel.appendChild(box);
+
+    async function syncWorlds() {
+      const ht = await fetch("/api/htop_mesh").then(r => r.json()).catch(() => null);
+      if (!ht || !Array.isArray(ht.world_alloc)) return;
+      const wRows = ht.world_alloc.map(w =>
+        `<div style="display:flex;justify-content:space-between;margin-top:2px;">` +
+        `<span style="color:${w.color};font-weight:bold;">${w.world}</span>` +
+        `<span style="color:#e2e8f0;">${w.cpu_pct}% | ${w.ram_mb}MB | ${w.threads}T</span>` +
+        `</div>`
+      ).join("");
+      box.innerHTML = `<div style="color:#38bdf8;font-weight:bold;margin-bottom:2px;">WORLD COMPUTE ALLOCATION</div>` + wRows;
+      if (!panel.contains(box)) panel.appendChild(box);
+    }
+
+    syncWorlds();
+    setInterval(syncWorlds, 2000);
+  }
+  boot();
+})();
+</script>
+
+<!-- ASTRA_HTOP_ROW_ACTIONS -->
+<script>
+(function initHtopRowControls() {
+  window.astraHtopCmd = async function(pid, action, btnEl) {
+    if (btnEl) { btnEl.textContent = "..."; btnEl.disabled = true; }
+    await fetch("/api/htop_action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pid: pid, action: action })
+    }).catch(() => null);
+  };
+
+  function boot() {
+    const panel = document.getElementById("htop-mesh-panel");
+    if (!panel) return setTimeout(boot, 400);
+    if (panel.dataset.actionsBound) return;
+    panel.dataset.actionsBound = "1";
+
+    const obs = new MutationObserver(() => {
+      const divs = Array.from(panel.querySelectorAll("div"));
+      divs.forEach(row => {
+        if (row.dataset.hasBtns || row.children.length !== 2) return;
+        const left = row.children[0].textContent || "";
+        const m = left.match(/^(\d+)\s+/);
+        if (!m) return;
+        const pid = parseInt(m[1], 10);
+        row.dataset.hasBtns = "1";
+        row.style.alignItems = "center";
+        row.style.marginBottom = "2px";
+
+        const wrap = document.createElement("span");
+        wrap.style.cssText = "display:inline-flex;gap:3px;margin-left:4px;";
+        wrap.innerHTML =
+          `<button onclick="window.astraHtopCmd(${pid},'RESTART',this)" style="background:rgba(56,189,248,0.18);border:1px solid #38bdf8;color:#38bdf8;font-family:monospace;font-size:8px;padding:0 3px;cursor:pointer;border-radius:2px;">RST</button>` +
+          `<button onclick="window.astraHtopCmd(${pid},'KILL',this)" style="background:rgba(255,42,133,0.18);border:1px solid #ff2a85;color:#ff2a85;font-family:monospace;font-size:8px;padding:0 3px;cursor:pointer;border-radius:2px;">KILL</button>`;
+        row.appendChild(wrap);
+      });
+    });
+    obs.observe(panel, { childList: true, subtree: true });
+  }
+  boot();
+})();
+</script>
 </html><script>
 (function initAstraSpatialExtensions() {
   function boot() {

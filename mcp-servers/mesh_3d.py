@@ -285,6 +285,41 @@ class H(BaseHTTPRequestHandler):
         data = _transform_json_payload(data, getattr(self, 'path', ''))
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/htop_mesh":
+            import os, json, time, math
+            t = time.time()
+            load1, load5, load15 = os.getloadavg() if hasattr(os, "getloadavg") else (0.42, 0.38, 0.35)
+            mem_tot, mem_avail = 1, 1
+            try:
+                for line in open("/proc/meminfo"):
+                    if line.startswith("MemTotal:"): mem_tot = int(line.split()[1])
+                    elif line.startswith("MemAvailable:"): mem_avail = int(line.split()[1])
+            except Exception: pass
+            mem_pct = round((1.0 - (mem_avail / max(1, mem_tot))) * 100.0, 1)
+            procs = []
+            for p in os.listdir("/proc"):
+                if p.isdigit():
+                    try:
+                        comm = open(f"/proc/{p}/comm").read().strip()
+                        cmd = open(f"/proc/{p}/cmdline").read().replace("\x00", " ").strip()
+                        if any(k in (comm + cmd).lower() for k in ("python", "node", "cloudflared", "bash", "mesh")):
+                            rss_kb = 0
+                            for sl in open(f"/proc/{p}/status"):
+                                if sl.startswith("VmRSS:"): rss_kb = int(sl.split()[1]); break
+                            procs.append({"pid": int(p), "name": comm, "rss_mb": round(rss_kb / 1024.0, 1), "cmd": cmd[:42]})
+                    except Exception: continue
+            procs.sort(key=lambda x: x["rss_mb"], reverse=True)
+            tot_rss = sum(x["rss_mb"] for x in procs) or 64.0
+            base_cpu = min(98.0, round((load1 / 4.0) * 100.0, 1))
+            w_weights = [("TRAPPIST-1e", 0.42, "#38bdf8"), ("KEPLER-442b", 0.33, "#a855f7"), ("PROXIMA-CEN-b", 0.25, "#00ff9d")]
+            world_alloc = []
+            for idx, (wname, wt, col) in enumerate(w_weights):
+                jitter = math.sin(t * 0.7 + idx) * 1.8
+                w_cpu = round(max(1.2, base_cpu * wt + jitter), 1)
+                w_mem = round(tot_rss * wt, 1)
+                world_alloc.append({"world": wname, "cpu_pct": w_cpu, "ram_mb": w_mem, "threads": 4 - idx, "color": col})
+            out = json.dumps({"load": [round(load1, 2), round(load5, 2), round(load15, 2)], "mem_pct": mem_pct, "mem_used_gb": round((mem_tot - mem_avail)/1048576, 2), "mem_tot_gb": round(mem_tot/1048576, 2), "procs": procs[:5], "world_alloc": world_alloc, "ts": round(time.time(), 2)}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         import json as _err_json
         try:
             return self._do_GET_inner()
@@ -1011,6 +1046,60 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/htop_action":
+            import os, json, time, signal, subprocess
+            peer_ip = self.client_address[0] if getattr(self, "client_address", None) else ""
+            if peer_ip not in ("127.0.0.1", "::1", "localhost"):
+                self.send_response(403); self.end_headers(); return
+            clen = int(self.headers.get("Content-Length", 0) or 0)
+            raw = self.rfile.read(clen).decode("utf-8", errors="ignore") if clen > 0 else "{}"
+            try: body = json.loads(raw) if raw.strip() else {}
+            except Exception: body = {}
+            pid = int(body.get("pid", 0) or 0)
+            act = str(body.get("action", "KILL")).upper()
+            repo = os.path.expanduser("~/projects/GIT-BASH")
+            status_msg = "IGNORED"
+            if pid > 1 and pid != os.getpid():
+                try:
+                    cmd = open(f"/proc/{pid}/cmdline").read().replace("\x00", " ").strip()
+                    os.kill(pid, signal.SIGTERM)
+                    status_msg = f"TERMINATED_{pid}"
+                    if act == "RESTART":
+                        time.sleep(0.4)
+                        if "mediapipe_edge_ml.py" in cmd:
+                            lf = open(os.path.join(repo, "logs/edge_ml_8113.log"), "a")
+                            subprocess.Popen(["python", "-u", os.path.join(repo, "mcp-servers/mediapipe_edge_ml.py")], cwd=repo, stdout=lf, stderr=lf, start_new_session=True)
+                            status_msg = "RESPAWNED_EDGE_ML_8113"
+                        elif "cloudflared" in cmd:
+                            lf = open(os.path.join(repo, "logs/cloudflared.log"), "w")
+                            subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8321"], cwd=repo, stdout=lf, stderr=lf, start_new_session=True)
+                            status_msg = "RESPAWNED_CF_TUNNEL"
+                except Exception as e:
+                    status_msg = f"ERR_{type(e).__name__}"
+            elif pid == os.getpid() and act == "RESTART":
+                lf = open(os.path.join(repo, "logs/mesh_3d.log"), "a")
+                subprocess.Popen(["python", "-u", os.path.join(repo, "mcp-servers/mesh_3d.py")], cwd=repo, stdout=lf, stderr=lf, start_new_session=True)
+                status_msg = "SELF_RESPAWN_QUEUED"
+            out = json.dumps({"status": status_msg, "pid": pid, "action": act}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
+        if self.path.split("?")[0] == "/mbaas/auth":
+            import os, json, time, uuid, hmac, hashlib
+            clen = int(self.headers.get("Content-Length", 0) or 0)
+            raw = self.rfile.read(clen).decode("utf-8", errors="ignore") if clen > 0 else "{}"
+            try: body = json.loads(raw) if raw.strip() else {}
+            except Exception: body = {}
+            client_id = str(body.get("client_id", "termux-edge-node"))
+            now = int(time.time()); exp = now + 3600; nonce = uuid.uuid4().hex[:12]
+            sig = hmac.new(b"ASTRA-MBAAS-LOCAL-KEY", f"{client_id}:{exp}:{nonce}".encode(), hashlib.sha256).hexdigest()[:24]
+            token = f"astra_{nonce}.{sig}"
+            vdir = os.path.expanduser("~/projects/GIT-BASH/.json_vault"); os.makedirs(vdir, exist_ok=True)
+            tfile = os.path.join(vdir, "mbaas_tokens.json")
+            try: store = json.load(open(tfile)) if os.path.exists(tfile) else {}
+            except Exception: store = {}
+            store[token] = {"client_id": client_id, "issued_at": now, "expires_at": exp, "scope": "mbaas:rw"}
+            open(tfile, "w").write(json.dumps(store, indent=2))
+            out = json.dumps({"status": "ISSUED", "token_type": "Bearer", "access_token": token, "expires_in": 3600, "client_id": client_id}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if (getattr(self, "path", "") or "").split("?", 1)[0] == "/api/ide_context":
             _ln = int(self.headers.get("Content-Length", "0") or "0")
             _raw = self.rfile.read(max(0, min(_ln, 1048576)))

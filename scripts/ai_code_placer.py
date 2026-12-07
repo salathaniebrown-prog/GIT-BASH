@@ -95,7 +95,7 @@ def safe_restart_8321():
         cwd=REPO, stdout=logf, stderr=logf, start_new_session=True
     )
     time.sleep(1.0)
-    code = urllib.request.urlopen("http://127.0.0", timeout=2.0).getcode()
+    code = urllib.request.urlopen("http://localhost:8321/", timeout=2.0).getcode()
     print(f"[HEALTH] 127.0.0.1:8321 HTTP {code}")
 
 def inject_post_route(route_path, body_lines):
