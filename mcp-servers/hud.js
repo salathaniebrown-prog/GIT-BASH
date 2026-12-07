@@ -1939,3 +1939,46 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_SENTINEL_AUTOPILOT_V1
+(function mountSentinelAutopilot() {
+  function boot() {
+    const wdBtn = document.getElementById("btn-compact-wd") || document.getElementById("btn-compact-htop");
+    if (!wdBtn || !wdBtn.parentElement) return setTimeout(boot, 500);
+    if (document.getElementById("btn-sentinel-ap")) return;
+
+    const card = document.createElement("div");
+    card.id = "sentinel-ap-card";
+    card.style.cssText = "display:none;position:fixed;bottom:68px;right:14px;z-index:99999;background:rgba(4,12,24,0.94);border:1px solid #ffd166;box-shadow:0 0 16px rgba(255,209,102,0.28);color:#fff8e7;font-family:monospace;font-size:10px;padding:8px 10px;border-radius:6px;width:245px;";
+    document.body.appendChild(card);
+
+    const btn = wdBtn.cloneNode(true);
+    btn.id = "btn-sentinel-ap";
+    btn.textContent = "AUTOPILOT";
+    btn.style.borderColor = "#ffd166";
+    btn.style.color = "#ffd166";
+    btn.style.marginLeft = "4px";
+    btn.onclick = () => {
+      card.style.display = card.style.display === "block" ? "none" : "block";
+    };
+    wdBtn.parentElement.appendChild(btn);
+
+    setInterval(async () => {
+      const d = await fetch("/api/sentinel_autopilot").then(r => r.json()).catch(() => null);
+      if (!d) return;
+      btn.textContent = `AP:${d.health_score}%`;
+      if (card.style.display !== "block") return;
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;color:#ffd166;border-bottom:1px solid rgba(255,209,102,0.3);padding-bottom:3px;margin-bottom:4px;">
+          <b>SENTINEL // ${d.health_score}%</b>
+          <span style="cursor:pointer;color:#ff2a85;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span>
+        </div>
+        <div>DIRECTIVE: <b style="color:#00ff9d;">${d.directive}</b></div>
+        <div>WATCHDOG: ${d.watchdog ? "ARMED" : "OFF"} | 8113: ${d.vision_8113 ? "LIVE" : "STBY"}</div>
+        <div>SHIELD: ${d.kev_shield} KEV | VAULT: ${d.vault_nodes}</div>
+        <div style="color:#94a3b8;font-size:9px;margin-top:2px;">SIG: ${d.brief_sig}</div>
+      `;
+    }, 2500);
+  }
+  boot();
+})();

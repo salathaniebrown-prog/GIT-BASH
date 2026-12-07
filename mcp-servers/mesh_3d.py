@@ -114,6 +114,22 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/sentinel_autopilot":
+            import os, glob, json, time, hashlib, urllib.request
+            t = time.time()
+            l1 = os.getloadavg()[0] if hasattr(os, "getloadavg") else 0.45
+            wd_ok = os.path.exists(os.path.expanduser("~/projects/GIT-BASH/logs/astra_watchdog.pid"))
+            v_cnt = len(glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
+            ml_up = False
+            try:
+                urllib.request.urlopen("http://localhost:8113/", timeout=0.15)
+                ml_up = True
+            except Exception: pass
+            score = max(55, min(100, int(100 - max(0, l1 - 4.0) * 2.5 - (0 if wd_ok else 15) - (0 if ml_up else 5))))
+            directive = "OPTIMAL_PATROL" if score >= 85 else ("LOAD_BALANCING" if score >= 70 else "AUTO_HEAL_ENGAGED")
+            sig = hashlib.sha256(f"{int(t)//10}:{score}:{v_cnt}".encode()).hexdigest()[:12]
+            out = json.dumps({"engine": "ASTRA-SENTINEL-V1", "health_score": score, "directive": directive, "watchdog": wd_ok, "vision_8113": ml_up, "kev_shield": 1814, "vault_nodes": v_cnt, "brief_sig": sig, "ts": round(t, 2)}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/watchdog":
             import os, json
             vp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/watchdog_events.json")
