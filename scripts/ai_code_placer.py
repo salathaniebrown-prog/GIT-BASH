@@ -164,3 +164,56 @@ def auto_git_seal(tag_name="milestone-auto", message="Auto-sealed upgrade"):
 
 if __name__ == "__main__":
     safe_restart_8321()
+
+def inject_post_route(route_path, body_lines):
+    bak = backup(SRV_PY)
+    try:
+        src = open(SRV_PY).read()
+        if f'"{route_path}"' in src:
+            print(f"[SKIP] POST route {route_path} already exists")
+            return True
+        tree = ast.parse(src)
+        target_line = None
+        indent = "        "
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and node.name == "do_POST":
+                first_stmt = node.body[0]
+                target_line = first_stmt.lineno - 1
+                indent = " " * first_stmt.col_offset
+                break
+        if target_line is None:
+            raise RuntimeError("do_POST not found in AST")
+
+        b2 = indent + "    "
+        block = [f'{indent}if self.path.split("?")[0] == "{route_path}":\n']
+        for bl in body_lines:
+            block.append(f"{b2}{bl}\n")
+
+        lines = src.splitlines(True)
+        lines[target_line:target_line] = block
+        new_src = "".join(lines)
+        ast.parse(new_src)
+        open(SRV_PY, "w").write(new_src)
+        py_compile.compile(SRV_PY, doraise=True)
+        print(f"[OK] AST-verified POST route {route_path} placed in {SRV_PY}")
+        return True
+    except Exception as e:
+        restore(SRV_PY, bak)
+        print(f"[ROLLBACK] POST {route_path} failed: {e}")
+        return False
+
+def auto_git_seal(message="Automated AI placement upgrade", tag_name="latest-ai-seal"):
+    import hashlib
+    try:
+        subprocess.run(["git", "-C", REPO, "add", ".gitignore", "mcp-servers/", "scripts/"], check=True)
+        res = subprocess.run(["git", "-C", REPO, "commit", "-m", message], capture_output=True, text=True)
+        if res.returncode != 0 and "nothing to commit" not in (res.stdout + res.stderr):
+            raise RuntimeError(res.stderr.strip())
+        sha = subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"]).decode().strip()
+        seal = hashlib.sha256(sha.encode()).hexdigest()
+        subprocess.run(["git", "-C", REPO, "tag", "-f", "-a", tag_name, "-m", f"SHA256-SEAL: {seal}"], check=True)
+        print(f"[SEALED] {sha[:7]} -> {tag_name} ({seal[:12]}...)")
+        return {"sha": sha, "seal": seal, "tag": tag_name}
+    except Exception as e:
+        print(f"[GIT-WARN] {e}")
+        return None
