@@ -3626,3 +3626,160 @@ ctx.fillText = function(text, x, y, maxW) {
     } catch (e) {}
   }, 2000);
 })();
+
+;(function(){
+  if (window.__ASTRA_NATIVE_5OPEN) return;
+  window.__ASTRA_NATIVE_5OPEN = true;
+
+  function addNativeTicket(summaryText) {
+    const inp = document.querySelector('input[placeholder*="New ticket summary"]');
+    const addBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === '+ ADD');
+    if (!inp || !addBtn) return false;
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    setter.call(inp, summaryText);
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    addBtn.click();
+    return true;
+  }
+
+  let attempts = 0;
+  const timer = setInterval(() => {
+    attempts++;
+    if (attempts > 12) { clearInterval(timer); return; }
+    const mspEl = Array.from(document.querySelectorAll('div, span')).find(
+      el => el.children.length === 0 && /3 OPEN \/\/ ASTRA_MSP_LIVE/.test(el.textContent)
+    );
+    if (mspEl && !window.__ASTRA_SEEDED_5) {
+      window.__ASTRA_SEEDED_5 = true;
+      addNativeTicket('SSH ControlMaster 8022/8088 Multiplexed Tunnel Watchdog');
+      setTimeout(() => addNativeTicket('Port 8501 25M-Agent Data-Burst & Vault Snapshot Sync'), 450);
+      clearInterval(timer);
+    }
+  }, 1000);
+})();
+
+;(function(){
+  if (window.__ASTRA_8088_CHAT) return;
+  window.__ASTRA_8088_CHAT = true;
+
+  function ensureReplyBox(anchorEl) {
+    let box = document.getElementById('astra-8088-reply');
+    if (!box && anchorEl && anchorEl.parentElement) {
+      box = document.createElement('div');
+      box.id = 'astra-8088-reply';
+      box.style.cssText = 'margin-top:6px;padding:6px 8px;border:1px solid #00ffcc;background:rgba(0,22,38,0.92);color:#a8ffef;font-family:monospace;font-size:10px;line-height:1.35;border-radius:3px;';
+      box.textContent = '[8088 LLM READY] Ask any question or issue a voice/text command.';
+      anchorEl.parentElement.insertAdjacentElement('afterend', box);
+    }
+    return box;
+  }
+
+  async function query8088(promptText, replyBox) {
+    const q = (promptText || '').trim();
+    if (!q || /^(heal|snap|clear|reset|throttle|turbo|mesh|pool|upgrade)$/i.test(q)) return;
+    if (replyBox) replyBox.textContent = '[8088 ROUTING] ' + q + ' ...';
+    try {
+      const r = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: q })
+      });
+      const d = await r.json();
+      if (d.ok && d.reply) {
+        if (replyBox) replyBox.textContent = '[' + d.model + '] ' + d.reply;
+        if (window.astraPing) window.astraPing(880, 0.12, 'sine');
+        if ('speechSynthesis' in window && window.__ASTRA_VOICE_OUT) {
+          const u = new SpeechSynthesisUtterance(d.reply);
+          u.rate = 1.08;
+          window.speechSynthesis.speak(u);
+        }
+      } else if (replyBox) {
+        replyBox.textContent = '[8088 ERR] ' + (d.err || 'NO_RESPONSE');
+      }
+    } catch (e) {
+      if (replyBox) replyBox.textContent = '[8088 NET ERR] ' + e.message;
+    }
+  }
+
+  setInterval(() => {
+    const inp = document.querySelector('input[placeholder*="Ask ASTRA"]');
+    const btns = Array.from(document.querySelectorAll('button'));
+    const runBtn = btns.find(b => b.textContent.trim() === 'RUN');
+    const micBtn = btns.find(b => b.textContent.includes('MIC'));
+    if (!inp || !runBtn || inp.dataset.chat8088Bound) return;
+    inp.dataset.chat8088Bound = '1';
+
+    const rbox = ensureReplyBox(inp);
+    const submit = () => query8088(inp.value, rbox);
+
+    runBtn.addEventListener('click', submit);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (micBtn && SR && !micBtn.dataset.voice8088Bound) {
+      micBtn.dataset.voice8088Bound = '1';
+      const rec = new SR();
+      micBtn.addEventListener('click', () => {
+        window.__ASTRA_VOICE_OUT = true;
+        micBtn.style.borderColor = '#ff2a85';
+        try { rec.start(); } catch (e) {}
+      });
+      rec.onresult = (ev) => {
+        const txt = ev.results[0][0].transcript;
+        inp.value = txt;
+        micBtn.style.borderColor = '';
+        query8088(txt, rbox);
+      };
+      rec.onerror = () => { micBtn.style.borderColor = ''; };
+    }
+  }, 1000);
+})();
+
+;(function(){
+  if (window.__ASTRA_AUTOPILOT_UI) return;
+  window.__ASTRA_AUTOPILOT_UI = true;
+
+  setInterval(() => {
+    const btns = Array.from(document.querySelectorAll('button'));
+    const anchor = btns.find(b => b.id === 'astra-ssh-mesh-btn') || btns.find(b => b.textContent.includes('SSH MESH'));
+    if (!anchor || !anchor.parentElement || document.getElementById('astra-autopilot-badge')) return;
+
+    const pill = document.createElement('button');
+    pill.id = 'astra-autopilot-badge';
+    pill.textContent = 'AUTOPILOT: ELITE';
+    pill.style.cssText = anchor.style.cssText || 'padding:6px 10px;background:#002b22;color:#00ff99;border:1px solid #00ff99;font-family:monospace;font-size:11px;';
+    pill.style.borderColor = '#00ff99';
+    pill.style.color = '#00ff99';
+    pill.onclick = async (e) => {
+      e.stopPropagation();
+      pill.textContent = 'AUTOPILOT: HEALING...';
+      await fetch('/api/heal', { method: 'POST' }).catch(() => {});
+      setTimeout(() => { pill.textContent = 'AUTOPILOT: ELITE'; }, 1200);
+    };
+    anchor.parentElement.appendChild(pill);
+  }, 1500);
+})();
+
+;(function(){
+  if (window.__ASTRA_AUTOPILOT_POLL) return;
+  window.__ASTRA_AUTOPILOT_POLL = true;
+
+  setInterval(async () => {
+    const pill = document.getElementById('astra-autopilot-badge');
+    if (!pill || pill.textContent.includes('HEALING')) return;
+    try {
+      const r = await fetch('/api/vault?q=autopilot_elite_state');
+      if (!r.ok) return;
+      const res = await r.json();
+      if (res.ok && res.data && typeof res.data === 'object') {
+        const ts = Number(res.data.ts || 0);
+        const ld = res.data.load_int !== undefined ? res.data.load_int : '?';
+        const age = ts ? Math.max(0, Math.floor(Date.now() / 1000) - ts) : 0;
+        const clock = ts ? new Date(ts * 1000).toTimeString().split(' ')[0] : 'LIVE';
+        pill.textContent = 'ELITE ' + clock + ' | LD ' + ld + ' (' + age + 's)';
+        pill.style.borderColor = age <= 25 ? '#00ff99' : '#ffaa00';
+        pill.style.color = age <= 25 ? '#00ff99' : '#ffaa00';
+      }
+    } catch (e) {}
+  }, 5000);
+})();
