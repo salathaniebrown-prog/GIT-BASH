@@ -2278,3 +2278,50 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_LABEL_DIMMER_V1
+(function initLabelDimmer() {
+  function boot() {
+    const glowBtn = document.getElementById("btn-mesh-glow") || document.getElementById("btn-spatial-copilot");
+    if (!glowBtn || !glowBtn.parentElement) return setTimeout(boot, 400);
+    if (document.getElementById("btn-label-dimmer")) return;
+
+    const btn = glowBtn.cloneNode(true);
+    btn.id = "btn-label-dimmer";
+    btn.textContent = "LABELS: HI";
+    btn.style.borderColor = "#a855f7";
+    btn.style.color = "#a855f7";
+    btn.style.marginLeft = "4px";
+    glowBtn.parentElement.appendChild(btn);
+
+    let dimLabels = false;
+    function applyDim() {
+      const targetOp = dimLabels ? 0.16 : 1.0;
+      if (window.scene) {
+        window.scene.traverse((obj) => {
+          if (obj.isSprite && obj.material) {
+            obj.material.transparent = true;
+            obj.material.opacity = targetOp;
+            obj.material.needsUpdate = true;
+          }
+        });
+      }
+      document.querySelectorAll("[class*='label'], [class*='tag'], [id*='label']").forEach((el) => {
+        if (!el.closest("#spatial-copilot-bar") && !el.closest("button")) {
+          el.style.opacity = String(targetOp);
+          el.style.transition = "opacity 0.2s ease";
+        }
+      });
+    }
+
+    btn.onclick = () => {
+      dimLabels = !dimLabels;
+      applyDim();
+      btn.textContent = dimLabels ? "LABELS: LO" : "LABELS: HI";
+      btn.style.opacity = dimLabels ? "0.65" : "1.0";
+    };
+
+    setInterval(() => { if (dimLabels) applyDim(); }, 1200);
+  }
+  boot();
+})();
