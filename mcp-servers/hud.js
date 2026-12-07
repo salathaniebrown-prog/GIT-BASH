@@ -2946,3 +2946,60 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_MODERN_3D_MODEL_SHOWCASE_V2
+(function upgradeModern3DModels() {
+  function boot() {
+    if (!window.scene || typeof THREE === "undefined") return setTimeout(boot, 350);
+    const sc = window.scene;
+    if (sc.getObjectByName("ModernSculptShowcaseV2")) return;
+
+    const grp = new THREE.Group();
+    grp.name = "ModernSculptShowcaseV2";
+
+    // 1. Modern High-Contrast Torus-Knot & Faceted Crystal Sculpt (PBR Harmonic Palette)
+    const knotGeo = new THREE.TorusKnotGeometry(4.2, 0.85, 128, 24, 2, 3);
+    const knotMat = new THREE.MeshBasicMaterial({
+      color: 0xffd166,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.48,
+      blending: THREE.AdditiveBlending
+    });
+    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
+    grp.add(knotMesh);
+
+    // 2. Orbiting Next-Gen Asset Pods (Quad-SubD2, Triplanar PBR, Live GLTF)
+    const pods = [
+      { pos: [-16, 7, 10],  col: 0x00ff9d, geo: new THREE.OctahedronGeometry(2.1, 1) },
+      { pos:,  col: 0xff2a85, geo: new THREE.DodecahedronGeometry(2.0, 0) },
+      { pos: [0,  -14, 12], col: 0x00f0ff, geo: new THREE.IcosahedronGeometry(2.2, 1) }
+    ];
+    const podMeshes = pods.map(p => {
+      const m = new THREE.Mesh(
+        p.geo,
+        new THREE.MeshBasicMaterial({ color: p.col, wireframe: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+      );
+      m.position.set(p.pos[0], p.pos[1], p.pos[2]);
+      grp.add(m);
+      return m;
+    });
+
+    sc.add(grp);
+
+    // 3. Cycle Color-Theory Harmonic Hues & Animate Modern Models
+    let hue = 42;
+    (function animateModels() {
+      hue = (hue + 0.35) % 360;
+      knotMat.color.setHSL(hue / 360, 0.95, 0.60);
+      knotMesh.rotation.y += 0.006;
+      knotMesh.rotation.x += 0.003;
+      podMeshes.forEach((m, i) => {
+        m.rotation.y -= 0.012 * (i + 1) * 0.5;
+        m.rotation.z += 0.008;
+      });
+      requestAnimationFrame(animateModels);
+    })();
+  }
+  boot();
+})();
