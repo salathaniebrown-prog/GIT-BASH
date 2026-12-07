@@ -1979,3 +1979,57 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_HANDOFF_VIEWER_MODAL_V1
+(function initHandoffViewerModal() {
+  function boot() {
+    const anchor = document.getElementById("btn-kpi-ring-toggle") || Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!anchor || !anchor.parentElement) return setTimeout(boot, 350);
+    if (document.getElementById("btn-handoff-modal")) return;
+
+    const modal = document.createElement("div");
+    modal.id = "astra-handoff-modal";
+    modal.style.cssText = "display:none;position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:100000;background:rgba(3,10,20,0.96);border:1px solid #38bdf8;box-shadow:0 0 24px rgba(56,189,248,0.4);color:#e2e8f0;font-family:monospace;font-size:11px;padding:12px 14px;border-radius:8px;width:90vw;max-width:540px;max-height:74vh;overflow-y:auto;";
+    document.body.appendChild(modal);
+
+    const btn = anchor.cloneNode(true);
+    btn.id = "btn-handoff-modal";
+    btn.textContent = "HANDOFF";
+    btn.style.borderColor = "#38bdf8";
+    btn.style.color = "#38bdf8";
+    btn.style.marginLeft = "4px";
+
+    btn.onclick = async () => {
+      if (modal.style.display === "block") {
+        modal.style.display = "none";
+        return;
+      }
+      modal.style.display = "block";
+      modal.innerHTML = "<div style='color:#38bdf8;'>LOADING HANDOFF.MD...</div>";
+      const d = await fetch("/api/handoff").then(r => r.json()).catch(() => ({ content: "Offline" }));
+      const raw = d.content || "";
+      const esc = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      modal.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(56,189,248,0.35);padding-bottom:6px;margin-bottom:8px;">
+          <b style="color:#38bdf8;">[ASTRA // HANDOFF.MD] (${d.bytes || 0}B)</b>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-copy-handoff" style="background:rgba(0,255,157,0.16);border:1px solid #00ff9d;color:#00ff9d;font-family:monospace;font-size:10px;padding:1px 6px;cursor:pointer;border-radius:3px;">COPY</button>
+            <button onclick="document.getElementById('astra-handoff-modal').style.display='none'" style="background:rgba(255,42,133,0.16);border:1px solid #ff2a85;color:#ff2a85;font-family:monospace;font-size:10px;padding:1px 6px;cursor:pointer;border-radius:3px;">X</button>
+          </div>
+        </div>
+        <pre style="white-space:pre-wrap;line-height:1.45;margin:0;color:#dff9ff;font-size:10px;">${esc}</pre>
+      `;
+      const cp = document.getElementById("btn-copy-handoff");
+      if (cp) {
+        cp.onclick = () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(raw).catch(() => {});
+          cp.textContent = "COPIED";
+          setTimeout(() => { cp.textContent = "COPY"; }, 1500);
+        };
+      }
+    };
+
+    anchor.parentElement.appendChild(btn);
+  }
+  boot();
+})();

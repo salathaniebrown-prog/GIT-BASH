@@ -162,6 +162,10 @@ class AstraHandler(BaseHTTPRequestHandler):
         if path == "/api/ledger_stream":
             vf = len(_vault_files())
             return self._json({"ledger": "DEEP-SPACE-LEDGER-V2", "ws_port": WS_PORT, "block_height": int(t) % 1000000, "block_hash": hashlib.sha256(f"{int(t)}:{vf}".encode()).hexdigest()[:16], "vault_entries": vf})
+        if path == "/api/handoff":
+            hp = os.path.join(REPO, "HANDOFF.md")
+            txt = open(hp, "r", errors="ignore").read() if os.path.exists(hp) else "# HANDOFF.md not found"
+            return self._json({"file": "HANDOFF.md", "bytes": len(txt), "content": txt})
         if path == "/api/git_seal":
             sha = subprocess.getoutput(f"git -C {REPO} rev-parse HEAD").strip() or "0000000"
             seal = hashlib.sha256(sha.encode()).hexdigest()
