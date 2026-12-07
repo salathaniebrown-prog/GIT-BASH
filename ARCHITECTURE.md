@@ -1,8 +1,8 @@
 # GIT-BASH // ALSTRA & ASTRA Risk Operations Center — System Architecture
 
-- **Generated:** 2026-12-06 14:39:51 EST
+- **Generated:** 2026-12-06 18:57:15 EST
 - **Hub Coordinates:** Greensboro, NC (`36.0726°N, -79.7920°W`)
-- **Codebase Gate:** `108/108 NO_FAIL_NO_ERROR` (7521 LOC / 170 verified functions)
+- **Codebase Gate:** `108/108 NO_FAIL_NO_ERROR` (7561 LOC / 170 verified functions)
 
 ## 1. Active Network & Mesh Ports
 | Service | Bind Address | Port | Role |
@@ -82,7 +82,7 @@
 | `force_fast_bind.py` | 19 | 0 | 0 | `caeb8691e880` |
 | `gh_actions_status.py` | 41 | 2 | 0 | `d4df894ed8d5` |
 | `gh_workflow_dispatch.py` | 43 | 2 | 0 | `5f6de0e7c97f` |
-| `git_bash_mcp.py` | 309 | 35 | 1 | `7685c3e01b2a` |
+| `git_bash_mcp.py` | 320 | 35 | 1 | `35da2a5b61cc` |
 | `gpu_trainer_suite.py` | 59 | 2 | 0 | `7d640d132787` |
 | `ground_station_pass.py` | 99 | 4 | 0 | `8ed3f14d2731` |
 | `harden_servers.py` | 56 | 0 | 0 | `77b4bc2bbbdc` |
@@ -95,7 +95,7 @@
 | `mavlink_sim_pulse.py` | 44 | 1 | 0 | `fdcea5d93013` |
 | `mcp_manifest_gen.py` | 34 | 1 | 0 | `f6079680de77` |
 | `mediapipe_edge_ml.py` | 193 | 7 | 1 | `92301f4ae34e` |
-| `mesh_3d.py` | 832 | 11 | 4 | `b991f89c7533` |
+| `mesh_3d.py` | 861 | 11 | 4 | `837893e4546a` |
 | `mesh_hub.py` | 190 | 5 | 1 | `50f4aafc483f` |
 | `mesh_quorum.py` | 68 | 2 | 0 | `88dff7d1f58f` |
 | `morning_report.py` | 76 | 3 | 0 | `f4cf0ce40f37` |

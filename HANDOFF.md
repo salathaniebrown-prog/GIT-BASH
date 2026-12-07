@@ -47,6 +47,6 @@ pkill -f "mesh_3d.py" 2>/dev/null || true && \
 nohup python -u mcp-servers/mesh_3d.py >> logs/mesh_3d.log 2>&1 & \
 sleep 2 && \
 for ep in vision_physics business_kpi alstra_exec_def crypto_stack car_crypto infra_nodes mbaas_core horizons_exo htop_mesh body_motion_context ledger_stream git_seal; do
-  printf "%-20s -> " "ep"; curl -s "http://localhost:8321/api/ep" | head -c 85; echo ""
+  printf "%-20s -> " "$ep"; curl -s "http://localhost:8321/api/$ep" | head -c 85; echo ""
 done
 ```

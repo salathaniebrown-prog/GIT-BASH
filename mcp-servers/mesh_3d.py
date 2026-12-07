@@ -1287,92 +1287,66 @@ class FastHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
 
 
-# ASTRA_WS_LEDGER_8322
-def _start_ws_ledger_broadcaster():
-    import socket, threading, hashlib, base64, struct, json, time, os, glob
-    WS_PORT = 8322
+def _start_ws_8322():
+    import socket, threading, hashlib, base64, json, time, os, glob
     clients = set()
     lock = threading.Lock()
 
-    def ws_frame(payload_bytes):
-        n = len(payload_bytes)
-        if n < 126:
-            return bytes([0x81, n]) + payload_bytes
-        return bytes([0x81, 126]) + struct.pack("!H", n) + payload_bytes
+    def ws_frame(b):
+        n = len(b)
+        return (bytes([0x81, n]) + b) if n < 126 else (bytes([0x81, 126, (n >> 8) & 255, n & 255]) + b)
 
-    def handle_client(conn):
+    def client_worker(conn):
         try:
             req = conn.recv(2048).decode("utf-8", errors="ignore")
-            key = ""
-            for line in req.splitlines():
-                if line.lower().startswith("sec-websocket-key:"):
-                    key = line.split(":", 1)[1].strip()
-                    break
+            key = next((l.split(":", 1)[1].strip() for l in req.splitlines() if l.lower().startswith("sec-websocket-key:")), "")
             if not key:
                 conn.close(); return
-            accept = base64.b64encode(hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
-            hs = (
-                "HTTP/1.1 101 Switching Protocols\r\n"
-                "Upgrade: websocket\r\n"
-                "Connection: Upgrade\r\n"
-                f"Sec-WebSocket-Accept: {accept}\r\n\r\n"
-            )
-            conn.sendall(hs.encode())
-            with lock:
-                clients.add(conn)
-            while True:
-                if not conn.recv(64):
-                    break
+            acc = base64.b64encode(hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
+            conn.sendall(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acc + "\r\n\r\n").encode())
+            with lock: clients.add(conn)
+            while conn.recv(64): pass
         except Exception:
             pass
         finally:
-            with lock:
-                clients.discard(conn)
+            with lock: clients.discard(conn)
             try: conn.close()
             except Exception: pass
 
-    def broadcast_loop():
+    def ticker():
         while True:
             time.sleep(1.0)
             with lock:
-                if not clients:
-                    continue
+                if not clients: continue
                 targets = list(clients)
             t = time.time()
             vf = len(glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
-            msg = json.dumps({
-                "type": "LEDGER_TICK",
-                "block": int(t) % 1000000,
-                "hash": hashlib.sha256(str(int(t)).encode()).hexdigest()[:14],
-                "vault_entries": vf,
-                "ts": round(t, 2)
-            }).encode()
+            msg = json.dumps({"type": "LEDGER_TICK", "block": int(t) % 1000000, "hash": hashlib.sha256(str(int(t)).encode()).hexdigest()[:14], "vault_entries": vf}).encode()
             frame = ws_frame(msg)
             for c in targets:
-                try:
-                    c.sendall(frame)
+                try: c.sendall(frame)
                 except Exception:
                     with lock: clients.discard(c)
 
-    def accept_loop():
-        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    def server():
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
-            srv.bind(("0.0.0.0", WS_PORT))
-            srv.listen(16)
+            s.bind(("0.0.0.0", 8322))
+            s.listen(16)
         except Exception:
             return
-        threading.Thread(target=broadcast_loop, daemon=True).start()
+        threading.Thread(target=ticker, daemon=True).start()
         while True:
             try:
-                conn, _ = srv.accept()
-                threading.Thread(target=handle_client, args=(conn,), daemon=True).start()
-            except Exception:
-                pass
+                c, _ = s.accept()
+                threading.Thread(target=client_worker, args=(c,), daemon=True).start()
+            except Exception: pass
 
-    threading.Thread(target=accept_loop, daemon=True).start()
+    threading.Thread(target=server, daemon=True).start()
 
-_start_ws_ledger_broadcaster()
+# ASTRA_WS_LEDGER_8322
+_start_ws_8322()
 
 if __name__ == "__main__":
     ensure_keys()
