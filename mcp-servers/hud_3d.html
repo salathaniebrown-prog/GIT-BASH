@@ -1185,6 +1185,36 @@
   boot();
 })();
 </script>
+
+<!-- ASTRA_GESTURE_ASSISTANT_TRIGGER -->
+<script>
+(function initGestureToAssistantTrigger() {
+  let lastTrigger = 0;
+  async function watchContext() {
+    const d = await fetch("/api/body_motion_context").then(r => r.json()).catch(() => null);
+    if (!d) return;
+    if (d.context_state === "ACTIVE_GESTURE_CMD") {
+      const now = Date.now();
+      if (now - lastTrigger > 12000) {
+        lastTrigger = now;
+        const healBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim().startsWith("HEAL"));
+        if (healBtn) {
+          const orig = healBtn.textContent;
+          healBtn.textContent = "GESTURE: HEAL EXECUTED";
+          healBtn.click();
+          setTimeout(() => { healBtn.textContent = orig; }, 3000);
+        }
+        const cmdInp = Array.from(document.querySelectorAll("input")).find(i => i.placeholder && i.placeholder.includes("ticket"));
+        if (cmdInp) {
+          cmdInp.value = "[BODY-CTX CMD] Auto-healed via motion gesture";
+          cmdInp.focus();
+        }
+      }
+    }
+  }
+  setInterval(watchContext, 600);
+})();
+</script>
 </html><script>
 (function initAstraSpatialExtensions() {
   function boot() {
