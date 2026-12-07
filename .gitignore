@@ -60,3 +60,4 @@ backups/
 *.tar.gz
 *.db-wal
 *.db-shm
+*.bak

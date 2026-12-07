@@ -1944,3 +1944,38 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_KPI_RING_TOGGLE_V1
+(function initKpiRingToggle() {
+  function boot() {
+    const sc = window.scene;
+    const anchor = document.getElementById("btn-layer-htop") || Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!sc || !anchor || !anchor.parentElement) return setTimeout(boot, 350);
+    if (document.getElementById("btn-kpi-ring-toggle")) return;
+
+    const btn = anchor.cloneNode(true);
+    btn.id = "btn-kpi-ring-toggle";
+    btn.textContent = "KPI: ON";
+    btn.style.borderColor = "#ffd166";
+    btn.style.color = "#ffd166";
+    btn.style.marginLeft = "4px";
+    btn.style.opacity = "1.0";
+
+    let kpiVisible = true;
+    btn.onclick = () => {
+      kpiVisible = !kpiVisible;
+      const targets = [
+        sc.getObjectByName("ExecutiveKPIRing"),
+        sc.getObjectByName("MeshArtifactGroup"),
+        sc.getObjectByName("AlstraExecDefGroup")
+      ].filter(Boolean);
+
+      targets.forEach(g => { g.visible = kpiVisible; });
+      btn.textContent = kpiVisible ? "KPI: ON" : "KPI: OFF";
+      btn.style.opacity = kpiVisible ? "1.0" : "0.4";
+    };
+
+    anchor.parentElement.appendChild(btn);
+  }
+  boot();
+})();
