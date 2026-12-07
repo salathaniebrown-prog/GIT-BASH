@@ -2033,3 +2033,83 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_HANDOFF_EDIT_MODE_V2
+(function upgradeHandoffInlineEditor() {
+  function boot() {
+    const btn = document.getElementById("btn-handoff-modal");
+    const modal = document.getElementById("astra-handoff-modal");
+    if (!btn || !modal) return setTimeout(boot, 350);
+    if (btn.dataset.editUpgraded) return;
+    btn.dataset.editUpgraded = "1";
+
+    let rawText = "";
+    let editing = false;
+
+    function escHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderModal(flashMsg) {
+      const hdr = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(56,189,248,0.35);padding-bottom:6px;margin-bottom:8px;">
+          <b style="color:#38bdf8;">[ASTRA // HANDOFF.MD] (${rawText.length}B) ${flashMsg ? `<span style="color:#00ff9d;">${flashMsg}</span>` : ""}</b>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-ho-edit" style="background:rgba(255,209,102,0.16);border:1px solid #ffd166;color:#ffd166;font-family:monospace;font-size:10px;padding:1px 6px;cursor:pointer;border-radius:3px;">${editing ? "CANCEL" : "EDIT"}</button>
+            ${editing ? `<button id="btn-ho-save" style="background:rgba(0,255,157,0.22);border:1px solid #00ff9d;color:#00ff9d;font-family:monospace;font-size:10px;padding:1px 6px;cursor:pointer;border-radius:3px;">SAVE</button>` : `<button id="btn-ho-copy" style="background:rgba(0,255,157,0.16);border:1px solid #00ff9d;color:#00ff9d;font-family:monospace;font-size:10px;padding:1px 6px;cursor:pointer;border-radius:3px;">COPY</button>`}
+            <button onclick="document.getElementById('astra-handoff-modal').style.display='none'" style="background:rgba(255,42,133,0.16);border:1px solid #ff2a85;color:#ff2a85;font-family:monospace;font-size:10px;padding:1px 6px;cursor:pointer;border-radius:3px;">X</button>
+          </div>
+        </div>
+      `;
+
+      const body = editing
+        ? `<textarea id="ho-editor-area" style="width:100%;height:52vh;background:#020813;color:#e2e8f0;border:1px solid rgba(56,189,248,0.45);border-radius:4px;padding:8px;font-family:monospace;font-size:10px;line-height:1.45;box-sizing:border-box;">${escHtml(rawText)}</textarea>`
+        : `<pre style="white-space:pre-wrap;line-height:1.45;margin:0;color:#dff9ff;font-size:10px;">${escHtml(rawText)}</pre>`;
+
+      modal.innerHTML = hdr + body;
+
+      const editBtn = document.getElementById("btn-ho-edit");
+      if (editBtn) editBtn.onclick = () => { editing = !editing; renderModal(); };
+
+      const copyBtn = document.getElementById("btn-ho-copy");
+      if (copyBtn) copyBtn.onclick = () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(rawText).catch(() => {});
+        renderModal("COPIED");
+      };
+
+      const saveBtn = document.getElementById("btn-ho-save");
+      if (saveBtn) saveBtn.onclick = async () => {
+        const ta = document.getElementById("ho-editor-area");
+        const nextVal = ta ? ta.value : rawText;
+        saveBtn.textContent = "SAVING...";
+        const res = await fetch("/api/handoff_save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: nextVal })
+        }).then(r => r.json()).catch(() => null);
+        if (res && res.status === "SAVED") {
+          rawText = nextVal;
+          editing = false;
+          renderModal("SAVED");
+        } else {
+          renderModal("ERR");
+        }
+      };
+    }
+
+    btn.onclick = async () => {
+      if (modal.style.display === "block") {
+        modal.style.display = "none";
+        editing = false;
+        return;
+      }
+      modal.style.display = "block";
+      modal.innerHTML = "<div style='color:#38bdf8;'>LOADING HANDOFF.MD...</div>";
+      const d = await fetch("/api/handoff").then(r => r.json()).catch(() => ({ content: "" }));
+      rawText = d.content || "";
+      editing = false;
+      renderModal();
+    };
+  }
+  boot();
+})();

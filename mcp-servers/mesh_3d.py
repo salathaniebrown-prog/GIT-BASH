@@ -194,6 +194,14 @@ class AstraHandler(BaseHTTPRequestHandler):
             fid = f"mbaas_{int(time.time())}_{uuid.uuid4().hex[:6]}.json"
             open(os.path.join(VAULT_DIR, fid), "w").write(json.dumps({"service": path, "ts": time.time(), "payload": body}))
             return self._json({"status": "COMMITTED", "vault_file": fid})
+        if path == "/api/handoff_save":
+            peer = self.client_address[0] if getattr(self, "client_address", None) else ""
+            if peer not in ("127.0.0.1", "::1", "localhost"):
+                return self._json({"error": "LOOPBACK_ONLY"}, 403)
+            hp = os.path.join(REPO, "HANDOFF.md")
+            txt = str(body.get("content", ""))
+            open(hp, "w", encoding="utf-8").write(txt)
+            return self._json({"status": "SAVED", "bytes": len(txt)})
         if path == "/api/world_boost":
             wf = os.path.join(VAULT_DIR, "world_weights.json")
             w = json.load(open(wf)) if os.path.exists(wf) else {"TRAPPIST-1e": 0.42, "KEPLER-442b": 0.33, "PROXIMA-CEN-b": 0.25}
