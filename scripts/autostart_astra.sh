@@ -2,7 +2,7 @@
 termux-wake-lock 2>/dev/null || true
 REPO="$HOME/projects/GIT-BASH"
 VAULT="$REPO/.json_vault/watchdog_events.json"
-LOCK="/tmp/astra_watchdog.pid"
+LOCK="$HOME/projects/GIT-BASH/logs/astra_watchdog.pid"
 
 log_recovery() {
   python3 - "$VAULT" "$1" "$2" <<'PY'

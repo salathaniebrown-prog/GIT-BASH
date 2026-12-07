@@ -119,7 +119,7 @@ class H(BaseHTTPRequestHandler):
             vp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/watchdog_events.json")
             evs = json.load(open(vp)) if os.path.exists(vp) else []
             if not isinstance(evs, list): evs = []
-            alive = os.path.exists("/tmp/astra_watchdog.pid")
+            wp = os.path.expanduser("~/projects/GIT-BASH/logs/astra_watchdog.pid"); alive = os.path.exists(wp)
             last = evs[-1] if evs else {"service": "NONE", "iso": "STANDBY"}
             out = json.dumps({"active": alive, "recoveries": len(evs), "last": last}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
