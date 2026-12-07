@@ -2972,7 +2972,7 @@ ctx.fillText = function(text, x, y, maxW) {
     // 2. Orbiting Next-Gen Asset Pods (Quad-SubD2, Triplanar PBR, Live GLTF)
     const pods = [
       { pos: [-16, 7, 10],  col: 0x00ff9d, geo: new THREE.OctahedronGeometry(2.1, 1) },
-      { pos:,  col: 0xff2a85, geo: new THREE.DodecahedronGeometry(2.0, 0) },
+      { pos: [14, 11, -9],  col: 0xff2a85, geo: new THREE.DodecahedronGeometry(2.0, 0) },
       { pos: [0,  -14, 12], col: 0x00f0ff, geo: new THREE.IcosahedronGeometry(2.2, 1) }
     ];
     const podMeshes = pods.map(p => {
@@ -3004,66 +3004,17 @@ ctx.fillText = function(text, x, y, maxW) {
   boot();
 })();
 
-// [ASTRA-GOVERNOR] Dynamic 3DGS Splat & FPS Throttler
-window.ASTRA_PERF = { splatCap: 8113, throttled: false };
-setInterval(async () => {
-  try {
-    const r = await fetch('/api/real');
-    const d = await r.json();
-    const mem = parseFloat(d.mem_pct || d.mem || 0);
-    const ld = parseFloat(d.load_1m || d.ld || 0);
-    const activeLayers = document.querySelectorAll('.layer-btn.active, .active').length;
-    if (mem > 82.0 || ld > 8.0 || activeLayers > 14) {
-      window.ASTRA_PERF.splatCap = 2400;
-      window.ASTRA_PERF.throttled = true;
-      if (window.renderer) window.renderer.setPixelRatio(1.0);
-    } else {
-      window.ASTRA_PERF.splatCap = 8113;
-      window.ASTRA_PERF.throttled = false;
-      if (window.renderer) window.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    }
-    const splatEl = document.body.innerHTML.match(/8113 RGB-D|2400 RGB-D/);
-    if (splatEl) {
-      document.querySelectorAll('*').forEach(el => {
-        if (el.children.length === 0 && el.textContent.includes('RGB-D)')) {
-          el.textContent = el.textContent.replace(/\d+ RGB-D/, window.ASTRA_PERF.splatCap + ' RGB-D');
-        }
-      });
-    }
-  } catch (e) {}
-}, 2500);
-
-// [ASTRA-ORCHESTRATOR] Voice & Text Command Router
-window.addEventListener('DOMContentLoaded', () => {
-  const inp = document.querySelector('input[placeholder*="Ask ASTRA"]');
-  const btns = Array.from(document.querySelectorAll('button'));
-  const runBtn = btns.find(b => b.textContent.trim() === 'RUN');
-  const micBtn = btns.find(b => b.textContent.trim() === 'MIC');
-
-  const execCmd = async (cmd) => {
-    const q = (cmd || '').toLowerCase();
-    if (!q) return;
-    if (q.includes('heal')) await fetch('/api/heal', { method: 'POST' });
-    if (q.includes('snap') || q.includes('save')) await fetch('/api/snapshot', { method: 'POST' });
-    if (q.includes('throttle')) { window.ASTRA_PERF.splatCap = 2400; if (window.renderer) window.renderer.setPixelRatio(1.0); }
-    if (q.includes('turbo')) { window.ASTRA_PERF.splatCap = 8113; if (window.renderer) window.renderer.setPixelRatio(1.5); }
-    if (inp) inp.value = '';
-  };
-
-  if (runBtn && inp) {
-    runBtn.onclick = () => execCmd(inp.value);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') execCmd(inp.value); });
-  }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (micBtn && SR) {
-    const rec = new SR();
-    micBtn.onclick = () => { micBtn.style.background = '#ff3366'; rec.start(); };
-    rec.onresult = (e) => {
-      const txt = e.results[0][0].transcript;
-      if (inp) inp.value = txt;
-      execCmd(txt);
-      micBtn.style.background = '';
-    };
-    rec.onerror = () => { micBtn.style.background = ''; };
-  }
-});
+;(function(){
+  window.ASTRA_PERF = { splatCap: 8113, throttled: false };
+  setInterval(async function(){
+    try {
+      const r = await fetch('/api/real');
+      if (!r.ok) return;
+      const d = await r.json();
+      const mem = parseFloat(d.mem_pct || d.mem || 0);
+      const ld = parseFloat(d.load_1m || d.ld || 0);
+      window.ASTRA_PERF.splatCap = (mem > 82 || ld > 8) ? 2400 : 8113;
+      if (window.renderer) window.renderer.setPixelRatio(window.ASTRA_PERF.throttled ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5));
+    } catch(e) {}
+  }, 3000);
+})();
