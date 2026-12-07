@@ -61,3 +61,4 @@ backups/
 *.db-wal
 *.db-shm
 *.bak
+.json_vault/

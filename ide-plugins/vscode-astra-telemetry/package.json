@@ -1,0 +1,43 @@
+{
+  "name": "astra-context-telemetry",
+  "displayName": "Astra Context Telemetry",
+  "description": "Live context telemetry and command bridge for local mesh/manifest services",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "astraTelemetry.pushContext",
+        "title": "Astra: Push Active File Context"
+      },
+      {
+        "command": "astraTelemetry.inspectTelemetry",
+        "title": "Astra: Inspect Live Telemetry & Manifest"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "title": "Astra Telemetry",
+      "properties": {
+        "astraTelemetry.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8321"
+        },
+        "astraTelemetry.manifestUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8183/manifest.json"
+        },
+        "astraTelemetry.pollMs": {
+          "type": "number",
+          "default": 5000
+        }
+      }
+    }
+  }
+}
