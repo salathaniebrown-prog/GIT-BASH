@@ -1,3 +1,49 @@
+
+import glob as _vglob, hashlib as _vhash, json as _vjson, os as _vos, urllib.parse as _vurl
+
+def _resolve_vault_item(query_str):
+    q = (_vurl.parse_qs(_vurl.urlparse(query_str).query).get("q", [""])[0]).strip().replace("..", "")
+    vault_dir = _vos.path.expanduser("~/projects/GIT-BASH/.json_vault")
+    matches = []
+    if _vos.path.isdir(vault_dir):
+        for fp in sorted(_vglob.glob(_vos.path.join(vault_dir, "*.json"))):
+            bn = _vos.path.basename(fp)
+            if not q or q.lower() in bn.lower():
+                matches.append(fp)
+    if not matches:
+        return {"ok": False, "query": q, "err": "NO_VAULT_MATCH"}
+    target = matches[0]
+    try:
+        with open(target, "r", encoding="utf-8", errors="ignore") as vf:
+            raw = vf.read(2000)
+        try:
+            parsed = _vjson.loads(raw)
+        except Exception:
+            parsed = raw
+        return {"ok": True, "file": _vos.path.basename(target), "total_matches": len(matches), "data": parsed}
+    except Exception as ex:
+        return {"ok": False, "file": _vos.path.basename(target), "err": str(ex)}
+
+def _save_vault_item(raw_body):
+    try:
+        req = _vjson.loads(raw_body.decode("utf-8"))
+        fname = _vos.path.basename((req.get("file") or "").strip())
+        content = req.get("content", "")
+        if not fname.endswith(".json"):
+            return {"ok": False, "err": "INVALID_FILENAME"}
+        parsed = _vjson.loads(content) if isinstance(content, str) else content
+        vault_dir = _vos.path.realpath(_vos.path.expanduser("~/projects/GIT-BASH/.json_vault"))
+        target = _vos.path.realpath(_vos.path.join(vault_dir, fname))
+        if not target.startswith(vault_dir + _vos.sep):
+            return {"ok": False, "err": "PATH_ESCAPE_BLOCKED"}
+        serialized = _vjson.dumps(parsed, indent=2)
+        with open(target, "w", encoding="utf-8") as wf:
+            wf.write(serialized)
+        sha = _vhash.sha256(serialized.encode("utf-8")).hexdigest()[:16]
+        return {"ok": True, "file": fname, "sha256": sha}
+    except Exception as ex:
+        return {"ok": False, "err": str(ex)}
+
 import os, subprocess, sys
 from pathlib import Path
 import sys; sys.path.insert(0, '/data/data/com.termux/files/home/projects/GIT-BASH/mcp-servers'); import crypto_compat
@@ -256,6 +302,13 @@ if __name__ == "__main__":
             self.end_headers()
             self.wfile.write(b)
         def do_GET(self):
+            if self.path.startswith("/api/vault"):
+                _res = _resolve_vault_item(self.path)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(_vjson.dumps(_res).encode())
+                return
             if self.path.split("?")[0] == "/api/alstra_exec_def":
                 import os, glob, json, time, math
                 t = time.time()
@@ -308,6 +361,15 @@ if __name__ == "__main__":
                 return
             self._send({"node": "GIT-BASH-Mesh-Node", "status": "online", "port": PORT})
         def do_POST(self):
+            if self.path.startswith("/api/vault/save"):
+                _clen = int(self.headers.get("Content-Length", "0"))
+                _body = self.rfile.read(_clen) if _clen > 0 else b"{}"
+                _sres = _save_vault_item(_body)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(_vjson.dumps(_sres).encode())
+                return
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             tool = req.get("tool", "")
             args = req.get("args", {})

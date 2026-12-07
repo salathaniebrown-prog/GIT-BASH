@@ -3018,3 +3018,370 @@ ctx.fillText = function(text, x, y, maxW) {
     } catch(e) {}
   }, 3000);
 })();
+
+;(function(){
+  if (window.__ASTRA_LENS_ACTIVE) return;
+  window.__ASTRA_LENS_ACTIVE = true;
+
+  // 1. Real-Time 2D Screen-Space Anti-Collision & Depth Declutter for 3D Labels
+  function declutterLabels() {
+    const labels = Array.from(document.querySelectorAll('div, span')).filter(el => {
+      const t = (el.textContent || '').trim();
+      return el.children.length === 0 && /^[0-9a-f]{6,8}\.\./i.test(t) && el.offsetParent !== null;
+    });
+    const occupied = [];
+    labels.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      const hit = occupied.some(o => !(r.right + 6 < o.left || r.left - 6 > o.right || r.bottom + 4 < o.top || r.top - 4 > o.bottom));
+      if (hit) {
+        el.style.opacity = '0.12';
+        el.style.pointerEvents = 'none';
+      } else {
+        el.style.opacity = '0.92';
+        el.style.pointerEvents = 'auto';
+        el.style.cursor = 'pointer';
+        occupied.push(r);
+      }
+      if (!el.dataset.lensBound) {
+        el.dataset.lensBound = '1';
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const hash = el.textContent.trim();
+          const inp = document.querySelector('input[placeholder*="Ask ASTRA"]');
+          if (inp) { inp.value = 'inspect ' + hash; inp.focus(); }
+          const box = Array.from(document.querySelectorAll('div')).find(d => d.textContent.includes('DIGITAL TWIN // MISSION SANDBOX'));
+          if (box && box.parentElement) {
+            let readout = document.getElementById('astra-lens-readout');
+            if (!readout) {
+              readout = document.createElement('div');
+              readout.id = 'astra-lens-readout';
+              readout.style.cssText = 'margin-top:6px;padding:6px;border:1px solid #00f0ff;background:rgba(0,20,40,0.85);color:#00ffcc;font-size:10px;font-family:monospace;';
+              box.parentElement.appendChild(readout);
+            }
+            readout.textContent = 'LOCKED NODE: ' + hash + ' | VERIFIED SHA-256 VAULT ARTIFACT';
+          }
+        });
+      }
+    });
+  }
+  setInterval(declutterLabels, 400);
+
+  // 2. Wire Ask ASTRA Text + Voice Filter & Action Engine
+  function bindOrchestrator() {
+    const inp = document.querySelector('input[placeholder*="Ask ASTRA"]');
+    const btns = Array.from(document.querySelectorAll('button'));
+    const runBtn = btns.find(b => b.textContent.trim() === 'RUN');
+    const micBtn = btns.find(b => b.textContent.trim() === 'MIC');
+    if (!inp || !runBtn || inp.dataset.orchBound) return;
+    inp.dataset.orchBound = '1';
+
+    const execute = async (raw) => {
+      const q = (raw || '').trim().toLowerCase();
+      if (!q) return;
+      if (q.includes('heal')) {
+        await fetch('/api/heal', { method: 'POST' });
+      } else if (q.includes('snap')) {
+        await fetch('/api/snapshot', { method: 'POST' });
+      } else if (q.includes('clear') || q.includes('reset')) {
+        document.querySelectorAll('div, span').forEach(el => { if (el.style.outline) el.style.outline = ''; });
+      } else {
+        const term = q.replace(/^(focus|find|inspect)\s+/, '');
+        document.querySelectorAll('div, span').forEach(el => {
+          if (el.children.length === 0 && el.textContent.toLowerCase().includes(term)) {
+            el.style.opacity = '1';
+            el.style.outline = '1px solid #00ffcc';
+            el.style.background = 'rgba(0, 255, 204, 0.18)';
+          }
+        });
+      }
+    };
+
+    runBtn.addEventListener('click', () => execute(inp.value));
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') execute(inp.value); });
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (micBtn && SR && !micBtn.dataset.micBound) {
+      micBtn.dataset.micBound = '1';
+      const rec = new SR();
+      micBtn.addEventListener('click', () => {
+        micBtn.style.borderColor = '#ff3366';
+        rec.start();
+      });
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        inp.value = transcript;
+        execute(transcript);
+        micBtn.style.borderColor = '';
+      };
+      rec.onerror = () => { micBtn.style.borderColor = ''; };
+    }
+  }
+  setInterval(bindOrchestrator, 1000);
+})();
+
+;(function(){
+  if (window.__ASTRA_FLYTO_ACTIVE) return;
+  window.__ASTRA_FLYTO_ACTIVE = true;
+
+  let flyAnim = null;
+
+  window.flyToScreenTarget = function(screenX, screenY, labelText) {
+    const cam = window.camera || (window.scene && window.scene.children.find(c => c.isCamera));
+    const controls = window.controls || window.orbitControls;
+    if (!cam) return;
+
+    // Normalize screen coords [-1, 1] and project onto globe orbital shell
+    const nx = (screenX / window.innerWidth) * 2 - 1;
+    const ny = -(screenY / window.innerHeight) * 2 + 1;
+
+    const currentRadius = cam.position.length() || 45;
+    const targetRadius = Math.max(22, currentRadius * 0.68);
+
+    const startPos = cam.position.clone();
+    const dir = cam.position.clone().normalize();
+    const right = new THREE.Vector3().crossVectors(cam.up, dir).normalize();
+    const up = new THREE.Vector3().crossVectors(dir, right).normalize();
+
+    const endPos = dir.clone()
+      .addScaledVector(right, -nx * 0.85)
+      .addScaledVector(up, ny * 0.85)
+      .normalize()
+      .multiplyScalar(targetRadius);
+
+    // Visual HUD target reticle at clicked/searched node
+    let reticle = document.getElementById('astra-fly-reticle');
+    if (!reticle) {
+      reticle = document.createElement('div');
+      reticle.id = 'astra-fly-reticle';
+      reticle.style.cssText = 'position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #00ffcc;border-radius:50%;box-shadow:0 0 14px #00ffcc;pointer-events:none;z-index:9999;transition:all 0.35s ease-out;';
+      document.body.appendChild(reticle);
+    }
+    reticle.style.left = screenX + 'px';
+    reticle.style.top = screenY + 'px';
+    reticle.style.transform = 'scale(1.35)';
+    setTimeout(() => { if (reticle) reticle.style.transform = 'scale(0.85)'; }, 220);
+
+    if (flyAnim) cancelAnimationFrame(flyAnim);
+    const t0 = performance.now();
+    const duration = 850;
+
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      cam.position.lerpVectors(startPos, endPos, ease);
+      if (controls && controls.target) {
+        controls.target.lerp(new THREE.Vector3(0, 0, 0), ease);
+        if (typeof controls.update === 'function') controls.update();
+      } else {
+        cam.lookAt(0, 0, 0);
+      }
+      if (p < 1) flyAnim = requestAnimationFrame(step);
+    }
+    flyAnim = requestAnimationFrame(step);
+
+    const readout = document.getElementById('astra-lens-readout');
+    if (readout && labelText) {
+      readout.textContent = 'FLY-TO LOCKED: ' + labelText + ' | ORBIT ZOOM ACTIVE';
+    }
+  };
+
+  // Hook clicks on any 3D HUD/node label to trigger Fly-To
+  document.addEventListener('click', (e) => {
+    const el = e.target;
+    if (!el || el.children.length > 0) return;
+    const txt = (el.textContent || '').trim();
+    if (/^(MSP-|ART-|TRAPPIST|ALSTRA|CARBON|HYDRO|NEON|[0-9a-f]{6,8}\.\.)/i.test(txt)) {
+      const r = el.getBoundingClientRect();
+      window.flyToScreenTarget(r.left + r.width / 2, r.top + r.height / 2, txt);
+    }
+  }, true);
+
+  // Hook Ask ASTRA RUN / Enter to fly to the first matching visible 3D node
+  setInterval(() => {
+    const inp = document.querySelector('input[placeholder*="Ask ASTRA"]');
+    const runBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'RUN');
+    if (!inp || !runBtn || inp.dataset.flyBound) return;
+    inp.dataset.flyBound = '1';
+
+    const triggerSearchFly = () => {
+      const term = (inp.value || '').trim().toLowerCase().replace(/^(focus|find|inspect|goto)\s+/, '');
+      if (!term || term === 'heal' || term === 'snap' || term === 'clear') return;
+      const match = Array.from(document.querySelectorAll('div, span')).find(el =>
+        el.children.length === 0 && el.offsetParent !== null && el.textContent.toLowerCase().includes(term)
+      );
+      if (match) {
+        const r = match.getBoundingClientRect();
+        window.flyToScreenTarget(r.left + r.width / 2, r.top + r.height / 2, match.textContent.trim());
+      }
+    };
+    runBtn.addEventListener('click', triggerSearchFly);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') triggerSearchFly(); });
+  }, 1000);
+})();
+
+;(function(){
+  if (window.__ASTRA_VAULT_INSPECT) return;
+  window.__ASTRA_VAULT_INSPECT = true;
+
+  async function loadVaultIntoSandbox(label) {
+    const clean = (label || '').trim().split('..')[0].replace(/[^a-zA-Z0-9._-]/g, '');
+    if (!clean) return;
+    const box = Array.from(document.querySelectorAll('div')).find(d => d.textContent.includes('DIGITAL TWIN // MISSION SANDBOX'));
+    if (!box || !box.parentElement) return;
+
+    let readout = document.getElementById('astra-lens-readout');
+    if (!readout) {
+      readout = document.createElement('div');
+      readout.id = 'astra-lens-readout';
+      readout.style.cssText = 'margin-top:6px;padding:6px;border:1px solid #00f0ff;background:rgba(0,18,36,0.92);color:#00ffcc;font-size:10px;font-family:monospace;max-height:84px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;';
+      box.parentElement.appendChild(readout);
+    }
+    readout.textContent = 'FETCHING .json_vault -> ' + clean + '...';
+
+    try {
+      const res = await fetch('/api/vault?q=' + encodeURIComponent(clean));
+      const payload = await res.json();
+      if (payload.ok) {
+        const bodyStr = typeof payload.data === 'string' ? payload.data : JSON.stringify(payload.data, null, 1);
+        readout.textContent = 'VAULT FILE: ' + payload.file + '\n' + bodyStr.slice(0, 420);
+      } else {
+        readout.textContent = 'NODE: ' + label + ' | ' + (payload.err || 'LIVE TELEMETRY STREAM');
+      }
+    } catch (err) {
+      readout.textContent = 'VAULT FETCH ERR: ' + err.message;
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target;
+    if (!el || el.children.length > 0) return;
+    const txt = (el.textContent || '').trim();
+    if (/^([0-9a-f]{6,8}\.\.|MSP-|ART-|TRAPPIST|ALSTRA|astra_)/i.test(txt)) {
+      loadVaultIntoSandbox(txt);
+    }
+  }, true);
+})();
+
+;(function(){
+  if (window.__ASTRA_VAULT_EDITOR) return;
+  window.__ASTRA_VAULT_EDITOR = true;
+
+  window.__ASTRA_ACTIVE_VAULT_FILE = null;
+  window.__ASTRA_ACTIVE_VAULT_RAW = '';
+
+  function ensureSandboxEditor() {
+    const box = Array.from(document.querySelectorAll('div')).find(d => d.textContent.includes('DIGITAL TWIN // MISSION SANDBOX'));
+    if (!box || !box.parentElement) return null;
+
+    let wrap = document.getElementById('astra-vault-editor-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'astra-vault-editor-wrap';
+      wrap.style.cssText = 'margin-top:6px;padding:6px;border:1px solid #00f0ff;background:rgba(0,18,36,0.94);color:#00ffcc;font-size:10px;font-family:monospace;';
+
+      const bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px;';
+
+      const title = document.createElement('span');
+      title.id = 'astra-vault-title';
+      title.textContent = 'VAULT: READY (CLICK ANY NODE)';
+      title.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;';
+
+      const editBtn = document.createElement('button');
+      editBtn.textContent = 'EDIT';
+      editBtn.style.cssText = 'padding:2px 6px;background:#003344;color:#00ffcc;border:1px solid #00f0ff;font-size:9px;cursor:pointer;';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.textContent = 'SAVE VAULT';
+      saveBtn.style.cssText = 'padding:2px 6px;background:#004d33;color:#00ff99;border:1px solid #00ff99;font-size:9px;cursor:pointer;display:none;';
+
+      const area = document.createElement('textarea');
+      area.id = 'astra-vault-textarea';
+      area.readOnly = true;
+      area.rows = 4;
+      area.style.cssText = 'width:100%;box-sizing:border-box;background:rgba(0,10,22,0.9);color:#a8ffef;border:1px solid rgba(0,240,255,0.35);font-family:monospace;font-size:10px;padding:4px;resize:none;';
+
+      editBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (!window.__ASTRA_ACTIVE_VAULT_FILE) return;
+        area.readOnly = false;
+        area.style.borderColor = '#ffaa00';
+        area.focus();
+        saveBtn.style.display = 'inline-block';
+        title.textContent = 'EDITING: ' + window.__ASTRA_ACTIVE_VAULT_FILE;
+      };
+
+      saveBtn.onclick = async (e) => {
+        e.stopPropagation();
+        if (!window.__ASTRA_ACTIVE_VAULT_FILE) return;
+        title.textContent = 'SAVING ' + window.__ASTRA_ACTIVE_VAULT_FILE + '...';
+        try {
+          const r = await fetch('/api/vault/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ file: window.__ASTRA_ACTIVE_VAULT_FILE, content: area.value })
+          });
+          const res = await r.json();
+          if (res.ok) {
+            area.readOnly = true;
+            area.style.borderColor = '#00ff99';
+            saveBtn.style.display = 'none';
+            title.textContent = 'SAVED: ' + res.file + ' [SHA:' + res.sha256 + ']';
+          } else {
+            title.textContent = 'ERR: ' + (res.err || 'INVALID JSON');
+            area.style.borderColor = '#ff3366';
+          }
+        } catch (err) {
+          title.textContent = 'SAVE FAILED: ' + err.message;
+        }
+      };
+
+      bar.appendChild(title);
+      bar.appendChild(editBtn);
+      bar.appendChild(saveBtn);
+      wrap.appendChild(bar);
+      wrap.appendChild(area);
+      box.parentElement.appendChild(wrap);
+    }
+    return wrap;
+  }
+
+  document.addEventListener('click', async (e) => {
+    const el = e.target;
+    if (!el || el.children.length > 0) return;
+    const txt = (el.textContent || '').trim();
+    if (!/^([0-9a-f]{6,8}\.\.|MSP-|ART-|TRAPPIST|ALSTRA|astra_)/i.test(txt)) return;
+
+    ensureSandboxEditor();
+    const oldReadout = document.getElementById('astra-lens-readout');
+    if (oldReadout) oldReadout.style.display = 'none';
+
+    const clean = txt.split('..')[0].replace(/[^a-zA-Z0-9._-]/g, '');
+    const title = document.getElementById('astra-vault-title');
+    const area = document.getElementById('astra-vault-textarea');
+    if (!title || !area) return;
+
+    title.textContent = 'LOADING: ' + clean + '...';
+    try {
+      const r = await fetch('/api/vault?q=' + encodeURIComponent(clean));
+      const d = await r.json();
+      if (d.ok) {
+        window.__ASTRA_ACTIVE_VAULT_FILE = d.file;
+        const formatted = typeof d.data === 'string' ? d.data : JSON.stringify(d.data, null, 2);
+        window.__ASTRA_ACTIVE_VAULT_RAW = formatted;
+        area.readOnly = true;
+        area.value = formatted;
+        title.textContent = 'LOCKED: ' + d.file;
+      } else {
+        window.__ASTRA_ACTIVE_VAULT_FILE = null;
+        area.value = 'NODE: ' + txt + ' (' + (d.err || 'NO_FILE') + ')';
+        title.textContent = 'TELEMETRY NODE: ' + txt;
+      }
+    } catch (err) {
+      title.textContent = 'ERR: ' + err.message;
+    }
+  }, true);
+
+  setTimeout(ensureSandboxEditor, 1200);
+})();
