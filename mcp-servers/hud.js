@@ -1905,3 +1905,37 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_COMPACT_WATCHDOG_PILL
+(function mountCompactWatchdogPill() {
+  function boot() {
+    const hoBtn = document.getElementById("btn-compact-handoff") || document.getElementById("btn-compact-htop");
+    if (!hoBtn || !hoBtn.parentElement) return setTimeout(boot, 500);
+    if (document.getElementById("btn-compact-wd")) return;
+
+    const btn = hoBtn.cloneNode(true);
+    btn.id = "btn-compact-wd";
+    btn.textContent = "WD: ON";
+    btn.style.borderColor = "#a855f7";
+    btn.style.color = "#a855f7";
+    btn.style.marginLeft = "4px";
+
+    let expanded = false;
+    async function refreshWd() {
+      const d = await fetch("/api/watchdog").then(r => r.json()).catch(() => null);
+      if (!d) return;
+      const st = d.active ? "ON" : "OFF";
+      btn.textContent = expanded ? `WD:${st} (${d.recoveries} REC | ${d.last.service})` : `WD: ${st}`;
+    }
+
+    btn.onclick = () => {
+      expanded = !expanded;
+      refreshWd();
+    };
+
+    hoBtn.parentElement.appendChild(btn);
+    refreshWd();
+    setInterval(refreshWd, 10000);
+  }
+  boot();
+})();
