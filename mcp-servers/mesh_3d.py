@@ -249,9 +249,21 @@ class H(BaseHTTPRequestHandler):
             return
 
         if self.path.split("?")[0] == "/api/car_crypto":
-            import json, time, math
+            import json, time, math, urllib.request
             t = time.time()
-            raw = json.dumps({"vehicle": "HUMMER-EV-3X-AWD", "battery_mi": 329, "odometer_mi": 27287, "rims": "26IN-FORGIATO-CHROME", "cam_modes": ["HOOD", "CHASE", "WHEEL"], "dispatch": "CARVANA-LIVE", "escrow_contract": "HARDHAT-BASE-84532", "payload_watch": "ARMED", "rpm_sim": int(1450 + abs(math.sin(t))*650)}).encode()
+            blk, gas_gwei, rpc_st = 0, 0.0, "STANDBY"
+            try:
+                req = urllib.request.Request("https://base.org", data=b'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}', headers={"Content-Type": "application/json"})
+                res = json.loads(urllib.request.urlopen(req, timeout=0.6).read().decode())
+                blk = int(res.get("result", "0x0"), 16)
+                req_g = urllib.request.Request("https://base.org", data=b'{"jsonrpc":"2.0","method":"eth_gasPrice","params":[],"id":2}', headers={"Content-Type": "application/json"})
+                res_g = json.loads(urllib.request.urlopen(req_g, timeout=0.6).read().decode())
+                gas_gwei = round(int(res_g.get("result", "0x0"), 16) / 1e9, 4)
+                rpc_st = "BASE-SEPOLIA-LIVE"
+            except Exception:
+                rpc_st = "LOCAL-ESCROW-CACHE"
+            data = {"vehicle": "HUMMER-EV-3X-AWD", "battery_mi": 329, "odometer_mi": 27287, "rims": "26IN-FORGIATO-CHROME", "escrow_status": rpc_st, "base_sepolia_block": blk, "gas_gwei": gas_gwei, "payload_watch": "ARMED", "rpm_sim": int(1450 + abs(math.sin(t))*650)}
+            raw = json.dumps(data).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/crypto_stack":
             import os, glob, json, time

@@ -325,3 +325,120 @@
   boot();
 })();
 </script>
+<script>
+(function initBeaconRaycastInspector() {
+  function boot() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    const cam = window.camera || (window.astra && window.astra.camera);
+    const ren = window.renderer || (window.astra && window.astra.renderer);
+    if (!sc || !cam || typeof THREE === "undefined") return setTimeout(boot, 500);
+    if (window._rayInspectorReady) return;
+    window._rayInspectorReady = true;
+
+    const modal = document.createElement("div");
+    modal.id = "beacon-inspect-modal";
+    modal.style.cssText = "display:none;position:fixed;top:64px;right:14px;z-index:9999;background:rgba(4,12,24,0.94);border:1px solid #00f0ff;box-shadow:0 0 18px rgba(0,240,255,0.35);color:#e0f7ff;font-family:monospace;font-size:11px;padding:12px;border-radius:6px;width:290px;max-height:60vh;overflow:auto;";
+    document.body.appendChild(modal);
+
+    const routeMap = {
+      "ArtCarCrypto": "/api/car_crypto",
+      "ArtCryptoStack": "/api/crypto_stack",
+      "ArtMbaasCore": "/api/mbaas_core"
+    };
+
+    const ray = new THREE.Raycaster();
+    const ptr = new THREE.Vector2();
+    const dom = (ren && ren.domElement) ? ren.domElement : window;
+
+    dom.addEventListener("pointerdown", async (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("#beacon-inspect-modal")) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      ptr.x = (ev.clientX / w) * 2 - 1;
+      ptr.y = -(ev.clientY / h) * 2 + 1;
+      ray.setFromCamera(ptr, cam);
+
+      const hits = ray.intersectObjects(sc.children, true);
+      const target = hits.find(hit => {
+        let o = hit.object;
+        while (o) {
+          if (o.name && (o.name.startsWith("Art") || ["AlstraExecDefGroup", "InfraNodesGroup", "MeshArtifactGroup"].includes(o.name))) return true;
+          o = o.parent;
+        }
+        return false;
+      });
+
+      if (!target) return;
+      let node = target.object;
+      while (node && !node.name) node = node.parent;
+      const name = (node && node.name) || "SPATIAL_NODE";
+
+      let ep = routeMap[name] || "/api/alstra_exec_def";
+      if (node && node.parent && node.parent.name === "InfraNodesGroup") ep = "/api/infra_nodes";
+      if (node && node.parent && node.parent.name === "MeshArtifactGroup" && name !== "ArtMbaasCore") ep = "/api/business_kpi";
+
+      const data = await fetch(ep).then(r => r.json()).catch(() => ({ error: "OFFLINE" }));
+      modal.style.display = "block";
+      modal.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,240,255,0.3);padding-bottom:4px;margin-bottom:6px;">
+          <b style="color:#00f0ff;">[${name}]</b>
+          <button onclick="this.parentElement.parentElement.style.display='none'" style="background:none;border:1px solid #ff2a85;color:#ff2a85;font-family:monospace;font-size:10px;padding:0 5px;cursor:pointer;">X</button>
+        </div>
+        <div style="color:#7ef9a9;margin-bottom:4px;">ENDPOINT: ${ep}</div>
+        <pre style="white-space:pre-wrap;margin:0;color:#dff9ff;font-size:10px;">${JSON.stringify(data, null, 2)}</pre>
+      `;
+    });
+  }
+  boot();
+})();
+</script>
+<script>
+(function addCameraFocusPresets() {
+  function boot() {
+    const cam = window.camera || (window.astra && window.astra.camera);
+    const ctrls = window.controls || (window.astra && window.astra.controls);
+    const btns = Array.from(document.querySelectorAll("button"));
+    const polarBtn = btns.find(b => b.textContent && b.textContent.trim() === "POLAR");
+    if (!cam || !polarBtn || !polarBtn.parentElement) return setTimeout(boot, 400);
+    if (document.getElementById("btn-cam-car")) return;
+
+    function flyTo(x, y, z, tx, ty, tz) {
+      const startPos = cam.position.clone();
+      const endPos = new THREE.Vector3(x, y, z);
+      const startTgt = ctrls ? ctrls.target.clone() : new THREE.Vector3(0, 0, 0);
+      const endTgt = new THREE.Vector3(tx, ty, tz);
+      let step = 0;
+      function anim() {
+        step += 0.06;
+        const k = Math.min(1, 1 - Math.pow(1 - step, 3));
+        cam.position.lerpVectors(startPos, endPos, k);
+        if (ctrls) {
+          ctrls.target.lerpVectors(startTgt, endTgt, k);
+          ctrls.update();
+        } else {
+          cam.lookAt(endTgt);
+        }
+        if (k < 1) requestAnimationFrame(anim);
+      }
+      anim();
+    }
+
+    const presets = [
+      { id: "btn-cam-car", label: "CAR-CAM", color: "#ff9f1c", camPos: [-28, -2, -26], tgt: [-20, -7, -16] },
+      { id: "btn-cam-infra", label: "INFRA-CAM", color: "#a855f7", camPos:, tgt: [0, 4, 0] },
+      { id: "btn-cam-exec", label: "EXEC-CAM", color: "#ffd166", camPos:, tgt: [0, 6, 0] }
+    ];
+
+    presets.forEach(p => {
+      const b = polarBtn.cloneNode(true);
+      b.id = p.id;
+      b.textContent = p.label;
+      b.style.borderColor = p.color;
+      b.style.color = p.color;
+      b.style.marginTop = "4px";
+      b.onclick = () => flyTo(...p.camPos, ...p.tgt);
+      polarBtn.parentElement.appendChild(b);
+    });
+  }
+  boot();
+})();
+</script>
