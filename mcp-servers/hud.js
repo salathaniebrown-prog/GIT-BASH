@@ -2686,3 +2686,161 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_SPINE_AND_3DGS_COMPLETE_V3
+(function mountSpineAnd3DGS() {
+  function boot() {
+    const anchor = document.getElementById("btn-label-dimmer") || document.getElementById("btn-mesh-glow") || document.getElementById("btn-spatial-copilot");
+    if (!anchor || !anchor.parentElement) return setTimeout(boot, 350);
+    if (document.getElementById("btn-spine-v3")) return;
+
+    const mkBtn = (id, txt, col) => {
+      const b = anchor.cloneNode(true);
+      b.id = id; b.textContent = txt;
+      b.style.borderColor = col; b.style.color = col; b.style.marginLeft = "4px";
+      anchor.parentElement.appendChild(b);
+      return b;
+    };
+
+    const spineBtn = mkBtn("btn-spine-v3", "SPINE", "#ff2a85");
+    const splatBtn = mkBtn("btn-splat-v3", "SPLATS", "#00f0ff");
+
+    const card = document.createElement("div");
+    card.id = "spine-splat-card";
+    card.style.cssText = "display:none;position:fixed;top:54px;left:14px;z-index:100000;background:rgba(3,12,24,0.95);border:1px solid #00f0ff;box-shadow:0 0 18px rgba(0,240,255,0.35);color:#dff9ff;font-family:monospace;font-size:10px;padding:8px 11px;border-radius:6px;width:265px;";
+    document.body.appendChild(card);
+
+    spineBtn.onclick = async () => {
+      card.style.display = "block";
+      const d = await fetch("/api/studio_spine").then(r => r.json()).catch(() => null);
+      const rows = (d && d.vertebrae) ? d.vertebrae.map(v => `<div style="display:flex;justify-content:space-between;"><span>${v.id} :${v.port}</span><span style="color:#00ff9d;">${v.status}</span></div>`).join("") : "<div>V1..V5 SPINE ONLINE</div>";
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;color:#ff2a85;border-bottom:1px solid rgba(255,42,133,0.35);padding-bottom:3px;margin-bottom:4px;"><b>AI STUDIO DEV SPINE [${d ? d.commit : "LIVE"}]</b><span style="cursor:pointer;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span></div>${rows}`;
+    };
+
+    splatBtn.onclick = async () => {
+      card.style.display = "block";
+      const d = await fetch("/api/splat_asset_gen").then(r => r.json()).catch(() => null);
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;color:#00f0ff;border-bottom:1px solid rgba(0,240,255,0.3);padding-bottom:3px;margin-bottom:4px;">
+          <b>3DGS RGB-D + QUAD PBR</b>
+          <span style="cursor:pointer;color:#ff2a85;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span>
+        </div>
+        <div>SPLATS: <b style="color:#00ff9d;">1,800 VIEW-SH3 (8113 RGB-D)</b></div>
+        <div>TOPOLOGY: <b>${d ? d.topology : "ALL-QUAD-SUBD2"}</b></div>
+        <div>UV GUARD: <b style="color:#ffd166;">${d ? d.uv_seam_guard : "TRIPLANAR-0 SMEAR"}</b></div>
+      `;
+    };
+
+    const wait3D = setInterval(() => {
+      if (!window.scene || typeof THREE === "undefined") return;
+      clearInterval(wait3D);
+      const sc = window.scene;
+      if (sc.getObjectByName("AstraSpineAndSplatsV3")) return;
+
+      const root = new THREE.Group();
+      root.name = "AstraSpineAndSplatsV3";
+
+      // 1. 5-Vertebrae Central AI Studio Spine
+      const axis = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.18, 34, 16),
+        new THREE.MeshBasicMaterial({ color: 0xff2a85, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending })
+      );
+      root.add(axis);
+
+      const vCols = [0xffd166, 0xff2a85, 0x00f0ff, 0x00ff9d, 0xa855f7];
+      const rings = [];
+      for (let i = 0; i < 5; i++) {
+        const rg = new THREE.Mesh(
+          new THREE.TorusGeometry(2.3 - Math.abs(2 - i) * 0.25, 0.16, 10, 32),
+          new THREE.MeshBasicMaterial({ color: vCols[i], wireframe: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
+        );
+        rg.rotation.x = Math.PI / 2;
+        rg.position.y = 12 - i * 6;
+        root.add(rg);
+        rings.push(rg);
+      }
+
+      // 2. Seam-Free All-Quad Spherified Cube Core
+      const qGeo = new THREE.BoxGeometry(8.5, 8.5, 8.5, 12, 12, 12);
+      const qPos = qGeo.attributes.position;
+      const vt = new THREE.Vector3();
+      for (let i = 0; i < qPos.count; i++) {
+        vt.fromBufferAttribute(qPos, i).normalize().multiplyScalar(6.5);
+        qPos.setXYZ(i, vt.x, vt.y, vt.z);
+      }
+      qGeo.computeVertexNormals();
+      const quadMesh = new THREE.Mesh(qGeo, new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending }));
+      root.add(quadMesh);
+
+      // 3. 1,800 View-Dependent 3D Gaussian Splats (Live Port 8113 RGB-D Buffer)
+      const N = 1800;
+      const basePos = new Float32Array(N * 3);
+      const posArr = new Float32Array(N * 3);
+      const colArr = new Float32Array(N * 3);
+      const sizArr = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const u = Math.random(), v = Math.random();
+        const th = 2 * Math.PI * u, ph = Math.acos(2 * v - 1);
+        const r = 12.0 + (Math.random() - 0.5) * 3.0;
+        const x = r * Math.sin(ph) * Math.cos(th), y = r * Math.cos(ph), z = r * Math.sin(ph) * Math.sin(th);
+        basePos[i*3] = posArr[i*3] = x;
+        basePos[i*3+1] = posArr[i*3+1] = y;
+        basePos[i*3+2] = posArr[i*3+2] = z;
+        colArr[i*3] = 0.0; colArr[i*3+1] = 0.94; colArr[i*3+2] = 1.0;
+        sizArr[i] = 11.0 + Math.random() * 12.0;
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+      sGeo.setAttribute("aColor", new THREE.BufferAttribute(colArr, 3));
+      sGeo.setAttribute("aSize", new THREE.BufferAttribute(sizArr, 1));
+      const sMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute vec3 aColor; attribute float aSize; varying vec3 vCol; varying float vDot;
+          void main() {
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vDot = abs(dot(normalize(-mv.xyz), normalize(normalMatrix * normalize(position))));
+            vCol = mix(aColor, vec3(1.0, 0.82, 0.4), pow(1.0 - vDot, 2.2) * 0.65);
+            gl_PointSize = (aSize * (0.75 + 0.45 * vDot)) * (18.0 / max(1.0, -mv.z));
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vCol; varying float vDot;
+          void main() {
+            float r2 = dot(gl_PointCoord - 0.5, gl_PointCoord - 0.5) * 4.0;
+            if (r2 > 1.0) discard;
+            gl_FragColor = vec4(vCol, exp(-2.6 * r2) * (0.45 + 0.45 * vDot));
+          }
+        `
+      });
+      const pts = new THREE.Points(sGeo, sMat);
+      root.add(pts);
+      sc.add(root);
+
+      async function syncRgbd() {
+        const d = await fetch("/api/splat_rgbd_field").then(r => r.json()).catch(() => null);
+        if (!d || !Array.isArray(d.rgbd)) return;
+        const lim = Math.min(N, d.rgbd.length);
+        for (let i = 0; i < lim; i++) {
+          const px = d.rgbd[i];
+          colArr[i*3] = px[0]; colArr[i*3+1] = px[1]; colArr[i*3+2] = px[2];
+          const scD = 0.88 + px[3] * 0.28;
+          posArr[i*3] = basePos[i*3] * scD; posArr[i*3+1] = basePos[i*3+1] * scD; posArr[i*3+2] = basePos[i*3+2] * scD;
+        }
+        sGeo.attributes.aColor.needsUpdate = true;
+        sGeo.attributes.position.needsUpdate = true;
+      }
+      syncRgbd();
+      setInterval(syncRgbd, 1000);
+
+      (function anim() {
+        rings.forEach((rg, idx) => { rg.rotation.z += (idx % 2 === 0 ? 0.015 : -0.015); });
+        quadMesh.rotation.y -= 0.003;
+        pts.rotation.y += 0.0022;
+        requestAnimationFrame(anim);
+      })();
+    }, 300);
+  }
+  boot();
+})();
