@@ -98,5 +98,69 @@ def safe_restart_8321():
     code = urllib.request.urlopen("http://127.0.0", timeout=2.0).getcode()
     print(f"[HEALTH] 127.0.0.1:8321 HTTP {code}")
 
+def inject_post_route(route_path, body_lines):
+    bak = backup(SRV_PY)
+    try:
+        src = open(SRV_PY).read()
+        if f'"{route_path}"' in src:
+            print(f"[SKIP] POST route {route_path} already exists")
+            return True
+        tree = ast.parse(src)
+        target_line, cls_end, indent, cls_indent = None, None, "        ", "    "
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef) and item.name == "do_GET":
+                        cls_indent = " " * item.col_offset
+                        cls_end = item.end_lineno
+                    if isinstance(item, ast.FunctionDef) and item.name == "do_POST":
+                        first_stmt = item.body[0]
+                        target_line = first_stmt.lineno - 1
+                        indent = " " * first_stmt.col_offset
+                        break
+
+        lines = src.splitlines(True)
+        if target_line is not None:
+            b2 = indent + "    "
+            block = [f'{indent}if self.path.split("?")[0] == "{route_path}":\n']
+            for bl in body_lines:
+                block.append(f"{b2}{bl}\n")
+            lines[target_line:target_line] = block
+        elif cls_end is not None:
+            m1, m2 = cls_indent + "    ", cls_indent + "        "
+            block = [
+                f"\n{cls_indent}def do_POST(self):\n",
+                f'{m1}if self.path.split("?")[0] == "{route_path}":\n'
+            ]
+            for bl in body_lines:
+                block.append(f"{m2}{bl}\n")
+            block.append(f"{m1}self.send_response(404); self.end_headers()\n")
+            lines[cls_end:cls_end] = block
+        else:
+            raise RuntimeError("No Handler class or do_GET found in AST")
+
+        new_src = "".join(lines)
+        ast.parse(new_src)
+        open(SRV_PY, "w").write(new_src)
+        py_compile.compile(SRV_PY, doraise=True)
+        print(f"[OK] AST-verified POST route {route_path} placed in {SRV_PY}")
+        return True
+    except Exception as e:
+        restore(SRV_PY, bak)
+        print(f"[ROLLBACK] POST {route_path} failed: {e}")
+        return False
+
+def auto_git_seal(tag_name="milestone-auto", message="Auto-sealed upgrade"):
+    import hashlib
+    subprocess.run(["git", "-C", REPO, "add", ".gitignore", "mcp-servers/", "scripts/"], stderr=subprocess.DEVNULL)
+    res = subprocess.run(["git", "-C", REPO, "commit", "-S", "-m", message], capture_output=True)
+    if res.returncode != 0:
+        subprocess.run(["git", "-C", REPO, "commit", "-m", message], capture_output=True)
+    sha = subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"]).decode().strip()
+    seal = hashlib.sha256(sha.encode()).hexdigest()
+    subprocess.run(["git", "-C", REPO, "tag", "-f", "-a", tag_name, "-m", f"SHA256-SEAL: {seal}"], check=True)
+    print(f"[SEALED] {tag_name} -> {sha[:7]} ({seal[:12]})")
+    return sha, seal
+
 if __name__ == "__main__":
     safe_restart_8321()
