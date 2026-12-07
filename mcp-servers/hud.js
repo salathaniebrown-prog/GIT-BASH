@@ -2156,3 +2156,31 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_COPILOT_MACROS_V2
+(function hookCopilotMacros() {
+  function boot() {
+    const inp = document.getElementById("copilot-inp");
+    const outEl = document.getElementById("copilot-out");
+    if (!inp || !outEl) return setTimeout(boot, 400);
+    if (inp.dataset.macrosV2) return;
+    inp.dataset.macrosV2 = "1";
+
+    const obs = new MutationObserver(() => {
+      const txt = outEl.textContent || "";
+      if (txt.includes("[BATTLE_STATIONS]")) {
+        ["astra-swarm-box", "tactical-twin-drawer", "compact-htop-card", "sentinel-ap-card"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = "block";
+        });
+      } else if (txt.includes("[STEALTH_CLEAR]")) {
+        ["astra-swarm-box", "tactical-twin-drawer", "compact-htop-card", "sentinel-ap-card", "compact-handoff-card"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = "none";
+        });
+      }
+    });
+    obs.observe(outEl, { childList: true, subtree: true, characterData: true });
+  }
+  boot();
+})();
