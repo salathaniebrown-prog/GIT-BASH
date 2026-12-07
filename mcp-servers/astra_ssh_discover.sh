@@ -2,8 +2,7 @@
 DIR="$HOME/projects/GIT-BASH"
 CFG="$HOME/.ssh/config"
 
-# 1. Detect active LAN / Tailscale subnet prefix (e.g. 192.168.1 or 100.x.y)
-SUBNET=$(ip -4 addr show 2>/dev/null | awk '/inet / && !/127\.0\.0\.1/{print $2}' | cut -d/ -f1 | head -n 1 | awk -F. '{print $1"."$2"."$3}')
+SUBNET=$(ifconfig 2>/dev/null | python3 -c 'import sys,re; ips=[m for m in re.findall(r"inet (?:addr:)?(\d+\.\d+\.\d+)\.\d+", sys.stdin.read()) if not m.startswith("127.")]; print(ips[0] if ips else "")')
 FOUND_IP=""
 
 if [ -n "$SUBNET" ]; then
@@ -32,11 +31,11 @@ with open(cfg_p, "w") as f:
     f.write(txt)
 PY
   scp -q "$DIR/mcp-servers/astra_node_beacon.py" sshtarget:~/astra_node_beacon.py 2>/dev/null || true
-  ssh -f -N sshtarget 2>/dev/null || true
+  ssh -o BatchMode=yes -f -N sshtarget 2>/dev/null || true
   ssh sshtarget "ASTRA_NODE=SSHTARGET-GPU ASTRA_INGEST_URL=http://127.0.0 nohup python3 ~/astra_node_beacon.py >/dev/null 2>&1 &" 2>/dev/null || true
   echo "[OK] Deployed 5s GPU/CPU beacon & RemoteForward tunnel on sshtarget ($FOUND_IP)"
 else
-  echo "[INFO] No passwordless port-22 node auto-matched on ${SUBNET:-LAN}; set HostName manually under Host sshtarget in ~/.ssh/config"
+  echo "[INFO] Subnet: ${SUBNET:-unknown} | Run: ssh-copy-id -i ~/.ssh/id_ed25519.pub root@<ACTUAL_IP>"
 fi
 
 python3 "$DIR/mcp-servers/astra_ssh_mesh.py"
