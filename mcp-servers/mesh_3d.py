@@ -120,7 +120,19 @@ class H(BaseHTTPRequestHandler):
             q = (qs.get("q", [""])[0]).strip()
             ql = q.lower()
             act, reply, mode = "LLM_QUERY", "", "LOCAL-GATEWAY"
-            if any(k in ql for k in ("battle", "all systems", "full matrix")): act, reply, mode = "BATTLE_STATIONS", "ENGAGING ALL SUBSYSTEMS: SWARM + TWIN + HTOP + SENTINEL", "MACRO"
+            mp_file = os.path.expanduser("~/projects/GIT-BASH/.json_vault/custom_macros.json")
+            cmap = json.load(open(mp_file)) if os.path.exists(mp_file) else {}
+            if ql.startswith("bind ") and "=>" in ql:
+                p_key, p_act = [x.strip() for x in ql[5:].split("=>", 1)]
+                p_act_u = p_act.upper()
+                if p_key and p_act_u:
+                    cmap[p_key] = p_act_u
+                    open(mp_file, "w").write(json.dumps(cmap, indent=2))
+                    act, reply, mode = p_act_u, f"SAVED CUSTOM MACRO: '{p_key}' -> {p_act_u}", "CUSTOM-BIND"
+            elif any(k in ql for k in cmap):
+                mk = next(k for k in cmap if k in ql)
+                act, reply, mode = cmap[mk], f"CUSTOM MACRO [{mk.upper()}] -> {cmap[mk]}", "CUSTOM-MACRO"
+            elif any(k in ql for k in ("battle", "all systems", "full matrix")): act, reply, mode = "BATTLE_STATIONS", "ENGAGING ALL SUBSYSTEMS: SWARM + TWIN + HTOP + SENTINEL", "MACRO"
             elif any(k in ql for k in ("stealth", "clear", "hide all", "close all")): act, reply, mode = "STEALTH_CLEAR", "STEALTH MODE: ALL OVERLAYS MINIMIZED", "MACRO"
             elif any(k in ql for k in ("heal", "fix", "msp", "ticket")): act, reply, mode = "HEAL_ALL", "EXECUTING MSP TICKET AUTO-HEAL", "MACRO"
             elif any(k in ql for k in ("swarm", "agent", "quorum")): act, reply, mode = "OPEN_SWARM", "OPENING 4-AGENT SWARM CONSENSUS", "MACRO"
