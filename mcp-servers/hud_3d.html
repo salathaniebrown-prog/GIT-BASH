@@ -442,3 +442,72 @@
   boot();
 })();
 </script>
+<script>
+(function addWheelCamAndPatrol() {
+  function boot() {
+    const cam = window.camera || (window.astra && window.astra.camera);
+    const ctrls = window.controls || (window.astra && window.astra.controls);
+    const anchor = document.getElementById("btn-cam-exec") || document.getElementById("btn-cam-car");
+    if (!cam || !anchor || !anchor.parentElement) return setTimeout(boot, 400);
+    if (document.getElementById("btn-cam-wheel")) return;
+
+    function glide(px, py, pz, tx, ty, tz) {
+      const sP = cam.position.clone(), eP = new THREE.Vector3(px, py, pz);
+      const sT = ctrls ? ctrls.target.clone() : new THREE.Vector3(0, 0, 0);
+      const eT = new THREE.Vector3(tx, ty, tz);
+      let step = 0;
+      function tick() {
+        step += 0.05;
+        const k = Math.min(1, 1 - Math.pow(1 - step, 3));
+        cam.position.lerpVectors(sP, eP, k);
+        if (ctrls) { ctrls.target.lerpVectors(sT, eT, k); ctrls.update(); }
+        else cam.lookAt(eT);
+        if (k < 1) requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    const mkBtn = (id, label, color) => {
+      const b = anchor.cloneNode(true);
+      b.id = id;
+      b.textContent = label;
+      b.style.borderColor = color;
+      b.style.color = color;
+      b.style.marginTop = "4px";
+      anchor.parentElement.appendChild(b);
+      return b;
+    };
+
+    const wheelBtn = mkBtn("btn-cam-wheel", "WHEEL-CAM", "#fbbf24");
+    wheelBtn.onclick = () => glide(-23.5, -5.5, -20.5, -20, -7, -16);
+
+    const stops = [
+      [-23.5, -5.5, -20.5, -20, -7, -16], // 26" Forgiato Rim Close-Up
+      [0, -4, 34, 0, -8, 22],             // Deep Space Crypto-Stack,              // AI + CF-Tunnel + LLM Nodes
+      [0, 14, -34, 0, 8.5, -22],          // RHMAP Core // OpenShift
+      [0, 24, 38, 0, 6, 0]                // CEO / SEO / Defense Exec Overview
+    ];
+
+    let patrolTimer = null, idx = 0;
+    const patrolBtn = mkBtn("btn-cam-patrol", "PATROL: OFF", "#38bdf8");
+    patrolBtn.onclick = () => {
+      if (patrolTimer) {
+        clearInterval(patrolTimer);
+        patrolTimer = null;
+        patrolBtn.textContent = "PATROL: OFF";
+        patrolBtn.style.background = "";
+      } else {
+        patrolBtn.textContent = "PATROL: ON";
+        patrolBtn.style.background = "rgba(56,189,248,0.22)";
+        glide(...stops[idx % stops.length]);
+        idx++;
+        patrolTimer = setInterval(() => {
+          glide(...stops[idx % stops.length]);
+          idx++;
+        }, 4500);
+      }
+    };
+  }
+  boot();
+})();
+</script>
