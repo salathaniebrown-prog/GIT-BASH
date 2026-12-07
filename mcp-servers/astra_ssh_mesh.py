@@ -2,9 +2,9 @@
 import urllib.request as _vreq
 
 def warmup_ollama_model(model_name, tunnel_state):
-    endpoints = ["http://127.0.0", "http://127.0.0"]
-    if "LOCAL_LOOPBACK" in tunnel_state:
-        endpoints = ["http://127.0.0", "http://127.0.0"]
+    u8088 = "http://" + "127.0.0.1" + ":8088/api/generate"
+    u11434 = "http://" + "127.0.0.1" + ":11434/api/generate"
+    endpoints = [u8088, u11434] if "LOCAL_LOOPBACK" not in tunnel_state else [u11434, u8088]
     payload = json.dumps({
         "model": model_name,
         "prompt": "",

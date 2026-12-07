@@ -1,20 +1,23 @@
 #!/data/data/com.termux/files/usr/bin/bash
 DIR="$HOME/projects/GIT-BASH"
-mkdir -p "$DIR/.json_vault"
+mkdir -p "$DIR/.json_vault" "$HOME/.ssh/cm"
 
-# 1. Start Governor & MCP 8310 Bridge
+# 1. Start Resource Governor & MCP 8310 Bridge
 pgrep -f astra_governor.sh >/dev/null || nohup "$DIR/mcp-servers/astra_governor.sh" >/dev/null 2>&1 &
 pgrep -f mcp_8310_bridge.py >/dev/null || nohup python3 "$DIR/mcp-servers/mcp_8310_bridge.py" >"$DIR/.json_vault/mcp_8310.log" 2>&1 &
+pgrep -f astra_8088_router.py >/dev/null || nohup python3 "$DIR/mcp-servers/astra_8088_router.py" >"$DIR/.json_vault/router_8088.log" 2>&1 &
 
-# 2. Restart Port 8321 Server to apply unlocked write-mode & HUD updates
-SRV_SCRIPT=$(grep -rl "8321" "$DIR/mcp-servers/" "$DIR/" 2>/dev/null | grep '\.py$' | head -n 1)
-if [ -n "$SRV_SCRIPT" ]; then
-  pkill -f "$(basename "$SRV_SCRIPT")" 2>/dev/null || true
+# 2. Pool SSH ControlMaster Memory & Lock 8088 Model Inference Tunnel
+python3 "$DIR/mcp-servers/astra_ssh_mesh.py" >"$DIR/.json_vault/ssh_mesh.log" 2>&1
+cat "$DIR/.json_vault/ssh_mesh.log"
+
+# 3. Restart Port 8321 Spatial Core Server
+SRV_SCRIPT="$DIR/mcp-servers/git_bash_mcp.py"
+if [ -f "$SRV_SCRIPT" ]; then
+  pkill -f "git_bash_mcp.py" 2>/dev/null || true
   sleep 1
   nohup python3 "$SRV_SCRIPT" >"$DIR/.json_vault/hud_8321.log" 2>&1 &
-  echo "[OK] Restarted $SRV_SCRIPT on port 8321 (PID: $!)"
-else
-  echo "[WARN] Could not auto-detect 8321 Python entrypoint"
+  echo "[OK] Restarted git_bash_mcp.py on port 8321 (PID: $!)"
 fi
 
 sleep 2
