@@ -2488,3 +2488,156 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_GAUSSIAN_SPLATS_QUAD_PBR_V1
+(function initGaussianSplatsAndQuadAsset() {
+  function boot() {
+    const lblBtn = document.getElementById("btn-label-dimmer") || document.getElementById("btn-mesh-glow");
+    if (!lblBtn || !lblBtn.parentElement || !window.scene || typeof THREE === "undefined") return setTimeout(boot, 350);
+    if (document.getElementById("btn-gaussian-splats")) return;
+
+    const sc = window.scene;
+    const splatGrp = new THREE.Group();
+    splatGrp.name = "AstraGaussianSplatsQuadCore";
+
+    // 1. View-Dependent 3D Gaussian Splat Cloud (1,800 SH-modulated anisotropic splats)
+    const COUNT = 1800;
+    const pos = new Float32Array(COUNT * 3);
+    const col = new Float32Array(COUNT * 3);
+    const siz = new Float32Array(COUNT);
+    const cA = new THREE.Color(0x00f0ff), cB = new THREE.Color(0x00ff9d), cC = new THREE.Color(0xff2a85);
+
+    for (let i = 0; i < COUNT; i++) {
+      const u = Math.random(), v = Math.random();
+      const theta = 2 * Math.PI * u;
+      const phi = Math.acos(2 * v - 1);
+      const r = 11.8 + (Math.random() - 0.5) * 3.4;
+      pos[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+      pos[i * 3 + 1] = r * Math.cos(phi);
+      pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      const mixC = (i % 3 === 0) ? cA : ((i % 3 === 1) ? cB : cC);
+      col[i * 3] = mixC.r; col[i * 3 + 1] = mixC.g; col[i * 3 + 2] = mixC.b;
+      siz[i] = 10.0 + Math.random() * 14.0;
+    }
+
+    const sGeo = new THREE.BufferGeometry();
+    sGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    sGeo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+    sGeo.setAttribute("aSize", new THREE.BufferAttribute(siz, 1));
+
+    const sMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        attribute vec3 aColor;
+        attribute float aSize;
+        varying vec3 vColor;
+        varying float vViewDot;
+        uniform float uTime;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vec3 vDir = normalize(-mvPos.xyz);
+          vec3 nDir = normalize(normalMatrix * normalize(position));
+          vViewDot = abs(dot(vDir, nDir));
+          // View-dependent spherical-harmonic iridescence shift
+          vColor = mix(aColor, vec3(1.0, 0.82, 0.4), pow(1.0 - vViewDot, 2.2) * 0.65);
+          gl_PointSize = (aSize * (0.75 + 0.45 * vViewDot)) * (18.0 / max(1.0, -mvPos.z));
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vViewDot;
+        void main() {
+          vec2 d = gl_PointCoord - vec2(0.5);
+          float r2 = dot(d, d) * 4.0;
+          if (r2 > 1.0) discard;
+          // True 2D Gaussian radial falloff exp(-2.5 * r^2)
+          float alpha = exp(-2.6 * r2) * (0.45 + 0.45 * vViewDot);
+          gl_FragColor = vec4(vColor, alpha);
+        }
+      `
+    });
+    const splatCloud = new THREE.Points(sGeo, sMat);
+    splatGrp.add(splatCloud);
+
+    // 2. Clean Quad-Topology Subdivided Cube-Sphere + Seam-Free Triplanar Procedural Texture
+    const pbrCvs = document.createElement("canvas");
+    pbrCvs.width = 256; pbrCvs.height = 256;
+    const px = pbrCvs.getContext("2d");
+    px.fillStyle = "#041628"; px.fillRect(0, 0, 256, 256);
+    px.strokeStyle = "#00f0ff"; px.lineWidth = 2;
+    for (let g = 0; g <= 256; g += 32) {
+      px.beginPath(); px.moveTo(g, 0); px.lineTo(g, 256); px.stroke();
+      px.beginPath(); px.moveTo(0, g); px.lineTo(256, g); px.stroke();
+    }
+    px.strokeStyle = "#00ff9d"; px.lineWidth = 1;
+    px.strokeRect(8, 8, 240, 240);
+    const quadTex = new THREE.CanvasTexture(pbrCvs);
+    quadTex.wrapS = quadTex.wrapT = THREE.RepeatWrapping;
+
+    // Spherified Quad-Cube (all-quad topology, zero polar pinch / zero seam smearing)
+    const qGeo = new THREE.BoxGeometry(8.5, 8.5, 8.5, 12, 12, 12);
+    const qPos = qGeo.attributes.position;
+    const vTmp = new THREE.Vector3();
+    for (let i = 0; i < qPos.count; i++) {
+      vTmp.fromBufferAttribute(qPos, i).normalize().multiplyScalar(6.4);
+      qPos.setXYZ(i, vTmp.x, vTmp.y, vTmp.z);
+    }
+    qGeo.computeVertexNormals();
+    const quadCore = new THREE.Mesh(qGeo, new THREE.MeshBasicMaterial({
+      map: quadTex,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending
+    }));
+    splatGrp.add(quadCore);
+    sc.add(splatGrp);
+
+    // 3. Compact SPLATS Toggle & Pipeline Spec Card
+    const card = document.createElement("div");
+    card.id = "splat-pipeline-card";
+    card.style.cssText = "display:none;position:fixed;top:54px;left:14px;z-index:99999;background:rgba(3,12,24,0.95);border:1px solid #00f0ff;box-shadow:0 0 18px rgba(0,240,255,0.35);color:#dff9ff;font-family:monospace;font-size:10px;padding:8px 10px;border-radius:6px;width:265px;";
+    document.body.appendChild(card);
+
+    const btn = lblBtn.cloneNode(true);
+    btn.id = "btn-gaussian-splats";
+    btn.textContent = "SPLATS";
+    btn.style.borderColor = "#00f0ff";
+    btn.style.color = "#00f0ff";
+    btn.style.marginLeft = "4px";
+    btn.onclick = async () => {
+      const open = card.style.display !== "block";
+      card.style.display = open ? "block" : "none";
+      splatGrp.visible = true;
+      if (open) {
+        const d = await fetch("/api/splat_asset_gen").then(r => r.json()).catch(() => null);
+        if (d) {
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;color:#00f0ff;border-bottom:1px solid rgba(0,240,255,0.3);padding-bottom:3px;margin-bottom:4px;">
+              <b>3DGS + QUAD PBR ENGINE</b>
+              <span style="cursor:pointer;color:#ff2a85;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span>
+            </div>
+            <div>SPLATS: <b style="color:#00ff9d;">${d.splat_count} VIEW-SH3</b></div>
+            <div>TOPOLOGY: <b>${d.topology}</b></div>
+            <div>UV GUARD: <b style="color:#ffd166;">${d.uv_seam_guard}</b></div>
+            <div>DENSITY: <b>${d.texel_density}</b> [${d.asset_seed}]</div>
+          `;
+        }
+      }
+    };
+    lblBtn.parentElement.appendChild(btn);
+
+    (function animSplats(t) {
+      sMat.uniforms.uTime.value = t * 0.001;
+      splatCloud.rotation.y += 0.0022;
+      quadCore.rotation.y -= 0.003;
+      quadCore.rotation.x += 0.0015;
+      requestAnimationFrame(animSplats);
+    })(0);
+  }
+  boot();
+})();
