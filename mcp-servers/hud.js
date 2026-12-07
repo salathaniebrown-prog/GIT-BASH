@@ -3385,3 +3385,86 @@ ctx.fillText = function(text, x, y, maxW) {
 
   setTimeout(ensureSandboxEditor, 1200);
 })();
+
+;(function(){
+  if (window.__ASTRA_SSH_MESH_UI) return;
+  window.__ASTRA_SSH_MESH_UI = true;
+
+  function mountMeshSyncButton() {
+    const btns = Array.from(document.querySelectorAll('button'));
+    const anchorBtn = btns.find(b => b.textContent.trim() === 'MATRIX') || btns.find(b => b.textContent.includes('HEAL'));
+    if (!anchorBtn || !anchorBtn.parentElement || document.getElementById('astra-ssh-mesh-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'astra-ssh-mesh-btn';
+    btn.textContent = 'SSH MESH SYNC';
+    btn.style.cssText = anchorBtn.style.cssText || 'padding:6px 10px;background:#002b36;color:#00ffcc;border:1px solid #00f0ff;font-family:monospace;font-size:11px;cursor:pointer;';
+    btn.style.borderColor = '#00ffcc';
+    btn.style.color = '#00ffcc';
+
+    const syncMesh = async () => {
+      const prev = btn.textContent;
+      btn.textContent = 'POOLING SSH...';
+      btn.style.borderColor = '#ffaa00';
+      try {
+        const r = await fetch('/api/ssh-mesh/sync', { method: 'POST' });
+        const d = await r.json();
+        if (d.ok && d.manifest && d.manifest.active_model) {
+          const m = d.manifest;
+          btn.textContent = m.active_model.tier + ' (' + m.total_pooled_mb + 'MB)';
+          btn.style.borderColor = '#00ff99';
+          const title = document.getElementById('astra-vault-title');
+          const area = document.getElementById('astra-vault-textarea');
+          if (title && area) {
+            title.textContent = 'SSH MESH: ' + m.cluster_nodes + ' NODE(S) | ' + m.active_model.model;
+            area.value = JSON.stringify(m, null, 2);
+          }
+        } else {
+          btn.textContent = 'SYNC ERR';
+          btn.style.borderColor = '#ff3366';
+          setTimeout(() => { btn.textContent = prev; btn.style.borderColor = '#00ffcc'; }, 2500);
+        }
+      } catch (e) {
+        btn.textContent = 'NET ERR';
+        setTimeout(() => { btn.textContent = prev; }, 2500);
+      }
+    };
+
+    btn.addEventListener('click', (e) => { e.stopPropagation(); syncMesh(); });
+    anchorBtn.parentElement.appendChild(btn);
+
+    // Also allow voice/text command "mesh sync" or "upgrade model"
+    const inp = document.querySelector('input[placeholder*="Ask ASTRA"]');
+    if (inp && !inp.dataset.meshCmdBound) {
+      inp.dataset.meshCmdBound = '1';
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && /mesh|pool|upgrade/i.test(inp.value)) syncMesh();
+      });
+    }
+  }
+
+  setInterval(mountMeshSyncButton, 1200);
+})();
+
+;(function(){
+  if (window.__ASTRA_FABRIC_BAR) return;
+  window.__ASTRA_FABRIC_BAR = true;
+  setInterval(async () => {
+    try {
+      const r = await fetch('/api/fabric');
+      if (!r.ok) return;
+      const d = await r.json();
+      let badge = document.getElementById('astra-fabric-badge');
+      if (!badge) {
+        const topBar = Array.from(document.querySelectorAll('div, header')).find(el => el.textContent.includes('ASTRA SPATIAL CORE'));
+        if (!topBar) return;
+        badge = document.createElement('span');
+        badge.id = 'astra-fabric-badge';
+        badge.style.cssText = 'margin-left:8px;padding:2px 8px;border:1px solid #00ffcc;background:rgba(0,25,40,0.85);color:#00ffcc;font-family:monospace;font-size:10px;border-radius:3px;';
+        topBar.appendChild(badge);
+      }
+      const activeList = Object.entries(d.ports || {}).filter(([,v]) => v).map(([k]) => k).join('·');
+      badge.textContent = 'FABRIC ' + d.online + '/' + d.total + ' [' + activeList + ']';
+    } catch (e) {}
+  }, 4000);
+})();
