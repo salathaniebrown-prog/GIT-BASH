@@ -1,3 +1,27 @@
+
+import urllib.request as _vreq
+
+def warmup_ollama_model(model_name, tunnel_state):
+    endpoints = ["http://127.0.0", "http://127.0.0"]
+    if "LOCAL_LOOPBACK" in tunnel_state:
+        endpoints = ["http://127.0.0", "http://127.0.0"]
+    payload = json.dumps({
+        "model": model_name,
+        "prompt": "",
+        "stream": False,
+        "keep_alive": "15m"
+    }).encode("utf-8")
+    for url in endpoints:
+        t0 = time.time()
+        try:
+            req = _vreq.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+            with _vreq.urlopen(req, timeout=8) as resp:
+                ms = int((time.time() - t0) * 1000)
+                return {"ok": True, "endpoint": url, "model": model_name, "warmup_ms": ms, "keep_alive": "15m"}
+        except Exception as ex:
+            last_err = f"{url} -> {ex}"
+    return {"ok": False, "model": model_name, "err": last_err}
+
 #!/usr/bin/env python3
 import hashlib, json, mmap, os, re, subprocess, time
 
@@ -109,7 +133,10 @@ def main():
         )
         tunnel_state = f"SSH_MUX_TUNNEL_8088->{best_node['node']}"
 
+    warmup_res = warmup_ollama_model(upgraded["model"], tunnel_state)
+
     manifest = {
+        "warmup": warmup_res,
         "ts": int(time.time()),
         "cluster_nodes": len(cluster),
         "total_pooled_mb": total_pool,
@@ -132,7 +159,7 @@ def main():
         f.write(ring_bytes + b"\x00" * max(0, 8192 - len(ring_bytes)))
 
     print(f"[OK] SSH Mesh Pooled {total_pool}MB across {len(cluster)} node(s) -> Upgraded to {upgraded['model']} ({upgraded['tier']})")
-    print(f"[OK] Primary Node: {best_node['node']} | Tunnel: {tunnel_state} | SHA:{manifest['sha256'][:16]}")
+    print(f"[OK] Primary Node: {best_node['node']} | Tunnel: {tunnel_state} | Warmup: {warmup_res.get('ok')} ({warmup_res.get('warmup_ms', 0)}ms) | SHA:{manifest['sha256'][:16]}")
 
 if __name__ == "__main__":
     main()
