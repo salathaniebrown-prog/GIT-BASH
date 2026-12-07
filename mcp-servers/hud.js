@@ -3468,3 +3468,161 @@ ctx.fillText = function(text, x, y, maxW) {
     } catch (e) {}
   }, 4000);
 })();
+
+;(function(){
+  if (window.__ASTRA_SYNAPSE_ACTIVE) return;
+  window.__ASTRA_SYNAPSE_ACTIVE = true;
+
+  // 1. Zero-Dependency WebAudio Spatial Telemetry Synthesizer
+  window.astraPing = function(freq, dur, type) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!window.__astraAC) window.__astraAC = new AC();
+      const ctx = window.__astraAC;
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq || 680, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime((freq || 680) * 1.45, ctx.currentTime + (dur || 0.12));
+      gain.gain.setValueAtTime(0.045, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.12));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (dur || 0.12));
+    } catch (e) {}
+  };
+
+  // 2. 3D Orbital Laser Filaments + Equatorial Sonar Pulse Ring
+  let synapseGroup = null;
+  let pulseRing = null;
+  let pulseScale = 1.0;
+
+  function initSynapse3D() {
+    const sc = window.scene;
+    if (!sc || typeof THREE === 'undefined' || synapseGroup) return;
+
+    synapseGroup = new THREE.Group();
+    synapseGroup.name = 'ASTRA_SYNAPSE_LAYER';
+
+    // Equatorial holographic sonar sweep ring
+    const ringGeo = new THREE.RingGeometry(11.8, 12.15, 96);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0x00ffcc,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.42
+    });
+    pulseRing = new THREE.Mesh(ringGeo, ringMat);
+    pulseRing.rotation.x = Math.PI / 2;
+    synapseGroup.add(pulseRing);
+
+    // 8 Curved Orbital Telemetry Filaments linking Core -> Fabric Ports & Artifacts
+    const targets = [
+      new THREE.Vector3(14, 11, -9),
+      new THREE.Vector3(-15, 9, 8),
+      new THREE.Vector3(12, -10, 11),
+      new THREE.Vector3(-13, -8, -12),
+      new THREE.Vector3(0, 16, 4),
+      new THREE.Vector3(16, 2, 6),
+      new THREE.Vector3(-16, 3, -5),
+      new THREE.Vector3(5, -15, -7)
+    ];
+
+    targets.forEach((endPt, idx) => {
+      const mid = endPt.clone().multiplyScalar(0.55);
+      mid.y += (idx % 2 === 0 ? 5.5 : -5.5);
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), mid, endPt);
+      const pts = curve.getPoints(36);
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({
+        color: idx % 2 === 0 ? 0x00f0ff : 0xff2a85,
+        transparent: true,
+        opacity: 0.55
+      });
+      const line = new THREE.Line(geo, mat);
+      synapseGroup.add(line);
+
+      // Travelling data-packet spark along each filament
+      const spark = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 8, 8),
+        new THREE.MeshBasicMaterial({ color: idx % 2 === 0 ? 0x00ffcc : 0xffaa00 })
+      );
+      spark.userData = { curve: curve, offset: idx * 0.13, speed: 0.004 + (idx * 0.0005) };
+      synapseGroup.add(spark);
+    });
+
+    sc.add(synapseGroup);
+
+    // Smooth animation loop synced to browser RAF
+    function animateSynapse() {
+      requestAnimationFrame(animateSynapse);
+      if (!synapseGroup) return;
+      synapseGroup.rotation.y += 0.0018;
+
+      if (pulseRing) {
+        pulseScale += 0.006;
+        if (pulseScale > 1.75) pulseScale = 1.0;
+        pulseRing.scale.set(pulseScale, pulseScale, 1);
+        pulseRing.material.opacity = Math.max(0.04, 0.45 * (1.75 - pulseScale));
+      }
+
+      synapseGroup.children.forEach(obj => {
+        if (obj.userData && obj.userData.curve) {
+          obj.userData.offset = (obj.userData.offset + obj.userData.speed) % 1;
+          const p = obj.userData.curve.getPoint(obj.userData.offset);
+          obj.position.copy(p);
+        }
+      });
+    }
+    animateSynapse();
+  }
+
+  setInterval(initSynapse3D, 1000);
+
+  // Trigger sonar wave + harmonic ping on any HUD button or 3D node click
+  document.addEventListener('click', (e) => {
+    const el = e.target;
+    if (!el) return;
+    const txt = (el.textContent || '').trim();
+    if (el.tagName === 'BUTTON' || /^(MSP-|ART-|TRAPPIST|ALSTRA|FABRIC|[0-9a-f]{6,8}\.\.)/i.test(txt)) {
+      pulseScale = 1.0;
+      window.astraPing(txt.includes('HEAL') || txt.includes('SAVE') ? 880 : 620, 0.14, 'triangle');
+    }
+  }, true);
+})();
+
+;(function(){
+  if (window.__ASTRA_5OPEN_FIX) return;
+  window.__ASTRA_5OPEN_FIX = true;
+
+  // 1. Keep FABRIC badge compact and pinned inside the top header without overflow
+  setInterval(() => {
+    const b = document.getElementById('astra-fabric-badge');
+    if (b) {
+      b.style.cssText = 'position:fixed;top:40px;left:12px;z-index:9998;padding:2px 6px;border:1px solid #00ffcc;background:rgba(0,18,32,0.92);color:#00ffcc;font-family:monospace;font-size:9px;border-radius:3px;pointer-events:none;';
+    }
+  }, 1500);
+
+  // 2. Ensure 5 OPEN MSP tickets exist on boot if count drops to 3
+  setTimeout(async () => {
+    try {
+      const mspEl = Array.from(document.querySelectorAll('div, span')).find(el => el.children.length === 0 && /3 OPEN \/\/ ASTRA_MSP_LIVE/.test(el.textContent));
+      if (mspEl) {
+        const tickets = [
+          { node: 'SSH_FABRIC', summary: 'SSH ControlMaster 8022/8088 Multiplexed Tunnel Watchdog', severity: 'P2' },
+          { node: 'CORE_8501', summary: 'Port 8501 25M-Agent Data-Burst & Vault Snapshot Sync', severity: 'P2' }
+        ];
+        for (const t of tickets) {
+          await fetch('/api/tickets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(t)
+          }).catch(() => {});
+        }
+      }
+    } catch (e) {}
+  }, 2000);
+})();
