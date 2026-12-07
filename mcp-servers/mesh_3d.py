@@ -114,6 +114,20 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/studio_spine":
+            import os, glob, json, time, subprocess
+            t = time.time()
+            sha = subprocess.getoutput("git -C ~/projects/GIT-BASH rev-parse --short HEAD").strip() or "HEAD"
+            vc = len(glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
+            vertebrae = [
+                {"id": "V1-STUDIO-LLM", "port": 8080, "role": "GEMINI / CODEX / DEEPSEEK", "status": "ACTIVE"},
+                {"id": "V2-MCP-KEV", "port": 8310, "role": "1814 CISA KEV SHIELD", "status": "ARMED"},
+                {"id": "V3-SPATIAL-CORE", "port": 8321, "role": f"3D MESH ({vc} VAULT)", "status": "ONLINE"},
+                {"id": "V4-SWARM-WS", "port": 8322, "role": "4-AGENT QUORUM BUS", "status": "STREAMING"},
+                {"id": "V5-EDGE-VISION", "port": 8113, "role": "33-PT POSE + GESTURE", "status": "TRACKING"}
+            ]
+            out = json.dumps({"spine": "AI-STUDIO-DEV-SPINE", "commit": sha, "vertebrae": vertebrae, "ts": round(t, 2)}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/copilot_exec":
             import os, glob, json, time, urllib.parse, urllib.request
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)

@@ -2423,3 +2423,68 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_AI_STUDIO_DEV_SPINE_V1
+(function initAiStudioSpine() {
+  function boot() {
+    const glowBtn = document.getElementById("btn-mesh-glow") || document.getElementById("btn-spatial-copilot");
+    if (!glowBtn || !glowBtn.parentElement || !window.scene || typeof THREE === "undefined") return setTimeout(boot, 350);
+    if (document.getElementById("btn-studio-spine")) return;
+
+    const sc = window.scene;
+    const spineGrp = new THREE.Group();
+    spineGrp.name = "AiStudioDevSpine";
+
+    // Central luminous vertical axis beam through the 3D globe
+    const axisGeo = new THREE.CylinderGeometry(0.18, 0.18, 34, 16);
+    const axisMat = new THREE.MeshBasicMaterial({ color: 0xff2a85, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending });
+    spineGrp.add(new THREE.Mesh(axisGeo, axisMat));
+
+    // 5 Vertebrae rings representing V1-STUDIO-LLM -> V5-EDGE-VISION
+    const colors = [0xffd166, 0xff2a85, 0x00f0ff, 0x00ff9d, 0xa855f7];
+    const verts = [];
+    for (let i = 0; i < 5; i++) {
+      const y = 12 - i * 6;
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(2.2 - Math.abs(2 - i) * 0.25, 0.16, 10, 32),
+        new THREE.MeshBasicMaterial({ color: colors[i], wireframe: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y;
+      spineGrp.add(ring);
+      verts.push(ring);
+    }
+    sc.add(spineGrp);
+
+    // Compact Dev Board Drawer
+    const card = document.createElement("div");
+    card.id = "studio-spine-card";
+    card.style.cssText = "display:none;position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(4,10,22,0.95);border:1px solid #ff2a85;box-shadow:0 0 18px rgba(255,42,133,0.35);color:#ffe4f0;font-family:monospace;font-size:10px;padding:8px 11px;border-radius:6px;width:270px;";
+    document.body.appendChild(card);
+
+    const btn = glowBtn.cloneNode(true);
+    btn.id = "btn-studio-spine";
+    btn.textContent = "SPINE";
+    btn.style.borderColor = "#ff2a85";
+    btn.style.color = "#ff2a85";
+    btn.style.marginLeft = "4px";
+    btn.onclick = async () => {
+      const show = card.style.display !== "block";
+      card.style.display = show ? "block" : "none";
+      if (show) {
+        const d = await fetch("/api/studio_spine").then(r => r.json()).catch(() => null);
+        if (d && d.vertebrae) {
+          const rows = d.vertebrae.map(v => `<div style="display:flex;justify-content:space-between;"><span>${v.id} :${v.port}</span><span style="color:#00ff9d;">${v.status}</span></div>`).join("");
+          card.innerHTML = `<div style="display:flex;justify-content:space-between;color:#ff2a85;border-bottom:1px solid rgba(255,42,133,0.35);padding-bottom:3px;margin-bottom:4px;"><b>AI STUDIO DEV SPINE [${d.commit}]</b><span style="cursor:pointer;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span></div>${rows}`;
+        }
+      }
+    };
+    glowBtn.parentElement.appendChild(btn);
+
+    (function spinVerts() {
+      verts.forEach((v, idx) => { v.rotation.z += (idx % 2 === 0 ? 0.015 : -0.015); });
+      requestAnimationFrame(spinVerts);
+    })();
+  }
+  boot();
+})();
