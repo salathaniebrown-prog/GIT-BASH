@@ -3003,3 +3003,32 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// [ASTRA-GOVERNOR] Dynamic 3DGS Splat & FPS Throttler
+window.ASTRA_PERF = { splatCap: 8113, throttled: false };
+setInterval(async () => {
+  try {
+    const r = await fetch('/api/real');
+    const d = await r.json();
+    const mem = parseFloat(d.mem_pct || d.mem || 0);
+    const ld = parseFloat(d.load_1m || d.ld || 0);
+    const activeLayers = document.querySelectorAll('.layer-btn.active, .active').length;
+    if (mem > 82.0 || ld > 8.0 || activeLayers > 14) {
+      window.ASTRA_PERF.splatCap = 2400;
+      window.ASTRA_PERF.throttled = true;
+      if (window.renderer) window.renderer.setPixelRatio(1.0);
+    } else {
+      window.ASTRA_PERF.splatCap = 8113;
+      window.ASTRA_PERF.throttled = false;
+      if (window.renderer) window.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    }
+    const splatEl = document.body.innerHTML.match(/8113 RGB-D|2400 RGB-D/);
+    if (splatEl) {
+      document.querySelectorAll('*').forEach(el => {
+        if (el.children.length === 0 && el.textContent.includes('RGB-D)')) {
+          el.textContent = el.textContent.replace(/\d+ RGB-D/, window.ASTRA_PERF.splatCap + ' RGB-D');
+        }
+      });
+    }
+  } catch (e) {}
+}, 2500);
