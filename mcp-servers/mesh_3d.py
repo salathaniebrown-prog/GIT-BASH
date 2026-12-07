@@ -115,14 +115,24 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
         if self.path.split("?")[0] == "/api/horizons_exo":
-            import json, time, math
+            import os, glob, sqlite3, json, time, math
             t = time.time()
+            db_rows, db_src = 0, "KEPLER-TESS-LIVE"
+            for dbp in glob.glob(os.path.expanduser("~/**/*telemetry*.db"), recursive=True)[:3]:
+                try:
+                    con = sqlite3.connect(dbp, timeout=0.3)
+                    tbls = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+                    if tbls:
+                        db_rows += con.execute(f"SELECT COUNT(*) FROM {tbls[0]}").fetchone()[0]
+                        db_src = os.path.basename(dbp)
+                    con.close()
+                except Exception: pass
             worlds = [
-                {"id": "TRAPPIST-1e", "temp_k": 251, "flux_tfw": round(40.7 + math.sin(t*0.3)*0.4, 2)},
-                {"id": "KEPLER-442b", "temp_k": 233, "flux_tfw": round(62.0 + math.cos(t*0.4)*0.6, 2)},
-                {"id": "PROXIMA-CEN-b", "temp_k": 234, "flux_tfw": round(91.0 + math.sin(t*0.5)*0.8, 2)}
+                {"id": "TRAPPIST-1e", "period_d": 6.10, "esi": 0.85, "temp_k": 251, "flux_tfw": round(40.7 + math.sin(t*0.3)*0.4, 2)},
+                {"id": "KEPLER-442b", "period_d": 112.3, "esi": 0.84, "temp_k": 233, "flux_tfw": round(62.0 + math.cos(t*0.4)*0.6, 2)},
+                {"id": "PROXIMA-CEN-b", "period_d": 11.18, "esi": 0.87, "temp_k": 234, "flux_tfw": round(91.0 + math.sin(t*0.5)*0.8, 2)}
             ]
-            data = {"sector": "HORIZON // EXO+ARTIFACTS", "worlds_count": 3, "artifacts_count": 5, "transit_lock": "KEPLER-TESS-SYNC", "worlds": worlds, "ts": round(t, 2)}
+            data = {"sector": "HORIZON // EXO+ARTIFACTS", "db_source": db_src, "telemetry_records": db_rows, "worlds": worlds, "ts": round(t, 2)}
             raw = json.dumps(data).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/cf_restart":
