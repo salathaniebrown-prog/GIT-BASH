@@ -114,6 +114,29 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/cf_restart":
+            import os, subprocess, json
+            os.makedirs("logs", exist_ok=True)
+            subprocess.run(["pkill", "-x", "cloudflared"], stderr=subprocess.DEVNULL)
+            if subprocess.getoutput("command -v cloudflared").strip():
+                lf = open("logs/cloudflared.log", "w")
+                subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8321"], stdout=lf, stderr=lf, start_new_session=True)
+                st = "SPAWNING_EDGE_URL"
+            else:
+                st = "CLOUDFLARED_NOT_INSTALLED"
+            raw = json.dumps({"status": st, "target_port": 8321}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
+        if self.path.split("?")[0] == "/api/infra_nodes":
+            import os, subprocess, json
+            cf_up = bool(subprocess.getoutput("pgrep -x cloudflared").strip())
+            cf_url = "STANDBY"
+            for lf in ("logs/cloudflared.log", os.path.expanduser("~/cloudflared.log")):
+                if os.path.exists(lf):
+                    urls = [w for w in open(lf, errors="ignore").read().split() if "trycloudflare.com" in w]
+                    if urls: cf_url = urls[-1].strip("|").replace("https://", "")
+            data = {"ai_node": {"core": "PX20-H100 // 10K-HDC", "agents": 11, "status": "ACTIVE"}, "cf_tunnel": {"daemon": "ONLINE" if cf_up else "READY", "edge": cf_url, "ports": [8080, 8090, 8321]}, "llm_node": {"gateway": "STUDIO-GATEWAY", "models": ["GEMINI", "DEEPSEEK", "CODEX"], "auth": "SQLITE-WAL"}}
+            raw = json.dumps(data).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path == "/api/business_kpi":
             import os, glob, json, time
             vault_dirs = [

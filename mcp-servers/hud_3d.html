@@ -179,3 +179,149 @@
 </script>
 </body>
 </html>
+<script>
+(function mountCryptoStackBeacon() {
+  function boot() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!sc || typeof THREE === "undefined") return setTimeout(boot, 400);
+    const grp = sc.getObjectByName("AlstraExecDefGroup") || sc;
+    if (grp.getObjectByName("ArtCryptoStack")) return;
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.5, 0), new THREE.MeshBasicMaterial({ color: 0x00ff9d, wireframe: true }));
+    m.name = "ArtCryptoStack"; m.position.set(0, -8, 22);
+    const cvs = document.createElement("canvas"); cvs.width = 280; cvs.height = 72;
+    const tex = new THREE.CanvasTexture(cvs);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(10.5, 2.7, 1); sp.position.set(0, 2.7, 0); m.add(sp); grp.add(m);
+    async function sync() {
+      const d = await fetch("/api/crypto_stack").then(r => r.json()).catch(() => ({}));
+      const x = cvs.getContext("2d"); x.clearRect(0, 0, 280, 72);
+      x.fillStyle = "rgba(3,16,12,0.88)"; x.strokeStyle = "#00ff9d"; x.lineWidth = 2;
+      x.fillRect(4, 4, 272, 64); x.strokeRect(4, 4, 272, 64);
+      x.font = "bold 13px monospace"; x.fillStyle = "#00ff9d"; x.fillText("DEEP SPACE // CRYPTO-STACK", 12, 24);
+      x.font = "bold 16px monospace"; x.fillStyle = "#fff"; x.fillText(`BTC+ETH+SOL // ${d.vault_blocks || 0} BLKS`, 12, 52);
+      tex.needsUpdate = true;
+    }
+    sync(); setInterval(sync, 4000);
+  }
+  boot();
+})();
+</script>
+<script>
+(function mountCarCryptoAddon() {
+  function boot() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!sc || typeof THREE === "undefined") return setTimeout(boot, 400);
+    const grp = sc.getObjectByName("AlstraExecDefGroup") || sc;
+    if (grp.getObjectByName("ArtCarCrypto")) return;
+
+    const m = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.35, 10, 24), new THREE.MeshBasicMaterial({ color: 0xff9f1c, wireframe: true }));
+    m.name = "ArtCarCrypto"; m.position.set(-20, -7, -16);
+    const cvs = document.createElement("canvas"); cvs.width = 290; cvs.height = 72;
+    const tex = new THREE.CanvasTexture(cvs);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(10.8, 2.7, 1); sp.position.set(0, 2.8, 0); m.add(sp); grp.add(m);
+
+    const cage = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (cage && cage.parentElement && !document.getElementById("btn-car-crypto")) {
+      const b = cage.cloneNode(true); b.id = "btn-car-crypto"; b.textContent = "CAR+CRYPTO";
+      b.style.borderColor = "#ff9f1c"; b.style.color = "#ff9f1c"; b.style.marginLeft = "4px";
+      b.onclick = () => { m.visible = !m.visible; b.style.opacity = m.visible ? "1.0" : "0.4"; };
+      cage.parentElement.appendChild(b);
+    }
+
+    async function sync() {
+      const d = await fetch("/api/car_crypto").then(r => r.json()).catch(() => ({}));
+      const x = cvs.getContext("2d"); x.clearRect(0, 0, 290, 72);
+      x.fillStyle = "rgba(18,10,2,0.88)"; x.strokeStyle = "#ff9f1c"; x.lineWidth = 2;
+      x.fillRect(4, 4, 282, 64); x.strokeRect(4, 4, 282, 64);
+      x.font = "bold 13px monospace"; x.fillStyle = "#ff9f1c"; x.fillText("HUMMER EV // PAYLOAD WATCH", 12, 24);
+      x.font = "bold 16px monospace"; x.fillStyle = "#fff"; x.fillText(`${d.battery_mi || 329}MI // 26" FORGIATO // ESCROW`, 12, 52);
+      tex.needsUpdate = true;
+    }
+    function spinRim() { m.rotation.z += 0.04; requestAnimationFrame(spinRim); }
+    sync(); setInterval(sync, 4000); spinRim();
+  }
+  boot();
+})();
+</script>
+<script>
+(function mountInfraNodesAddon() {
+  function boot() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!sc || typeof THREE === "undefined") return setTimeout(boot, 400);
+    if (sc.getObjectByName("InfraNodesGroup")) return;
+
+    const grp = new THREE.Group();
+    grp.name = "InfraNodesGroup";
+    sc.add(grp);
+
+    const specs = [
+      { id: "ai", title: "AI-NODE // PX20-HDC", color: "#a855f7", pos: [20, -6, -18] },
+      { id: "cf", title: "CF-TUNNEL // EDGE", color: "#38bdf8", pos: [0, 14, 18] },
+      { id: "llm", title: "LLM-NODE // GATEWAY", color: "#34d399", pos: [-22, 6, -14] }
+    ];
+
+    const items = specs.map(s => {
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 0), new THREE.MeshBasicMaterial({ color: s.color, wireframe: true }));
+      m.position.set(...s.pos);
+      const cvs = document.createElement("canvas"); cvs.width = 285; cvs.height = 70;
+      const tex = new THREE.CanvasTexture(cvs);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(10.6, 2.6, 1); sp.position.set(0, 2.7, 0); m.add(sp); grp.add(m);
+      return { ...s, m, cvs, tex };
+    });
+
+    const cage = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (cage && cage.parentElement && !document.getElementById("btn-infra-nodes")) {
+      const b = cage.cloneNode(true); b.id = "btn-infra-nodes"; b.textContent = "AI+CF+LLM";
+      b.style.borderColor = "#a855f7"; b.style.color = "#a855f7"; b.style.marginLeft = "4px";
+      b.onclick = () => { grp.visible = !grp.visible; b.style.opacity = grp.visible ? "1.0" : "0.4"; };
+      cage.parentElement.appendChild(b);
+    }
+
+    function draw(it, val) {
+      const x = it.cvs.getContext("2d"); x.clearRect(0, 0, 285, 70);
+      x.fillStyle = "rgba(6,10,22,0.88)"; x.strokeStyle = it.color; x.lineWidth = 2;
+      x.fillRect(4, 4, 277, 62); x.strokeRect(4, 4, 277, 62);
+      x.font = "bold 13px monospace"; x.fillStyle = it.color; x.fillText(it.title, 12, 24);
+      x.font = "bold 15px monospace"; x.fillStyle = "#fff"; x.fillText(val, 12, 50);
+      it.tex.needsUpdate = true;
+    }
+
+    async function sync() {
+      const d = await fetch("/api/infra_nodes").then(r => r.json()).catch(() => ({}));
+      if (!d.ai_node) return;
+      draw(items[0], `${d.ai_node.core} // ${d.ai_node.agents} AGENTS`);
+      draw(items[1], `${d.cf_tunnel.daemon} // ${d.cf_tunnel.edge}`);
+      draw(items[2], `${d.llm_node.gateway} // ${d.llm_node.models.join("+")}`);
+    }
+    function spin() { grp.rotation.y -= 0.003; items.forEach(i => i.m.rotation.y += 0.02); requestAnimationFrame(spin); }
+    sync(); setInterval(sync, 4000); spin();
+  }
+  boot();
+})();
+</script>
+<script>
+(function addCfTunnelLaunchBtn() {
+  function boot() {
+    const anchor = document.getElementById("btn-infra-nodes") || Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!anchor || !anchor.parentElement) return setTimeout(boot, 400);
+    if (document.getElementById("btn-cf-launch")) return;
+
+    const b = anchor.cloneNode(true);
+    b.id = "btn-cf-launch";
+    b.textContent = "CF-TUNNEL: BOOT";
+    b.style.borderColor = "#38bdf8";
+    b.style.color = "#38bdf8";
+    b.style.marginLeft = "4px";
+    b.onclick = async () => {
+      b.textContent = "CF-TUNNEL: SYNC...";
+      const r = await fetch("/api/cf_restart").then(x => x.json()).catch(() => ({ status: "ERR" }));
+      b.textContent = `CF: ${r.status || "READY"}`;
+      setTimeout(() => { b.textContent = "CF-TUNNEL: BOOT"; }, 4000);
+    };
+    anchor.parentElement.appendChild(b);
+  }
+  boot();
+})();
+</script>
