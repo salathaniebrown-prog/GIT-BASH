@@ -229,6 +229,8 @@ class H(BaseHTTPRequestHandler):
             elif any(k in ql for k in ("handoff", "doc", "manual")): act, reply, mode = "OPEN_HANDOFF", "OPENING HANDOFF SPECIFICATION", "MACRO"
             elif any(k in ql for k in ("iss", "orbit")): act, reply, mode = "CAM_ISS", "LOCKING CAMERA TO ISS ORBIT", "MACRO"
             elif any(k in ql for k in ("gso", "focus")): act, reply, mode = "CAM_GSO", "FOCUSING GREENSBORO LOS", "MACRO"
+            elif any(k in ql for k in ("dim label", "hide label", "labels low", "clean view")): act, reply, mode = "DIM_LABELS", "DIMMING FLOATING LABELS TO 16%", "MACRO"
+            elif any(k in ql for k in ("show label", "labels high", "bright label")): act, reply, mode = "SHOW_LABELS", "RESTORING FULL LABEL CONTRAST", "MACRO"
             elif any(k in ql for k in ("global", "reset", "overview")): act, reply, mode = "CAM_GLOBAL", "RESETTING TO GLOBAL ORBIT", "MACRO"
             else:
                 for port in (11434, 8080, 8090):
