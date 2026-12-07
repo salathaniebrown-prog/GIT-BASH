@@ -2203,7 +2203,7 @@ ctx.fillText = function(text, x, y, maxW) {
     // 2. Add GLOW: ON toggle button right next to CMD-AI
     const btn = cmdBtn.cloneNode(true);
     btn.id = "btn-mesh-glow";
-    btn.textContent = "GLOW: ON";
+    btn.textContent = "GLOW";
     btn.style.borderColor = "#00f0ff";
     btn.style.color = "#00f0ff";
     btn.style.marginLeft = "4px";
@@ -2272,7 +2272,7 @@ ctx.fillText = function(text, x, y, maxW) {
     btn.onclick = () => {
       glowActive = !glowActive;
       if (haloGrp) haloGrp.visible = glowActive;
-      btn.textContent = glowActive ? "GLOW: ON" : "GLOW: OFF";
+      btn.textContent = glowActive ? "GLOW" : "GLOW:OFF";
       btn.style.opacity = glowActive ? "1.0" : "0.4";
     };
   }
@@ -2288,7 +2288,7 @@ ctx.fillText = function(text, x, y, maxW) {
 
     const btn = glowBtn.cloneNode(true);
     btn.id = "btn-label-dimmer";
-    btn.textContent = "LABELS: HI";
+    btn.textContent = "LBL: HI";
     btn.style.borderColor = "#a855f7";
     btn.style.color = "#a855f7";
     btn.style.marginLeft = "4px";
@@ -2317,11 +2317,25 @@ ctx.fillText = function(text, x, y, maxW) {
     btn.onclick = () => {
       dimLabels = !dimLabels;
       applyDim();
-      btn.textContent = dimLabels ? "LABELS: LO" : "LABELS: HI";
+      btn.textContent = dimLabels ? "LBL: LO" : "LBL: HI";
       btn.style.opacity = dimLabels ? "0.65" : "1.0";
     };
 
     setInterval(() => { if (dimLabels) applyDim(); }, 1200);
   }
   boot();
+})();
+
+// ASTRA_COPILOT_LABEL_HOOK
+(function hookLabelVoiceCmd() {
+  const obs = new MutationObserver(() => {
+    const outEl = document.getElementById("copilot-out");
+    if (!outEl) return;
+    const t = outEl.textContent || "";
+    const lblBtn = document.getElementById("btn-label-dimmer");
+    if (!lblBtn) return;
+    if (t.includes("[DIM_LABELS]") && lblBtn.textContent === "LBL: HI") lblBtn.click();
+    if (t.includes("[SHOW_LABELS]") && lblBtn.textContent === "LBL: LO") lblBtn.click();
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
