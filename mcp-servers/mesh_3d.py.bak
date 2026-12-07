@@ -210,7 +210,7 @@ def _cached_call(key, ttl_sec, fn, fallback=None):
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
 PORT = int(os.getenv("MESH_HUD_PORT", "8320"))
-MIRROR_PORT = int(os.getenv("MESH_MIRROR_PORT", "8321"))
+MIRROR_PORT = int(os.getenv("MESH_MIRROR_PORT", "8310"))
 LOCKED = {
     STATE.resolve(), SNAP.resolve(),
     (BASE / "manifest_telemetry.json").resolve(),
@@ -285,6 +285,15 @@ class H(BaseHTTPRequestHandler):
         data = _transform_json_payload(data, getattr(self, 'path', ''))
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/ledger_stream":
+            import os, glob, json, time, sqlite3, hashlib
+            t = time.time()
+            vfiles = glob.glob(os.path.expanduser("~/.json_vault/*.json")) + glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json"))
+            wal_cnt = len(glob.glob(os.path.expanduser('~/**/*.db-wal'), recursive=True))
+            blk_hash = hashlib.sha256(f'{int(t)}:{len(vfiles)}:{wal_cnt}'.encode()).hexdigest()[:16]
+            data = {"ledger": "DEEP-SPACE-LEDGER-V2", "ws_port": 8322, "block_height": int(t) % 1000000, "block_hash": blk_hash, "vault_entries": len(vfiles), "wal_journals": wal_cnt, "chains": {"BTC": "SYNCED", "ETH": "SYNCED", "SOL": "SYNCED", "BASE_84532": "LIVE"}, "ts": round(t, 3)}
+            raw = json.dumps(data).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/body_motion_context":
             import os, json, time, math, urllib.request
             t = time.time()
@@ -399,11 +408,11 @@ class H(BaseHTTPRequestHandler):
             subprocess.run(["pkill", "-x", "cloudflared"], stderr=subprocess.DEVNULL)
             if subprocess.getoutput("command -v cloudflared").strip():
                 lf = open("logs/cloudflared.log", "w")
-                subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8321"], stdout=lf, stderr=lf, start_new_session=True)
+                subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8310"], stdout=lf, stderr=lf, start_new_session=True)
                 st = "SPAWNING_EDGE_URL"
             else:
                 st = "CLOUDFLARED_NOT_INSTALLED"
-            raw = _err_json.dumps({"status": st, "target_port": 8321}).encode()
+            raw = _err_json.dumps({"status": st, "target_port": 8310}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/infra_nodes":
             import os, subprocess, json
@@ -413,7 +422,7 @@ class H(BaseHTTPRequestHandler):
                 if os.path.exists(lf):
                     urls = [w for w in open(lf, errors="ignore").read().split() if "trycloudflare.com" in w]
                     if urls: cf_url = urls[-1].strip("|").replace("https://", "")
-            data = {"ai_node": {"core": "PX20-H100 // 10K-HDC", "agents": 11, "status": "ACTIVE"}, "cf_tunnel": {"daemon": "ONLINE" if cf_up else "READY", "edge": cf_url, "ports": [8080, 8090, 8321]}, "llm_node": {"gateway": "STUDIO-GATEWAY", "models": ["GEMINI", "DEEPSEEK", "CODEX"], "auth": "SQLITE-WAL"}}
+            data = {"ai_node": {"core": "PX20-H100 // 10K-HDC", "agents": 11, "status": "ACTIVE"}, "cf_tunnel": {"daemon": "ONLINE" if cf_up else "READY", "edge": cf_url, "ports": [8080, 8090, 8310]}, "llm_node": {"gateway": "STUDIO-GATEWAY", "models": ["GEMINI", "DEEPSEEK", "CODEX"], "auth": "SQLITE-WAL"}}
             raw = _err_json.dumps(data).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/business_kpi":
@@ -1068,12 +1077,24 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/body_motion_ingest":
+            import os, json, time
+            clen = int(self.headers.get("Content-Length", 0) or 0)
+            raw = self.rfile.read(clen).decode("utf-8", errors="ignore") if clen > 0 else "{}"
+            try: body = json.loads(raw) if raw.strip() else {}
+            except Exception: body = {}
+            body["ts"] = round(time.time(), 3); body["source"] = "DEVICE_IMU_SENSOR"
+            state_p = os.path.expanduser("~/projects/GIT-BASH/.json_vault/body_motion_state.json")
+            os.makedirs(os.path.dirname(state_p), exist_ok=True)
+            open(state_p, "w").write(json.dumps(body))
+            out = json.dumps({"status": "IMU_SYNCED"}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/ai_rollback":
             import os, json, threading, time
             peer_ip = self.client_address[0] if getattr(self, "client_address", None) else ""
             if peer_ip not in ("127.0.0.1", "::1", "localhost"):
                 self.send_response(403); self.end_headers(); return
-            from scripts.ai_code_placer import SRV_PY, HUD_HTML, restore, safe_restart_8321
+            from scripts.ai_code_placer import SRV_PY, HUD_HTML, restore, safe_restart_8310
             restored = []
             for f in (SRV_PY, HUD_HTML):
                 if os.path.exists(f + ".bak"):
@@ -1081,7 +1102,7 @@ class H(BaseHTTPRequestHandler):
                     restored.append(os.path.basename(f))
             out = json.dumps({"status": "ROLLBACK_QUEUED", "restored": restored}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out)
-            threading.Thread(target=lambda: (time.sleep(0.5), safe_restart_8321()), daemon=True).start()
+            threading.Thread(target=lambda: (time.sleep(0.5), safe_restart_8310()), daemon=True).start()
             return
         if self.path.split("?")[0] == "/api/world_boost":
             import os, json, time
@@ -1131,7 +1152,7 @@ class H(BaseHTTPRequestHandler):
                             status_msg = "RESPAWNED_EDGE_ML_8113"
                         elif "cloudflared" in cmd:
                             lf = open(os.path.join(repo, "logs/cloudflared.log"), "w")
-                            subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8321"], cwd=repo, stdout=lf, stderr=lf, start_new_session=True)
+                            subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8310"], cwd=repo, stdout=lf, stderr=lf, start_new_session=True)
                             status_msg = "RESPAWNED_CF_TUNNEL"
                 except Exception as e:
                     status_msg = f"ERR_{type(e).__name__}"

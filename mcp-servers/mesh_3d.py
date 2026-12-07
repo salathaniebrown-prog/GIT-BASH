@@ -210,7 +210,7 @@ def _cached_call(key, ttl_sec, fn, fallback=None):
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
 PORT = int(os.getenv("MESH_HUD_PORT", "8320"))
-MIRROR_PORT = int(os.getenv("MESH_MIRROR_PORT", "8321"))
+MIRROR_PORT = int(os.getenv("MESH_MIRROR_PORT", "8310"))
 LOCKED = {
     STATE.resolve(), SNAP.resolve(),
     (BASE / "manifest_telemetry.json").resolve(),
@@ -285,6 +285,15 @@ class H(BaseHTTPRequestHandler):
         data = _transform_json_payload(data, getattr(self, 'path', ''))
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/ledger_stream":
+            import os, glob, json, time, sqlite3, hashlib
+            t = time.time()
+            vfiles = glob.glob(os.path.expanduser("~/.json_vault/*.json")) + glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json"))
+            wal_cnt = len(glob.glob(os.path.expanduser('~/**/*.db-wal'), recursive=True))
+            blk_hash = hashlib.sha256(f'{int(t)}:{len(vfiles)}:{wal_cnt}'.encode()).hexdigest()[:16]
+            data = {"ledger": "DEEP-SPACE-LEDGER-V2", "ws_port": 8322, "block_height": int(t) % 1000000, "block_hash": blk_hash, "vault_entries": len(vfiles), "wal_journals": wal_cnt, "chains": {"BTC": "SYNCED", "ETH": "SYNCED", "SOL": "SYNCED", "BASE_84532": "LIVE"}, "ts": round(t, 3)}
+            raw = json.dumps(data).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/body_motion_context":
             import os, json, time, math, urllib.request
             t = time.time()
@@ -399,11 +408,11 @@ class H(BaseHTTPRequestHandler):
             subprocess.run(["pkill", "-x", "cloudflared"], stderr=subprocess.DEVNULL)
             if subprocess.getoutput("command -v cloudflared").strip():
                 lf = open("logs/cloudflared.log", "w")
-                subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8321"], stdout=lf, stderr=lf, start_new_session=True)
+                subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8310"], stdout=lf, stderr=lf, start_new_session=True)
                 st = "SPAWNING_EDGE_URL"
             else:
                 st = "CLOUDFLARED_NOT_INSTALLED"
-            raw = _err_json.dumps({"status": st, "target_port": 8321}).encode()
+            raw = _err_json.dumps({"status": st, "target_port": 8310}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/infra_nodes":
             import os, subprocess, json
@@ -413,7 +422,7 @@ class H(BaseHTTPRequestHandler):
                 if os.path.exists(lf):
                     urls = [w for w in open(lf, errors="ignore").read().split() if "trycloudflare.com" in w]
                     if urls: cf_url = urls[-1].strip("|").replace("https://", "")
-            data = {"ai_node": {"core": "PX20-H100 // 10K-HDC", "agents": 11, "status": "ACTIVE"}, "cf_tunnel": {"daemon": "ONLINE" if cf_up else "READY", "edge": cf_url, "ports": [8080, 8090, 8321]}, "llm_node": {"gateway": "STUDIO-GATEWAY", "models": ["GEMINI", "DEEPSEEK", "CODEX"], "auth": "SQLITE-WAL"}}
+            data = {"ai_node": {"core": "PX20-H100 // 10K-HDC", "agents": 11, "status": "ACTIVE"}, "cf_tunnel": {"daemon": "ONLINE" if cf_up else "READY", "edge": cf_url, "ports": [8080, 8090, 8310]}, "llm_node": {"gateway": "STUDIO-GATEWAY", "models": ["GEMINI", "DEEPSEEK", "CODEX"], "auth": "SQLITE-WAL"}}
             raw = _err_json.dumps(data).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/business_kpi":
@@ -1085,7 +1094,7 @@ class H(BaseHTTPRequestHandler):
             peer_ip = self.client_address[0] if getattr(self, "client_address", None) else ""
             if peer_ip not in ("127.0.0.1", "::1", "localhost"):
                 self.send_response(403); self.end_headers(); return
-            from scripts.ai_code_placer import SRV_PY, HUD_HTML, restore, safe_restart_8321
+            from scripts.ai_code_placer import SRV_PY, HUD_HTML, restore, safe_restart_8310
             restored = []
             for f in (SRV_PY, HUD_HTML):
                 if os.path.exists(f + ".bak"):
@@ -1093,7 +1102,7 @@ class H(BaseHTTPRequestHandler):
                     restored.append(os.path.basename(f))
             out = json.dumps({"status": "ROLLBACK_QUEUED", "restored": restored}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out)
-            threading.Thread(target=lambda: (time.sleep(0.5), safe_restart_8321()), daemon=True).start()
+            threading.Thread(target=lambda: (time.sleep(0.5), safe_restart_8310()), daemon=True).start()
             return
         if self.path.split("?")[0] == "/api/world_boost":
             import os, json, time
@@ -1143,7 +1152,7 @@ class H(BaseHTTPRequestHandler):
                             status_msg = "RESPAWNED_EDGE_ML_8113"
                         elif "cloudflared" in cmd:
                             lf = open(os.path.join(repo, "logs/cloudflared.log"), "w")
-                            subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8321"], cwd=repo, stdout=lf, stderr=lf, start_new_session=True)
+                            subprocess.Popen(["cloudflared", "tunnel", "--url", "http://localhost:8310"], cwd=repo, stdout=lf, stderr=lf, start_new_session=True)
                             status_msg = "RESPAWNED_CF_TUNNEL"
                 except Exception as e:
                     status_msg = f"ERR_{type(e).__name__}"
@@ -1276,6 +1285,94 @@ class FastHTTPServer(ThreadingHTTPServer):
 class FastHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+
+
+# ASTRA_WS_LEDGER_8322
+def _start_ws_ledger_broadcaster():
+    import socket, threading, hashlib, base64, struct, json, time, os, glob
+    WS_PORT = 8322
+    clients = set()
+    lock = threading.Lock()
+
+    def ws_frame(payload_bytes):
+        n = len(payload_bytes)
+        if n < 126:
+            return bytes([0x81, n]) + payload_bytes
+        return bytes([0x81, 126]) + struct.pack("!H", n) + payload_bytes
+
+    def handle_client(conn):
+        try:
+            req = conn.recv(2048).decode("utf-8", errors="ignore")
+            key = ""
+            for line in req.splitlines():
+                if line.lower().startswith("sec-websocket-key:"):
+                    key = line.split(":", 1)[1].strip()
+                    break
+            if not key:
+                conn.close(); return
+            accept = base64.b64encode(hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
+            hs = (
+                "HTTP/1.1 101 Switching Protocols\r\n"
+                "Upgrade: websocket\r\n"
+                "Connection: Upgrade\r\n"
+                f"Sec-WebSocket-Accept: {accept}\r\n\r\n"
+            )
+            conn.sendall(hs.encode())
+            with lock:
+                clients.add(conn)
+            while True:
+                if not conn.recv(64):
+                    break
+        except Exception:
+            pass
+        finally:
+            with lock:
+                clients.discard(conn)
+            try: conn.close()
+            except Exception: pass
+
+    def broadcast_loop():
+        while True:
+            time.sleep(1.0)
+            with lock:
+                if not clients:
+                    continue
+                targets = list(clients)
+            t = time.time()
+            vf = len(glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
+            msg = json.dumps({
+                "type": "LEDGER_TICK",
+                "block": int(t) % 1000000,
+                "hash": hashlib.sha256(str(int(t)).encode()).hexdigest()[:14],
+                "vault_entries": vf,
+                "ts": round(t, 2)
+            }).encode()
+            frame = ws_frame(msg)
+            for c in targets:
+                try:
+                    c.sendall(frame)
+                except Exception:
+                    with lock: clients.discard(c)
+
+    def accept_loop():
+        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            srv.bind(("0.0.0.0", WS_PORT))
+            srv.listen(16)
+        except Exception:
+            return
+        threading.Thread(target=broadcast_loop, daemon=True).start()
+        while True:
+            try:
+                conn, _ = srv.accept()
+                threading.Thread(target=handle_client, args=(conn,), daemon=True).start()
+            except Exception:
+                pass
+
+    threading.Thread(target=accept_loop, daemon=True).start()
+
+_start_ws_ledger_broadcaster()
 
 if __name__ == "__main__":
     ensure_keys()

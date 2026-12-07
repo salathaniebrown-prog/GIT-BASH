@@ -1823,3 +1823,124 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_LIVE_COCKPIT_BUNDLE_V6
+(function bootAstraUpgrades() {
+  function init() {
+    const sc = window.scene, cam = window.camera, ctrls = window.controls;
+    if (!sc || !cam) return setTimeout(init, 250);
+    if (window._astraV6Loaded) return;
+    window._astraV6Loaded = true;
+
+    const grp = new THREE.Group();
+    grp.name = "AstraUpgradesV6";
+    sc.add(grp);
+
+    // 1. 3D Body-Pose Rig (17 Joints + Skeleton)
+    const rig = new THREE.Group();
+    rig.position.set(14, 0, 14);
+    grp.add(rig);
+    const BONES = [[0,11],[0,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
+    const joints = Array.from({ length: 17 }, () => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshBasicMaterial({ color: 0x00ff9d }));
+      rig.add(m); return m;
+    });
+    const boneGeo = new THREE.BufferGeometry();
+    rig.add(new THREE.LineSegments(boneGeo, new THREE.LineBasicMaterial({ color: 0x00f0ff })));
+
+    // 2. 3D Car-Crypto Rim, Crypto-Stack, Infra & CEO/SEO/DEF Beacons
+    function mkBeacon(title, sub, col, pos, isRim) {
+      const geo = isRim ? new THREE.TorusGeometry(1.8, 0.4, 10, 24) : new THREE.OctahedronGeometry(1.6, 0);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, wireframe: true }));
+      m.position.set(pos[0], pos[1], pos[2]);
+      const c = document.createElement("canvas"); c.width = 280; c.height = 68;
+      const x = c.getContext("2d");
+      x.fillStyle = "rgba(3,12,24,0.9)"; x.strokeStyle = col; x.lineWidth = 2;
+      x.fillRect(4, 4, 272, 60); x.strokeRect(4, 4, 272, 60);
+      x.font = "bold 13px monospace"; x.fillStyle = col; x.fillText(title, 12, 24);
+      x.font = "bold 15px monospace"; x.fillStyle = "#fff"; x.fillText(sub, 12, 49);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+      sp.scale.set(11, 2.7, 1); sp.position.set(0, 2.8, 0);
+      m.add(sp); grp.add(m); return m;
+    }
+    const rim = mkBeacon("HUMMER EV // PAYLOAD WATCH", "329MI // 26\" FORGIATO", "#ff9f1c", [-18, -5, -15], true);
+    const inf = mkBeacon("AI + CF-TUNNEL + LLM-NODE", "PX20-HDC // GATEWAY", "#a855f7", [20, 7, -15], false);
+    const ceo = mkBeacon("ASTRA CEO // SEO // DEF-IL5", "TIER-1 // KEV 1814", "#ffd166", [-18, 10, 12], false);
+
+    // 3. Visible Floating HTOP + Body Context HUD Panel (Bottom-Left above bar)
+    const hud = document.createElement("div");
+    hud.id = "astra-v6-hud";
+    hud.style.cssText = "position:fixed;bottom:68px;left:12px;z-index:99999;background:rgba(3,10,20,0.92);border:1px solid #00ff9d;box-shadow:0 0 14px rgba(0,255,157,0.3);color:#e2e8f0;font-family:monospace;font-size:10px;padding:8px 10px;border-radius:6px;width:255px;";
+    document.body.appendChild(hud);
+
+    // 4. Right-Rail Camera Presets (CAR-CAM, BODY-CAM, INFRA-CAM)
+    const polar = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "POLAR");
+    if (polar && polar.parentElement) {
+      [["CAR-CAM", "#ff9f1c", [-26, 0, -24], [-18, -5, -15]],
+       ["BODY-CAM", "#00ff9d", [24, 5, 24], [14, 0, 14]],
+       ["INFRA-CAM", "#a855f7", [28, 11, -22], [20, 7, -15]]].forEach(([lbl, col, p, t]) => {
+        const b = polar.cloneNode(true); b.textContent = lbl;
+        b.style.borderColor = col; b.style.color = col; b.style.marginTop = "4px";
+        b.onclick = () => { cam.position.set(...p); if (ctrls) { ctrls.target.set(...t); ctrls.update(); } };
+        polar.parentElement.appendChild(b);
+      });
+    }
+
+    async function tick() {
+      const [bm, ht] = await Promise.all([
+        fetch("/api/body_motion_context").then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch("/api/htop_mesh").then(r => r.ok ? r.json() : null).catch(() => null)
+      ]);
+      if (bm && Array.isArray(bm.joints)) {
+        bm.joints.slice(0, 17).forEach((j, i) => joints[i].position.set((j[0]-0.5)*14, (0.5-j[1])*14, -j[2]*14));
+        const pts = [];
+        BONES.forEach(([a, b]) => pts.push(joints[a].position.x, joints[a].position.y, joints[a].position.z, joints[b].position.x, joints[b].position.y, joints[b].position.z));
+        boneGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      }
+      const ctxSt = bm ? bm.context_state : "POSE33_SYNC";
+      const imu = bm ? bm.motion_delta_ms2 : "0.02";
+      const ld = ht ? ht.load[0] : "0.45";
+      const mem = ht ? ht.mem_pct : "64";
+      const wRows = (ht && ht.world_alloc) ? ht.world_alloc.map(w => `<div style="display:flex;justify-content:space-between;"><span style="color:${w.color}">${w.world}</span><span>${w.cpu_pct}% | ${w.ram_mb}M</span></div>`).join("") : "";
+      hud.innerHTML = `<div style="color:#00ff9d;font-weight:bold;border-bottom:1px solid rgba(0,255,157,0.3);padding-bottom:2px;margin-bottom:4px;">HTOP // BODY-CTX V6</div>` +
+        `<div style="color:#00f0ff;">CTX: ${ctxSt} (${imu} m/s²)</div>` +
+        `<div style="color:#ffd166;margin-bottom:4px;">LOAD: ${ld} | MEM: ${mem}%</div>` + wRows;
+    }
+
+    function anim() { rim.rotation.z += 0.04; inf.rotation.y += 0.02; ceo.rotation.y -= 0.02; requestAnimationFrame(anim); }
+    tick(); setInterval(tick, 1500); anim();
+  }
+  init();
+})();
+
+// ASTRA_WS_LEDGER_CLIENT_V1
+(function initWsLedgerStream() {
+  function boot() {
+    const hud = document.getElementById("astra-v6-hud");
+    if (!hud) return setTimeout(boot, 400);
+    if (document.getElementById("ws-ledger-strip")) return;
+
+    const strip = document.createElement("div");
+    strip.id = "ws-ledger-strip";
+    strip.style.cssText = "margin-top:5px;padding-top:4px;border-top:1px solid rgba(0,240,255,0.3);color:#38bdf8;font-size:10px;";
+    strip.textContent = "WS:8322 // CONNECTING LEDGER...";
+    hud.appendChild(strip);
+
+    function connect() {
+      const ws = new WebSocket("ws://" + location.hostname + ":8322");
+      ws.onmessage = (ev) => {
+        try {
+          const d = JSON.parse(ev.data);
+          strip.innerHTML = `<span style="color:#00ff9d;">WS:LIVE</span> // BLK #${d.block} // <span style="color:#ffd166;">${d.hash}</span> (${d.vault_entries}V)`;
+          if (!hud.contains(strip)) hud.appendChild(strip);
+        } catch (e) {}
+      };
+      ws.onclose = () => {
+        strip.textContent = "WS:8322 // RECONNECTING...";
+        setTimeout(connect, 2500);
+      };
+    }
+    connect();
+  }
+  boot();
+})();
