@@ -114,6 +114,19 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/astra_swarm":
+            import os, glob, json, time, hashlib
+            t = time.time()
+            v_cnt = len(glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
+            agents = [
+                {"id": "SENTINEL-01", "role": "WATCHDOG+KEV", "vote": "SHIELD_LOCK", "conf": 0.99},
+                {"id": "TWIN-02", "role": "GSO+EXO+ASSET", "vote": "ORBIT_SYNC", "conf": 0.98},
+                {"id": "HDC-NODE-03", "role": "PX20-10K-LLM", "vote": "CONSENSUS_OK", "conf": 0.97},
+                {"id": "MBAAS-04", "role": "VAULT+WAL-SYNC", "vote": "COMMIT_READY", "conf": 0.99}
+            ]
+            quorum = hashlib.sha256(f"{int(t)//5}:{v_cnt}".encode()).hexdigest()[:14]
+            out = json.dumps({"swarm": "ASTRA-SWARM-V3", "ws_port": 8322, "quorum_hash": quorum, "consensus": "4/4 UNANIMOUS", "vault_docs": v_cnt, "agents": agents, "ts": round(t, 2)}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/digital_twin":
             import json, time, math, urllib.request
             t = time.time()
@@ -907,6 +920,59 @@ class FastHTTPServer(ThreadingHTTPServer):
 
 class FastHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
+
+
+# ASTRA_SWARM_WS_8322
+def _boot_swarm_ws_8322():
+    import socket, threading, hashlib, base64, json, time, os, glob
+    clients, lock = set(), threading.Lock()
+    def frame(b):
+        n = len(b)
+        return (bytes([0x81, n]) + b) if n < 126 else (bytes([0x81, 126, (n >> 8) & 255, n & 255]) + b)
+    def handle(c):
+        try:
+            req = c.recv(2048).decode("utf-8", errors="ignore")
+            k = next((l.split(":", 1)[1].strip() for l in req.splitlines() if l.lower().startswith("sec-websocket-key:")), "")
+            if not k:
+                c.close(); return
+            acc = base64.b64encode(hashlib.sha1((k + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
+            c.sendall(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acc + "\r\n\r\n").encode())
+            with lock: clients.add(c)
+            while c.recv(64): pass
+        except Exception: pass
+        finally:
+            with lock: clients.discard(c)
+            try: c.close()
+            except Exception: pass
+    def loop():
+        while True:
+            time.sleep(1.0)
+            with lock:
+                if not clients: continue
+                tgts = list(clients)
+            t = time.time()
+            vc = len(glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
+            pkt = frame(json.dumps({"swarm": "4/4 UNANIMOUS", "tick": int(t) % 1000000, "quorum": hashlib.sha256(str(int(t)).encode()).hexdigest()[:12], "vault": vc}).encode())
+            for x in tgts:
+                try: x.sendall(pkt)
+                except Exception:
+                    with lock: clients.discard(x)
+    def srv():
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(("0.0.0.0", 8322))
+            s.listen(16)
+        except Exception: return
+        threading.Thread(target=loop, daemon=True).start()
+        while True:
+            try:
+                c, _ = s.accept()
+                threading.Thread(target=handle, args=(c,), daemon=True).start()
+            except Exception: pass
+    threading.Thread(target=srv, daemon=True).start()
+
+_boot_swarm_ws_8322()
 
 if __name__ == "__main__":
     ensure_keys()

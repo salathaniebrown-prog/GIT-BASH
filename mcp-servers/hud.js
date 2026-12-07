@@ -2026,3 +2026,57 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_SWARM_CONSOLE_V3
+(function mountAstraSwarmConsole() {
+  function boot() {
+    const twinBtn = document.getElementById("btn-tactical-twin") || document.getElementById("btn-sentinel-ap");
+    if (!twinBtn || !twinBtn.parentElement) return setTimeout(boot, 500);
+    if (document.getElementById("btn-astra-swarm")) return;
+
+    const box = document.createElement("div");
+    box.id = "astra-swarm-box";
+    box.style.cssText = "display:none;position:fixed;top:195px;right:14px;z-index:99999;background:rgba(4,10,22,0.95);border:1px solid #00ff9d;box-shadow:0 0 18px rgba(0,255,157,0.3);color:#dff9ff;font-family:monospace;font-size:10px;padding:9px 11px;border-radius:6px;width:255px;";
+    document.body.appendChild(box);
+
+    const btn = twinBtn.cloneNode(true);
+    btn.id = "btn-astra-swarm";
+    btn.textContent = "SWARM";
+    btn.style.borderColor = "#00ff9d";
+    btn.style.color = "#00ff9d";
+    btn.style.marginLeft = "4px";
+    btn.onclick = () => {
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    };
+    twinBtn.parentElement.appendChild(btn);
+
+    let wsTick = "CONNECTING";
+    function openWs() {
+      const ws = new WebSocket("ws://" + location.hostname + ":8322");
+      ws.onmessage = (e) => {
+        try {
+          const m = JSON.parse(e.data);
+          wsTick = `LIVE #${m.tick} (${m.quorum})`;
+        } catch (err) {}
+      };
+      ws.onclose = () => { wsTick = "RECONNECTING"; setTimeout(openWs, 2500); };
+    }
+    openWs();
+
+    setInterval(async () => {
+      if (box.style.display !== "block") return;
+      const d = await fetch("/api/astra_swarm").then(r => r.json()).catch(() => null);
+      if (!d) return;
+      const rows = (d.agents || []).map(a => `<div style="display:flex;justify-content:space-between;"><span>${a.id}</span><span style="color:#7ef9a9;">${a.vote}</span></div>`).join("");
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;color:#00ff9d;border-bottom:1px solid rgba(0,255,157,0.3);padding-bottom:3px;margin-bottom:4px;">
+          <b>ASTRA-SWARM // ${d.consensus}</b>
+          <span style="cursor:pointer;color:#ff2a85;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span>
+        </div>
+        ${rows}
+        <div style="border-top:1px solid rgba(255,255,255,0.15);margin-top:4px;padding-top:3px;color:#38bdf8;font-size:9px;">WS:8322 -> ${wsTick}</div>
+      `;
+    }, 1500);
+  }
+  boot();
+})();
