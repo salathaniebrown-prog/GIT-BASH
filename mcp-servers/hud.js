@@ -1858,3 +1858,50 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_COMPACT_HANDOFF_PILL
+(function mountCompactHandoffPill() {
+  function boot() {
+    const anchor = document.getElementById("btn-compact-htop") || Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!anchor || !anchor.parentElement) return setTimeout(boot, 500);
+    if (document.getElementById("btn-compact-handoff")) return;
+
+    const card = document.createElement("div");
+    card.id = "compact-handoff-card";
+    card.style.cssText = "display:none;position:fixed;top:54px;right:14px;z-index:100000;background:rgba(4,12,24,0.95);border:1px solid #38bdf8;box-shadow:0 0 18px rgba(56,189,248,0.32);color:#dff9ff;font-family:monospace;font-size:10px;padding:10px 12px;border-radius:6px;width:88vw;max-width:440px;max-height:66vh;overflow-y:auto;";
+    document.body.appendChild(card);
+
+    const btn = anchor.cloneNode(true);
+    btn.id = "btn-compact-handoff";
+    btn.textContent = "HANDOFF";
+    btn.style.borderColor = "#38bdf8";
+    btn.style.color = "#38bdf8";
+    btn.style.marginLeft = "4px";
+
+    btn.onclick = async () => {
+      const htopCard = document.getElementById("compact-htop-card");
+      if (htopCard) htopCard.style.display = "none";
+      if (card.style.display === "block") {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      card.innerHTML = "<div style='color:#38bdf8;'>LOADING HANDOFF.MD...</div>";
+      const d = await fetch("/api/handoff").then(r => r.json()).catch(() => ({ content: "Offline" }));
+      const raw = d.content || "";
+      const esc = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;color:#38bdf8;border-bottom:1px solid rgba(56,189,248,0.3);padding-bottom:4px;margin-bottom:6px;"><b>HANDOFF.MD (${d.bytes || 0}B)</b><span><button id="btn-copy-ho" style="background:rgba(0,255,157,0.15);border:1px solid #00ff9d;color:#00ff9d;font-family:monospace;font-size:9px;padding:0 5px;margin-right:5px;cursor:pointer;border-radius:3px;">COPY</button><span style="cursor:pointer;color:#ff2a85;" onclick="this.parentElement.parentElement.parentElement.style.display='none'">[X]</span></span></div><pre style="white-space:pre-wrap;line-height:1.4;margin:0;font-size:9px;color:#e2e8f0;">${esc}</pre>`;
+      const cp = document.getElementById("btn-copy-ho");
+      if (cp) {
+        cp.onclick = () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(raw).catch(() => {});
+          cp.textContent = "COPIED";
+          setTimeout(() => { cp.textContent = "COPY"; }, 1500);
+        };
+      }
+    };
+
+    anchor.parentElement.appendChild(btn);
+  }
+  boot();
+})();
