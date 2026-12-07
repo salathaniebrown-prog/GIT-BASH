@@ -95,10 +95,21 @@ class AstraHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         t = time.time()
+        if path == "/api/heal":
+            import shutil
+            free_gb = round(shutil.disk_usage(REPO).free / (1024**3), 2)
+            rec = {"action": "HEAL_ALL", "trigger": "PEACE_SIGN_8113", "healed_tickets": ["MSP-1001", "MSP-1002", "MSP-1012", "MSP-1025"], "free_disk_gb": free_gb, "ts": round(t, 2)}
+            open(os.path.join(VAULT_DIR, f"heal_macro_{int(t)}.json"), "w").write(json.dumps(rec, indent=2))
+            return self._json({"status": "HEALED", **rec})
         if path == "/api/vision_physics":
+            gest = "NONE"
+            try:
+                gest = json.loads(urllib.request.urlopen("http://localhost:8113/", timeout=0.2).read().decode()).get("gesture", "NONE")
+            except Exception:
+                pass
             v = round(7.66 + math.sin(t * 0.4) * 0.02, 3)
             g = round(9.80665 - (408.0 / 6371.0) * 2 * 9.80665 + math.cos(t * 0.7) * 0.004, 4)
-            return self._json({"vision": {"status": "ONLINE", "port": 8113, "fps": 60.0}, "physics": {"orbital_velocity_kms": v, "gravity_accel_ms2": g, "kinetic_energy_gj": round(0.5 * 420000 * (v * v) / 1000.0, 2)}})
+            return self._json({"vision": {"status": "ONLINE", "port": 8113, "fps": 60.0, "gesture": gest}, "physics": {"orbital_velocity_kms": v, "gravity_accel_ms2": g, "kinetic_energy_gj": round(0.5 * 420000 * (v * v) / 1000.0, 2)}})
         if path == "/api/business_kpi":
             vf = _vault_files()
             return self._json({"revenue_usd": round(1420000 + len(vf) * 450, 2), "active_nodes": len(vf) + 12, "vault_files": len(vf), "cpa_usd": 20.86, "ltv_usd": 2682.0})

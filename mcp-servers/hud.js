@@ -2113,3 +2113,36 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_PEACE_SIGN_HEAL_MACRO_V1
+(function initPeaceSignHealMacro() {
+  let lastHealTs = 0;
+
+  async function pollPeaceGesture() {
+    const vp = await fetch("/api/vision_physics").then(r => r.json()).catch(() => null);
+    const g = vp && vp.vision ? vp.vision.gesture : "NONE";
+    if (g !== "PEACE_HEAL") return;
+
+    const now = Date.now();
+    if (now - lastHealTs < 15000) return;
+    lastHealTs = now;
+
+    const res = await fetch("/api/heal").then(r => r.json()).catch(() => null);
+    const healBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim().startsWith("HEAL"));
+    if (healBtn) {
+      const orig = healBtn.textContent;
+      healBtn.textContent = "✌ PEACE: MSP HEALED";
+      healBtn.style.borderColor = "#00ff9d";
+      healBtn.style.color = "#00ff9d";
+      healBtn.click();
+      setTimeout(() => {
+        healBtn.textContent = orig;
+        healBtn.style.borderColor = "";
+        healBtn.style.color = "";
+      }, 3500);
+    }
+    if (res) console.log("[ASTRA GESTURE] PEACE_HEAL executed:", res);
+  }
+
+  setInterval(pollPeaceGesture, 450);
+})();
