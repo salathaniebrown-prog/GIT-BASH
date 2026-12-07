@@ -68,3 +68,21 @@ done
 * **ASTRA-SWARM Multi-Agent Network (`/api/astra_swarm` + `ws://localhost:8322` — `SWARM`):** Coordinates `SENTINEL-01`, `TWIN-02`, `HDC-NODE-03`, and `MBAAS-04` streaming 1 Hz unanimous quorum hashes over RFC-6455 WebSocket `8322`.
 * **Self-Healing 60s Watchdog (`/api/watchdog` — `WD: ON`):** Background daemon (`scripts/autostart_astra.sh`) logging auto-recoveries into `.json_vault/watchdog_events.json`.
 * **Voice & Natural-Language Co-Pilot (`/api/copilot_exec` — `CMD-AI`):** Supports hands-free `MIC` and text commands (`battle stations`, `stealth`, `focus ISS`, `heal tickets`), local LLM Gateway routing (`11434`/`8080`/`8090`), and custom user-defined macros (`bind <phrase> => <ACTION>`).
+
+---
+
+## 5. Unified Flagship Modules (`AP`, `TWIN`, `SWARM`, `WD`, `CMD-AI`)
+* **ASTRA Autonomous Sentinel (`/api/sentinel_autopilot` — `AP:<score>%`):** Computes live health scores and directives (`OPTIMAL_PATROL`, `LOAD_BALANCING`, `AUTO_HEAL_ENGAGED`) from CPU load, 60s Watchdog status, Port `8113` Vision, `1814` KEV Shield, and `.json_vault` nodes.
+* **3D Tactical Digital Twin (`/api/digital_twin` — `TWIN`):** Links **Greensboro NC (`36.07°N, -79.79°W`)** ground anchor, live **ISS orbital telemetry**, **TRAPPIST-1e** exoplanet relay, **2024 GMC Hummer EV 3X AWD + Base Sepolia (`84532`) Escrow**, and **Port `8113` Live Camera Hologram**.
+* **ASTRA-SWARM Multi-Agent Network (`/api/astra_swarm` + `ws://localhost:8322` — `SWARM`):** Coordinates `SENTINEL-01`, `TWIN-02`, `HDC-NODE-03`, and `MBAAS-04` streaming 1 Hz unanimous quorum hashes over RFC-6455 WebSocket `8322`.
+* **Self-Healing 60s Watchdog (`/api/watchdog` — `WD: ON`):** Background daemon (`scripts/autostart_astra.sh`) logging auto-recoveries into `.json_vault/watchdog_events.json`.
+* **Voice & Natural-Language Co-Pilot (`/api/copilot_exec` — `CMD-AI`):** Supports hands-free `MIC` and text commands (`battle stations`, `stealth`, `focus ISS`, `heal tickets`), local LLM Gateway routing (`11434`/`8080`/`8090`), and custom user-defined macros (`bind <phrase> => <ACTION>`).
+
+---
+
+## 5. Unified Flagship Modules (`AP`, `TWIN`, `SWARM`, `WD`, `CMD-AI`)
+* **ASTRA Autonomous Sentinel (`/api/sentinel_autopilot` — `AP:<score>%`):** Computes live health scores and directives (`OPTIMAL_PATROL`, `LOAD_BALANCING`, `AUTO_HEAL_ENGAGED`) from CPU load, 60s Watchdog status, Port `8113` Vision, `1814` KEV Shield, and `.json_vault` nodes.
+* **3D Tactical Digital Twin (`/api/digital_twin` — `TWIN`):** Links **Greensboro NC (`36.07°N, -79.79°W`)** ground anchor, live **ISS orbital telemetry**, **TRAPPIST-1e** exoplanet relay, **2024 GMC Hummer EV 3X AWD + Base Sepolia (`84532`) Escrow**, and **Port `8113` Live Camera Hologram**.
+* **ASTRA-SWARM Multi-Agent Network (`/api/astra_swarm` + `ws://localhost:8322` — `SWARM`):** Coordinates `SENTINEL-01`, `TWIN-02`, `HDC-NODE-03`, and `MBAAS-04` streaming 1 Hz unanimous quorum hashes over RFC-6455 WebSocket `8322`.
+* **Self-Healing 60s Watchdog (`/api/watchdog` — `WD: ON`):** Background daemon (`scripts/autostart_astra.sh`) logging auto-recoveries into `.json_vault/watchdog_events.json`.
+* **Voice & Natural-Language Co-Pilot (`/api/copilot_exec` — `CMD-AI`):** Supports hands-free `MIC` and text commands (`battle stations`, `stealth`, `focus ISS`, `heal tickets`), local LLM Gateway routing (`11434`/`8080`/`8090`), and custom user-defined macros (`bind <phrase> => <ACTION>`).
