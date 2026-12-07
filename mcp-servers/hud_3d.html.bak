@@ -1003,6 +1003,50 @@
   boot();
 })();
 </script>
+
+<!-- ASTRA_HTOP_ROW_ACTIONS -->
+<script>
+(function initHtopRowControls() {
+  window.astraHtopCmd = async function(pid, action, btnEl) {
+    if (btnEl) { btnEl.textContent = "..."; btnEl.disabled = true; }
+    await fetch("/api/htop_action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pid: pid, action: action })
+    }).catch(() => null);
+  };
+
+  function boot() {
+    const panel = document.getElementById("htop-mesh-panel");
+    if (!panel) return setTimeout(boot, 400);
+    if (panel.dataset.actionsBound) return;
+    panel.dataset.actionsBound = "1";
+
+    const obs = new MutationObserver(() => {
+      const divs = Array.from(panel.querySelectorAll("div"));
+      divs.forEach(row => {
+        if (row.dataset.hasBtns || row.children.length !== 2) return;
+        const left = row.children[0].textContent || "";
+        const m = left.match(/^(\d+)\s+/);
+        if (!m) return;
+        const pid = parseInt(m[1], 10);
+        row.dataset.hasBtns = "1";
+        row.style.alignItems = "center";
+        row.style.marginBottom = "2px";
+
+        const wrap = document.createElement("span");
+        wrap.style.cssText = "display:inline-flex;gap:3px;margin-left:4px;";
+        wrap.innerHTML =
+          `<button onclick="window.astraHtopCmd(${pid},'RESTART',this)" style="background:rgba(56,189,248,0.18);border:1px solid #38bdf8;color:#38bdf8;font-family:monospace;font-size:8px;padding:0 3px;cursor:pointer;border-radius:2px;">RST</button>` +
+          `<button onclick="window.astraHtopCmd(${pid},'KILL',this)" style="background:rgba(255,42,133,0.18);border:1px solid #ff2a85;color:#ff2a85;font-family:monospace;font-size:8px;padding:0 3px;cursor:pointer;border-radius:2px;">KILL</button>`;
+        row.appendChild(wrap);
+      });
+    });
+    obs.observe(panel, { childList: true, subtree: true });
+  }
+  boot();
+})();
+</script>
 </html><script>
 (function initAstraSpatialExtensions() {
   function boot() {

@@ -1046,6 +1046,43 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/ai_rollback":
+            import os, json, threading, time
+            peer_ip = self.client_address[0] if getattr(self, "client_address", None) else ""
+            if peer_ip not in ("127.0.0.1", "::1", "localhost"):
+                self.send_response(403); self.end_headers(); return
+            from scripts.ai_code_placer import SRV_PY, HUD_HTML, restore, safe_restart_8321
+            restored = []
+            for f in (SRV_PY, HUD_HTML):
+                if os.path.exists(f + ".bak"):
+                    restore(f, f + ".bak")
+                    restored.append(os.path.basename(f))
+            out = json.dumps({"status": "ROLLBACK_QUEUED", "restored": restored}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out)
+            threading.Thread(target=lambda: (time.sleep(0.5), safe_restart_8321()), daemon=True).start()
+            return
+        if self.path.split("?")[0] == "/api/world_boost":
+            import os, json, time
+            clen = int(self.headers.get("Content-Length", 0) or 0)
+            raw = self.rfile.read(clen).decode("utf-8", errors="ignore") if clen > 0 else "{}"
+            try: body = json.loads(raw) if raw.strip() else {}
+            except Exception: body = {}
+            target = str(body.get("world", "TRAPPIST-1e"))
+            wfile = os.path.expanduser("~/projects/GIT-BASH/.json_vault/world_weights.json")
+            os.makedirs(os.path.dirname(wfile), exist_ok=True)
+            weights = {"TRAPPIST-1e": 0.42, "KEPLER-442b": 0.33, "PROXIMA-CEN-b": 0.25}
+            if os.path.exists(wfile):
+                try: weights.update(json.load(open(wfile)))
+                except Exception: pass
+            if target in weights:
+                weights[target] = round(min(0.80, weights[target] + 0.15), 3)
+                rem = 1.0 - weights[target]
+                others = [k for k in weights if k != target]
+                s_oth = sum(weights[k] for k in others) or 1.0
+                for k in others: weights[k] = round(rem * (weights[k] / s_oth), 3)
+            open(wfile, "w").write(json.dumps(weights, indent=2))
+            out = json.dumps({"status": "BOOSTED", "target": target, "weights": weights}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/htop_action":
             import os, json, time, signal, subprocess
             peer_ip = self.client_address[0] if getattr(self, "client_address", None) else ""
