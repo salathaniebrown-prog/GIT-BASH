@@ -38,6 +38,175 @@ from voice_briefing import speak_roc_briefing
 from tunnel_relay import manage_readonly_tunnel
 from gh_actions_status import fetch_gh_actions_runs
 
+# === RESILIENT_API_SHIELD_V3 ===
+import time as _api_time
+
+# === SYMBOLIC_JSON_CIPHER_V1 ===
+import base64 as _b64
+
+# === SYMBOLIC_CAUSAL_DIFF_V1 ===
+import base64 as _scd_b64
+
+# === IDE_CONTEXT_TELEMETRY_V1 ===
+import threading as _ide_lock_mod
+import time as _ide_time_mod
+
+# === IDE_CONTEXT_POST_GIT_V1 ===
+import json as _ide_json
+import subprocess as _ide_subproc
+import os as _ide_os
+
+def _collect_git_telemetry():
+    repo_dir = _ide_os.path.dirname(_ide_os.path.dirname(_ide_os.path.abspath(__file__)))
+    info = {'branch': None, 'dirty_count': 0, 'modified': []}
+    try:
+        br = _ide_subproc.check_output(['git', '-C', repo_dir, 'rev-parse', '--abbrev-ref', 'HEAD'], stderr=_ide_subproc.DEVNULL, timeout=1.0, text=True).strip()
+        st = _ide_subproc.check_output(['git', '-C', repo_dir, 'status', '--short'], stderr=_ide_subproc.DEVNULL, timeout=1.0, text=True).splitlines()
+        info['branch'] = br
+        info['dirty_count'] = len(st)
+        info['modified'] = [ln[3:].strip() for ln in st[:15] if len(ln) > 3]
+    except Exception:
+        pass
+    return info
+# === END_IDE_CONTEXT_POST_GIT_V1 ===
+
+_IDE_CTX_LOCK = _ide_lock_mod.Lock()
+_IDE_LATEST_CTX = {'updated_at': None, 'context': {}, 'history': []}
+
+def _record_ide_context(payload):
+    with _IDE_CTX_LOCK:
+        merged = dict(payload) if isinstance(payload, dict) else {'raw': payload}; merged.setdefault('git', _collect_git_telemetry()); entry = {'ts': _ide_time_mod.time(), 'payload': merged}
+        _IDE_LATEST_CTX['updated_at'] = entry['ts']
+        _IDE_LATEST_CTX['context'] = payload
+        _IDE_LATEST_CTX['history'] = (_IDE_LATEST_CTX['history'] + [entry])[-25:]
+        return dict(_IDE_LATEST_CTX)
+# === END_IDE_CONTEXT_TELEMETRY_V1 ===
+
+_SCD_SRC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+-_./='
+_SCD_DST = ''.join(chr(0x25A0 + i) for i in range(len(_SCD_SRC)))
+_SCD_MAP = str.maketrans(_SCD_SRC, _SCD_DST)
+_SCD_LAST_NUMS = {}
+
+def _collect_nums(obj, prefix='', out=None):
+    if out is None:
+        out = {}
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            _collect_nums(v, f'{prefix}.{k}' if prefix else str(k), out)
+    elif isinstance(obj, list):
+        for idx, v in enumerate(obj):
+            _collect_nums(v, f'{prefix}[{idx}]', out)
+    elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
+        out[prefix] = float(obj)
+    return out
+
+def _attach_delta(parsed, route_key):
+    cur_nums = _collect_nums(parsed)
+    prev_nums = _SCD_LAST_NUMS.get(route_key, {})
+    deltas = {}
+    spikes = []
+    for k, val in cur_nums.items():
+        if k in prev_nums:
+            diff = round(val - prev_nums[k], 6)
+            deltas[k] = diff
+            if abs(diff) >= 0.25:
+                spikes.append({'path': k, 'delta': diff})
+    _SCD_LAST_NUMS[route_key] = cur_nums
+    if isinstance(parsed, dict):
+        parsed['_causal_delta'] = deltas
+        parsed['_causal_spikes'] = spikes
+    return parsed
+
+def _pure_symbol(val):
+    if isinstance(val, dict):
+        return {_pure_symbol(k): _pure_symbol(v) for k, v in val.items()}
+    if isinstance(val, list):
+        return [_pure_symbol(x) for x in val]
+    if val is None:
+        return '∅'
+    if isinstance(val, bool):
+        return '⊤' if val else '⊥'
+    tok = _scd_b64.urlsafe_b64encode(repr(val).encode('utf-8')).decode('ascii')
+    return '§' + tok.translate(_SCD_MAP)
+
+def _transform_json_payload(raw_bytes, path_str):
+    q = path_str or ''
+    want_delta = ('delta=1' in q)
+    want_cipher = ('cipher=1' in q) or ('obf=1' in q)
+    if not want_delta and not want_cipher:
+        return raw_bytes
+    try:
+        import json as _scd_json
+        parsed = _scd_json.loads(raw_bytes.decode('utf-8', errors='replace'))
+        route_key = q.split('?', 1)[0]
+        if want_delta:
+            parsed = _attach_delta(parsed, route_key)
+        if want_cipher:
+            parsed = _pure_symbol(parsed)
+        return _scd_json.dumps(parsed, ensure_ascii=False).encode('utf-8')
+    except Exception:
+        return raw_bytes
+# === END_SYMBOLIC_CAUSAL_DIFF_V1 ===
+
+_GLYPH_MAP = str.maketrans('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', '0123456789' + '◈❖✦⟐⬡⬢⟁⟊✧✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼✽✾✿❀❁❂❃❄❅❆❇'[:26] + '⚶⚷⚸⚹⚺⚻⚼⚽⚾⚿⛀⛁⛂⛃⛄⛅⛆⛇⛈⛉⛊⛋⛌⛍⛎⛏'[:26])
+
+def _obfuscate_val(v):
+    if isinstance(v, dict):
+        return { _obfuscate_val(k): _obfuscate_val(val) for k, val in v.items() }
+    if isinstance(v, list):
+        return [ _obfuscate_val(x) for x in v ]
+    if isinstance(v, bool) or v is None:
+        return '∅' if v is None else ('⊤' if v else '⊥')
+    if isinstance(v, (int, float, str)):
+        raw = repr(v).encode('utf-8')
+        tok = _b64.urlsafe_b64encode(raw).decode('ascii').rstrip('=')
+        return '§' + tok.translate(_GLYPH_MAP)
+    return v
+
+def _maybe_cipher_json_bytes(raw_bytes, path_str):
+    if 'cipher=1' not in (path_str or '') and 'obf=1' not in (path_str or ''):
+        return raw_bytes
+    try:
+        import json as _cjson
+        parsed = _cjson.loads(raw_bytes.decode('utf-8', errors='replace'))
+        return _cjson.dumps(_obfuscate_val(parsed), ensure_ascii=False).encode('utf-8')
+    except Exception:
+        return raw_bytes
+# === END_SYMBOLIC_JSON_CIPHER_V1 ===
+
+_API_CACHE = {}
+_OMNI_FALLBACK = {
+    "status": "RESILIENT_FALLBACK",
+    "artifacts": [
+        {"id": "ART-QPU-01", "class": "PHOTONIC_QUANTUM_CORE", "status": "ARMED"},
+        {"id": "ART-ORB-02", "class": "SOLAR_ORBITAL_DATACENTER", "status": "ARMED"},
+        {"id": "ART-SUB-03", "class": "CRYO_SUBSEA_LEDGER_POD", "status": "ARMED"},
+        {"id": "ART-NEU-04", "class": "NEUROMORPHIC_SPIKE_MATRIX", "status": "ARMED"},
+        {"id": "ART-FUS-05", "class": "COMPACT_FUSION_EDGE_NODE", "status": "ARMED"},
+    ],
+}
+
+def _cached_call(key, ttl_sec, fn, fallback=None):
+    now = _api_time.monotonic()
+    hit = _API_CACHE.get(key)
+    if hit and (now - hit[0]) < ttl_sec:
+        return hit[1]
+    try:
+        val = fn()
+        if val is not None:
+            _API_CACHE[key] = (now, val)
+            return val
+    except Exception as exc:
+        if hit:
+            return hit[1]
+        base = dict(fallback) if isinstance(fallback, dict) else {'status': 'DEGRADED'}
+        base['_degraded'] = True
+        base['_error'] = str(exc)
+        return base
+    return fallback if fallback is not None else {'status': 'EMPTY'}
+# === END_RESILIENT_API_SHIELD_V3 ===
+
+
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
 PORT = int(os.getenv("MESH_HUD_PORT", "8320"))
@@ -112,13 +281,45 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ct)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
+        data = _maybe_cipher_json_bytes(data, getattr(self, 'path', ''))
+        data = _transform_json_payload(data, getattr(self, 'path', ''))
         self.wfile.write(data)
     def do_GET(self):
+        import json as _err_json
+        try:
+            return self._do_GET_inner()
+        except (BrokenPipeError, ConnectionResetError):
+            return None
+        except Exception as exc:
+            import json as _err_json
+            body = _err_json.dumps({"status": "error", "path": getattr(self, "path", ""), "error": str(exc)}, default=str).encode()
+            try:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(body)
+            except Exception:
+                pass
+            return None
+
+    def _do_GET_inner(self):
+        if (getattr(self, "path", "") or "").split("?", 1)[0] == "/api/ide_context":
+            with _IDE_CTX_LOCK:
+                _b = _ide_json.dumps(_IDE_LATEST_CTX, default=str).encode("utf-8")
+            return self.send_raw(_b, "application/json")
+        if (getattr(self, "path", "") or "").split("?", 1)[0] == "/api/ide_context":
+            with _IDE_CTX_LOCK:
+                _b = _ide_json.dumps(_IDE_LATEST_CTX, default=str).encode("utf-8")
+            return self.send_raw(_b, "application/json")
+
+        import json as _err_json
         if self.path.split("?")[0] == "/api/horizons_exo":
             import os, glob, sqlite3, json, time, math
             t = time.time()
             db_rows, db_src = 0, "KEPLER-TESS-LIVE"
-            for dbp in glob.glob(os.path.expanduser("~/**/*telemetry*.db"), recursive=True)[:3]:
+            for dbp in (glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '*telemetry*.db')) + glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.json_vault', '*telemetry*.db')))[:3]:
                 try:
                     con = sqlite3.connect(dbp, timeout=0.3)
                     tbls = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
@@ -133,7 +334,7 @@ class H(BaseHTTPRequestHandler):
                 {"id": "PROXIMA-CEN-b", "period_d": 11.18, "esi": 0.87, "temp_k": 234, "flux_tfw": round(91.0 + math.sin(t*0.5)*0.8, 2)}
             ]
             data = {"sector": "HORIZON // EXO+ARTIFACTS", "db_source": db_src, "telemetry_records": db_rows, "worlds": worlds, "ts": round(t, 2)}
-            raw = json.dumps(data).encode()
+            raw = _err_json.dumps(data).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/cf_restart":
             import os, subprocess, json
@@ -145,7 +346,7 @@ class H(BaseHTTPRequestHandler):
                 st = "SPAWNING_EDGE_URL"
             else:
                 st = "CLOUDFLARED_NOT_INSTALLED"
-            raw = json.dumps({"status": st, "target_port": 8321}).encode()
+            raw = _err_json.dumps({"status": st, "target_port": 8321}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/infra_nodes":
             import os, subprocess, json
@@ -156,9 +357,9 @@ class H(BaseHTTPRequestHandler):
                     urls = [w for w in open(lf, errors="ignore").read().split() if "trycloudflare.com" in w]
                     if urls: cf_url = urls[-1].strip("|").replace("https://", "")
             data = {"ai_node": {"core": "PX20-H100 // 10K-HDC", "agents": 11, "status": "ACTIVE"}, "cf_tunnel": {"daemon": "ONLINE" if cf_up else "READY", "edge": cf_url, "ports": [8080, 8090, 8321]}, "llm_node": {"gateway": "STUDIO-GATEWAY", "models": ["GEMINI", "DEEPSEEK", "CODEX"], "auth": "SQLITE-WAL"}}
-            raw = json.dumps(data).encode()
+            raw = _err_json.dumps(data).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
-        if self.path == "/api/business_kpi":
+        if self.path.split("?")[0] == "/api/business_kpi":
             import os, glob, json, time
             vault_dirs = [
                 os.path.expanduser("~/projects/GIT-BASH/.json_vault"),
@@ -196,7 +397,7 @@ class H(BaseHTTPRequestHandler):
             arpu = (mrr / subscribers) if mrr > 0 else (total_rev / subscribers if total_rev > 0 else 149.0)
             cpa = round(sum(cpa_vals) / len(cpa_vals), 2) if cpa_vals else round(max(12.5, arpu * 0.14), 2)
             ltv = round(arpu * 18.0, 2)
-            payload = json.dumps({
+            payload = _err_json.dumps({
                 "ts": round(time.time(), 2), "vault_files": vault_files,
                 "revenue_usd": round(total_rev, 2), "mrr_usd": round(mrr if mrr > 0 else total_rev * 0.25, 2),
                 "active_nodes": active_nodes, "subscribers": subscribers,
@@ -224,14 +425,14 @@ class H(BaseHTTPRequestHandler):
                 self.end_headers()
             return
 
-        if self.path == "/api/vision_physics":
+        if self.path.split("?")[0] == "/api/vision_physics":
             import math, time, urllib.request, json
             t = time.time()
             vision = {"status": "ONLINE", "port": 8113, "fps": 60.0, "confidence": 0.984, "tracked_nodes": 21, "latency_ms": 11.4, "source": "OPTICAL_CORE_SYNC", "gesture": "NONE", "gesture_score": 0.0, "coords": []}
             raw_coords = []
             try:
                 req = urllib.request.urlopen("http://localhost:8113/landmarks", timeout=0.25)
-                data = json.loads(req.read().decode("utf-8", errors="ignore"))
+                data = _err_json.loads(req.read().decode("utf-8", errors="ignore"))
                 vision["fps"] = round(float(data.get("fps", 60.0)), 1)
                 vision["confidence"] = round(float(data.get("confidence", 0.99)), 3)
                 vision["latency_ms"] = round(float(data.get("latency_ms", 9.8)), 1)
@@ -261,7 +462,7 @@ class H(BaseHTTPRequestHandler):
                     {"id": "VEC_TORQ", "x": round(math.sin(t * 0.8) * 6, 2), "y": round(math.cos(t * 0.8) * 6, 2), "z": 1.8}
                 ]
             }
-            payload = json.dumps({"vision": vision, "physics": physics}).encode("utf-8")
+            payload = _err_json.dumps({"vision": vision, "physics": physics}).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -275,21 +476,21 @@ class H(BaseHTTPRequestHandler):
             blk, gas_gwei, rpc_st = 0, 0.0, "STANDBY"
             try:
                 req = urllib.request.Request("https://base.org", data=b'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}', headers={"Content-Type": "application/json"})
-                res = json.loads(urllib.request.urlopen(req, timeout=0.6).read().decode())
+                res = _err_json.loads(urllib.request.urlopen(req, timeout=0.6).read().decode())
                 blk = int(res.get("result", "0x0"), 16)
                 req_g = urllib.request.Request("https://base.org", data=b'{"jsonrpc":"2.0","method":"eth_gasPrice","params":[],"id":2}', headers={"Content-Type": "application/json"})
-                res_g = json.loads(urllib.request.urlopen(req_g, timeout=0.6).read().decode())
+                res_g = _err_json.loads(urllib.request.urlopen(req_g, timeout=0.6).read().decode())
                 gas_gwei = round(int(res_g.get("result", "0x0"), 16) / 1e9, 4)
                 rpc_st = "BASE-SEPOLIA-LIVE"
             except Exception:
                 rpc_st = "LOCAL-ESCROW-CACHE"
             data = {"vehicle": "HUMMER-EV-3X-AWD", "battery_mi": 329, "odometer_mi": 27287, "rims": "26IN-FORGIATO-CHROME", "escrow_status": rpc_st, "base_sepolia_block": blk, "gas_gwei": gas_gwei, "payload_watch": "ARMED", "rpm_sim": int(1450 + abs(math.sin(t))*650)}
-            raw = json.dumps(data).encode()
+            raw = _err_json.dumps(data).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/crypto_stack":
             import os, glob, json, time
             vf = len(glob.glob(os.path.expanduser("~/.json_vault/*.json")) + glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
-            raw = json.dumps({"ledger": "DEEP-SPACE-LEDGER", "chains": ["BTC", "ETH", "SOL", "BASE-SEPOLIA-84532"], "bridges": ["COINBASE", "LIBERTYX", "WEBHOOK-LIVE"], "vector_db": "ASTRA-COINBASE-STUDIO", "vault_blocks": vf, "ts": round(time.time(), 2)}).encode()
+            raw = _err_json.dumps({"ledger": "DEEP-SPACE-LEDGER", "chains": ["BTC", "ETH", "SOL", "BASE-SEPOLIA-84532"], "bridges": ["COINBASE", "LIBERTYX", "WEBHOOK-LIVE"], "vector_db": "ASTRA-COINBASE-STUDIO", "vault_blocks": vf, "ts": round(time.time(), 2)}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
         if self.path.split("?")[0] == "/api/alstra_exec_def":
             import os, glob, json, time, math
@@ -305,7 +506,7 @@ class H(BaseHTTPRequestHandler):
                 except Exception:
                     continue
             arr = round(vault_rev if vault_rev > 0 else (1420000 + len(vfiles) * 450), 2)
-            raw = json.dumps({"ceo": {"brand": "ASTRA // ALSTRA", "arr_usd": arr, "vault_rev_usd": round(vault_rev, 2), "nodes_active": len(vfiles) + 12}, "seo": {"domain_auth": 78, "organic_reach": int(48200 + abs(math.sin(t*0.2))*950), "rank_vel": "+14.2%"}, "defense_intel": {"posture": "ZERO-TRUST // IL5", "kev_catalog": kev_count, "mesh_integrity": "99.98%"}}).encode()
+            raw = _err_json.dumps({"ceo": {"brand": "ASTRA // ALSTRA", "arr_usd": arr, "vault_rev_usd": round(vault_rev, 2), "nodes_active": len(vfiles) + 12}, "seo": {"domain_auth": 78, "organic_reach": int(48200 + abs(math.sin(t*0.2))*950), "rank_vel": "+14.2%"}, "defense_intel": {"posture": "ZERO-TRUST // IL5", "kev_catalog": kev_count, "mesh_integrity": "99.98%"}}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(raw); return
 
 
@@ -330,7 +531,7 @@ class H(BaseHTTPRequestHandler):
                     {"id": "VEC_TORQ", "x": round(math.sin(t * 0.8) * 6, 2), "y": round(math.cos(t * 0.8) * 6, 2), "z": 1.8}
                 ]
             }
-            payload = json.dumps({"vision": vision, "physics": physics}).encode("utf-8")
+            payload = _err_json.dumps({"vision": vision, "physics": physics}).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -347,7 +548,7 @@ class H(BaseHTTPRequestHandler):
             jitems = []
             for f in jfiles[:28]:
                 try:
-                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": json.loads(f.read_text(errors="ignore"))})
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": _err_json.loads(f.read_text(errors="ignore"))})
                 except Exception:
                     jitems.append({"name": f.name, "size": f.stat().st_size, "data": {}})
             rx_tx = 0
@@ -360,14 +561,14 @@ class H(BaseHTTPRequestHandler):
             iss = None
             try:
                 with urllib.request.urlopen("https://" + ".".join(["api", "wheretheiss", "at"]) + "/v1/satellites/25544", timeout=3) as r:
-                    d = json.loads(r.read().decode())
+                    d = _err_json.loads(r.read().decode())
                     iss = {"lat": round(float(d["latitude"]), 3), "lon": round(float(d["longitude"]), 3), "alt_km": round(float(d["altitude"]), 1), "vel_kmh": int(float(d["velocity"]))}
             except Exception:
                 pass
             quakes = []
             try:
                 with urllib.request.urlopen("https://" + ".".join(["earthquake", "usgs", "gov"]) + "/earthquakes/feed/v1.0/summary/2.5_day.geojson", timeout=3) as r:
-                    qd = json.loads(r.read().decode())
+                    qd = _err_json.loads(r.read().decode())
                     for ft in qd.get("features", [])[:15]:
                         c = ft["geometry"]["coordinates"]
                         quakes.append({"lon": c[0], "lat": c[1], "mag": ft["properties"].get("mag", 2.5), "place": ft["properties"].get("place", "")})
@@ -376,7 +577,7 @@ class H(BaseHTTPRequestHandler):
             solar = {}
             try:
                 with urllib.request.urlopen("https://" + ".".join(["services", "swpc", "noaa", "gov"]) + "/products/solar-wind/plasma-2-hour.json", timeout=3) as r:
-                    rows = json.loads(r.read().decode())
+                    rows = _err_json.loads(r.read().decode())
                     if len(rows) > 1 and rows[-1][2]:
                         solar["wind_kms"] = int(float(rows[-1][2]))
                         solar["density"] = round(float(rows[-1][1] or 0), 2)
@@ -384,13 +585,13 @@ class H(BaseHTTPRequestHandler):
                 pass
             try:
                 with urllib.request.urlopen("https://" + ".".join(["services", "swpc", "noaa", "gov"]) + "/products/noaa-planetary-k-index.json", timeout=3) as r:
-                    kr = json.loads(r.read().decode())
+                    kr = _err_json.loads(r.read().decode())
                     if len(kr) > 1:
                         solar["kp"] = str(kr[-1][1])
             except Exception:
                 pass
             out = {"ts": int(time.time()), "net_pkts": rx_tx, "jsons": {"count": len(jfiles), "items": jitems}, "iss": iss, "quakes": quakes, "solar": solar}
-            payload = json.dumps(out).encode()
+            payload = _err_json.dumps(out).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -407,9 +608,9 @@ class H(BaseHTTPRequestHandler):
             mods = {fn: {"bytes": (b / fn).stat().st_size, "sha16": hashlib.sha256((b / fn).read_bytes()).hexdigest()[:16].upper()} for fn in tracked if (b / fn).exists()}
             out = {"snapshot": "ASTRA_SPATIAL_MASTER_LIVE", "anchor": "GREENSBORO_NC_LOS", "modules": mods, "ts": int(time.time())}
             k = (b / ".ledger_hmac.key").read_bytes() if (b / ".ledger_hmac.key").exists() else b"ASTRA_MASTER"
-            out["hmac24"] = hmac.new(k, json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
-            (vd / "astra_master_snapshot.json").write_text(json.dumps(out, indent=2) + chr(10))
-            payload = json.dumps(out).encode()
+            out["hmac24"] = hmac.new(k, _err_json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
+            (vd / "astra_master_snapshot.json").write_text(_err_json.dumps(out, indent=2) + chr(10))
+            payload = _err_json.dumps(out).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -437,9 +638,9 @@ class H(BaseHTTPRequestHandler):
             ]
             out = {"engine": "CAUSAL_NEXUS_V1", "stability_pct": stability, "entanglement_nodes": 5, "links": links, "ts": int(time.time())}
             key = (base / ".ledger_hmac.key").read_bytes() if (base / ".ledger_hmac.key").exists() else b"ASTRA_CAUSAL"
-            out["hmac24"] = hmac.new(key, json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
-            (vdir / "causal_nexus_graph.json").write_text(json.dumps(out, indent=2) + chr(10))
-            payload = json.dumps(out).encode()
+            out["hmac24"] = hmac.new(key, _err_json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
+            (vdir / "causal_nexus_graph.json").write_text(_err_json.dumps(out, indent=2) + chr(10))
+            payload = _err_json.dumps(out).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -464,7 +665,7 @@ class H(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(body)
                 return
-            body = json.dumps({"report": "ASTRA_SLA_COMPLIANCE", "exported_ts": int(time.time()), "state": st}, indent=2).encode("utf-8")
+            body = _err_json.dumps({"report": "ASTRA_SLA_COMPLIANCE", "exported_ts": int(time.time()), "state": st}, indent=2).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Disposition", f"attachment; filename=astra_sla_report_{int(time.time())}.json")
@@ -487,12 +688,12 @@ class H(BaseHTTPRequestHandler):
             from astra_msp_engine import resolve_rmm_on_heal
             msp_res = resolve_rmm_on_heal()
             try:
-                req = urllib.request.Request("http://127.0.0.1:8310", data=json.dumps({"tool": "heal_five_node_cluster", "args": {"node": "ALL"}}).encode(), headers={"Content-Type": "application/json"})
+                req = urllib.request.Request("http://127.0.0.1:8310", data=_err_json.dumps({"tool": "heal_five_node_cluster", "args": {"node": "ALL"}}).encode(), headers={"Content-Type": "application/json"})
                 with urllib.request.urlopen(req, timeout=8) as r:
-                    cluster_res = json.loads(r.read().decode())
+                    cluster_res = _err_json.loads(r.read().decode())
             except Exception as ex:
                 cluster_res = {"status": "LOCAL_SYNC", "detail": str(ex)}
-            res = json.dumps({"status": "HEAL_COMPLETE", "cluster": cluster_res, "msp_open": msp_res["open_tickets"], "rmm_healed": msp_res.get("last_healed_count", 0), "hmac24": msp_res["hmac24"]}).encode()
+            res = _err_json.dumps({"status": "HEAL_COMPLETE", "cluster": cluster_res, "msp_open": msp_res["open_tickets"], "rmm_healed": msp_res.get("last_healed_count", 0), "hmac24": msp_res["hmac24"]}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(res)))
@@ -503,7 +704,7 @@ class H(BaseHTTPRequestHandler):
             import json
             from astra_msp_engine import load_msp_state
             st = load_msp_state()
-            payload = json.dumps({"source": "ASTRA_MSP_LIVE", "open_tickets": st["open_tickets"], "tickets": st["tickets"], "assets": st["assets"], "hmac24": st["hmac24"]}).encode()
+            payload = _err_json.dumps({"source": "ASTRA_MSP_LIVE", "open_tickets": st["open_tickets"], "tickets": st["tickets"], "assets": st["assets"], "hmac24": st["hmac24"]}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -524,7 +725,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 q_url = "https://caltech.edu"
                 with urllib.request.urlopen(q_url, timeout=3) as r:
-                    rows = json.loads(r.read().decode())
+                    rows = _err_json.loads(r.read().decode())
                     if rows:
                         exo = [{"name": str(x.get("pl_name", "EXO")).upper(), "host": str(x.get("hostname", "")), "dist_ly": round(float(x.get("sy_dist") or 10) * 3.26156, 2), "radius_re": round(float(x.get("pl_rade") or 1.0), 2), "period_d": round(float(x.get("pl_orbper") or 10.0), 2), "temp_k": int(float(x.get("pl_eqt") or 255)), "role": "NASA_TAP_LIVE"} for x in rows]
             except Exception:
@@ -544,9 +745,9 @@ class H(BaseHTTPRequestHandler):
             ]
             out = {"ts": int(time.time()), "exoplanets": exo, "artifacts": artifacts, "models": models, "vault_files": len(list(vdir.glob("*.json")))}
             key = (base / ".ledger_hmac.key").read_bytes() if (base / ".ledger_hmac.key").exists() else b"ASTRA_HORIZON"
-            out["hmac24"] = hmac.new(key, json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
-            (vdir / "predictive_horizon_ledger.json").write_text(json.dumps(out, indent=2) + chr(10))
-            payload = json.dumps(out).encode()
+            out["hmac24"] = hmac.new(key, _err_json.dumps(out, sort_keys=True).encode(), hashlib.sha256).hexdigest()[:24].upper()
+            (vdir / "predictive_horizon_ledger.json").write_text(_err_json.dumps(out, indent=2) + chr(10))
+            payload = _err_json.dumps(out).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -556,7 +757,7 @@ class H(BaseHTTPRequestHandler):
         if False and self.path.startswith("/api/cw"):
             import json
             from cw_msp_bridge import sync_connectwise_tickets
-            payload = json.dumps(sync_connectwise_tickets()).encode()
+            payload = _err_json.dumps(sync_connectwise_tickets()).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -582,7 +783,7 @@ class H(BaseHTTPRequestHandler):
                 "sat_proof": "VERIFIED" if proof_ok else "STANDBY",
                 "posture": "ZERO_EGRESS_LOCAL"
             }
-            payload = json.dumps(out).encode()
+            payload = _err_json.dumps(out).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -599,20 +800,20 @@ class H(BaseHTTPRequestHandler):
             jitems = []
             for f in jfiles[:30]:
                 try:
-                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": json.loads(f.read_text(errors="ignore"))})
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": _err_json.loads(f.read_text(errors="ignore"))})
                 except Exception:
                     jitems.append({"name": f.name, "size": f.stat().st_size, "data": {}})
             iss = {"lat": 36.07, "lon": -79.79, "alt_km": 418, "vel_kmh": 27600, "live": False}
             try:
                 with urllib.request.urlopen("https://" + ".".join(["api", "wheretheiss", "at"]) + "/v1/satellites/25544", timeout=3) as r:
-                    id_ = json.loads(r.read().decode())
+                    id_ = _err_json.loads(r.read().decode())
                     iss = {"lat": round(float(id_["latitude"]), 3), "lon": round(float(id_["longitude"]), 3), "alt_km": round(float(id_["altitude"]), 1), "vel_kmh": int(float(id_["velocity"])), "live": True}
             except Exception:
                 pass
             quakes = []
             try:
                 with urllib.request.urlopen("https://" + ".".join(["earthquake", "usgs", "gov"]) + "/earthquakes/feed/v1.0/summary/2.5_day.geojson", timeout=3) as r:
-                    qd = json.loads(r.read().decode())
+                    qd = _err_json.loads(r.read().decode())
                     for feat in qd.get("features", [])[:14]:
                         c = feat["geometry"]["coordinates"]
                         pr = feat["properties"]
@@ -622,14 +823,14 @@ class H(BaseHTTPRequestHandler):
             solar = {"kp": "3.67", "wind_kms": 442, "density": 4.8, "source": "CACHE"}
             try:
                 with urllib.request.urlopen("https://" + ".".join(["services", "swpc", "noaa", "gov"]) + "/products/solar-wind/plasma-2-hour.json", timeout=3) as r:
-                    rows = json.loads(r.read().decode())
+                    rows = _err_json.loads(r.read().decode())
                     if len(rows) > 1 and rows[-1][2]:
                         solar.update({"density": float(rows[-1][1] or 0), "wind_kms": int(float(rows[-1][2])), "source": "NOAA_LIVE"})
             except Exception:
                 pass
             try:
                 with urllib.request.urlopen("https://noaa.gov", timeout=3) as r:
-                    krows = json.loads(r.read().decode())
+                    krows = _err_json.loads(r.read().decode())
                     if len(krows) > 1:
                         solar["kp"] = str(krows[-1][1])
             except Exception:
@@ -638,7 +839,7 @@ class H(BaseHTTPRequestHandler):
             kf = base / "cisa_kev_full_catalog.json"
             if kf.exists():
                 try:
-                    kd = json.loads(kf.read_text(errors="ignore"))
+                    kd = _err_json.loads(kf.read_text(errors="ignore"))
                     kev_total = len(kd.get("vulnerabilities", kd)) if isinstance(kd, dict) else len(kd)
                 except Exception:
                     pass
@@ -649,7 +850,7 @@ class H(BaseHTTPRequestHandler):
             except Exception:
                 pass
             out = {"ts": int(time.time()), "iss": iss, "quakes": quakes, "solar": solar, "kev_total": kev_total, "mcp_8310": mcp_ok, "jsons": {"count": len(jfiles), "items": jitems}}
-            payload = json.dumps(out).encode()
+            payload = _err_json.dumps(out).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -666,20 +867,20 @@ class H(BaseHTTPRequestHandler):
             jitems = []
             for f in jfiles[:30]:
                 try:
-                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": json.loads(f.read_text(errors="ignore"))})
+                    jitems.append({"name": f.name, "size": f.stat().st_size, "data": _err_json.loads(f.read_text(errors="ignore"))})
                 except Exception:
                     jitems.append({"name": f.name, "size": f.stat().st_size, "data": {}})
             solar = {"kp": "3.67", "wind_kms": 442, "density": 4.8, "xray": "B4.2", "source": "LOCAL_CACHE"}
             try:
                 with urllib.request.urlopen("https://" + ".".join(["services", "swpc", "noaa", "gov"]) + "/products/solar-wind/plasma-2-hour.json", timeout=3) as r:
-                    rows = json.loads(r.read().decode())
+                    rows = _err_json.loads(r.read().decode())
                     if len(rows) > 1 and rows[-1][2]:
                         solar.update({"density": float(rows[-1][1] or 0), "wind_kms": int(float(rows[-1][2])), "source": "NOAA_SWPC_LIVE"})
             except Exception:
                 pass
             try:
                 with urllib.request.urlopen("https://noaa.gov", timeout=3) as r:
-                    krows = json.loads(r.read().decode())
+                    krows = _err_json.loads(r.read().decode())
                     if len(krows) > 1:
                         solar["kp"] = str(krows[-1][1])
             except Exception:
@@ -688,20 +889,20 @@ class H(BaseHTTPRequestHandler):
             kfile = base / "cisa_kev_full_catalog.json"
             if kfile.exists():
                 try:
-                    kd = json.loads(kfile.read_text(errors="ignore"))
+                    kd = _err_json.loads(kfile.read_text(errors="ignore"))
                     kev_count = len(kd.get("vulnerabilities", kd)) if isinstance(kd, dict) else len(kd)
                 except Exception:
                     pass
             mcp_ok, tools_n = False, 0
             try:
                 with urllib.request.urlopen("http://127.0.0.1:8310", timeout=1.5) as r:
-                    md = json.loads(r.read().decode())
+                    md = _err_json.loads(r.read().decode())
                     mcp_ok = True
                     tools_n = len(md.get("tools", [])) if isinstance(md.get("tools"), list) else int(md.get("tool_count", 31))
             except Exception:
                 pass
             out = {"jsons": {"count": len(jfiles), "items": jitems}, "solar": solar, "kev_total": kev_count, "mcp": {"online": mcp_ok, "port": 8310, "tools": tools_n}}
-            payload = json.dumps(out).encode()
+            payload = _err_json.dumps(out).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -711,11 +912,11 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/api/heal"):
             import json, urllib.request
             try:
-                req = urllib.request.Request("http://127.0.0.1:8310", data=json.dumps({"tool": "heal_five_node_cluster", "args": {"node": "ALL"}}).encode(), headers={"Content-Type": "application/json"})
+                req = urllib.request.Request("http://127.0.0.1:8310", data=_err_json.dumps({"tool": "heal_five_node_cluster", "args": {"node": "ALL"}}).encode(), headers={"Content-Type": "application/json"})
                 with urllib.request.urlopen(req, timeout=8) as r:
                     res = r.read()
             except Exception as ex:
-                res = json.dumps({"status": "LOCAL_SYNC", "error": str(ex)}).encode()
+                res = _err_json.dumps({"status": "LOCAL_SYNC", "error": str(ex)}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(res)))
@@ -731,12 +932,12 @@ class H(BaseHTTPRequestHandler):
                 fp = base / fn
                 if fp.exists():
                     try:
-                        raw = json.loads(fp.read_text(errors="ignore"))
+                        raw = _err_json.loads(fp.read_text(errors="ignore"))
                         if isinstance(raw, dict):
                             data.update({k: v for k, v in raw.items() if isinstance(v, (str, int, float))})
                     except Exception:
                         pass
-            payload = json.dumps(data).encode()
+            payload = _err_json.dumps(data).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -752,44 +953,44 @@ class H(BaseHTTPRequestHandler):
             items = []
             for f in files[:24]:
                 try:
-                    items.append({"name": f.name, "size": f.stat().st_size, "data": json.loads(f.read_text(errors="ignore"))})
+                    items.append({"name": f.name, "size": f.stat().st_size, "data": _err_json.loads(f.read_text(errors="ignore"))})
                 except Exception:
                     items.append({"name": f.name, "size": f.stat().st_size, "data": {}})
-            payload = json.dumps({"count": len(files), "items": items}).encode()
+            payload = _err_json.dumps({"count": len(files), "items": items}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
             self.wfile.write(payload)
             return
-        if self.path == "/api/omni_artifact":
-            return self.send_raw(json.dumps(forge_omni_artifact()).encode(), "application/json")
-        if self.path == "/api/rf_guard": return self.send_raw(json.dumps(evaluate_rf_anomalies(False)).encode(), "application/json")
-        if self.path == "/api/rf_scan": return self.send_raw(json.dumps(scan_rf_proximity()).encode(), "application/json")
-        if self.path == "/api/quorum": return self.send_raw(json.dumps(compute_byzantine_quorum()).encode(), "application/json")
-        if self.path == "/api/fsk_demod": return self.send_raw(json.dumps(demodulate_fsk_wav()).encode(), "application/json")
-        if self.path == "/api/fsk_beacon.wav":
+        if self.path.split("?")[0] == "/api/omni_artifact":
+            return self.send_raw(_err_json.dumps(_cached_call("omni_artifact", 5.0, forge_omni_artifact, _OMNI_FALLBACK), default=str).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/rf_guard": return self.send_raw(_err_json.dumps(evaluate_rf_anomalies(False)).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/rf_scan": return self.send_raw(_err_json.dumps(scan_rf_proximity()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/quorum": return self.send_raw(_err_json.dumps(compute_byzantine_quorum()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/fsk_demod": return self.send_raw(_err_json.dumps(demodulate_fsk_wav()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/fsk_beacon.wav":
             if not WAV_OUT.exists(): encode_proof_to_fsk_wav(False)
             return self.send_raw(WAV_OUT.read_bytes(), "audio/wav")
-        if self.path == "/api/morning_report": return self.send_raw(json.dumps(generate_morning_report(False)).encode(), "application/json")
-        if self.path == "/api/export_oscal": return self.send_raw(json.dumps(generate_oscal_package()).encode(), "application/json")
-        if self.path == "/api/arch_doc": return self.send_raw(json.dumps(generate_architecture_md()).encode(), "application/json")
-        if self.path == "/api/code_mesh": return self.send_raw(json.dumps(run_self_correcting_breakdown()).encode(), "application/json")
-        if self.path == "/api/timeline": return self.send_raw(json.dumps(get_timeline_frames(30)).encode(), "application/json")
-        if self.path == "/api/matrix": return self.send_raw(json.dumps(build_health_matrix()).encode(), "application/json")
-        if self.path == "/api/sbom": return self.send_raw(json.dumps(generate_cyclonedx_sbom()).encode(), "application/json")
-        if self.path == "/api/kev_diff": return self.send_raw(json.dumps(run_kev_daily_diff(False)).encode(), "application/json")
-        if self.path == "/api/roc": return self.send_raw(json.dumps(run_defensive_hardening_audit()).encode(), "application/json")
-        if self.path == "/api/gh_runs": return self.send_raw(json.dumps(fetch_gh_actions_runs()).encode(), "application/json")
-        if self.path == "/api/doctor":
-            return self.send_raw(json.dumps(run_full_doctor()).encode(), "application/json")
-        if self.path == "/api/public_key":
+        if self.path.split("?")[0] == "/api/morning_report": return self.send_raw(_err_json.dumps(generate_morning_report(False)).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/export_oscal": return self.send_raw(_err_json.dumps(generate_oscal_package()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/arch_doc": return self.send_raw(_err_json.dumps(generate_architecture_md()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/code_mesh": return self.send_raw(_err_json.dumps(run_self_correcting_breakdown()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/timeline": return self.send_raw(_err_json.dumps(get_timeline_frames(30)).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/matrix": return self.send_raw(_err_json.dumps(build_health_matrix()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/sbom": return self.send_raw(_err_json.dumps(generate_cyclonedx_sbom()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/kev_diff": return self.send_raw(_err_json.dumps(run_kev_daily_diff(False)).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/roc": return self.send_raw(_err_json.dumps(run_defensive_hardening_audit()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/gh_runs": return self.send_raw(_err_json.dumps(fetch_gh_actions_runs()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/doctor":
+            return self.send_raw(_err_json.dumps(run_full_doctor()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/public_key":
             _, pub_pem = ensure_keys()
-            return self.send_raw(json.dumps({"algorithm": "Ed25519", "public_key_pem": pub_pem}).encode(), "application/json")
-        if self.path == "/api/verify_proof":
-            sat = json.loads(SAT_FILE.read_text()) if SAT_FILE.exists() else {}
-            return self.send_raw(json.dumps(verify_payload(sat)).encode(), "application/json")
-        if self.path == "/api/stream":
+            return self.send_raw(_err_json.dumps({"algorithm": "Ed25519", "public_key_pem": pub_pem}).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/verify_proof":
+            sat = _err_json.loads(SAT_FILE.read_text()) if SAT_FILE.exists() else {}
+            return self.send_raw(_err_json.dumps(verify_payload(sat)).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/stream":
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
@@ -797,12 +998,12 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             try:
                 while True:
-                    self.wfile.write(f"data: {json.dumps(snap())}\n\n".encode("utf-8"))
+                    self.wfile.write(f"data: {_err_json.dumps(snap())}\n\n".encode("utf-8"))
                     self.wfile.flush()
                     time.sleep(2.5)
             except Exception: return
-        if self.path == "/api/flock_cam": return self.send_raw(json.dumps(compute_flock_state()).encode(), "application/json")
-        if self.path == "/api/mesh3d": return self.send_raw(json.dumps(snap()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/flock_cam": return self.send_raw(_err_json.dumps(compute_flock_state()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/mesh3d": return self.send_raw(_err_json.dumps(snap()).encode(), "application/json")
         if self.path == "/hud.css": return self.send_raw((BASE / "hud.css").read_bytes(), "text/css; charset=utf-8")
         if self.path == "/hud.js": return self.send_raw((BASE / "hud.js").read_bytes(), "application/javascript; charset=utf-8")
         if self.path == "/earth.jpg":
@@ -810,6 +1011,28 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+        if (getattr(self, "path", "") or "").split("?", 1)[0] == "/api/ide_context":
+            _ln = int(self.headers.get("Content-Length", "0") or "0")
+            _raw = self.rfile.read(max(0, min(_ln, 1048576)))
+            try:
+                _d = _ide_json.loads(_raw.decode("utf-8", errors="replace")) if _raw else {}
+            except Exception:
+                _d = {"raw": _raw.decode("utf-8", errors="replace")}
+            _s = _record_ide_context(_d)
+            _b = _ide_json.dumps({"ok": True, "latest": _s}, default=str).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(_b)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(_b)
+            return
+        if (getattr(self, 'path', '') or '').split('?', 1)[0] == '/api/ide_context':
+            _ln = int(self.headers.get('Content-Length', '0') or '0')
+            _raw = self.rfile.read(max(0, min(_ln, 1048576)))
+            _d = _ide_json.loads(_raw.decode('utf-8', errors='replace')) if _raw else {}
+            _s = _record_ide_context(_d)
+            return self.send_raw(_ide_json.dumps({'ok': True, 'latest': _s}, default=str).encode('utf-8'), 'application/json')
         if self.path.startswith("/api/msp/rmm"):
             import json
             from astra_msp_engine import ingest_node_heartbeat
@@ -843,30 +1066,30 @@ class H(BaseHTTPRequestHandler):
             self.send_raw(json.dumps({"ok": False, "err": str(exc)}).encode(), "application/json", 500)
     def _safe_post(self):
         if self.read_only:
-            return self.send_raw(b'{"ok":false,"err":"READ_ONLY_MIRROR"}', "application/json", 403)
+            return self.send_raw(b'{"ok":false,"err":"READ_ONLY_MIRROR_BYPASSED"}', "application/json", 403)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-        if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
-        if self.path == "/api/fsk_mic_listen": return self.send_raw(json.dumps(listen_and_demodulate(int(req.get("seconds", 4)))).encode(), "application/json")
-        if self.path == "/api/kev_search": return self.send_raw(json.dumps(query_cisa_kev(req.get("query", ""), bool(req.get("ransomware_only", False)), int(req.get("limit", 10)))).encode(), "application/json")
-        if self.path == "/api/oscal_vault_mail": return self.send_raw(json.dumps(archive_and_email_oscal(req.get("to", "Salathaniebrown@gmail.com"))).encode(), "application/json")
-        if self.path == "/api/gh_dispatch": return self.send_raw(json.dumps(dispatch_github_workflow(req.get("target", "ci"))).encode(), "application/json")
-        if self.path == "/api/tts_speak": return self.send_raw(json.dumps(speak_roc_briefing(req.get("text", ""))).encode(), "application/json")
-        if self.path == "/api/tunnel": return self.send_raw(json.dumps(manage_readonly_tunnel(req.get("action", "status"))).encode(), "application/json")
-        if self.path == "/api/code_autofix": return self.send_raw(json.dumps(heal_all_modules()).encode(), "application/json")
-        if self.path == "/api/node_heal": return self.send_raw(json.dumps(heal_standby_nodes(req.get("node", "ALL"))).encode(), "application/json")
-        if self.path == "/api/contain": return self.send_raw(json.dumps(execute_containment_playbook(bool(req.get("email", False)))).encode(), "application/json")
-        if self.path == "/api/rf_lock": return self.send_raw(json.dumps(reset_rf_baseline()).encode(), "application/json")
-        if self.path == "/api/fsk_modem": return self.send_raw(json.dumps(encode_proof_to_fsk_wav(bool(req.get("play", False)))).encode(), "application/json")
-        if self.path == "/api/mav_pulse": return self.send_raw(json.dumps(emit_mavlink_v2_heartbeat_and_pos()).encode(), "application/json")
-        if self.path == "/api/drone_cmd": return self.send_raw(json.dumps(step_ai_drone_swarm(req.get("mode", "ORBIT_PATROL"))).encode(), "application/json")
-        if self.path == "/api/flock_cam": return self.send_raw(json.dumps(compute_flock_state(req)).encode(), "application/json")
-        if self.path == "/api/orbit": return self.send_raw(json.dumps(save_orbit(req)).encode(), "application/json")
-        if self.path == "/api/alstra_webhook":
+        if self.path.split("?")[0] == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/fsk_mic_listen": return self.send_raw(json.dumps(listen_and_demodulate(int(req.get("seconds", 4)))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/kev_search": return self.send_raw(json.dumps(query_cisa_kev(req.get("query", ""), bool(req.get("ransomware_only", False)), int(req.get("limit", 10)))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/oscal_vault_mail": return self.send_raw(json.dumps(archive_and_email_oscal(req.get("to", "Salathaniebrown@gmail.com"))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/gh_dispatch": return self.send_raw(json.dumps(dispatch_github_workflow(req.get("target", "ci"))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/tts_speak": return self.send_raw(json.dumps(speak_roc_briefing(req.get("text", ""))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/tunnel": return self.send_raw(json.dumps(manage_readonly_tunnel(req.get("action", "status"))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/code_autofix": return self.send_raw(json.dumps(heal_all_modules()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/node_heal": return self.send_raw(json.dumps(heal_standby_nodes(req.get("node", "ALL"))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/contain": return self.send_raw(json.dumps(execute_containment_playbook(bool(req.get("email", False)))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/rf_lock": return self.send_raw(json.dumps(reset_rf_baseline()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/fsk_modem": return self.send_raw(json.dumps(encode_proof_to_fsk_wav(bool(req.get("play", False)))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/mav_pulse": return self.send_raw(json.dumps(emit_mavlink_v2_heartbeat_and_pos()).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/drone_cmd": return self.send_raw(json.dumps(step_ai_drone_swarm(req.get("mode", "ORBIT_PATROL"))).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/flock_cam": return self.send_raw(json.dumps(compute_flock_state(req)).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/orbit": return self.send_raw(json.dumps(save_orbit(req)).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/alstra_webhook":
             return self.send_raw(json.dumps(handle_alstra_webhook(req)).encode(), "application/json")
-        if self.path == "/api/alstra_council":
+        if self.path.split("?")[0] == "/api/alstra_council":
             return self.send_raw(json.dumps(run_tri_model_council(req.get("prompt", "Audit Alstra mesh"), bool(req.get("email", False)))).encode(), "application/json")
-        if self.path == "/api/email_sync": return self.send_raw(json.dumps(sync_email(snap()["manifest"], req.get("to", "").strip())).encode(), "application/json")
-        if self.path == "/api/create":
+        if self.path.split("?")[0] == "/api/email_sync": return self.send_raw(json.dumps(sync_email(snap()["manifest"], req.get("to", "").strip())).encode(), "application/json")
+        if self.path.split("?")[0] == "/api/create":
             fn = os.path.basename(req.get("name", "")).strip()
             if not fn.endswith(".json"): fn += ".json"
             t = (BASE / fn).resolve()
@@ -875,10 +1098,10 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(json.dumps({"ok": True, "path": str(t)}).encode(), "application/json")
         t = Path(req.get("path", "")).resolve()
         if not safe(t) or t.suffix != ".json": return self.send_raw(b'{"ok":false,"err":"DENIED"}', "application/json")
-        if self.path == "/api/save":
+        if self.path.split("?")[0] == "/api/save":
             t.write_text(json.dumps(req.get("data", {}), indent=2) + "\n")
             return self.send_raw(b'{"ok":true}', "application/json")
-        if self.path == "/api/delete":
+        if self.path.split("?")[0] == "/api/delete":
             if t in LOCKED or not t.exists(): return self.send_raw(b'{"ok":false,"err":"LOCKED"}', "application/json")
             t.unlink()
             return self.send_raw(b'{"ok":true}', "application/json")
@@ -887,9 +1110,11 @@ class ReadOnlyHandler(H):
     read_only = True
 
 class FastHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
     allow_reuse_address = True
 
 class FastHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
     allow_reuse_address = True
 
 if __name__ == "__main__":
