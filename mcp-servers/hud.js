@@ -2844,3 +2844,105 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_RETOPO_SNAP_COLOR_ENGINE_V1
+(function initRetopoAndColorEngine() {
+  function boot() {
+    const splatBtn = document.getElementById("btn-splat-v3") || document.getElementById("btn-spine-v3");
+    if (!splatBtn || !splatBtn.parentElement || !window.scene || typeof THREE === "undefined") return setTimeout(boot, 350);
+    if (document.getElementById("btn-retopo-v1")) return;
+
+    const sc = window.scene;
+    const retopoGrp = new THREE.Group();
+    retopoGrp.name = "AstraRetopoFacialLoops";
+
+    // 1. High-Poly Sculpt Target + Low-Poly Shrinkwrap Quad Cage + Concentric Facial Loops
+    const sculptMesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(7.2, 3),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending })
+    );
+    retopoGrp.add(sculptMesh);
+
+    const loopColors = [0x00ff9d, 0xffd166, 0xff2a85, 0x38bdf8];
+    const loops = [];
+    for (let i = 0; i < 4; i++) {
+      const r = 3.2 + i * 1.15;
+      const lp = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.09, 8, 48),
+        new THREE.MeshBasicMaterial({ color: loopColors[i], transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending })
+      );
+      lp.position.z = 5.4 - i * 0.85;
+      retopoGrp.add(lp);
+      loops.push(lp);
+    }
+
+    // 2. Interactive Surface-Snapping: Tap/Click 3D Sculpt to Snap New Quad-Loop Vertices Flush
+    const snapVerts = new THREE.Group();
+    retopoGrp.add(snapVerts);
+    const ray = new THREE.Raycaster();
+    const ptr = new THREE.Vector2();
+    let snapEnabled = true;
+
+    window.addEventListener("pointerdown", (ev) => {
+      if (!snapEnabled || !window.camera || ev.target.tagName !== "CANVAS") return;
+      const rect = ev.target.getBoundingClientRect();
+      ptr.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      ptr.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      ray.setFromCamera(ptr, window.camera);
+      const hits = ray.intersectObject(sculptMesh, false);
+      if (hits && hits.length > 0) {
+        const pt = hits[0].point;
+        const vNode = new THREE.Mesh(
+          new THREE.BoxGeometry(0.36, 0.36, 0.36),
+          new THREE.MeshBasicMaterial({ color: 0x00ff9d, blending: THREE.AdditiveBlending })
+        );
+        vNode.position.copy(pt);
+        snapVerts.add(vNode);
+        if (snapVerts.children.length > 36) snapVerts.remove(snapVerts.children[0]);
+      }
+    });
+
+    sc.add(retopoGrp);
+
+    // 3. RETOPO + Color Theory + Instant Web Asset Card
+    const card = document.createElement("div");
+    card.id = "retopo-bake-card";
+    card.style.cssText = "display:none;position:fixed;top:54px;left:14px;z-index:100001;background:rgba(3,12,24,0.96);border:1px solid #ffd166;box-shadow:0 0 20px rgba(255,209,102,0.35);color:#fff8e7;font-family:monospace;font-size:10px;padding:9px 11px;border-radius:6px;width:275px;";
+    document.body.appendChild(card);
+
+    const btn = splatBtn.cloneNode(true);
+    btn.id = "btn-retopo-v1";
+    btn.textContent = "RETOPO";
+    btn.style.borderColor = "#ffd166";
+    btn.style.color = "#ffd166";
+    btn.style.marginLeft = "4px";
+    splatBtn.parentElement.appendChild(btn);
+
+    btn.onclick = async () => {
+      const open = card.style.display !== "block";
+      card.style.display = open ? "block" : "none";
+      if (!open) return;
+      const d = await fetch("/api/retopo_bake_engine").then(r => r.json()).catch(() => null);
+      if (!d) return;
+      const swatches = (d.color_theory.palette || []).map(c => `<span style="display:inline-block;width:14px;height:10px;background:${c};margin-right:4px;border:1px solid #fff;"></span>`).join("");
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;color:#ffd166;border-bottom:1px solid rgba(255,209,102,0.35);padding-bottom:3px;margin-bottom:5px;">
+          <b>RETOPO // COLOR & BAKE</b>
+          <span style="cursor:pointer;color:#ff2a85;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span>
+        </div>
+        <div>BACKBONE: <b style="color:#00f0ff;">${d.backbone}</b></div>
+        <div>SNAP: <b style="color:#00ff9d;">${d.surface_snap}</b> (${snapVerts.children.length} PTS)</div>
+        <div>TOPOLOGY: <b>${d.topology}</b></div>
+        <div>BAKE: <b>${d.baking}</b></div>
+        <div style="margin:4px 0;">COLOR (${d.color_theory.mode}): ${swatches}</div>
+        <div><a href="${d.web_asset_url}" target="_blank" style="color:#38bdf8;text-decoration:underline;">INSTANT WEB GLTF ASSET LINK ↗</a></div>
+      `;
+    };
+
+    (function animLoops() {
+      loops.forEach((lp, i) => { lp.rotation.z += (i % 2 === 0 ? 0.008 : -0.008); });
+      requestAnimationFrame(animLoops);
+    })();
+  }
+  boot();
+})();
