@@ -91,7 +91,7 @@ def safe_restart_8321():
     time.sleep(0.8)
     logf = open(os.path.join(REPO, "logs/mesh_3d.log"), "a")
     subprocess.Popen(
-        ["python", "-u", SRV_PY],
+        ["python3", "-u", SRV_PY],
         cwd=REPO, stdout=logf, stderr=logf, start_new_session=True
     )
     time.sleep(1.0)
