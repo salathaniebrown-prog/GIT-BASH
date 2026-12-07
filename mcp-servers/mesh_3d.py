@@ -114,6 +114,25 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/digital_twin":
+            import json, time, math, urllib.request
+            t = time.time()
+            blk = 0
+            try:
+                req = urllib.request.Request("https://base.org", data=b'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}', headers={"Content-Type": "application/json"})
+                blk = int(json.loads(urllib.request.urlopen(req, timeout=0.35).read().decode()).get("result", "0x0"), 16)
+            except Exception: pass
+            iss_lat = round(math.sin(t * 0.05) * 51.6, 2)
+            iss_lon = round(((t * 0.25) % 360) - 180, 2)
+            out = json.dumps({
+                "twin": "ASTRA-TACTICAL-TWIN-V2",
+                "ground_anchor": {"city": "GREENSBORO_NC", "lat": 36.07, "lon": -79.79, "uplink": "LOS_LOCKED"},
+                "orbital_relays": {"iss": {"lat": iss_lat, "lon": iss_lon, "alt_km": 418}, "exo_primary": "TRAPPIST-1e (40.7 LY)"},
+                "asset_twin": {"vehicle": "HUMMER-EV-3X-AWD", "range_mi": 329, "rims": "26IN-FORGIATO", "escrow_chain": "BASE-84532", "base_block": blk},
+                "holo_feed": "http://localhost:8113/frame",
+                "ts": round(t, 2)
+            }).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/sentinel_autopilot":
             import os, glob, json, time, hashlib, urllib.request
             t = time.time()

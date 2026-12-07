@@ -1982,3 +1982,47 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_TACTICAL_TWIN_SANDBOX_V2
+(function mountTacticalDigitalTwin() {
+  function boot() {
+    const apBtn = document.getElementById("btn-sentinel-ap") || document.getElementById("btn-compact-wd");
+    if (!apBtn || !apBtn.parentElement) return setTimeout(boot, 500);
+    if (document.getElementById("btn-tactical-twin")) return;
+
+    const drawer = document.createElement("div");
+    drawer.id = "tactical-twin-drawer";
+    drawer.style.cssText = "display:none;position:fixed;bottom:68px;left:14px;z-index:99999;background:rgba(3,12,24,0.95);border:1px solid #00f0ff;box-shadow:0 0 18px rgba(0,240,255,0.32);color:#e0f7ff;font-family:monospace;font-size:10px;padding:9px 11px;border-radius:6px;width:275px;";
+    document.body.appendChild(drawer);
+
+    const btn = apBtn.cloneNode(true);
+    btn.id = "btn-tactical-twin";
+    btn.textContent = "TWIN";
+    btn.style.borderColor = "#00f0ff";
+    btn.style.color = "#00f0ff";
+    btn.style.marginLeft = "4px";
+    btn.onclick = () => {
+      drawer.style.display = drawer.style.display === "block" ? "none" : "block";
+    };
+    apBtn.parentElement.appendChild(btn);
+
+    setInterval(async () => {
+      if (drawer.style.display !== "block") return;
+      const d = await fetch("/api/digital_twin").then(r => r.json()).catch(() => null);
+      if (!d) return;
+      drawer.innerHTML = `
+        <div style="display:flex;justify-content:space-between;color:#00f0ff;border-bottom:1px solid rgba(0,240,255,0.3);padding-bottom:3px;margin-bottom:5px;">
+          <b>DIGITAL TWIN // MISSION SANDBOX</b>
+          <span style="cursor:pointer;color:#ff2a85;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span>
+        </div>
+        <div>ANCHOR: <b style="color:#00ff9d;">${d.ground_anchor.city}</b> (${d.ground_anchor.lat}, ${d.ground_anchor.lon})</div>
+        <div>ISS ORBIT: <b>${d.orbital_relays.iss.lat}°, ${d.orbital_relays.iss.lon}°</b> (${d.orbital_relays.iss.alt_km}KM)</div>
+        <div>EXO RELAY: <b style="color:#38bdf8;">${d.orbital_relays.exo_primary}</b></div>
+        <div>ASSET: <b style="color:#ff9f1c;">${d.asset_twin.vehicle}</b> (${d.asset_twin.range_mi}MI | ${d.asset_twin.rims})</div>
+        <div>ESCROW: <b style="color:#ffd166;">${d.asset_twin.escrow_chain}</b> BLK #${d.asset_twin.base_block}</div>
+        <img src="http://localhost:8113/frame?t=${Date.now()}" onerror="this.style.display='none'" style="width:100%;height:78px;object-fit:cover;margin-top:5px;border:1px solid rgba(0,240,255,0.35);border-radius:4px;" />
+      `;
+    }, 2000);
+  }
+  boot();
+})();
