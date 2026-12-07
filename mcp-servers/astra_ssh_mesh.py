@@ -1,6 +1,21 @@
 
 import urllib.request as _vreq
 
+
+def detect_salathocto_prime():
+    for port in (11434, 8088):
+        url = "http://" + "127.0.0.1" + f":{port}/api/tags"
+        try:
+            with _vreq.urlopen(url, timeout=2) as resp:
+                data = _vjson.loads(resp.read().decode("utf-8"))
+                for m in data.get("models", []):
+                    name = m.get("name", "")
+                    if "salathocto-prime" in name.lower():
+                        return name
+        except Exception:
+            pass
+    return None
+
 def warmup_ollama_model(model_name, tunnel_state):
     u8088 = "http://" + "127.0.0.1" + ":8088/api/generate"
     u11434 = "http://" + "127.0.0.1" + ":11434/api/generate"
@@ -123,6 +138,12 @@ def main():
     max_vram = max(n["vram_mb"] for n in cluster)
     best_node = max(cluster, key=lambda n: n["pooled_mb"])
     upgraded = select_cluster_model(total_pool, max_vram)
+    sp_model = detect_salathocto_prime()
+    if sp_model:
+        upgraded["base_tier_model"] = upgraded["model"]
+        upgraded["model"] = sp_model
+        upgraded["tier"] = "SALATHOCTO-PRIME-MUX"
+        upgraded["offload"] = "OLLAMA_8088_DIRECT"
 
     # Forward local port 8088 -> best SSH node's inference port (11434/8080) if remote node found
     tunnel_state = "LOCAL_LOOPBACK_8088"
