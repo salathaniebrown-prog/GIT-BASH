@@ -29,7 +29,7 @@ LATEST = {
     "mode": "INIT",
     "gesture": "NONE",
     "gesture_score": 0.0,
-    "gesture": "NONE", "landmarks": [],
+    "landmarks": [],
     "jpeg": b""
 }
 
