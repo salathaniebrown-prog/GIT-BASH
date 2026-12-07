@@ -2339,3 +2339,87 @@ ctx.fillText = function(text, x, y, maxW) {
   });
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
+
+// ASTRA_NODE_ENERGY_BEAMS_V1
+(function initNodeEnergyBeams() {
+  function boot() {
+    if (!window.scene || typeof THREE === "undefined") return setTimeout(boot, 350);
+    if (window.scene.getObjectByName("AstraNodeEnergyBeams")) return;
+
+    const sc = window.scene;
+    const beamGrp = new THREE.Group();
+    beamGrp.name = "AstraNodeEnergyBeams";
+
+    const R = 11.6;
+    const latLonToVec = (lat, lon, r) => {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lon + 180) * (Math.PI / 180);
+      return new THREE.Vector3(
+        -(r * Math.sin(phi) * Math.cos(theta)),
+        r * Math.cos(phi),
+        r * Math.sin(phi) * Math.sin(theta)
+      );
+    };
+
+    const nodes = {
+      GSO: latLonToVec(36.07, -79.79, R),
+      DC:  latLonToVec(38.90, -77.03, R),
+      SF:  latLonToVec(37.77, -122.41, R),
+      LON: latLonToVec(51.50, -0.12, R),
+      TYO: latLonToVec(35.67, 139.65, R)
+    };
+
+    const links = [
+      ["GSO", "DC",  0x00ff9d],
+      ["GSO", "SF",  0x00f0ff],
+      ["GSO", "LON", 0x38bdf8],
+      ["SF",  "TYO", 0xa855f7],
+      ["LON", "TYO", 0xffd166],
+      ["DC",  "LON", 0x00ff9d]
+    ];
+
+    const packets = [];
+    links.forEach(([a, b, col]) => {
+      const p0 = nodes[a], p2 = nodes[b];
+      const mid = p0.clone().add(p2).multiplyScalar(0.5).normalize().multiplyScalar(R * 1.34);
+      const curve = new THREE.QuadraticBezierCurve3(p0, mid, p2);
+      const pts = curve.getPoints(48);
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending
+      });
+      beamGrp.add(new THREE.Line(geo, mat));
+
+      const pkt = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 8, 8),
+        new THREE.MeshBasicMaterial({ color: col, blending: THREE.AdditiveBlending })
+      );
+      beamGrp.add(pkt);
+      packets.push({ mesh: pkt, curve: curve, t: Math.random(), speed: 0.006 + Math.random() * 0.005 });
+    });
+
+    sc.add(beamGrp);
+
+    const glowBtn = document.getElementById("btn-mesh-glow");
+    if (glowBtn && !glowBtn.dataset.beamsBound) {
+      glowBtn.dataset.beamsBound = "1";
+      glowBtn.addEventListener("click", () => {
+        setTimeout(() => { beamGrp.visible = (glowBtn.textContent === "GLOW"); }, 20);
+      });
+    }
+
+    (function pulse() {
+      if (beamGrp.visible) {
+        packets.forEach(p => {
+          p.t = (p.t + p.speed) % 1.0;
+          p.mesh.position.copy(p.curve.getPoint(p.t));
+        });
+      }
+      requestAnimationFrame(pulse);
+    })();
+  }
+  boot();
+})();
