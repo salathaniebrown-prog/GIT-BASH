@@ -114,6 +114,28 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/htop_mesh":
+            import os, json
+            l1, l5, l15 = os.getloadavg() if hasattr(os, "getloadavg") else (0.42, 0.38, 0.35)
+            mt, ma = 1, 1
+            try:
+                for ln in open("/proc/meminfo"):
+                    if ln.startswith("MemTotal:"): mt = int(ln.split()[1])
+                    elif ln.startswith("MemAvailable:"): ma = int(ln.split()[1])
+            except Exception: pass
+            mpct = round((1.0 - (ma / max(1, mt))) * 100.0, 1)
+            procs = []
+            for p in os.listdir("/proc"):
+                if p.isdigit():
+                    try:
+                        comm = open(f"/proc/{p}/comm").read().strip()
+                        if any(k in comm.lower() for k in ("python", "node", "cloudflared", "linker")):
+                            rss = next((int(sl.split()[1]) for sl in open(f"/proc/{p}/status") if sl.startswith("VmRSS:")), 0)
+                            procs.append({"pid": int(p), "name": comm, "rss_mb": round(rss / 1024.0, 1)})
+                    except Exception: pass
+            procs.sort(key=lambda x: x["rss_mb"], reverse=True)
+            out = json.dumps({"load": round(l1, 2), "mem_pct": mpct, "procs": procs[:4]}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path == "/api/business_kpi":
             import os, glob, json, time
             vault_dirs = [

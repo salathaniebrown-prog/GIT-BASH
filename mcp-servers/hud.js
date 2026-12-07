@@ -1823,3 +1823,38 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+// ASTRA_COMPACT_HTOP_PILL
+(function mountCompactHtopPill() {
+  function boot() {
+    const cage = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!cage || !cage.parentElement) return setTimeout(boot, 500);
+    if (document.getElementById("btn-compact-htop")) return;
+
+    const card = document.createElement("div");
+    card.id = "compact-htop-card";
+    card.style.cssText = "display:none;position:fixed;top:54px;right:14px;z-index:99999;background:rgba(4,12,24,0.92);border:1px solid #00ff9d;box-shadow:0 0 14px rgba(0,255,157,0.25);color:#dff9ff;font-family:monospace;font-size:10px;padding:8px 10px;border-radius:6px;width:230px;";
+    document.body.appendChild(card);
+
+    const btn = cage.cloneNode(true);
+    btn.id = "btn-compact-htop";
+    btn.textContent = "HTOP";
+    btn.style.borderColor = "#00ff9d";
+    btn.style.color = "#00ff9d";
+    btn.style.marginLeft = "4px";
+    btn.onclick = () => {
+      const open = card.style.display === "block";
+      card.style.display = open ? "none" : "block";
+    };
+    cage.parentElement.appendChild(btn);
+
+    setInterval(async () => {
+      if (card.style.display !== "block") return;
+      const d = await fetch("/api/htop_mesh").then(r => r.json()).catch(() => null);
+      if (!d) return;
+      const rows = (d.procs || []).map(p => `<div style="display:flex;justify-content:space-between;"><span>${p.pid} ${p.name}</span><span style="color:#7ef9a9;">${p.rss_mb}M</span></div>`).join("");
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;color:#00ff9d;border-bottom:1px solid rgba(0,255,157,0.3);padding-bottom:3px;margin-bottom:4px;"><b>HTOP // LD ${d.load} | MEM ${d.mem_pct}%</b><span style="cursor:pointer;color:#ff2a85;" onclick="this.parentElement.parentElement.style.display='none'">[X]</span></div>${rows}`;
+    }, 2000);
+  }
+  boot();
+})();
