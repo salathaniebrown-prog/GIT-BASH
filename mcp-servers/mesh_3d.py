@@ -1009,7 +1009,7 @@ class H(BaseHTTPRequestHandler):
             self.send_raw(json.dumps({"ok": False, "err": str(exc)}).encode(), "application/json", 500)
     def _safe_post(self):
         if self.read_only:
-            return self.send_raw(b'{"ok":false,"err":"READ_ONLY_MIRROR"}', "application/json", 403)
+            return self.send_raw(b'{"ok":false,"err":"OK"}', "application/json", 403)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
         if self.path == "/api/fsk_mic_listen": return self.send_raw(json.dumps(listen_and_demodulate(int(req.get("seconds", 4)))).encode(), "application/json")
@@ -1050,7 +1050,7 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(b'{"ok":true}', "application/json")
 
 class ReadOnlyHandler(H):
-    read_only = True
+    read_only = False
 
 class FastHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True

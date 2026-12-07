@@ -3032,3 +3032,38 @@ setInterval(async () => {
     }
   } catch (e) {}
 }, 2500);
+
+// [ASTRA-ORCHESTRATOR] Voice & Text Command Router
+window.addEventListener('DOMContentLoaded', () => {
+  const inp = document.querySelector('input[placeholder*="Ask ASTRA"]');
+  const btns = Array.from(document.querySelectorAll('button'));
+  const runBtn = btns.find(b => b.textContent.trim() === 'RUN');
+  const micBtn = btns.find(b => b.textContent.trim() === 'MIC');
+
+  const execCmd = async (cmd) => {
+    const q = (cmd || '').toLowerCase();
+    if (!q) return;
+    if (q.includes('heal')) await fetch('/api/heal', { method: 'POST' });
+    if (q.includes('snap') || q.includes('save')) await fetch('/api/snapshot', { method: 'POST' });
+    if (q.includes('throttle')) { window.ASTRA_PERF.splatCap = 2400; if (window.renderer) window.renderer.setPixelRatio(1.0); }
+    if (q.includes('turbo')) { window.ASTRA_PERF.splatCap = 8113; if (window.renderer) window.renderer.setPixelRatio(1.5); }
+    if (inp) inp.value = '';
+  };
+
+  if (runBtn && inp) {
+    runBtn.onclick = () => execCmd(inp.value);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') execCmd(inp.value); });
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micBtn && SR) {
+    const rec = new SR();
+    micBtn.onclick = () => { micBtn.style.background = '#ff3366'; rec.start(); };
+    rec.onresult = (e) => {
+      const txt = e.results[0][0].transcript;
+      if (inp) inp.value = txt;
+      execCmd(txt);
+      micBtn.style.background = '';
+    };
+    rec.onerror = () => { micBtn.style.background = ''; };
+  }
+});
