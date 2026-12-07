@@ -3783,3 +3783,70 @@ ctx.fillText = function(text, x, y, maxW) {
     } catch (e) {}
   }, 5000);
 })();
+
+;(function(){
+  if (window.__SALATHOCTO_THERMAL) return;
+  window.__SALATHOCTO_THERMAL = true;
+
+  let thermalMesh = null;
+  let thermalActive = true;
+
+  function initThermalTerrain() {
+    const sc = window.scene;
+    if (!sc || typeof THREE === 'undefined' || thermalMesh) return;
+
+    const geo = new THREE.PlaneGeometry(42, 42, 28, 28);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xff7700,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.24
+    });
+    thermalMesh = new THREE.Mesh(geo, mat);
+    thermalMesh.position.y = -11.5;
+    thermalMesh.name = 'SALATHOCTO_THERMAL_MESH';
+    sc.add(thermalMesh);
+
+    const basePos = Float32Array.from(geo.attributes.position.array);
+    let t = 0;
+    function animThermal() {
+      requestAnimationFrame(animThermal);
+      if (!thermalMesh || !thermalMesh.visible) return;
+      t += 0.035;
+      const pos = geo.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        const x = basePos[i] * 0.22;
+        const z = basePos[i + 2] * 0.22;
+        const dist = Math.hypot(x, z);
+        const peak = Math.max(0, 1.2 - dist * 0.28);
+        pos[i + 1] = (Math.sin(x * 1.4 + t) * Math.cos(z * 1.4 - t) + 1.0) * 1.45 * peak;
+      }
+      geo.attributes.position.needsUpdate = true;
+    }
+    animThermal();
+  }
+
+  function mountThermalPill() {
+    const btns = Array.from(document.querySelectorAll('button'));
+    const anchor = btns.find(b => b.textContent.trim() === 'SPLATS') || btns.find(b => b.textContent.trim() === 'SPINE');
+    if (!anchor || !anchor.parentElement || document.getElementById('salathocto-thermal-pill')) return;
+
+    const pill = document.createElement('button');
+    pill.id = 'salathocto-thermal-pill';
+    pill.textContent = 'THERMAL';
+    pill.className = anchor.className;
+    pill.style.borderColor = '#ff7700';
+    pill.style.color = '#ffaa44';
+    pill.onclick = (e) => {
+      e.stopPropagation();
+      thermalActive = !thermalActive;
+      if (thermalMesh) thermalMesh.visible = thermalActive;
+      pill.style.opacity = thermalActive ? '1' : '0.45';
+      if (window.astraPing) window.astraPing(thermalActive ? 740 : 420, 0.1, 'sine');
+    };
+    anchor.parentElement.appendChild(pill);
+  }
+
+  setInterval(() => { initThermalTerrain(); mountThermalPill(); }, 1000);
+})();
