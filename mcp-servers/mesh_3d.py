@@ -114,6 +114,12 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/handoff":
+            import os, json
+            hp = os.path.expanduser("~/projects/GIT-BASH/HANDOFF.md")
+            txt = open(hp, errors="ignore").read() if os.path.exists(hp) else "# HANDOFF.md not found"
+            out = json.dumps({"bytes": len(txt), "content": txt}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/htop_mesh":
             import os, json
             l1, l5, l15 = os.getloadavg() if hasattr(os, "getloadavg") else (0.42, 0.38, 0.35)
