@@ -1047,6 +1047,62 @@
   boot();
 })();
 </script>
+
+<!-- ASTRA_WORLD_BOOST_AND_ROLLBACK -->
+<script>
+(function initBoostAndRollback() {
+  window.astraBoostWorld = async function(worldName, btn) {
+    if (btn) btn.textContent = "...";
+    await fetch("/api/world_boost", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ world: worldName })
+    }).catch(() => null);
+    if (btn) btn.textContent = "+CPU";
+  };
+
+  function boot() {
+    const wBox = document.getElementById("htop-world-table");
+    const anchor = document.getElementById("btn-layer-htop") || Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!wBox || !anchor || !anchor.parentElement) return setTimeout(boot, 400);
+
+    if (!wBox.dataset.boostBound) {
+      wBox.dataset.boostBound = "1";
+      const obs = new MutationObserver(() => {
+        Array.from(wBox.querySelectorAll("div")).forEach(row => {
+          if (row.dataset.hasBoost || row.children.length !== 2) return;
+          const wName = (row.children[0].textContent || "").trim();
+          if (!["TRAPPIST-1e", "KEPLER-442b", "PROXIMA-CEN-b"].includes(wName)) return;
+          row.dataset.hasBoost = "1";
+          row.style.alignItems = "center";
+          const b = document.createElement("button");
+          b.textContent = "+CPU";
+          b.style.cssText = "margin-left:4px;background:rgba(255,209,102,0.18);border:1px solid #ffd166;color:#ffd166;font-family:monospace;font-size:8px;padding:0 3px;cursor:pointer;border-radius:2px;";
+          b.onclick = () => window.astraBoostWorld(wName, b);
+          row.appendChild(b);
+        });
+      });
+      obs.observe(wBox, { childList: true, subtree: true });
+    }
+
+    if (!document.getElementById("btn-ai-rollback")) {
+      const rb = anchor.cloneNode(true);
+      rb.id = "btn-ai-rollback";
+      rb.textContent = "ROLLBACK";
+      rb.style.borderColor = "#ff2a85";
+      rb.style.color = "#ff2a85";
+      rb.style.marginLeft = "4px";
+      rb.onclick = async () => {
+        rb.textContent = "RESTORING...";
+        await fetch("/api/ai_rollback", { method: "POST" }).catch(() => null);
+        setTimeout(() => { location.href = location.pathname + "?v=" + Date.now(); }, 2500);
+      };
+      anchor.parentElement.appendChild(rb);
+    }
+  }
+  boot();
+})();
+</script>
 </html><script>
 (function initAstraSpatialExtensions() {
   function boot() {

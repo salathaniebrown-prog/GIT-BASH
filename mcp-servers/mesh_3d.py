@@ -285,6 +285,28 @@ class H(BaseHTTPRequestHandler):
         data = _transform_json_payload(data, getattr(self, 'path', ''))
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/body_motion_context":
+            import os, json, time, math, urllib.request
+            t = time.time()
+            state_p = os.path.expanduser("~/projects/GIT-BASH/.json_vault/body_motion_state.json")
+            sensor = json.load(open(state_p)) if os.path.exists(state_p) else {"accel": [0.0, 9.81, 0.0], "gyro": [0.0, 0.0, 0.0], "source": "OPTICAL_CORE_BASELINE"}
+            joints = []
+            try:
+                req = urllib.request.urlopen("http://localhost:8113/landmarks", timeout=0.25)
+                data = json.loads(req.read().decode("utf-8", errors="ignore"))
+                raw_lm = data.get("pose_landmarks") or data.get("landmarks") or []
+                for pt in raw_lm[:33]:
+                    if isinstance(pt, dict): joints.append([round(float(pt.get("x", 0.5)), 4), round(float(pt.get("y", 0.5)), 4), round(float(pt.get("z", 0.0)), 4)])
+                if joints: sensor["source"] = "PORT_8113_POSE_LIVE"
+            except Exception: pass
+            if len(joints) < 17:
+                sway = math.sin(t * 1.4) * 0.03; breath = math.cos(t * 2.1) * 0.015
+                joints = [[round(0.5+sway,4),0.22,0.0],[0.48,0.20,-0.02],[0.52,0.20,-0.02],[0.46,0.21,0.0],[0.54,0.21,0.0],[0.44,0.22,0.02],[0.56,0.22,0.02],[0.43,0.23,0.04],[0.57,0.23,0.04],[0.48,0.25,-0.01],[0.52,0.25,-0.01],[round(0.41+sway,4),round(0.36+breath,4),0.0],[round(0.59+sway,4),round(0.36+breath,4),0.0],[0.37,0.50,-0.03],[0.63,0.50,-0.03],[round(0.35+math.sin(t)*0.04,4),0.62,-0.06],[round(0.65+math.cos(t)*0.04,4),0.62,-0.06]]
+            ax, ay, az = sensor.get("accel", [0.0, 9.81, 0.0])
+            motion_mag = round(abs(math.sqrt(ax*ax + ay*ay + az*az) - 9.81), 3)
+            ctx_mode = "ACTIVE_GESTURE_CMD" if motion_mag > 0.65 else ("ATTENTIVE_PRESENCE" if sensor["source"] == "PORT_8113_POSE_LIVE" else "BASELINE_STANDBY")
+            out = json.dumps({"plugin": "BODY_MOTION_CONTEXT_V1", "context_state": ctx_mode, "motion_delta_ms2": motion_mag, "joint_count": len(joints), "joints": joints, "sensor": sensor, "ts": round(t, 2)}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/htop_mesh":
             import os, json, time, math
             t = time.time()
@@ -1046,6 +1068,18 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/body_motion_ingest":
+            import os, json, time
+            clen = int(self.headers.get("Content-Length", 0) or 0)
+            raw = self.rfile.read(clen).decode("utf-8", errors="ignore") if clen > 0 else "{}"
+            try: body = json.loads(raw) if raw.strip() else {}
+            except Exception: body = {}
+            body["ts"] = round(time.time(), 3); body["source"] = "DEVICE_IMU_SENSOR"
+            state_p = os.path.expanduser("~/projects/GIT-BASH/.json_vault/body_motion_state.json")
+            os.makedirs(os.path.dirname(state_p), exist_ok=True)
+            open(state_p, "w").write(json.dumps(body))
+            out = json.dumps({"status": "IMU_SYNCED"}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(out); return
         if self.path.split("?")[0] == "/api/ai_rollback":
             import os, json, threading, time
             peer_ip = self.client_address[0] if getattr(self, "client_address", None) else ""

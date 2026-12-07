@@ -1103,6 +1103,88 @@
   boot();
 })();
 </script>
+
+<!-- ASTRA_BODY_MOTION_PLUGIN -->
+<script>
+(function initBodyMotionContextPlugin() {
+  function boot() {
+    const sc = window.scene, cam = window.camera, ctrls = window.controls;
+    const cage = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (!sc || !cage || !cage.parentElement || typeof THREE === "undefined") return setTimeout(boot, 400);
+    if (sc.getObjectByName("BodyMotionPoseRig")) return;
+
+    const rig = new THREE.Group();
+    rig.name = "BodyMotionPoseRig";
+    rig.position.set(16, -2, 16);
+    sc.add(rig);
+
+    const BONES = [[0,11],[0,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
+    const nodes = Array.from({ length: 17 }, () => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0x00ff9d }));
+      rig.add(m);
+      return m;
+    });
+
+    const lineGeo = new THREE.BufferGeometry();
+    const skeleton = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x00f0ff }));
+    rig.add(skeleton);
+
+    const cvs = document.createElement("canvas"); cvs.width = 290; cvs.height = 70;
+    const tex = new THREE.CanvasTexture(cvs);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(10.5, 2.55, 1); sp.position.set(0, 6.2, 0);
+    rig.add(sp);
+
+    // Layer Toggle Button: BODY-CTX
+    const btn = cage.cloneNode(true);
+    btn.id = "btn-body-ctx"; btn.textContent = "BODY-CTX";
+    btn.style.borderColor = "#00ff9d"; btn.style.color = "#00ff9d"; btn.style.marginLeft = "4px";
+    btn.onclick = () => { rig.visible = !rig.visible; btn.style.opacity = rig.visible ? "1.0" : "0.4"; };
+    cage.parentElement.appendChild(btn);
+
+    // Stream Mobile DeviceMotion IMU when active
+    let lastPost = 0;
+    window.addEventListener("devicemotion", (ev) => {
+      const now = Date.now();
+      if (now - lastPost < 500 || !ev.accelerationIncludingGravity) return;
+      lastPost = now;
+      const a = ev.accelerationIncludingGravity;
+      const r = ev.rotationRate || {};
+      fetch("/api/body_motion_ingest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accel: [+(a.x||0).toFixed(2), +(a.y||9.81).toFixed(2), +(a.z||0).toFixed(2)], gyro: [+(r.alpha||0).toFixed(2), +(r.beta||0).toFixed(2), +(r.gamma||0).toFixed(2)] })
+      }).catch(() => null);
+    });
+
+    async function syncBody() {
+      const d = await fetch("/api/body_motion_context").then(r => r.json()).catch(() => null);
+      if (!d || !Array.isArray(d.joints)) return;
+      d.joints.slice(0, 17).forEach((j, i) => {
+        nodes[i].position.set((j[0] - 0.5) * 14, (0.5 - j[1]) * 14, -j[2] * 14);
+      });
+      const pts = [];
+      BONES.forEach(([a, b]) => {
+        if (nodes[a] && nodes[b]) {
+          pts.push(nodes[a].position.x, nodes[a].position.y, nodes[a].position.z, nodes[b].position.x, nodes[b].position.y, nodes[b].position.z);
+        }
+      });
+      lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+
+      const x = cvs.getContext("2d"); x.clearRect(0, 0, 290, 70);
+      x.fillStyle = "rgba(3,14,22,0.9)"; x.strokeStyle = "#00ff9d"; x.lineWidth = 2;
+      x.fillRect(4, 4, 282, 62); x.strokeRect(4, 4, 282, 62);
+      x.font = "bold 13px monospace"; x.fillStyle = "#00ff9d"; x.fillText(`BODY-CTX // ${d.context_state}`, 12, 24);
+      x.font = "bold 15px monospace"; x.fillStyle = "#fff"; x.fillText(`IMU ${d.motion_delta_ms2} m/s² // ${d.joint_count} JOINTS`, 12, 50);
+      tex.needsUpdate = true;
+    }
+
+    syncBody();
+    setInterval(syncBody, 450);
+  }
+  boot();
+})();
+</script>
 </html><script>
 (function initAstraSpatialExtensions() {
   function boot() {
