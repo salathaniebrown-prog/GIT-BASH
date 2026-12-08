@@ -1,23 +1,4 @@
 
-def _os_live():
-    try:
-        ld = float(open("/proc/loadavg").read().split()[0])
-    except Exception:
-        ld = 1.0
-    try:
-        m = {k.strip(): int(v.strip().split()[0]) for k, v in (l.split(":") for l in open("/proc/meminfo") if ":" in l)}
-        mem = round((1 - m["MemAvailable"] / m["MemTotal"]) * 100, 1)
-    except Exception:
-        mem = 75.0
-    try:
-        pkts = sum(int(l.split(":")[1].split()[1]) + int(l.split(":")[1].split()[9]) for l in open("/proc/net/dev").readlines()[2:] if ":" in l)
-    except Exception:
-        pkts = 0
-    vdir = os.path.expanduser("~/projects/GIT-BASH/.json_vault")
-    jsons = len(os.listdir(vdir)) if os.path.isdir(vdir) else 0
-    return {"load": ld, "mem": mem, "pkts": pkts, "jsons": jsons}
-
-
 def _vault_stream():
     vdir = os.path.expanduser("~/projects/GIT-BASH/.json_vault")
     items = []
@@ -553,9 +534,6 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/static/sleep_crypto_v86.js"):
             self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
             self.wfile.write(open("static/sleep_crypto_v86.js", "rb").read()); return
-        if self.path.startswith("/api/os-live"):
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
-            self.wfile.write(json.dumps(_os_live()).encode()); return
         if self.path.startswith("/api/vault-stream"):
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
             self.wfile.write(json.dumps(_vault_stream()).encode()); return
