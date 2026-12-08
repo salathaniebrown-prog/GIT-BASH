@@ -2070,155 +2070,125 @@ setInterval(() => {
   loop(0);
 })();
 (() => {
-  if (window.__astraAnatomyV114) return;
-  window.__astraAnatomyV114 = true;
+  if (window.__astraSim2RealV115) return;
+  window.__astraSim2RealV115 = true;
 
-  // 1. Retire redundant 4D/5D cube & v113 canvases so FPS jumps and center stage stays pure
-  setTimeout(() => {
-    Array.from(document.querySelectorAll("canvas")).forEach(c => {
-      const z = c.style.zIndex;
-      if (z === "9" || z === "10" || z === "12") c.style.display = "none";
+  let domainRand = false;
+  let rolloutCount = 1;
+
+  // 1. Clean opaque fix for left & right cards so nothing bleeds through
+  setInterval(() => {
+    Array.of("astra-ue6-v106", "astra-sat-spine-v104", "astra-spine-v95").forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.background = "rgba(4, 10, 20, 0.97)";
     });
-  }, 500);
+  }, 1500);
 
-  // 2. Unified Crown Humanoid + Full-Height Spinal Column + Body Nerve Mesh Canvas
+  // 2. Embodied AI Sim-to-Real Control Card (replaces NEURAL CORE SPINE cleanly)
+  const mountSim2Real = () => {
+    const oldSpine = document.getElementById("astra-spine-v95");
+    if (oldSpine) oldSpine.style.display = "none";
+    if (document.getElementById("astra-sim2real-v115")) return;
+
+    const card = document.createElement("div");
+    card.id = "astra-sim2real-v115";
+    card.style.cssText = "position:fixed;top:418px;right:12px;width:202px;z-index:42;background:rgba(4,10,20,0.97);border:1px solid #00e676;border-radius:6px;padding:7px 9px;font-family:monospace;font-size:9px;color:#e0f7fa;box-shadow:0 0 16px rgba(0,230,118,0.22);";
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;color:#00e676;font-weight:bold;border-bottom:1px solid rgba(0,230,118,0.35);padding-bottom:3px;margin-bottom:4px;">
+        <span>EMBODIED SIM-TO-REAL</span>
+        <span style="color:#ff5252;cursor:pointer;" onclick="this.closest('#astra-sim2real-v115').remove()">[X]</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:2px 6px;">
+        <span>SIM ENGINE</span><span style="color:#84ffff;">UE6 + ISAAC-GYM</span>
+        <span>REAL ANCHOR</span><span style="color:#ffd740;">GSO_EDGE // 8321</span>
+        <span>POLICY FIDELITY</span><span id="s2r-fid" style="color:#00e676;">99.2% (0-GAP)</span>
+        <span>SENSOR FUSION</span><span style="color:#b388ff;">RGB-D + IMU + LIDAR</span>
+        <span>IK LOOP LATENCY</span><span id="s2r-lat" style="color:#ffab40;">4.1ms (240Hz)</span>
+        <span>DOMAIN RAND</span><span id="s2r-dr" style="color:#84ffff;">NOMINAL</span>
+      </div>
+      <div style="display:flex;gap:4px;margin-top:5px;">
+        <button id="btn-s2r-deploy" style="flex:1;padding:3px;background:rgba(0,230,118,0.22);border:1px solid #00e676;color:#69f0ae;font-family:monospace;font-size:8px;font-weight:bold;border-radius:3px;cursor:pointer;">SIM-&gt;REAL</button>
+        <button id="btn-s2r-dr" style="flex:1;padding:3px;background:rgba(255,171,0,0.22);border:1px solid #ffab00;color:#ffd740;font-family:monospace;font-size:8px;font-weight:bold;border-radius:3px;cursor:pointer;">RAND: OFF</button>
+      </div>
+      <div id="s2r-log" style="font-size:8px;color:#69f0ae;margin-top:3px;">ROLLOUT #1 // REALITY GAP: 0.008</div>
+    `;
+    document.body.appendChild(card);
+
+    document.getElementById("btn-s2r-deploy").onclick = () => {
+      rolloutCount++;
+      const fid = (98.8 + Math.random() * 1.1).toFixed(1);
+      const lat = (3.4 + Math.random() * 1.6).toFixed(1);
+      document.getElementById("s2r-fid").textContent = `${fid}% (SYNC)`;
+      document.getElementById("s2r-lat").textContent = `${lat}ms (240Hz)`;
+      document.getElementById("s2r-log").textContent = `ROLLOUT #${rolloutCount} // WEIGHTS DEPLOYED`;
+      simPulse = 1.0;
+    };
+
+    document.getElementById("btn-s2r-dr").onclick = (e) => {
+      domainRand = !domainRand;
+      e.target.textContent = domainRand ? "RAND: ON" : "RAND: OFF";
+      document.getElementById("s2r-dr").textContent = domainRand ? "ACTIVE (16X)" : "NOMINAL";
+      document.getElementById("s2r-dr").style.color = domainRand ? "#ffab40" : "#84ffff";
+    };
+  };
+  setTimeout(mountSim2Real, 700);
+  setInterval(mountSim2Real, 2500);
+
+  // 3. Spatial Sim-to-Real Trajectory Bridge & Kinematic Sensor Field Canvas
   const cv = document.createElement("canvas");
   cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:11;";
   document.body.appendChild(cv);
   const ctx = cv.getContext("2d");
-
-  let w = 0, h = 0;
+  let w = 0, h = 0, simPulse = 0.4;
   const resize = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; };
   resize();
   window.addEventListener("resize", resize);
 
-  const nerves = Array.of(
-    { tag: "AST::compile_mesh()", side: -1, yPct: 0.25, col: "#00f0ff", p: 0.10 },
-    { tag: "TOKENS: 1,420/s", side: 1, yPct: 0.25, col: "#ffd740", p: 0.30 },
-    { tag: "COIN: ED25519+HMAC", side: -1, yPct: 0.38, col: "#ff8c00", p: 0.55 },
-    { tag: "TECH: QUANTUM-VEC", side: 1, yPct: 0.38, col: "#b388ff", p: 0.75 },
-    { tag: "WORKFLOW: 0-ERR", side: -1, yPct: 0.51, col: "#00e676", p: 0.20 },
-    { tag: "VAULT: 333 BLOCKS", side: 1, yPct: 0.51, col: "#84ffff", p: 0.65 }
-  );
+  // 6 Embodied AI Inverse-Kinematics (IK) trajectory arcs bridging Sim Core -> Real Terrain
+  const arcs = Array.from({ length: 6 }, (_, i) => ({
+    phase: i / 6,
+    spread: (i - 2.5) * 0.24
+  }));
 
-  function renderOrganism(now) {
-    requestAnimationFrame(renderOrganism);
+  function renderSim2Real(now) {
+    requestAnimationFrame(renderSim2Real);
     const t = now * 0.001;
     ctx.clearRect(0, 0, w, h);
 
-    const cx = w * 0.50;
-    const sway = Math.sin(t * 0.85) * 3.5;
-    const hx = cx + sway;
+    const simX = w * 0.50, simY = h * 0.26;
+    const realY = h * 0.54;
+    if (simPulse > 0.25) simPulse *= 0.992;
 
-    // A. Crown Humanoid Head (Top-Center Above Everything)
-    const headY = h * 0.145;
-    const crownAura = ctx.createRadialGradient(hx, headY + 10, 6, hx, headY + 14, 95);
-    crownAura.addColorStop(0, "rgba(255, 230, 140, 0.38)");
-    crownAura.addColorStop(0.45, "rgba(0, 229, 255, 0.18)");
-    crownAura.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = crownAura;
-    ctx.beginPath();
-    ctx.arc(hx, headY + 14, 95, 0, Math.PI * 2);
-    ctx.fill();
+    // A. Sim-to-Real Dual Trajectory Conduits (Cyan = Sim Policy, Emerald = Real Feedback)
+    arcs.forEach((a, idx) => {
+      a.phase = (a.phase + (domainRand ? 0.009 : 0.0045)) % 1;
+      const rx = simX + a.spread * Math.min(w * 0.42, 180) + (domainRand ? Math.sin(t * 5 + idx) * 8 : 0);
+      const ctrlX = (simX + rx) * 0.5 + a.spread * 45;
+      const ctrlY = (simY + realY) * 0.5 - 18;
 
-    ctx.lineWidth = 1.4;
-    for (let r = -5; r <= 5; r++) {
-      const v = r / 5;
-      const y = headY + v * 26;
-      const rx = 20 * Math.cos(v * 1.25) * (1 - 0.18 * Math.max(0, v));
-      if (rx <= 1) continue;
+      ctx.strokeStyle = idx % 2 === 0 ? "rgba(0, 229, 255, 0.34)" : "rgba(0, 230, 118, 0.34)";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.ellipse(hx, y, rx, rx * 0.25, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = Math.abs(v) < 0.15 ? "#ffd740" : "rgba(0, 240, 255, 0.82)";
-      ctx.stroke();
-    }
-
-    // Luminous Cybernetic Visor Eyes
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "#00f0ff";
-    ctx.shadowBlur = 8;
-    ctx.fillRect(hx - 11, headY - 4, 7.5, 2.8);
-    ctx.fillRect(hx + 3.5, headY - 4, 7.5, 2.8);
-    ctx.shadowBlur = 0;
-
-    // Collarbone & Upper Shoulders Arching into the Board
-    const shY = headY + 34;
-    ctx.strokeStyle = "rgba(0, 240, 255, 0.78)";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(hx - 7, headY + 25);
-    ctx.lineTo(hx - 12, shY);
-    ctx.lineTo(hx - 68, shY + 14);
-    ctx.moveTo(hx + 7, headY + 25);
-    ctx.lineTo(hx + 12, shY);
-    ctx.lineTo(hx + 68, shY + 14);
-    ctx.stroke();
-
-    // B. Full-Height Luminous Spinal Column (Runs Vertically Through Entire Board)
-    const spineTop = headY + 26;
-    const spineBot = h * 0.68;
-    const segs = 22;
-
-    ctx.strokeStyle = "rgba(0, 240, 255, 0.55)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(hx - 3, spineTop);
-    ctx.lineTo(cx - 3, spineBot);
-    ctx.moveTo(hx + 3, spineTop);
-    ctx.lineTo(cx + 3, spineBot);
-    ctx.stroke();
-
-    for (let i = 0; i <= segs; i++) {
-      const f = i / segs;
-      const vx = hx * (1 - f) + cx * f + Math.sin(t * 2.2 - f * 6) * 1.8;
-      const vy = spineTop + (spineBot - spineTop) * f;
-      const pulse = Math.sin(t * 4 - f * 8) * 0.5 + 0.5;
-      const vw = 8 + Math.sin(f * Math.PI) * 7;
-
-      ctx.strokeStyle = pulse > 0.65 ? "#ffd740" : "rgba(0, 240, 255, 0.72)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(vx - vw, vy);
-      ctx.lineTo(vx + vw, vy);
+      ctx.moveTo(simX, simY);
+      ctx.quadraticCurveTo(ctrlX, ctrlY, rx, realY);
       ctx.stroke();
 
-      ctx.fillStyle = pulse > 0.7 ? "#ffffff" : "#ff9100";
-      ctx.beginPath();
-      ctx.arc(vx, vy, 2.0 + pulse * 1.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
+      // Forward Sim->Real Policy Token + Reverse Real->Sim Sensor Token
+      const u = a.phase;
+      const px = (1 - u) * (1 - u) * simX + 2 * (1 - u) * u * ctrlX + u * u * rx;
+      const py = (1 - u) * (1 - u) * simY + 2 * (1 - u) * u * ctrlY + u * u * realY;
 
-    // C. Rib-Lattice & Coding / Token / Crypto Nerve Branches into the Body Mesh
-    nerves.forEach(n => {
-      n.p = (n.p + 0.007) % 1;
-      const ny = h * n.yPct;
-      const sx = cx + n.side * 10;
-      const mx = cx + n.side * Math.min(72, w * 0.15);
-      const ex = cx + n.side * Math.min(148, w * 0.28);
-
-      ctx.strokeStyle = n.col;
-      ctx.globalAlpha = 0.55;
-      ctx.lineWidth = 1.2;
+      ctx.fillStyle = idx % 2 === 0 ? "#00f0ff" : "#00e676";
       ctx.beginPath();
-      ctx.moveTo(sx, ny - 6);
-      ctx.quadraticCurveTo(mx, ny - 14, ex, ny + 6);
-      ctx.stroke();
-
-      const u = n.p;
-      const px = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * mx + u * u * ex;
-      const py = (1 - u) * (1 - u) * (ny - 6) + 2 * (1 - u) * u * (ny - 14) + u * u * (ny + 6);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(px, py, 2.4, 0, Math.PI * 2);
+      ctx.arc(px, py, 2.5 + simPulse * 1.2, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.font = "bold 8.5px monospace";
-      ctx.fillStyle = n.col;
-      ctx.textAlign = n.side > 0 ? "left" : "right";
-      ctx.fillText(n.tag, ex + n.side * 5, ny + 9);
-      ctx.textAlign = "left";
+      // Ground contact sensor ring on the real-world thermal terrain
+      ctx.strokeStyle = "rgba(0, 230, 118, 0.48)";
+      ctx.beginPath();
+      ctx.ellipse(rx, realY, 8 + simPulse * 5, 3.2, 0, 0, Math.PI * 2);
+      ctx.stroke();
     });
   }
-  requestAnimationFrame(renderOrganism);
+  requestAnimationFrame(renderSim2Real);
 })();
