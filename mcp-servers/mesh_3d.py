@@ -1,16 +1,4 @@
 
-def _vla_stream(q=""):
-    import urllib.parse
-    fp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/openvla_last_action.json")
-    qs = urllib.parse.parse_qs(q)
-    if "cmd" in qs and qs["cmd"]:
-        import subprocess
-        subprocess.run(["python", os.path.expanduser("~/projects/GIT-BASH/mcp-servers/openvla_bridge.py")], check=False)
-    if os.path.exists(fp):
-        return json.load(open(fp))
-    return {"instruction": "grasp thermal core", "action_7dof": [0.02, -0.01, 0.03, 0, 0, 0.04, 0.0], "gripper_state": "GRASP"}
-
-
 def _vault_stream():
     vdir = os.path.expanduser("~/projects/GIT-BASH/.json_vault")
     items = []
@@ -578,10 +566,6 @@ class H(BaseHTTPRequestHandler):
             res = _vla.infer_7dof(inst)
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
             self.wfile.write(json.dumps(res).encode()); return
-        if self.path.startswith("/api/vla-action"):
-            q = self.path.split("?", 1)[1] if "?" in self.path else ""
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
-            self.wfile.write(json.dumps(_vla_stream(q)).encode()); return
         if self.path.startswith("/api/git-status"):
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
             self.wfile.write(json.dumps(_git_info()).encode()); return
