@@ -4,9 +4,11 @@ mkdir -p "$DIR/.json_vault" "$HOME/.ssh/cm"
 
 # 1. Start Resource Governor & MCP 8310 Bridge
 pgrep -f astra_governor.sh >/dev/null || nohup "$DIR/mcp-servers/astra_governor.sh" >/dev/null 2>&1 &
+pgrep -f astra_autopilot_elite.sh >/dev/null || nohup "$DIR/mcp-servers/astra_autopilot_elite.sh" >/dev/null 2>&1 &
 pgrep -f mcp_8310_bridge.py >/dev/null || nohup python3 "$DIR/mcp-servers/mcp_8310_bridge.py" >"$DIR/.json_vault/mcp_8310.log" 2>&1 &
 pgrep -f astra_8088_router.py >/dev/null || nohup python3 "$DIR/mcp-servers/astra_8088_router.py" >"$DIR/.json_vault/router_8088.log" 2>&1 &
 pgrep -f astra_8501_pulse.py >/dev/null || nohup python3 "$DIR/mcp-servers/astra_8501_pulse.py" >"$DIR/.json_vault/pulse_8501.log" 2>&1 &
+pgrep -f astra_telemetry_spine.py >/dev/null || nohup python3 "$DIR/mcp-servers/astra_telemetry_spine.py" >/dev/null 2>&1 &
 pgrep -x sshd >/dev/null || sshd 2>/dev/null || true
 ssh -o BatchMode=yes -f -N cmd-center 2>/dev/null || true
 

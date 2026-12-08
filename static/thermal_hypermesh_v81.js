@@ -33,7 +33,7 @@
   // Top-left Thermal & Git HUD readout badges
   const hud = document.createElement("div");
   hud.id = "astra-thermal-hud";
-  hud.style.cssText = "position:fixed;bottom:145px;left:12px;z-index:36;background:rgba(4,10,20,0.86);border:1px solid rgba(0,240,255,0.4);border-radius:6px;padding:7px 10px;font-family:monospace;font-size:10px;color:#00f0ff;line-height:1.45;pointer-events:auto;";
+  hud.style.cssText = "position:fixed;top:382px;left:12px;z-index:36;background:rgba(4,10,20,0.86);border:1px solid rgba(0,240,255,0.4);border-radius:6px;padding:7px 10px;font-family:monospace;font-size:10px;color:#00f0ff;line-height:1.45;pointer-events:auto;";
   hud.innerHTML = `
     <div style="font-weight:bold;color:#ff8c00;">SALATHOCTO-PRIME // HYPER-MESH</div>
     <div>THERMAL FLUX: <span id="th-flux" style="color:#00e676;">NOMINAL</span></div>

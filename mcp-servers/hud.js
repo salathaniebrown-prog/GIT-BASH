@@ -2972,7 +2972,7 @@ ctx.fillText = function(text, x, y, maxW) {
     // 2. Orbiting Next-Gen Asset Pods (Quad-SubD2, Triplanar PBR, Live GLTF)
     const pods = [
       { pos: [-16, 7, 10],  col: 0x00ff9d, geo: new THREE.OctahedronGeometry(2.1, 1) },
-      { pos:,  col: 0xff2a85, geo: new THREE.DodecahedronGeometry(2.0, 0) },
+      { pos: [14, 11, -9],  col: 0xff2a85, geo: new THREE.DodecahedronGeometry(2.0, 0) },
       { pos: [0,  -14, 12], col: 0x00f0ff, geo: new THREE.IcosahedronGeometry(2.2, 1) }
     ];
     const podMeshes = pods.map(p => {
@@ -3003,3 +3003,120 @@ ctx.fillText = function(text, x, y, maxW) {
   }
   boot();
 })();
+
+;(function(){
+  if (window.__ASTRA_SPINE_BUNDLE) return;
+  window.__ASTRA_SPINE_BUNDLE = true;
+
+  // 1. Live MESH THROUGHPUT (pkt/s) + SPINE Fabric Header Pill
+  setInterval(async () => {
+    try {
+      const r = await fetch('/api/vault?q=live_spine_telemetry');
+      if (!r.ok) return;
+      const res = await r.json();
+      if (!res.ok || !res.data) return;
+      const d = res.data;
+
+      // Update MESH THROUGHPUT card from 0 pkt/s (OS) -> live pkt/s (WAL-SPINE)
+      document.querySelectorAll('div, span').forEach(el => {
+        if (el.children.length === 0 && /pkt\/s/.test(el.textContent)) {
+          el.textContent = d.pkt_s + ' pkt/s (WAL-SPINE)';
+          el.style.color = '#00ffcc';
+        }
+      });
+
+      // Top-left SPINE + THERMAL unified strip
+      let bar = document.getElementById('astra-spine-hud-strip');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'astra-spine-hud-strip';
+        bar.style.cssText = 'position:fixed;top:40px;left:12px;z-index:9998;padding:2px 7px;border:1px solid #00f0ff;background:rgba(0,18,32,0.92);color:#00ffcc;font-family:monospace;font-size:9px;border-radius:3px;pointer-events:none;';
+        document.body.appendChild(bar);
+      }
+      const activePorts = Object.entries(d.ports || {}).filter(([,v]) => v).map(([k]) => k).join('·');
+      bar.textContent = 'SPINE ' + d.ports_online + '/' + d.ports_total + ' [' + activePorts + '] | ' + d.pkt_s + ' pkt/s';
+    } catch (e) {}
+  }, 2500);
+
+  // 2. Anti-Collision Label Declutter (stops overlapping vault hashes)
+  setInterval(() => {
+    const labels = Array.from(document.querySelectorAll('div, span')).filter(el => {
+      const t = (el.textContent || '').trim();
+      return el.children.length === 0 && /^[0-9a-f]{6,8}\.\./i.test(t) && el.offsetParent !== null;
+    });
+    const used = [];
+    labels.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const clash = used.some(o => !(r.right + 5 < o.left || r.left - 5 > o.right || r.bottom + 3 < o.top || r.top - 3 > o.bottom));
+      el.style.opacity = clash ? '0.12' : '0.92';
+      el.style.pointerEvents = clash ? 'none' : 'auto';
+      if (!clash) used.push(r);
+    });
+  }, 450);
+
+  // 3. Restore SSH MESH SYNC & AUTOPILOT: ELITE buttons + 5 OPEN ticket sync
+  setInterval(() => {
+    const btns = Array.from(document.querySelectorAll('button'));
+    const matrixBtn = btns.find(b => b.textContent.trim() === 'MATRIX') || btns.find(b => b.textContent.includes('HEAL'));
+    if (matrixBtn && matrixBtn.parentElement) {
+      if (!document.getElementById('astra-ssh-mesh-btn')) {
+        const mBtn = document.createElement('button');
+        mBtn.id = 'astra-ssh-mesh-btn';
+        mBtn.textContent = 'SSH MESH SYNC';
+        mBtn.className = matrixBtn.className;
+        mBtn.style.borderColor = '#00ffcc';
+        mBtn.style.color = '#00ffcc';
+        mBtn.onclick = async (e) => {
+          e.stopPropagation();
+          mBtn.textContent = 'POOLING SSH...';
+          try {
+            const r = await fetch('/api/ssh-mesh/sync', { method: 'POST' });
+            const d = await r.json();
+            if (d.ok && d.manifest && d.manifest.active_model) {
+              mBtn.textContent = d.manifest.active_model.tier + ' (' + d.manifest.total_pooled_mb + 'MB)';
+            } else { mBtn.textContent = 'SSH MESH SYNC'; }
+          } catch (err) { mBtn.textContent = 'SSH MESH SYNC'; }
+        };
+        matrixBtn.parentElement.appendChild(mBtn);
+      }
+
+      if (!document.getElementById('astra-autopilot-badge')) {
+        const aBtn = document.createElement('button');
+        aBtn.id = 'astra-autopilot-badge';
+        aBtn.textContent = 'AUTOPILOT: ELITE';
+        aBtn.className = matrixBtn.className;
+        aBtn.style.borderColor = '#00ff99';
+        aBtn.style.color = '#00ff99';
+        aBtn.onclick = async (e) => {
+          e.stopPropagation();
+          aBtn.textContent = 'HEALING...';
+          await fetch('/api/heal', { method: 'POST' }).catch(() => {});
+          setTimeout(() => { aBtn.textContent = 'AUTOPILOT: ELITE'; }, 1200);
+        };
+        matrixBtn.parentElement.appendChild(aBtn);
+      }
+    }
+
+    // Seed 2 tickets via native + ADD if 3 OPEN is shown
+    const mspEl = Array.from(document.querySelectorAll('div, span')).find(
+      el => el.children.length === 0 && /3 OPEN \/\/ ASTRA_MSP_LIVE/.test(el.textContent)
+    );
+    if (mspEl && !window.__ASTRA_SEEDED_5) {
+      window.__ASTRA_SEEDED_5 = true;
+      const addT = (txt) => {
+        const inp = document.querySelector('input[placeholder*="New ticket summary"]');
+        const addB = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === '+ ADD');
+        if (!inp || !addB) return;
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(inp, txt);
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        addB.click();
+      };
+      addT('SQLite WAL Telemetry Spine & 8088 Model Bus Sync');
+      setTimeout(() => addT('Port 8501 25M-Agent Burst & SSH Reverse Tunnel Guard'), 450);
+    }
+  }, 1200);
+})();
+
+;(function(){if(window.__SUITE_LOAD)return;window.__SUITE_LOAD=1;['01_hypercore_3d.js','02_wal_spine_hud.js','03_vault_sandbox.js','04_orchestrator_mesh.js'].forEach(f=>{const s=document.createElement('script');s.src='/plugins/'+f+'?v='+Date.now();document.head.appendChild(s);});})();

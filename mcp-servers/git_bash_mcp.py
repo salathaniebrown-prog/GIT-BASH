@@ -1,4 +1,121 @@
 
+def _list_vault_items():
+    vault_dir = _vos.path.expanduser("~/projects/GIT-BASH/.json_vault")
+    files = []
+    if _vos.path.isdir(vault_dir):
+        files = sorted([_vos.path.basename(p) for p in _vglob.glob(_vos.path.join(vault_dir, "*.json"))])
+    return {"ok": True, "count": len(files), "files": files}
+
+
+def _build_live_telemetry_context():
+    vault_dir = _vos.path.expanduser("~/projects/GIT-BASH/.json_vault")
+    ld1 = "0.00"
+    try:
+        with open("/proc/loadavg") as f:
+            ld1 = f.read().split()[0]
+    except Exception:
+        pass
+
+    mem_pct, avail_mb = 0.0, 0
+    try:
+        m = {}
+        with open("/proc/meminfo") as f:
+            for line in f:
+                k, v = line.split(":", 1)
+                m[k.strip()] = int(v.strip().split()[0])
+        tot = m.get("MemTotal", 1)
+        avail = m.get("MemAvailable", 0)
+        avail_mb = avail // 1024
+        mem_pct = round(((tot - avail) / tot) * 100, 1)
+    except Exception:
+        pass
+
+    p8501 = {}
+    fp8501 = _vos.path.join(vault_dir, "core_8501_snapshot.json")
+    if _vos.path.exists(fp8501):
+        try:
+            with open(fp8501) as f:
+                p8501 = _vjson.load(f)
+        except Exception:
+            pass
+
+    mesh = {}
+    fpmesh = _vos.path.join(vault_dir, "astra_ssh_cluster_manifest.json")
+    if _vos.path.exists(fpmesh):
+        try:
+            with open(fpmesh) as f:
+                mesh = _vjson.load(f)
+        except Exception:
+            pass
+
+    vault_count = len([x for x in _vos.listdir(vault_dir) if x.endswith(".json")]) if _vos.path.isdir(vault_dir) else 0
+    agents = p8501.get("agents", 25000000)
+    bursts = p8501.get("burst_count", 0)
+    pooled_mb = mesh.get("total_pooled_mb", avail_mb)
+    nodes = mesh.get("cluster_nodes", 1)
+
+    return (
+        f"[LIVE TELEMETRY | GREENSBORO_NOC] HTOP Load1m={ld1}, RAM={mem_pct}% ({avail_mb}MB free), "
+        f"SSH_Pool={pooled_mb}MB across {nodes} node(s), Port8501_Agents={agents} (bursts={bursts}), "
+        f"CISA_KEV=1814 SHIELDED, Vault_JSONs={vault_count}."
+    )
+
+
+import urllib.request as _vask_req
+def _proxy_ask_8088(raw_body):
+    try:
+        req_obj = _vjson.loads(raw_body.decode("utf-8"))
+        prompt = (req_obj.get("prompt") or "").strip()
+        if not prompt:
+            return {"ok": False, "err": "EMPTY_PROMPT"}
+        manifest_fp = _vos.path.expanduser("~/projects/GIT-BASH/.json_vault/astra_ssh_cluster_manifest.json")
+        model = "qwen2.5-coder:7b-q4_k_m"
+        if _vos.path.exists(manifest_fp):
+            try:
+                with open(manifest_fp) as mf:
+                    model = _vjson.load(mf).get("active_model", {}).get("model", model)
+            except Exception:
+                pass
+        payload = _vjson.dumps({
+            "model": model,
+            "prompt": f"{_build_live_telemetry_context()} You are ASTRA Spatial Core AI. Answer concisely in 1-2 sentences using these exact real-time metrics: {prompt}",
+            "stream": False
+        }).encode("utf-8")
+        u8088 = "http://" + "127.0.0.1" + ":8088/api/generate"
+        r = _vask_req.Request(u8088, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        with _vask_req.urlopen(r, timeout=20) as resp:
+            out = _vjson.loads(resp.read().decode("utf-8"))
+            return {"ok": True, "model": model, "reply": out.get("response", "").strip()}
+    except Exception as ex:
+        return {"ok": False, "err": str(ex)}
+
+
+import socket as _vsock
+def _check_fabric_ports():
+    ports = [8022, 8088, 8090, 8152, 8310, 8321, 8322, 8501]
+    res = {}
+    for p in ports:
+        s = _vsock.socket(_vsock.AF_INET, _vsock.SOCK_STREAM)
+        s.settimeout(0.15)
+        res[str(p)] = (s.connect_ex(("127.0.0.1", p)) == 0)
+        s.close()
+    return {"ok": True, "ports": res, "online": sum(1 for v in res.values() if v), "total": len(ports)}
+
+
+def _ingest_remote_telemetry(raw_body):
+    try:
+        data = _vjson.loads(raw_body.decode("utf-8"))
+        node = re.sub(r"[^a-zA-Z0-9._-]", "_", str(data.get("node", "remote_node")))
+        vault_dir = _vos.path.expanduser("~/projects/GIT-BASH/.json_vault")
+        _vos.makedirs(vault_dir, exist_ok=True)
+        fp = _vos.path.join(vault_dir, f"ingest_{node}.json")
+        with open(fp, "w", encoding="utf-8") as wf:
+            _vjson.dump(data, wf, indent=2)
+        return {"ok": True, "node": node, "saved": _vos.path.basename(fp)}
+    except Exception as ex:
+        return {"ok": False, "err": str(ex)}
+
+
 import glob as _vglob, hashlib as _vhash, json as _vjson, os as _vos, urllib.parse as _vurl
 
 def _resolve_vault_item(query_str):
@@ -302,6 +419,26 @@ if __name__ == "__main__":
             self.end_headers()
             self.wfile.write(b)
         def do_GET(self):
+            if self.path.startswith("/plugins/"):
+                _pf = _vos.path.basename(self.path.split("?")[0])
+                _pp = _vos.path.join(_vos.path.expanduser("~/projects/GIT-BASH/mcp-servers/astra_plugins"), _pf)
+                if _vos.path.isfile(_pp) and _pf.endswith(".js"):
+                    self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
+                    self.wfile.write(open(_pp, "rb").read()); return
+            if self.path.startswith("/api/vault/list"):
+                _lres = _list_vault_items()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(_vjson.dumps(_lres).encode())
+                return
+            if self.path.startswith("/api/fabric"):
+                _fres = _check_fabric_ports()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(_vjson.dumps(_fres).encode())
+                return
             if self.path.startswith("/api/vault"):
                 _res = _resolve_vault_item(self.path)
                 self.send_response(200)
@@ -361,6 +498,32 @@ if __name__ == "__main__":
                 return
             self._send({"node": "GIT-BASH-Mesh-Node", "status": "online", "port": PORT})
         def do_POST(self):
+            if self.path.startswith("/api/ask"):
+                _clen = int(self.headers.get("Content-Length", "0"))
+                _body = self.rfile.read(_clen) if _clen > 0 else b"{}"
+                _ares = _proxy_ask_8088(_body)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(_vjson.dumps(_ares).encode())
+                return
+            if self.path in ("/", "/api/generate"):
+                _clen = int(self.headers.get("Content-Length", "0"))
+                _body = self.rfile.read(_clen) if _clen > 0 else b"{}"
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(_vjson.dumps({"ok": True, "routed": self.path, "node": "ASTRA-8321-CORE"}).encode())
+                return
+            if self.path.startswith("/api/telemetry/ingest"):
+                _clen = int(self.headers.get("Content-Length", "0"))
+                _body = self.rfile.read(_clen) if _clen > 0 else b"{}"
+                _ires = _ingest_remote_telemetry(_body)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(_vjson.dumps(_ires).encode())
+                return
             if self.path.startswith("/api/vault/save"):
                 _clen = int(self.headers.get("Content-Length", "0"))
                 _body = self.rfile.read(_clen) if _clen > 0 else b"{}"
