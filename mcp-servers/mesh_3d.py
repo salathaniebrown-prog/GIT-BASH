@@ -1,4 +1,17 @@
 
+def _vault_stream():
+    vdir = os.path.expanduser("~/projects/GIT-BASH/.json_vault")
+    items = []
+    if os.path.isdir(vdir):
+        for fn in os.listdir(vdir):
+            fp = os.path.join(vdir, fn)
+            if os.path.isfile(fp):
+                st = os.stat(fp)
+                items.append({"name": fn, "mtime": round(st.st_mtime, 1), "size": st.st_size})
+        items.sort(key=lambda x: x["mtime"], reverse=True)
+    return {"recent": items[:5]}
+
+
 import subprocess as _sp
 def _git_info():
     try:
@@ -521,6 +534,12 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/static/sleep_crypto_v86.js"):
             self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
             self.wfile.write(open("static/sleep_crypto_v86.js", "rb").read()); return
+        if self.path.startswith("/api/vault-stream"):
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            self.wfile.write(json.dumps(_vault_stream()).encode()); return
+        if self.path.startswith("/static/harmonic_vault_v89.js"):
+            self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
+            self.wfile.write(open("static/harmonic_vault_v89.js", "rb").read()); return
         if self.path.startswith("/static/ultra_shockwave_v88.js"):
             self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
             self.wfile.write(open("static/ultra_shockwave_v88.js", "rb").read()); return
