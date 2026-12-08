@@ -5,7 +5,7 @@
   const style = document.createElement("style");
   style.textContent = `
     #astra-holo-panel {
-      position: fixed; top: 54px; right: 12px; width: 235px; z-index: 42;
+      position: fixed; top: 235px; right: 12px; width: 210px; z-index: 42;
       background: rgba(6, 12, 22, 0.90); border: 1px solid #b388ff;
       border-radius: 6px; padding: 8px; font-family: monospace; color: #e0f7fa;
       box-shadow: 0 0 18px rgba(179, 136, 255, 0.22); backdrop-filter: blur(4px);
@@ -20,7 +20,7 @@
       color: #00e5ff; font-size: 9px; cursor: pointer; background: rgba(0,229,255,0.1);
     }
     #holo-face-canvas {
-      width: 100%; height: 155px; display: block;
+      width: 100%; height: 115px; display: block;
       background: radial-gradient(circle at center, rgba(18,32,58,0.85), rgba(4,8,16,0.95));
       border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 4px;
     }
@@ -65,7 +65,6 @@
   // Shift right-side view buttons down slightly so HOLOGRAM CORE sits cleanly above them
   const globalBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "GLOBAL");
   if (globalBtn && globalBtn.parentElement) {
-    globalBtn.parentElement.style.top = "385px";
   }
 
   // 3D Wireframe Hologram Head / Mesh Renderer

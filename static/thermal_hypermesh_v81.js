@@ -1,49 +1,53 @@
 (() => {
-  if (window.__astraThermalV81) return;
-  window.__astraThermalV81 = true;
+  if (window.__astraThermalV83) return;
+  window.__astraThermalV83 = true;
 
-  // Full-viewport Thermal Terrain & Glowing Neural Core overlay canvas (toggleable)
   const canvas = document.createElement("canvas");
-  canvas.id = "astra-thermal-canvas";
   canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:8;opacity:0.88;transition:opacity 0.25s;";
   document.body.appendChild(canvas);
 
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0, thermalActive = true, gitDirty = 0;
-  let gitInfo = { repo: "GIT-BASH", branch: "main", state: "SYNCED" };
+  let liveLoad = 1.0, liveMem = 75.0, hoveredNode = null, projCache = [];
 
-  const resize = () => {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-  };
+  const svcs = [
+    ["8310 // CISA-KEV MCP", "SHIELDED"],
+    ["8321 // SPATIAL-CORE", "ONLINE"],
+    ["8322 // SWARM-WS-BUS", "UNANIMOUS"],
+    ["8080 // STUDIO-LLM", "ACTIVE"],
+    ["8113 // EDGE-VISION", "TRACKING"],
+    ["GREENSBORO // LOC", "LOCKED"]
+  ];
+
+  const resize = () => { w = canvas.width = innerWidth; h = canvas.height = innerHeight; };
   resize();
   window.addEventListener("resize", resize);
 
-  // 18-node golden icosahedral neural core above the terrain
   const nodes = Array.from({ length: 18 }, (_, i) => {
     const phi = Math.acos(-1 + (2 * i) / 18);
     const theta = Math.sqrt(18 * Math.PI) * phi;
-    return {
-      x: Math.cos(theta) * Math.sin(phi),
-      y: Math.sin(theta) * Math.sin(phi),
-      z: Math.cos(phi)
-    };
+    const [label, state] = svcs[i % svcs.length];
+    return { x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi), label, state };
   });
 
-  // Top-left Thermal & Git HUD readout badges
   const hud = document.createElement("div");
-  hud.id = "astra-thermal-hud";
-  hud.style.cssText = "position:fixed;top:382px;left:12px;z-index:36;background:rgba(4,10,20,0.86);border:1px solid rgba(0,240,255,0.4);border-radius:6px;padding:7px 10px;font-family:monospace;font-size:10px;color:#00f0ff;line-height:1.45;pointer-events:auto;";
+  hud.style.cssText = "position:fixed;top:382px;left:12px;z-index:36;background:rgba(4,10,20,0.88);border:1px solid rgba(0,240,255,0.42);border-radius:6px;padding:7px 10px;font-family:monospace;font-size:10px;color:#00f0ff;line-height:1.45;";
   hud.innerHTML = `
-    <div style="font-weight:bold;color:#ff8c00;">SALATHOCTO-PRIME // HYPER-MESH</div>
-    <div>THERMAL FLUX: <span id="th-flux" style="color:#00e676;">NOMINAL</span></div>
-    <div>NEURAL DENSITY: <span id="th-dens" style="color:#ffd740;">98.4%</span></div>
-    <div>REPO: <span id="th-repo" style="color:#ff8c00;">GIT-BASH</span> [<span id="th-branch">main</span>]</div>
-    <div>GIT STATUS: <span id="th-git" style="color:#69f0ae;">CHECKING...</span></div>
+    <div style="font-weight:bold;color:#ff8c00;">SALATHOCTO-PRIME // V83</div>
+    <div>THERMAL: <span id="th-flux" style="color:#00e676;">NOMINAL</span></div>
+    <div>GAIN: <span id="th-gain" style="color:#ffd740;">1.00x // 75%</span></div>
+    <div>GIT: <span id="th-git" style="color:#69f0ae;">CLEAN</span></div>
+    <div id="th-node" style="color:#84ffff;">NODE: TAP GOLDEN CORE</div>
   `;
   document.body.appendChild(hud);
 
-  // Add THERMAL toggle button into FULL MATRIX & LAYER CONTROL if present
+  window.addEventListener("pointermove", (e) => {
+    if (!thermalActive) return;
+    hoveredNode = projCache.find(p => Math.hypot(e.clientX - p.x, e.clientY - p.y) < 22) || null;
+    const el = document.getElementById("th-node");
+    if (el) el.textContent = hoveredNode ? `NODE: ${hoveredNode.label} [${hoveredNode.state}]` : "NODE: TAP GOLDEN CORE";
+  }, { passive: true });
+
   const coreBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "CORE");
   if (coreBtn && coreBtn.parentElement) {
     const tBtn = document.createElement("button");
@@ -59,49 +63,34 @@
     coreBtn.parentElement.appendChild(tBtn);
   }
 
-  // Poll local /api/git-status for dynamic thermal hue shift on uncommitted changes
-  async function syncGit() {
+  async function sync() {
+    try {
+      const r = await fetch("/api/real");
+      if (r.ok) {
+        const d = await r.json();
+        const ld = parseFloat(d.load_1m || d.load || 1.5);
+        const mem = parseFloat(d.mem_pct || d.memory_percent || 76);
+        if (!isNaN(ld)) liveLoad = Math.max(0.6, Math.min(2.4, 0.7 + ld * 0.14));
+        if (!isNaN(mem)) liveMem = mem;
+        document.getElementById("th-gain").textContent = `${liveLoad.toFixed(2)}x // ${liveMem.toFixed(0)}%`;
+      }
+    } catch (_) {}
     try {
       const r = await fetch("/api/git-status");
-      if (!r.ok) return;
-      const d = await r.json();
-      gitDirty = Number(d.dirty || 0);
-      gitInfo = d;
-      document.getElementById("th-repo").textContent = d.repo || "GIT-BASH";
-      document.getElementById("th-branch").textContent = d.branch || "main";
-      const gEl = document.getElementById("th-git");
-      const fEl = document.getElementById("th-flux");
-      if (gitDirty > 0) {
-        gEl.textContent = `${gitDirty} MODIFIED // ${d.commit || "HEAD"}`;
-        gEl.style.color = "#ff5252";
-        fEl.textContent = "ELEVATED (UNCOMMITTED)";
-        fEl.style.color = "#ff6a00";
-      } else {
-        gEl.textContent = `CLEAN // ${d.commit || "HEAD"}`;
-        gEl.style.color = "#69f0ae";
-        fEl.textContent = "NOMINAL";
-        fEl.style.color = "#00e676";
+      if (r.ok) {
+        const g = await r.json();
+        gitDirty = Number(g.dirty || 0);
+        const gEl = document.getElementById("th-git");
+        const fEl = document.getElementById("th-flux");
+        gEl.textContent = gitDirty > 0 ? `${gitDirty} MODIFIED` : `CLEAN // ${g.commit || "HEAD"}`;
+        gEl.style.color = gitDirty > 0 ? "#ff5252" : "#69f0ae";
+        fEl.textContent = gitDirty > 0 ? "ELEVATED" : "NOMINAL";
+        fEl.style.color = gitDirty > 0 ? "#ff6a00" : "#00e676";
       }
     } catch (_) {}
   }
-  syncGit();
-  setInterval(syncGit, 6000);
-
-  // Hook "git review" / "diff" into Ask ASTRA orchestrator input if present
-  const cmdIn = document.getElementById("astra-cmd-in");
-  if (cmdIn) {
-    cmdIn.placeholder = "Ask ASTRA (heal, snapshot, git review, thermal, swarm)...";
-    cmdIn.addEventListener("keydown", async (e) => {
-      if (e.key === "Enter" && /review|diff/i.test(cmdIn.value)) {
-        const r = await fetch("/api/git-diff");
-        if (r.ok) {
-          const d = await r.json();
-          const st = document.getElementById("astra-orch-st");
-          if (st) st.firstElementChild.textContent = "GIT DIFF // " + (d.summary || "NO UNCOMMITTED DIFF");
-        }
-      }
-    });
-  }
+  sync();
+  setInterval(sync, 5000);
 
   function draw(t) {
     requestAnimationFrame(draw);
@@ -109,65 +98,56 @@
     const time = t * 0.0018;
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Perspective Thermal Elevation Grid
-    const cols = 42, rows = 30;
-    const cx = w * 0.5, cy = h * 0.62;
-    const hueShift = gitDirty > 0 ? -35 : 0; // Shifts toward hot crimson/orange when dirty
+    const cols = 42, rows = 30, cx = w * 0.5, cy = h * 0.62;
+    const hueShift = gitDirty > 0 ? -35 : 0;
 
     for (let r = 0; r < rows; r++) {
       ctx.beginPath();
       for (let c = 0; c < cols; c++) {
-        const nx = (c / (cols - 1)) * 2 - 1;
-        const nz = (r / (rows - 1)) * 2 - 1;
-        const dist = Math.hypot(nx, nz);
-        const peak = Math.max(0, 1 - dist * 1.12);
-        const wave = (Math.sin(nx * 6.5 + time) * Math.cos(nz * 6.5 - time) + 1.15) * peak;
-
+        const nx = (c / (cols - 1)) * 2 - 1, nz = (r / (rows - 1)) * 2 - 1;
+        const peak = Math.max(0, 1 - Math.hypot(nx, nz) * 1.12);
+        const wave = (Math.sin(nx * 6.5 + time) * Math.cos(nz * 6.5 - time) + 1.15) * peak * liveLoad;
         const scale = 1 / (1.85 - nz * 0.68);
         const sx = cx + nx * w * 0.40 * scale;
-        const sy = cy + nz * h * 0.21 * scale - wave * 140 * scale;
-
-        if (c === 0) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
+        const sy = cy + nz * h * 0.21 * scale - wave * 125 * scale;
+        c === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
       }
       const heat = Math.max(0, 1 - Math.abs(r - rows / 2) / (rows / 2));
-      const hue = Math.max(0, 205 - heat * 185 + hueShift);
-      ctx.strokeStyle = `hsla(${hue}, 100%, ${42 + heat * 24}%, 0.42)`;
+      ctx.strokeStyle = `hsla(${Math.max(0, 205 - heat * 185 + hueShift)}, 100%, ${42 + heat * 24}%, 0.42)`;
       ctx.lineWidth = 1.1;
       ctx.stroke();
     }
 
-    // 2. Elevated Glowing Neural Polyhedron Core
     const coreY = h * 0.27, radius = Math.min(w, h) * 0.115;
-    const proj = nodes.map(n => {
+    projCache = nodes.map(n => {
       const rx = n.x * Math.cos(time * 0.55) - n.z * Math.sin(time * 0.55);
       const rz = n.x * Math.sin(time * 0.55) + n.z * Math.cos(time * 0.55);
       const ry = n.y * Math.cos(time * 0.3) - rz * Math.sin(time * 0.3);
-      return { x: cx + rx * radius, y: coreY + ry * radius };
+      return { x: cx + rx * radius, y: coreY + ry * radius, label: n.label, state: n.state };
     });
 
-    ctx.strokeStyle = gitDirty > 0 ? "rgba(255, 90, 40, 0.42)" : "rgba(255, 170, 50, 0.36)";
-    ctx.lineWidth = 1;
-    for (let i = 0; i < proj.length; i++) {
-      for (let j = i + 1; j < proj.length; j++) {
-        if (Math.hypot(proj[i].x - proj[j].x, proj[i].y - proj[j].y) < radius * 1.18) {
-          ctx.beginPath();
-          ctx.moveTo(proj[i].x, proj[i].y);
-          ctx.lineTo(proj[j].x, proj[j].y);
-          ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 170, 50, 0.36)";
+    for (let i = 0; i < projCache.length; i++) {
+      for (let j = i + 1; j < projCache.length; j++) {
+        if (Math.hypot(projCache[i].x - projCache[j].x, projCache[i].y - projCache[j].y) < radius * 1.18) {
+          ctx.beginPath(); ctx.moveTo(projCache[i].x, projCache[i].y); ctx.lineTo(projCache[j].x, projCache[j].y); ctx.stroke();
         }
       }
     }
 
-    proj.forEach(p => {
-      const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, 9);
-      g.addColorStop(0, "#fff3e0");
-      g.addColorStop(0.4, gitDirty > 0 ? "#ff3d00" : "#ff8f00");
+    projCache.forEach(p => {
+      const hov = hoveredNode === p;
+      const rad = hov ? 13 : 9;
+      const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, rad);
+      g.addColorStop(0, hov ? "#ffffff" : "#fff3e0");
+      g.addColorStop(0.4, hov ? "#00e5ff" : "#ff8f00");
       g.addColorStop(1, "rgba(255, 111, 0, 0)");
       ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+      if (hov) {
+        ctx.font = "bold 10px monospace"; ctx.fillStyle = "#84ffff";
+        ctx.fillText(`${p.label} [${p.state}]`, p.x + 12, p.y + 3);
+      }
     });
   }
   draw(0);
