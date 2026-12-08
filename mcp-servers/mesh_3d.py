@@ -553,6 +553,19 @@ class H(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
             fp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/api_sync_state.json")
             self.wfile.write(open(fp, "rb").read() if os.path.exists(fp) else b"{}"); return
+        if self.path.startswith("/api/vla-action"):
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            fp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/openvla_last_action.json")
+            self.wfile.write(open(fp, "rb").read() if os.path.exists(fp) else b"{}"); return
+        if self.path.startswith("/api/vla-infer"):
+            import urllib.parse as _up, sys as _sys
+            if "mcp-servers" not in _sys.path: _sys.path.append("mcp-servers")
+            import openvla_bridge as _vla
+            qs = _up.parse_qs(_up.urlparse(self.path).query)
+            inst = qs.get("q", ["align thermal core"])[0]
+            res = _vla.infer_7dof(inst)
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            self.wfile.write(json.dumps(res).encode()); return
         if self.path.startswith("/api/git-status"):
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
             self.wfile.write(json.dumps(_git_info()).encode()); return
