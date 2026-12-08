@@ -498,12 +498,17 @@ setInterval(() => {
   if (window.__astraFirewallV99) return;
   window.__astraFirewallV99 = true;
 
-  // 1. Auto-expand FULL MATRIX & LAYER CONTROL drawer if collapsed
-  setInterval(() => {
-    const mBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "MATRIX");
-    const drawer = Array.from(document.querySelectorAll("div")).find(d => d.textContent.includes("FULL MATRIX & LAYER CONTROL"));
-    if (drawer && drawer.getBoundingClientRect().height < 40 && mBtn) mBtn.click();
-  }, 2000);
+  // 1. Lock FULL MATRIX & LAYER CONTROL open cleanly via CSS (zero button jitter)
+  const lockMatrix = () => {
+    const hdr = Array.from(document.querySelectorAll("div")).find(d => d.textContent.trim() === "FULL MATRIX & LAYER CONTROL");
+    const box = hdr && hdr.parentElement;
+    if (box) {
+      box.style.maxHeight = "none";
+      box.style.height = "auto";
+      box.style.overflow = "visible";
+    }
+  };
+  setTimeout(lockMatrix, 500);
 
   // 2. Direct Browser RTT Latency Probe (fixes E2E API SYNC without needing extra Python routes)
   async function measureE2E() {
