@@ -459,7 +459,7 @@
     }
 
     try {
-      const r = await fetch("/.json_vault/api_sync_state.json?t=" + Date.now());
+      const r = await fetch("/api/sync-state?t=" + Date.now());
       if (r.ok) {
         const d = await r.json();
         const valEl = document.getElementById("sp-e2e-val");
@@ -485,3 +485,12 @@
   refreshSync();
   setInterval(refreshSync, 5000);
 })();
+
+setInterval(() => {
+  const htop = Array.from(document.querySelectorAll("div,span")).find(e => /HTOP\s*\/\/\s*LD/.test(e.textContent));
+  const gEl = document.getElementById("th-gain");
+  if (htop && gEl) {
+    const m = htop.textContent.match(/LD\s+([\d.]+)\s*\|\s*MEM\s+([\d.]+%)/);
+    if (m) gEl.textContent = `${m.at(1)} // ${m.at(2)}`;
+  }
+}, 2000);

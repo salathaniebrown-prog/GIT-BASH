@@ -20,7 +20,7 @@
     }
 
     try {
-      const r = await fetch("/.json_vault/api_sync_state.json?t=" + Date.now());
+      const r = await fetch("/api/sync-state?t=" + Date.now());
       if (r.ok) {
         const d = await r.json();
         const valEl = document.getElementById("sp-e2e-val");

@@ -549,6 +549,10 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/static/thermal_hypermesh_v81.js"):
             self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
             self.wfile.write(open("static/thermal_hypermesh_v81.js", "rb").read()); return
+        if self.path.startswith("/api/sync-state"):
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            fp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/api_sync_state.json")
+            self.wfile.write(open(fp, "rb").read() if os.path.exists(fp) else b"{}"); return
         if self.path.startswith("/api/git-status"):
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
             self.wfile.write(json.dumps(_git_info()).encode()); return
