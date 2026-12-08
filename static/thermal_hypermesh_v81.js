@@ -28,7 +28,7 @@
   const hud = document.createElement("div");
   hud.style.cssText = "position:fixed;top:478px;left:12px;z-index:36;background:rgba(4,10,20,0.90);border:1px solid rgba(0,240,255,0.45);border-radius:6px;padding:7px 10px;font-family:monospace;font-size:10px;color:#00f0ff;line-height:1.45;";
   hud.innerHTML = `
-    <div style="font-weight:bold;color:#ff8c00;">REAL-DATA HYPER-MESH // V85</div>
+    <div style="font-weight:bold;color:#ff8c00;">REAL-DATA HYPER-MESH // V91 LIVE OS</div>
     <div>OS LOAD / MEM: <span id="th-gain" style="color:#ffd740;">SYNCING...</span></div>
     <div>NET / VAULT: <span id="th-net" style="color:#00e676;">0 pkt/s // 323 JSON</span></div>
     <div>GIT TREE: <span id="th-git" style="color:#69f0ae;">CLEAN</span></div>
@@ -81,7 +81,7 @@
 
   async function syncReal() {
     try {
-      const r = await fetch("/api/real");
+      const r = await fetch("/api/os-live");
       if (r.ok) {
         const d = await r.json();
         real.load = num(d.load_1m ?? d.load ?? d.cpu_load, real.load);
@@ -244,7 +244,7 @@
     document.getElementById("btn-verify-coin").onclick = async () => {
       msg.textContent = "HASHING VAULT COINS (SHA-256 + HMAC)...";
       try {
-        const r = await fetch("/api/crypto").catch(() => fetch("/api/real"));
+        const r = await fetch("/api/crypto").catch(() => fetch("/api/os-live"));
         const raw = r && r.ok ? await r.text() : Date.now().toString();
         const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
         const hex = Array.from(new Uint8Array(buf)).slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
