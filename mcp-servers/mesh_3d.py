@@ -1,3 +1,15 @@
+
+import subprocess as _sp
+def _git_info():
+    try:
+        repo = os.path.basename(_sp.check_output(["git", "rev-parse", "--show-toplevel"], stderr=_sp.DEVNULL).decode().strip())
+        branch = _sp.check_output(["git", "branch", "--show-current"], stderr=_sp.DEVNULL).decode().strip() or "DETACHED"
+        dirty = len([l for l in _sp.check_output(["git", "status", "--porcelain"], stderr=_sp.DEVNULL).decode().splitlines() if l.strip()])
+        commit = _sp.check_output(["git", "rev-parse", "--short", "HEAD"], stderr=_sp.DEVNULL).decode().strip() or "NONE"
+        return {"repo": repo, "branch": branch, "dirty": dirty, "commit": commit}
+    except Exception:
+        return {"repo": "GIT-BASH", "branch": "LOCAL", "dirty": 0, "commit": "NONE"}
+
 import json, os, socket, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -503,7 +515,23 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(payload)
             return
-        elif self.path.startswith("/api/real"):
+        elif self.path.startswith("/static/thermal_hypermesh_v81.js"):
+            self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
+            self.wfile.write(open("static/thermal_hypermesh_v81.js", "rb").read()); return
+        if self.path.startswith("/static/holo_core_v79.js"):
+            self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
+            self.wfile.write(open("static/holo_core_v79.js", "rb").read()); return
+        if self.path.startswith("/static/thermal_hypermesh_v81.js"):
+            self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
+            self.wfile.write(open("static/thermal_hypermesh_v81.js", "rb").read()); return
+        if self.path.startswith("/api/git-status"):
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            self.wfile.write(json.dumps(_git_info()).encode()); return
+        if self.path.startswith("/api/git-diff"):
+            diff = _sp.getoutput("git diff --stat") or "Working tree clean"
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            self.wfile.write(json.dumps({"summary": diff[:240]}).encode()); return
+        if self.path.startswith("/api/real"):
             import json, os, time, urllib.request
             from pathlib import Path
             base = Path(__file__).resolve().parent
