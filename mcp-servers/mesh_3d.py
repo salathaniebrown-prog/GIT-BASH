@@ -521,6 +521,9 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/static/sleep_crypto_v86.js"):
             self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
             self.wfile.write(open("static/sleep_crypto_v86.js", "rb").read()); return
+        if self.path.startswith("/static/ultra_shockwave_v88.js"):
+            self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
+            self.wfile.write(open("static/ultra_shockwave_v88.js", "rb").read()); return
         if self.path.startswith("/static/holo_core_v79.js"):
             self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
             self.wfile.write(open("static/holo_core_v79.js", "rb").read()); return
