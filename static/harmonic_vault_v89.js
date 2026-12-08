@@ -5,7 +5,7 @@
   let soundOn = true;
   let audioCtx = null;
 
-  function playHarmonic(freqs =, dur = 0.22) {
+  function playHarmonic(freqs = Array.of(432, 528, 660), dur = 0.22) {
     if (!soundOn) return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
