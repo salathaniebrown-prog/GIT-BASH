@@ -1,3 +1,8 @@
+import socketserver as _ss
+import http.server as _hs
+class _AstraThreadedHTTP(_ss.ThreadingMixIn, _hs.HTTPServer):
+    daemon_threads = True
+_hs.HTTPServer = _AstraThreadedHTTP
 import os, sys; sys.path.insert(0, os.path.expanduser("~/projects/GIT-BASH/mcp-servers"))
 
 def _vla_stream(query=""):
@@ -1433,8 +1438,8 @@ if __name__ == "__main__":
     ensure_keys()
     generate_client_config()
     threading.Thread(target=snap, daemon=True).start()
-    threading.Thread(target=lambda: FastThreadingHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever(), daemon=True).start()
-    FastThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    threading.Thread(target=lambda: FastHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever(), daemon=True).start()
+    FastHTTPServer(("127.0.0.1", PORT), H).serve_forever()
 
 
 # === AUTO BACKUP ROTATION DAEMON (EVERY 30 MIN) ===
