@@ -11,7 +11,9 @@
     'astra-uvm-cxl-v240',
     'astra-cuda-nsight-v243',
     'astra-elite-ram-v246',
-    'astra-elite-ram-v246'
+    'astra-orbital-exo-v248',
+    'astra-elite-ram-v246',
+    'astra-orbital-exo-v248'
   ];
 
   let minimized = false;
