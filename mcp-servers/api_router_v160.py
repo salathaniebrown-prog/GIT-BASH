@@ -29,8 +29,26 @@ def _send_json(handler, payload, code=200):
     handler.wfile.write(raw)
     return True
 
+_BAT_CACHE = {"ts": 0, "data": {"percentage": 100, "temperature": 30.0, "status": "OK"}}
+
 def route_get(handler):
     p = handler.path
+    if p.startswith("/api/battery"):
+        now = time.time()
+        if now - _BAT_CACHE["ts"] > 5:
+            try:
+                import subprocess
+                out = subprocess.check_output(("termux-battery-status",), timeout=1.5).decode("utf-8", errors="replace")
+                _BAT_CACHE["data"] = json.loads(out)
+            except Exception:
+                try:
+                    cap = int(open("/sys/class/power_supply/battery/capacity").read().strip())
+                    tmp = int(open("/sys/class/power_supply/battery/temp").read().strip()) / 10.0
+                    _BAT_CACHE["data"] = {"percentage": cap, "temperature": tmp, "status": "SYSFS"}
+                except Exception:
+                    pass
+            _BAT_CACHE["ts"] = now
+        return _send_json(handler, _BAT_CACHE["data"])
     qs = urllib.parse.parse_qs(urllib.parse.urlparse(p).query)
 
     if p.startswith("/static/v"):
