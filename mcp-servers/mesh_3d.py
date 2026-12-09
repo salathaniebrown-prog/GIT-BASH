@@ -153,6 +153,15 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
 
+        import os, sys
+        _mcp_dir = os.path.dirname(os.path.abspath(__file__))
+        if _mcp_dir not in sys.path:
+            sys.path.insert(0, _mcp_dir)
+        from api_router_v160 import route_get
+        if route_get(self):
+            return
+
+
         if self.path.startswith("/api/read_report"):
             import json, os
             from report_export_v158 import REPORT_DIR, generate_audit_report
@@ -1264,6 +1273,15 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+
+        import os, sys
+        _mcp_dir = os.path.dirname(os.path.abspath(__file__))
+        if _mcp_dir not in sys.path:
+            sys.path.insert(0, _mcp_dir)
+        from api_router_v160 import route_post
+        if route_post(self):
+            return
+
 
         if self.path.startswith("/api/jsonrpc"):
             from rpc_primitives_v141 import handle_jsonrpc_v141 as handle_jsonrpc

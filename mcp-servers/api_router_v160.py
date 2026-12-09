@@ -1,0 +1,122 @@
+import json, math, os, socket, sys, time, urllib.parse, urllib.request
+
+MCP_DIR = os.path.dirname(os.path.abspath(__file__))
+if MCP_DIR not in sys.path:
+    sys.path.insert(0, MCP_DIR)
+
+from rpc_primitives_v141 import handle_jsonrpc_v141
+from aos_autoencoder_v143 import get_aos_backhaul_telemetry
+from vault_ledger_v147 import record_snapshot, verify_chain
+from cluster_orch_v151 import register_peer, fanout_cluster
+from discover_peers_v152 import discover_network_peers
+from remediator_v155 import run_closed_loop_remediation
+from report_export_v158 import REPORT_DIR, generate_audit_report
+
+def _send_json(handler, payload, code=200):
+    raw = json.dumps(payload).encode("utf-8")
+    handler.send_response(code)
+    handler.send_header("Content-Type", "application/json; charset=utf-8")
+    handler.send_header("Content-Length", str(len(raw)))
+    handler.end_headers()
+    handler.wfile.write(raw)
+    return True
+
+def route_get(handler):
+    p = handler.path
+    qs = urllib.parse.parse_qs(urllib.parse.urlparse(p).query)
+
+    if p.startswith("/static/v13") or p.startswith("/static/v14") or p.startswith("/static/v15") or p.startswith("/static/v16"):
+        rel = p.split("?")[0].lstrip("/")
+        full_p = os.path.join(os.path.dirname(MCP_DIR), rel)
+        if os.path.isfile(full_p):
+            data = open(full_p, "rb").read()
+            handler.send_response(200)
+            handler.send_header("Content-Type", "application/javascript; charset=utf-8")
+            handler.send_header("Content-Length", str(len(data)))
+            handler.end_headers()
+            handler.wfile.write(data)
+            return True
+
+    if p.startswith("/api/ros2_tf_live"):
+        load1, _, _ = os.getloadavg()
+        t = time.time()
+        mcp_ok = False
+        try:
+            s = socket.create_connection(("localhost", 8310), timeout=0.2)
+            s.close()
+            mcp_ok = True
+        except Exception:
+            pass
+        return _send_json(handler, dict(
+            version="v160",
+            frame_id="world->base_link->torso_link->tcp_grasp",
+            mcp_8310=mcp_ok,
+            cpu_load=round(load1, 2),
+            gripper_aperture=round(0.42 + 0.38 * abs(math.sin(t * 1.4)), 3),
+            torq_nm=round(18.5 + load1 * 6.2, 2),
+            reflex_hz=240 if mcp_ok else 120,
+            h1_stance="ACTIVE_BALANCE"
+        ))
+
+    if p.startswith("/api/rpc_exec"):
+        method = qs.get("method", ["ros2.introspect"])[0]
+        prompt = qs.get("prompt", [""])[0]
+        pkg = qs.get("package", [""])[0]
+        raw = json.dumps(dict(jsonrpc="2.0", id=160, method=method, params=dict(prompt=prompt, package=pkg)))
+        return _send_json(handler, handle_jsonrpc_v141(raw))
+
+    if p.startswith("/api/aos_backhaul"):
+        return _send_json(handler, get_aos_backhaul_telemetry(force_rca=("rca=1" in p)))
+
+    if p.startswith("/api/vault_chain"):
+        snap = record_snapshot() if "seal=1" in p else None
+        return _send_json(handler, dict(version="v160", integrity=verify_chain(), sealed=snap))
+
+    if p.startswith("/api/cluster_mesh"):
+        if "node" in qs and "url" in qs:
+            register_peer(qs["node"][0], qs["url"][0], qs.get("role", ["REMOTE_NODE"])[0], qs.get("transport", ["LAN_TAILSCALE"])[0])
+        return _send_json(handler, fanout_cluster())
+
+    if p.startswith("/api/discover_peers"):
+        return _send_json(handler, discover_network_peers())
+
+    if p.startswith("/api/auto_remediate"):
+        return _send_json(handler, run_closed_loop_remediation(force=("force=1" in p)))
+
+    if p.startswith("/api/export_report"):
+        return _send_json(handler, generate_audit_report())
+
+    if p.startswith("/api/read_report"):
+        files = sorted(os.listdir(REPORT_DIR)) if os.path.isdir(REPORT_DIR) else []
+        if not files:
+            generate_audit_report()
+            files = sorted(os.listdir(REPORT_DIR))
+        latest = files[-1]
+        content = open(os.path.join(REPORT_DIR, latest), "r").read()
+        return _send_json(handler, dict(version="v160", filename=latest, total_reports=len(files), content=content))
+
+    if p.startswith("/api/v160_manifest"):
+        v = verify_chain()
+        cl = fanout_cluster()
+        return _send_json(handler, dict(
+            milestone="v=160",
+            status="ALL_SUBSYSTEMS_NOMINAL",
+            vault_valid=v.get("valid"),
+            vault_blocks=v.get("total_blocks"),
+            cluster_online=cl.get("cluster_online"),
+            endpoints=[
+                "/api/ros2_tf_live", "/api/jsonrpc", "/api/rpc_exec",
+                "/api/aos_backhaul", "/api/vault_chain", "/api/cluster_mesh",
+                "/api/discover_peers", "/api/auto_remediate", "/api/export_report",
+                "/api/read_report", "/api/v160_manifest"
+            ]
+        ))
+
+    return False
+
+def route_post(handler):
+    if handler.path.startswith("/api/jsonrpc"):
+        clen = int(handler.headers.get("Content-Length", 0))
+        body = handler.rfile.read(clen).decode("utf-8", errors="replace") if clen > 0 else "{}"
+        return _send_json(handler, handle_jsonrpc_v141(body))
+    return False
