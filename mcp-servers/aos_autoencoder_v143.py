@@ -111,6 +111,11 @@ def get_aos_backhaul_telemetry(force_rca=False):
     rca_report = "BASELINE NOMINAL // Autoencoder reconstruction error within 2.4σ; all 5 AOS Ethernet backhaul trunks synchronized."
     rca_engine = "UNSUPERVISED_AE_ONLINE"
     if is_anom:
+        try:
+            from vault_ledger_v147 import record_snapshot
+            record_snapshot()
+        except Exception:
+            pass
         prompt = f"AOS Telemetry Anomaly: sigma={ae['anomaly_sigma']}, loss={ae['loss']}, load1={load1:.2f}, throughput={gbps}Gbps. Give 1-sentence root cause & action."
         llm_txt, engine = _query_local_llm_rca(prompt)
         rca_engine = engine

@@ -17,9 +17,7 @@
     const sealBtn = document.createElement("button");
     sealBtn.textContent = "SEAL NOW";
     sealBtn.style.cssText = "background:#04291d;color:#6bffb8;border:1px solid #00ffa6;font:9px monospace;padding:1px 6px;border-radius:4px;";
-    sealBtn.addEventListener("click", function () {
-      pollVault(true);
-    });
+    sealBtn.addEventListener("click", function () { pollVault(true); });
 
     row.appendChild(lbl);
     row.appendChild(sealBtn);
