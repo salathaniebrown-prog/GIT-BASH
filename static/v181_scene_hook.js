@@ -17,3 +17,11 @@
   setInterval(hookThreeScene, 150);
   hookThreeScene();
 })();
+
+if (window.ASTRA_SCENE_HOOKS && Array.isArray(window.ASTRA_SCENE_HOOKS)) {
+  window.ASTRA_SCENE_HOOKS.push(function(scene, camera) {
+    if (window.ASTRA_V184) {
+      window.ASTRA_V184.evaluate(scene, camera);
+    }
+  });
+}
