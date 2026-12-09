@@ -666,6 +666,40 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(payload)
             return
+        if self.path.startswith("/api/ros2_build"):
+            import json, subprocess
+            out = subprocess.run(["python3", os.path.expanduser("~/projects/GIT-BASH/mcp-servers/anthropic_ros2_loop.py"), "HUD click mesh learn"], capture_output=True, text=True, timeout=25)
+            payload = json.dumps({"ok": out.returncode == 0, "result": out.stdout.strip()}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith("/api/ros2_mesh"):
+            import json, math, time
+            t = time.time()
+            mp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/robot_mesh_memory.json")
+            data = json.load(open(mp)) if os.path.exists(mp) else {"runs": []}
+            data["joints"] = {
+                "shoulder_pitch": round(0.45 * math.sin(t), 3),
+                "elbow_yaw": round(0.62 * math.cos(t * 0.8), 3),
+                "wrist_7dof": round(0.30 * math.sin(t * 1.4), 3)
+            }
+            data["tf_nodes"] = [
+                {"id": "base_link", "xyz": [0.0, 0.0, 0.0], "state": "LOCKED"},
+                {"id": "torso_imu", "xyz": [0.0, 0.42, data["joints"]["shoulder_pitch"]], "state": "ACTIVE"},
+                {"id": "wrist_7dof", "xyz": [0.34, data["joints"]["elbow_yaw"], data["joints"]["wrist_7dof"]], "state": "LEARNING"}
+            ]
+            payload = json.dumps(data).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if self.path.startswith("/api/snapshot"):
             import hashlib, hmac, json, time
             from pathlib import Path
