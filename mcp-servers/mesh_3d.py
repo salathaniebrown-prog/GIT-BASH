@@ -153,6 +153,34 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
 
+        if self.path.startswith("/api/read_report"):
+            import json, os
+            from report_export_v158 import REPORT_DIR, generate_audit_report
+            files = sorted(os.listdir(REPORT_DIR)) if os.path.isdir(REPORT_DIR) else []
+            if not files:
+                generate_audit_report()
+                files = sorted(os.listdir(REPORT_DIR))
+            latest = files[-1]
+            content = open(os.path.join(REPORT_DIR, latest), "r").read()
+            out = dict(version="v159", filename=latest, total_reports=len(files), content=content)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(out).encode())
+            return
+
+
+        if self.path.startswith("/api/export_report"):
+            import json
+            from report_export_v158 import generate_audit_report
+            out = generate_audit_report()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(out).encode())
+            return
+
+
         if self.path.startswith("/api/auto_remediate"):
             import json
             from remediator_v155 import run_closed_loop_remediation

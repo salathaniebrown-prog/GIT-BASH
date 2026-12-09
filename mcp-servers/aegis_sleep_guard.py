@@ -34,6 +34,7 @@ def guard_loop():
     subprocess.run(["termux-wake-lock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     log_evt("OVERNIGHT SLEEP-GUARD ARMED // WAKE-LOCK ACTIVE")
     last_heal = 0.0
+    last_report = 0.0
 
     while True:
         try:
@@ -63,6 +64,13 @@ def guard_loop():
             if down:
                 log_evt("WATCHDOG STANDBY PORTS: " + ",".join(down))
 
+            if now - last_report > 3600:
+                last_report = now
+                try:
+                    urllib.request.urlopen("http://localhost:8321/api/export_report", timeout=4.0).read()
+                    log_evt("HOURLY AUDIT REPORT ARCHIVED")
+                except Exception:
+                    pass
             trim_logs()
         except Exception as exc:
             log_evt("GUARD RECOVERED: " + str(exc))
