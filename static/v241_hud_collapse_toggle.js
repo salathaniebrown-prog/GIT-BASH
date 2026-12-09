@@ -8,7 +8,8 @@
     'astra-isaac-cosmos-v234',
     'astra-genesis-vla-v238',
     'astra-edge-gpu-v239',
-    'astra-uvm-cxl-v240'
+    'astra-uvm-cxl-v240',
+    'astra-cuda-nsight-v243'
   ];
 
   let minimized = false;
