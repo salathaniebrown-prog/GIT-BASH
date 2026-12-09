@@ -96,3 +96,25 @@
   setInterval(poll, 2400);
   poll();
 })();
+
+(function() {
+  const mods = Array.of(
+    "/static/v184_frustum_cull.js",
+    "/static/v185_hud_ring.js",
+    "/static/v186_instanced_cloud.js",
+    "/static/v186_ros2_tf_axes.js",
+    "/static/v186_vault_beacon.js",
+    "/static/v187_ros2_tf_axes.js",
+    "/static/v187_instanced_cloud.js",
+    "/static/v187_isaac_bounds.js",
+    "/static/v188_cluster_nodes.js"
+  );
+  mods.forEach(function(src) {
+    if (!document.querySelector('script[src="' + src + '"]')) {
+      const s = document.createElement("script");
+      s.src = src;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+  });
+})();
