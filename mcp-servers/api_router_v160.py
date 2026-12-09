@@ -11,6 +11,7 @@ from cluster_orch_v151 import register_peer, fanout_cluster
 from discover_peers_v152 import discover_network_peers
 from remediator_v155 import run_closed_loop_remediation
 from report_export_v158 import REPORT_DIR, generate_audit_report
+from isaac_sim_bridge_v167 import step_isaac_sim
 
 def _send_json(handler, payload, code=200):
     raw = json.dumps(payload).encode("utf-8")
@@ -94,6 +95,10 @@ def route_get(handler):
         latest = files[-1]
         content = open(os.path.join(REPORT_DIR, latest), "r").read()
         return _send_json(handler, dict(version="v160", filename=latest, total_reports=len(files), content=content))
+
+    if p.startswith("/api/isaac_sim"):
+        mdl = qs.get("model", [None])[0]
+        return _send_json(handler, step_isaac_sim(model_key=mdl))
 
     if p.startswith("/api/v160_manifest"):
         v = verify_chain()
