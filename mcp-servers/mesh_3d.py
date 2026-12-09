@@ -1433,8 +1433,8 @@ if __name__ == "__main__":
     ensure_keys()
     generate_client_config()
     threading.Thread(target=snap, daemon=True).start()
-    threading.Thread(target=lambda: FastHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever(), daemon=True).start()
-    FastHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    threading.Thread(target=lambda: FastThreadingHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever(), daemon=True).start()
+    FastThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
 
 
 # === AUTO BACKUP ROTATION DAEMON (EVERY 30 MIN) ===

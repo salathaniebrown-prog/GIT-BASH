@@ -1,42 +1,57 @@
 (function () {
-  if (window.__ASTRA_V169_ACTIVE) return;
-  window.__ASTRA_V169_ACTIVE = true;
+  if (window.__ASTRA_V170_ACTIVE) return;
+  window.__ASTRA_V170_ACTIVE = true;
 
-  async function hydrateOlderRows() {
-    const vEl = document.getElementById("v154-l2");
-    if (vEl && vEl.firstChild) {
-      try {
-        const rv = await fetch("http://localhost:8321/api/vault_chain");
-        const dv = await rv.json();
-        const ig = dv.integrity || {};
-        vEl.firstChild.textContent = "VAULT: " + (ig.valid ? "VALID" : "REPAIR") + " | BLK #" + (ig.total_blocks || 0) + " | " + (ig.head_hash || "0000");
-        vEl.firstChild.style.color = ig.valid ? "#7affc6" : "#ff8585";
-      } catch (e) {}
-    }
+  async function syncAllUpgradesBundle() {
+    try {
+      const res = await fetch("http://localhost:8321/api/cockpit_bundle");
+      const b = await res.json();
 
-    const cEl = document.getElementById("v154-l3");
-    if (cEl && cEl.firstChild) {
-      try {
-        const rc = await fetch("http://localhost:8321/api/cluster_mesh");
-        const dc = await rc.json();
-        const nds = dc.nodes || Array.of();
+      const aos = b.aos || {};
+      const ae = aos.autoencoder || {};
+      const l1 = document.getElementById("v154-l1");
+      if (l1 && l1.firstChild) {
+        l1.firstChild.textContent = "AOS: " + aos.backhaul_gbps + "Gbps | " + aos.cadu_frames_sec + " CADU/s | AE:" + ae.anomaly_sigma + "σ";
+      }
+
+      const ig = b.vault || {};
+      const l2 = document.getElementById("v154-l2");
+      if (l2 && l2.firstChild) {
+        l2.firstChild.textContent = "VAULT: " + (ig.valid ? "VALID" : "REPAIR") + " | BLK #" + (ig.total_blocks || 0) + " | " + (ig.head_hash || "0000");
+        l2.firstChild.style.color = ig.valid ? "#7affc6" : "#ff8585";
+      }
+
+      const cl = b.cluster || {};
+      const nds = cl.nodes || Array.of();
+      const l3 = document.getElementById("v154-l3");
+      if (l3 && l3.firstChild) {
         const tag = nds.map(function (n) {
           return n.node.split("_").at(0) + ":" + (n.state === "ONLINE" ? n.rtt_ms + "ms" : "STBY");
         }).join(" ");
-        cEl.firstChild.textContent = "MESH [" + (dc.cluster_online || "3/5") + "]: " + tag;
-      } catch (e) {}
-    }
+        l3.firstChild.textContent = "MESH [" + (cl.cluster_online || "3/5") + "]: " + tag;
+      }
 
-    const iEl = document.getElementById("v167-isaac-txt");
-    if (iEl) {
-      try {
-        const ri = await fetch("http://localhost:8321/api/isaac_sim");
-        const di = await ri.json();
-        iEl.textContent = "ISAAC [" + (di.stage_prim || "/World/G1").replace("/World/", "") + "] " + (di.physx_hz || 120) + "Hz | F:" + (di.contact_force_n || 0) + "N";
-      } catch (e) {}
-    }
+      const gTxt = document.getElementById("v157-guard-txt");
+      if (gTxt) {
+        gTxt.textContent = "SUPERVISOR: PM2+AEGIS LIVE | NODES: " + (cl.cluster_online || "3/5");
+        gTxt.style.color = "#6bffb8";
+      }
+
+      const sim = b.isaac || {};
+      const iTxt = document.getElementById("v167-isaac-txt");
+      if (iTxt) {
+        iTxt.textContent = "ISAAC [" + (sim.stage_prim || "/World/G1").replace("/World/", "") + "] " + (sim.physx_hz || 120) + "Hz | F:" + (sim.contact_force_n || 0) + "N";
+      }
+
+      const rl = b.rl || {};
+      const usd = b.usd || {};
+      const rTxt = document.getElementById("v168-lab-txt");
+      if (rTxt) {
+        rTxt.textContent = "RL[#" + (rl.iteration || 0) + "] R:" + (rl.mean_reward || 0) + " L:" + (rl.policy_loss || 0) + " | STAGES:" + (usd.total_stages || 0);
+      }
+    } catch (e) {}
   }
 
-  setInterval(hydrateOlderRows, 2800);
-  setTimeout(hydrateOlderRows, 400);
+  setInterval(syncAllUpgradesBundle, 1800);
+  syncAllUpgradesBundle();
 })();

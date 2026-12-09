@@ -106,6 +106,21 @@ def route_get(handler):
         mdl = qs.get("model", [None])[0]
         return _send_json(handler, step_isaac_sim(model_key=mdl))
 
+    if p.startswith("/api/cockpit_bundle"):
+        aos = get_aos_backhaul_telemetry(force_rca=False)
+        vl = verify_chain()
+        cl = fanout_cluster()
+        lab = get_isaac_lab_telemetry(model_key=None, export_usd=False)
+        return _send_json(handler, dict(
+            version="v170",
+            aos=aos,
+            vault=vl,
+            cluster=cl,
+            isaac=lab.get("sim", {}),
+            rl=lab.get("rl", {}),
+            usd=lab.get("usd_export", {})
+        ))
+
     if p.startswith("/api/v160_manifest"):
         v = verify_chain()
         cl = fanout_cluster()
