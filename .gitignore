@@ -62,3 +62,6 @@ backups/
 *.db-shm
 *.bak
 .json_vault/
+
+reports/*.md
+reports/*.usda
