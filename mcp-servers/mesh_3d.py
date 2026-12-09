@@ -153,6 +153,19 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
 
+        if self.path.startswith("/api/vault_chain"):
+            import json
+            from vault_ledger_v147 import record_snapshot, verify_chain
+            snap = record_snapshot() if "seal=1" in self.path else None
+            ver = verify_chain()
+            out = dict(version="v148", integrity=ver, sealed=snap)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(out).encode())
+            return
+
+
         if self.path.startswith("/api/aos_backhaul"):
             import json
             from aos_autoencoder_v143 import get_aos_backhaul_telemetry
