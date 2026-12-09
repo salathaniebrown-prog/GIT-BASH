@@ -152,6 +152,22 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path.startswith("/api/ros2_mesh"):
+            import json
+            mp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/robot_mesh_memory.json")
+            data = json.load(open(mp)) if os.path.exists(mp) else {"runs": []}
+            data["tf_nodes"] = [
+                {"id": "base_link", "xyz": [0.0, 0.0, 0.0], "state": "LOCKED"},
+                {"id": "torso_imu", "xyz": [0.0, 0.42, 0.05], "state": "ACTIVE"},
+                {"id": "wrist_7dof", "xyz": [0.34, 0.28, 0.18], "state": "LEARNING"}
+            ]
+            body = json.dumps(data).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path.split("?")[0] == "/api/retopo_bake_engine":
             import os, glob, json, time, math, hashlib
             t = time.time()
