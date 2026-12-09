@@ -12,6 +12,7 @@ from discover_peers_v152 import discover_network_peers
 from remediator_v155 import run_closed_loop_remediation
 from report_export_v158 import REPORT_DIR, generate_audit_report
 from isaac_sim_bridge_v167 import step_isaac_sim
+from isaac_lab_v168 import get_isaac_lab_telemetry
 
 def _send_json(handler, payload, code=200):
     raw = json.dumps(payload).encode("utf-8")
@@ -95,6 +96,11 @@ def route_get(handler):
         latest = files[-1]
         content = open(os.path.join(REPORT_DIR, latest), "r").read()
         return _send_json(handler, dict(version="v160", filename=latest, total_reports=len(files), content=content))
+
+    if p.startswith("/api/isaac_lab"):
+        mdl = qs.get("model", [None])[0]
+        exp = "export=1" in p
+        return _send_json(handler, get_isaac_lab_telemetry(model_key=mdl, export_usd=exp))
 
     if p.startswith("/api/isaac_sim"):
         mdl = qs.get("model", [None])[0]
