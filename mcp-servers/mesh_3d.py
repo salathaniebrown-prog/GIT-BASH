@@ -155,7 +155,7 @@ class H(BaseHTTPRequestHandler):
 
         if self.path.startswith("/api/rpc_exec"):
             import urllib.parse, json
-            from rpc_primitives_v140 import handle_jsonrpc
+            from rpc_primitives_v141 import handle_jsonrpc_v141 as handle_jsonrpc
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             method = qs.get("method", ["ros2.introspect"])[0]
             prompt = qs.get("prompt", [""])[0]
@@ -1167,7 +1167,7 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
 
         if self.path.startswith("/api/jsonrpc"):
-            from rpc_primitives_v140 import handle_jsonrpc
+            from rpc_primitives_v141 import handle_jsonrpc_v141 as handle_jsonrpc
             clen = int(self.headers.get("Content-Length", 0))
             body = self.rfile.read(clen).decode("utf-8", errors="replace") if clen > 0 else "{}"
             resp = handle_jsonrpc(body)
