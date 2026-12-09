@@ -156,6 +156,20 @@ def route_get(handler):
     return False
 
 def route_post(handler):
+    if handler.path.startswith("/api/export_report"):
+        os.makedirs("reports", exist_ok=True)
+        fn = f"reports/astra_audit_{int(time.time())}.md"
+        with open(fn, "w") as f:
+            f.write(f"# ASTRA Spatial Audit Snapshot\nTimestamp: {time.ctime()}\nStatus: VAULT_OK\n")
+        return _send_json(handler, {"ok": True, "file": fn})
+    if handler.path.startswith("/api/export_usda"):
+        clen = int(handler.headers.get("Content-Length", 0))
+        raw = handler.rfile.read(clen).decode("utf-8", errors="replace") if clen > 0 else "{}"
+        os.makedirs("reports", exist_ok=True)
+        fn = f"reports/astra_stage_{int(time.time())}.usda"
+        with open(fn, "w") as f:
+            f.write(f'#usda 1.0\ndef Xform "AstraStage" {{\n    custom string telemetry = {json.dumps(raw)}\n}}\n')
+        return _send_json(handler, {"ok": True, "file": fn})
     if handler.path.startswith("/api/jsonrpc"):
         clen = int(handler.headers.get("Content-Length", 0))
         body = handler.rfile.read(clen).decode("utf-8", errors="replace") if clen > 0 else "{}"
