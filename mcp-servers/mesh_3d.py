@@ -153,6 +153,22 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
 
+        if self.path.startswith("/api/rpc_exec"):
+            import urllib.parse, json
+            from rpc_primitives_v140 import handle_jsonrpc
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            method = qs.get("method", ["ros2.introspect"])[0]
+            prompt = qs.get("prompt", [""])[0]
+            pkg = qs.get("package", [""])[0]
+            raw = json.dumps(dict(jsonrpc="2.0", id=1, method=method, params=dict(prompt=prompt, package=pkg)))
+            resp = handle_jsonrpc(raw)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(resp).encode())
+            return
+
+
         if self.path.startswith("/api/swarm_ros2_sync"):
             import json, socket, time
             ws_up = False
@@ -1149,6 +1165,18 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
+
+        if self.path.startswith("/api/jsonrpc"):
+            from rpc_primitives_v140 import handle_jsonrpc
+            clen = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(clen).decode("utf-8", errors="replace") if clen > 0 else "{}"
+            resp = handle_jsonrpc(body)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(__import__("json").dumps(resp).encode())
+            return
+
         if self.path.startswith("/api/msp/rmm"):
             import json
             from astra_msp_engine import ingest_node_heartbeat
