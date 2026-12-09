@@ -153,6 +153,20 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
 
+        if self.path.startswith("/api/cluster_mesh"):
+            import json, urllib.parse
+            from cluster_orch_v151 import register_peer, fanout_cluster
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            if "node" in qs and "url" in qs:
+                register_peer(qs["node"][0], qs["url"][0], qs.get("role", ["REMOTE_NODE"])[0], qs.get("transport", ["LAN_TAILSCALE"])[0])
+            out = fanout_cluster()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(out).encode())
+            return
+
+
         if self.path.startswith("/api/vault_chain"):
             import json
             from vault_ledger_v147 import record_snapshot, verify_chain
