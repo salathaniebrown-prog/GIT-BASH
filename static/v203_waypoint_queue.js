@@ -2,7 +2,7 @@
   if (window.__ASTRA_V203_ACTIVE) return;
   window.__ASTRA_V203_ACTIVE = true;
 
-  const queue = Array.of();
+  const queue = window.ASTRA_WP_QUEUE = window.ASTRA_WP_QUEUE || Array.of();
   let polyLine = null;
   let activeCam = null;
 
