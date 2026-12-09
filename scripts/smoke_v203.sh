@@ -3,7 +3,7 @@ set -e
 echo "=== ASTRA FULL 4-LAYER SMOKE TEST ==="
 HTML=$(curl -sf --max-time 3 "http://localhost:8321/")
 
-for f in ~/projects/GIT-BASH/static/v189_*.js ~/projects/GIT-BASH/static/v19*.js ~/projects/GIT-BASH/static/v20*.js; do
+for f in ~/projects/GIT-BASH/static/v189_*.js ~/projects/GIT-BASH/static/v19*.js ~/projects/GIT-BASH/static/v20*.js ~/projects/GIT-BASH/static/v21*.js; do
   [ -f "$f" ] || continue
   base=$(basename "$f")
   echo "$HTML" | grep -q "$base" || { echo "MISSING IN HTML: $base"; exit 1; }
