@@ -153,6 +153,18 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
 
+        if self.path.startswith("/api/aos_backhaul"):
+            import json
+            from aos_autoencoder_v143 import get_aos_backhaul_telemetry
+            force = "rca=1" in self.path
+            data = get_aos_backhaul_telemetry(force_rca=force)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(data).encode())
+            return
+
+
         if self.path.startswith("/api/rpc_exec"):
             import urllib.parse, json
             from rpc_primitives_v141 import handle_jsonrpc_v141 as handle_jsonrpc

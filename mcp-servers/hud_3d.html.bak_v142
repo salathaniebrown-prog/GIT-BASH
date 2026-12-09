@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>ASTRA SPATIAL CORE // V3</title>
+<link rel="stylesheet" href="/hud.css" />
+</head>
+<body>
+<canvas id="stage"></canvas>
+<header class="glass top-bar">
+  <div class="brand"><span class="pulse"></span><span>ASTRA SPATIAL CORE</span></div>
+  <div class="metrics">
+    <span class="pill ok">NODES 5/5</span>
+    <span class="pill warn" id="m-solar">KP 3.7</span>
+    <span class="pill ok" id="m-json">JSONS 0</span>
+    <span class="pill warn" id="m-kev">KEV SHIELD</span>
+    <span class="pill ok" id="m-fps">60 FPS</span>
+    <button class="pill" onclick="toggleSideHud()" style="cursor:pointer;color:#38bdf8">HUD</button>
+  </div>
+</header>
+<div class="hud-side left">
+  <div class="stat-card"><span>GREENSBORO LOS</span><strong>36.07°N 79.79°W</strong></div>
+  <div class="stat-card"><span>MESH THROUGHPUT</span><strong id="pkt-val">MEASURING...</strong></div>
+  <div class="stat-card warn"><span>THREAT VECTOR</span><strong id="kev-val">0 ACTIVE // LOCKED</strong></div>
+  <div class="stat-card solar"><span>SOLAR WIND // NOAA</span><strong id="solar-val">NOAA SYNC...</strong></div>
+  <div class="stat-card"><span>MCP 8310 // CISA KEV</span><strong id="mcp-val">SYNCING...</strong></div>
+  <div class="stat-card iss"><span>ISS ORBIT // USGS</span><strong id="iss-val">ORBIT SYNC...</strong></div>
+  <div class="stat-card crypto"><span>CRYPTO // ED25519+HMAC</span><strong id="crypto-val">VERIFYING KEYS...</strong></div>
+  <div class="stat-card"><span>ASTRA MSP // PSA</span><strong id="cw-val">SYNCING PSA...</strong></div>
+  <div class="stat-card horizon"><span>HORIZON // EXO+ARTIFACTS</span><strong id="hor-val">COMPUTING...</strong></div>
+  <div class="stat-card causal"><span>CAUSAL NEXUS // STABILITY</span><strong id="cau-val">CALCULATING...</strong></div>
+</div>
+<div class="cam-bar">
+  <button class="cam-pill active" onclick="setCam('global',this)">GLOBAL</button>
+  <button class="cam-pill" onclick="setCam('gso',this)">GSO FOCUS</button>
+  <button class="cam-pill" onclick="setCam('iss',this)">ISS LOCK</button>
+  <button class="cam-pill" onclick="setCam('solar',this)">SOLAR</button>
+  <button class="cam-pill" onclick="setCam('top',this)">POLAR</button>
+</div>
+<aside id="drawer" class="glass drawer collapsed">
+  <div class="drawer-head" onclick="toggleDrawer()"><span>FULL MATRIX &amp; LAYER CONTROL</span><span id="drawer-icon">+</span></div>
+  <div class="drawer-body">
+    <div class="layers">
+      <button class="chip active" data-layer="earth" onclick="toggleLayer(this)">CORE</button>
+      <button class="chip active" data-layer="solar" onclick="toggleLayer(this)">SOLAR</button>
+      <button class="chip active" data-layer="rings" onclick="toggleLayer(this)">SATS</button>
+      <button class="chip active" data-layer="nodes" onclick="toggleLayer(this)">5-NODE</button>
+      <button class="chip active" data-layer="uavs" onclick="toggleLayer(this)">JETS</button>
+      <button class="chip active" data-layer="kev" onclick="toggleLayer(this)">KEV SHIELD</button>
+      <button class="chip active" data-layer="audio" onclick="toggleLayer(this)">AUDIO RING</button>
+      <button class="chip active" data-layer="jsons" onclick="toggleLayer(this)">JSONS</button>
+      <button class="chip active" data-layer="seismic" onclick="toggleLayer(this)">ISS+QUAKE</button>
+      <button class="chip active" data-layer="warp" onclick="toggleLayer(this)">GRAV-GRID</button>
+      <button class="chip active" data-layer="crypto" onclick="toggleLayer(this)">CRYPTO RING</button>
+      <button class="chip active" data-layer="horizon" onclick="toggleLayer(this)">EXO+ARTIFACTS</button>
+      <button class="chip active" data-layer="causal" onclick="toggleLayer(this)">CAUSAL WEB</button>
+      <button class="chip active" data-layer="cage" onclick="toggleLayer(this)">CAGE</button>
+    </div>
+    <input id="vault-search" type="search" placeholder="Filter .json_vault files (e.g. solar, crypto, snap, drone)..." oninput="filterVault(this.value)" style="width:100%;margin-bottom:6px;padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.35);background:rgba(2,6,23,.85);color:#e0f2fe;font-size:11px;outline:none" />
+    <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap">
+      <select id="msp-cli" style="padding:5px;border-radius:8px;border:1px solid rgba(56,189,248,.4);background:rgba(2,6,23,.9);color:#7dd3fc;font-size:9px">
+        <option value="GREENSBORO NOC">GSO NOC</option>
+        <option value="ASTRA CORE">ASTRA</option>
+        <option value="ALSTRA LABS">ALSTRA</option>
+        <option value="CARBON MESH">CARBON</option>
+      </select>
+      <input id="msp-sum" type="text" placeholder="New ticket summary..." style="flex:1;min-width:110px;padding:5px 8px;border-radius:8px;border:1px solid rgba(52,211,153,.4);background:rgba(2,6,23,.9);color:#e2e8f0;font-size:10px" />
+      <select id="msp-pri" style="padding:5px;border-radius:8px;border:1px solid rgba(52,211,153,.4);background:rgba(2,6,23,.9);color:#34d399;font-size:9px">
+        <option value="P1">P1 (15m)</option>
+        <option value="P2" selected>P2 (1h)</option>
+        <option value="P3">P3 (4h)</option>
+      </select>
+      <button class="act" onclick="addMspTicket()" style="padding:5px 8px;font-size:9px;border-color:#34d399;color:#34d399">+ ADD</button>
+    </div>
+    <div id="msp-queue" style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;max-height:84px;overflow:auto"></div>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <input id="vault-fname" type="text" value="active_telemetry.json" style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid rgba(56,189,248,.35);background:rgba(2,6,23,.9);color:#38bdf8;font-family:monospace;font-size:10px" />
+      <button class="act primary" onclick="signAndSaveVault()" style="padding:5px 9px;font-size:9px">SIGN &amp; SAVE</button>
+      <button class="act" onclick="takeMasterSnapshot()" style="padding:5px 9px;font-size:9px;border-color:#38bdf8;color:#38bdf8">SNAPSHOT</button>
+    </div>
+    <textarea id="telemetry-out" rows="6" style="width:100%;font-family:monospace;font-size:10px;color:#a5f3fc;background:rgba(2,6,23,.85);border:1px solid rgba(56,189,248,.25);border-radius:8px;padding:8px;resize:none">{"status":"READY","anchor":"GREENSBORO_LOS"}</textarea>
+  </div>
+</aside>
+<footer class="glass dock">
+  <button class="act primary" onclick="triggerHeal()">HEAL 5</button>
+  <button class="act" onclick="triggerCascade()">CASCADE SIM</button>
+  <button class="act" id="mic-btn" onclick="toggleMic(this)">MIC: SYNTH</button>
+  <button class="act" onclick="toggleDrawer()">MATRIX</button>
+</footer>
+<script src="/hud.js"></script>
+<script>
+
+// === ASTRA // ALSTRA CEO, SEO & DEFENSE INTEL 3D TELEMETRY ===
+(function mountAlstraCeoSeoDef() {
+  function boot() {
+    const sc = window.scene || (window.astra && window.astra.scene);
+    if (!sc || typeof THREE === "undefined") return setTimeout(boot, 400);
+    if (sc.getObjectByName("AlstraExecDefGroup")) return;
+
+    const grp = new THREE.Group();
+    grp.name = "AlstraExecDefGroup";
+    sc.add(grp);
+
+    const nodes = [
+      { id: "CEO", title: "ASTRA CEO // VALUATION", color: "#ffd166", pos: [-22, 9, 10] },
+      { id: "SEO", title: "ALSTRA SEO // REACH", color: "#00f0ff", pos: [22, 9, 10] },
+      { id: "DEF", title: "DEFENSE INTEL // IL5", color: "#ff2a85", pos: [0, 12, -22] }
+    ];
+
+    const beacons = nodes.map(n => {
+      const m = new THREE.Mesh(
+        new THREE.ConeGeometry(1.5, 3.0, 4),
+        new THREE.MeshBasicMaterial({ color: n.color, wireframe: true })
+      );
+      m.position.set(...n.pos);
+      const cvs = document.createElement("canvas"); cvs.width = 280; cvs.height = 72;
+      const tex = new THREE.CanvasTexture(cvs);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(10.5, 2.7, 1); sp.position.set(0, 2.8, 0);
+      m.add(sp); grp.add(m);
+      return { ...n, m, cvs, tex };
+    });
+
+    // Inject Left-HUD Readout Block below CAUSAL NEXUS
+    const leftCol = Array.from(document.querySelectorAll("div")).find(d => d.textContent && d.textContent.includes("CAUSAL NEXUS // STABILITY") && d.children.length < 15);
+    let hudBox = document.getElementById("alstra-ceo-seo-def-hud");
+    if (leftCol && !hudBox) {
+      hudBox = document.createElement("div");
+      hudBox.id = "alstra-ceo-seo-def-hud";
+      hudBox.style.cssText = "margin-top:8px;padding-top:6px;border-top:1px solid rgba(0,240,255,0.25);font-family:monospace;font-size:10px;line-height:1.45;";
+      leftCol.appendChild(hudBox);
+    }
+
+    // Add CEO+SEO and DEF-INTEL layer buttons next to CAGE
+    const cage = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.trim() === "CAGE");
+    if (cage && cage.parentElement && !document.getElementById("btn-exec-def")) {
+      const b = cage.cloneNode(true);
+      b.id = "btn-exec-def";
+      b.textContent = "CEO+SEO+DEF";
+      b.style.borderColor = "#ffd166"; b.style.color = "#ffd166"; b.style.marginLeft = "4px";
+      b.onclick = () => { grp.visible = !grp.visible; b.style.opacity = grp.visible ? "1.0" : "0.4"; };
+      cage.parentElement.appendChild(b);
+    }
+
+    function drawCard(b, line2) {
+      const x = b.cvs.getContext("2d"); x.clearRect(0, 0, 280, 72);
+      x.fillStyle = "rgba(4,12,24,0.88)"; x.strokeStyle = b.color; x.lineWidth = 2;
+      x.fillRect(4, 4, 272, 64); x.strokeRect(4, 4, 272, 64);
+      x.font = "bold 13px monospace"; x.fillStyle = b.color; x.fillText(b.title, 12, 24);
+      x.font = "bold 17px monospace"; x.fillStyle = "#ffffff"; x.fillText(line2, 12, 52);
+      b.tex.needsUpdate = true;
+    }
+
+    async function sync() {
+      const d = await fetch("/api/alstra_exec_def").then(r => r.json()).catch(() => null);
+      if (!d) return;
+      const vals = {
+        CEO: `ARR $${Number(d.ceo.arr_usd).toLocaleString()} // ${d.ceo.nodes_active} NODES`,
+        SEO: `DA ${d.seo.domain_auth} // ${Number(d.seo.organic_reach).toLocaleString()} (${d.seo.rank_vel})`,
+        DEF: `${d.defense_intel.posture} // ${d.defense_intel.mesh_integrity}`
+      };
+      beacons.forEach(b => drawCard(b, vals[b.id]));
+      if (hudBox) {
+        hudBox.innerHTML = `
+          <div style="color:#ffd166;">ASTRA CEO // ARR $${Number(d.ceo.arr_usd).toLocaleString()}</div>
+          <div style="color:#00f0ff;">ALSTRA SEO // DA ${d.seo.domain_auth} (${d.seo.rank_vel})</div>
+          <div style="color:#ff2a85;">DEF INTEL // ${d.defense_intel.posture}</div>
+        `;
+      }
+    }
+
+    function spin() { grp.rotation.y += 0.0035; beacons.forEach(b => b.m.rotation.y -= 0.025); requestAnimationFrame(spin); }
+    sync(); setInterval(spin ? 3000 : 3000, 3000); spin();
+  }
+  boot();
+})();
+
+</script>
+<script src="/static/hud_full_layout.js?v=76"></script>
+<script src="/static/thermal_hypermesh_v81.js?v=81"></script>
+<script src="/static/holo_core_v79.js?v=80"></script>
+</body>
+</html>
