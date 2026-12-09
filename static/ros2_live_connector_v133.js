@@ -5,7 +5,6 @@
   let tfState = "LOCKED";
   let buildCount = 1;
 
-  // 1. Add COLCON BUILD button & Live TF Node status into UNITREE-H1 // ROS2 + RVIZ2 card
   const mountBuildBtn = () => {
     const rosBox = document.getElementById("ros2-unitree-124");
     if (!rosBox || document.getElementById("btn-ros2-build-133")) return;
@@ -43,7 +42,6 @@
   setTimeout(mountBuildBtn, 900);
   setInterval(mountBuildBtn, 2500);
 
-  // 2. Live 240Hz-synced ROS 2 Joint Kinematics & TF State updater (zero network blocking)
   setInterval(() => {
     const t = performance.now() * 0.001;
     const sp = (0.45 * Math.sin(t)).toFixed(2);
