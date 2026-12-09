@@ -2,11 +2,11 @@
   "mode": "SAT_FLOCK_LOCK",
   "target": "ISS_NADIR",
   "car_index": 0,
-  "yaw": -1.6155,
-  "pitch": 0.5664,
+  "yaw": -1.5163,
+  "pitch": -0.5176,
   "zoom": 5.4,
   "gsd_m_px": 0.336,
   "locked": true,
-  "epoch": 1796570569,
+  "epoch": 1796778971,
   "alstra_outbox_active": false
 }
