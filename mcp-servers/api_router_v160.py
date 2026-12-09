@@ -1,3 +1,6 @@
+import threading as _t
+_B_LOCK = _t.Lock()
+_B_CACHE = dict(ts=0.0, d=None)
 import json, math, os, socket, sys, time, urllib.parse, urllib.request
 
 MCP_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -107,20 +110,15 @@ def route_get(handler):
         return _send_json(handler, step_isaac_sim(model_key=mdl))
 
     if p.startswith("/api/cockpit_bundle"):
-        aos = get_aos_backhaul_telemetry(force_rca=False)
-        vl = verify_chain()
-        cl = fanout_cluster()
-        lab = get_isaac_lab_telemetry(model_key=None, export_usd=False)
-        return _send_json(handler, dict(
-            version="v170",
-            aos=aos,
-            vault=vl,
-            cluster=cl,
-            isaac=lab.get("sim", {}),
-            rl=lab.get("rl", {}),
-            usd=lab.get("usd_export", {})
-        ))
-
+        with _B_LOCK:
+            if _B_CACHE["d"] is None or (time.time() - _B_CACHE["ts"]) > 1.5:
+                aos = get_aos_backhaul_telemetry(force_rca=False)
+                vl = verify_chain()
+                cl = fanout_cluster()
+                lab = get_isaac_lab_telemetry(model_key=None, export_usd=False)
+                _B_CACHE["d"] = dict(version="v171", aos=aos, vault=vl, cluster=cl, isaac=lab.get("sim", {}), rl=lab.get("rl", {}), usd=lab.get("usd_export", {}))
+                _B_CACHE["ts"] = time.time()
+            return _send_json(handler, _B_CACHE["d"])
     if p.startswith("/api/v160_manifest"):
         v = verify_chain()
         cl = fanout_cluster()
