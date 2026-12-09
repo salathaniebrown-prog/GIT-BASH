@@ -38,7 +38,11 @@ def scan_rf_proximity() -> dict:
 
     # 2. Live Local LAN/ARP Neighbors from Kernel ARP Table
     arp_p = Path("/proc/net/arp")
-    if arp_p.exists():
+    try:
+        has_arp = arp_p.exists()
+    except PermissionError:
+        has_arp = False
+    if has_arp:
         for line in arp_p.read_text(errors="ignore").splitlines()[1:]:
             parts = line.split()
             if len(parts) >= 4 and parts[3] != "00:00:00:00:00:00":
