@@ -33,7 +33,7 @@ def route_get(handler):
     p = handler.path
     qs = urllib.parse.parse_qs(urllib.parse.urlparse(p).query)
 
-    if p.startswith("/static/v13") or p.startswith("/static/v14") or p.startswith("/static/v15") or p.startswith("/static/v16") or p.startswith("/static/v17"):
+    if p.startswith("/static/v"):
         rel = p.split("?")[0].lstrip("/")
         full_p = os.path.join(os.path.dirname(MCP_DIR), rel)
         if os.path.isfile(full_p):
