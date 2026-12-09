@@ -9,7 +9,8 @@
     'astra-genesis-vla-v238',
     'astra-edge-gpu-v239',
     'astra-uvm-cxl-v240',
-    'astra-cuda-nsight-v243'
+    'astra-cuda-nsight-v243',
+    'astra-elite-ram-v246'
   ];
 
   let minimized = false;
