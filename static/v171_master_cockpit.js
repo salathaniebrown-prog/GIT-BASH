@@ -17,7 +17,7 @@
   topRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;";
   const title = document.createElement("b");
   title.style.color = "#00ffa6";
-  title.textContent = "ASTRA v171 // COMMAND";
+  title.textContent = "ASTRA v175 // COMMAND";
   topRow.appendChild(title);
 
   const rptBtn = document.createElement("button");
