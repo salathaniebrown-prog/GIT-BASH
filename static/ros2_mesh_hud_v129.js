@@ -16,8 +16,7 @@
     const c = document.querySelector("canvas");
     if (c) {
       const ctx = c.getContext("2d");
-      const w = c.width, h = c.height;
-      const ox = w - 210, oy = 84;
+      const ox = c.width - 210, oy = 84;
       ctx.save();
       ctx.fillStyle = "rgba(6, 16, 28, 0.72)";
       ctx.strokeStyle = "rgba(0, 229, 255, 0.55)";
