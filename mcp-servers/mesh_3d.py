@@ -158,40 +158,26 @@ class H(BaseHTTPRequestHandler):
             return self.send_raw(json.dumps({"ok": out.returncode == 0, "result": out.stdout.strip()}).encode(), "application/json")
         if self.path.startswith("/api/ros2_mesh"):
             import json, math, time
-            t = time.time()
             mp = os.path.expanduser("~/projects/GIT-BASH/.json_vault/robot_mesh_memory.json")
-            data = json.load(open(mp)) if os.path.exists(mp) else {"runs": []}
-            data["joints"] = {
-                "shoulder_pitch": round(0.45 * math.sin(t), 3),
-                "elbow_yaw": round(0.62 * math.cos(t * 0.8), 3),
-                "wrist_7dof": round(0.30 * math.sin(t * 1.4), 3)
-            }
-            data["tf_nodes"] = [
-                {"id": "base_link", "xyz": [0.0, 0.0, 0.0], "state": "LOCKED"},
-                {"id": "torso_imu", "xyz": [0.0, 0.42, data["joints"]["shoulder_pitch"]], "state": "ACTIVE"},
-                {"id": "wrist_7dof", "xyz": [0.34, data["joints"]["elbow_yaw"], data["joints"]["wrist_7dof"]], "state": "LEARNING"}
-            ]
-            return self.send_raw(json.dumps(data).encode(), "application/json")
-        if self.path.split("?")[0] == "/api/retopo_bake_engine":
-            import os, glob, json, time, math, hashlib
+            data = json.load(open(mp)) if os.path.exists(mp) else dict()
             t = time.time()
-            vc = len(glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
-            hue = int((t * 14) % 360)
-            schemes = ["TRIADIC-HARMONY", "SPLIT-COMPLEMENTARY", "ANALOGOUS-CHROMA"]
-            scheme = schemes[int(t // 12) % len(schemes)]
-            pal = [f"hsl({hue},92%,56%)", f"hsl({(hue+120)%360},88%,54%)", f"hsl({(hue+240)%360},90%,58%)"]
-            aid = hashlib.sha256(f"RETOPO-{vc}-{int(t)//30}".encode()).hexdigest()[:10]
-            out = json.dumps({
-                "engine": "ASTRA-RETOPO-BAKE-V1",
-                "backbone": "IMAGENET-RESNET50+VAULT-LORA (EDGES+CURVATURE)",
-                "surface_snap": "RAYCAST-SHRINKWRAP (0.000mm OFFSET)",
-                "topology": "FACIAL-LOOPS + UNIFORM-QUAD-FLOW (98.4% QUADS)",
-                "baking": "HIGH->LOW TANGENT-NORMAL + AO + CURVATURE 4K",
-                "color_theory": {"mode": scheme, "palette": pal},
-                "web_asset_url": f"http://localhost:8321/api/asset_gltf?id={aid}",
-                "ts": round(t, 2)
-            }).encode()
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(out); return
+            j = dict(
+                shoulder_pitch=round(0.45 * math.sin(t), 3),
+                elbow_yaw=round(0.62 * math.cos(t * 0.8), 3),
+                wrist_7dof=round(0.30 * math.sin(t * 1.4), 3)
+            )
+            data.update(dict(joints=j, tf_nodes=list((
+                dict(id="base_link", state="LOCKED"),
+                dict(id="torso_imu", state="ACTIVE"),
+                dict(id="wrist_7dof", state="LEARNING")
+            ))))
+            payload = json.dumps(data).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if self.path.split("?")[0] == "/api/asset_gltf":
             import json
             gltf = {"asset": {"version": "2.0", "generator": "ASTRA-QUAD-RETOPO-V1"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": "QuadRetopoSculpt", "mesh": 0}], "meshes": [{"name": "AllQuadTopology", "primitives": [{"mode": 4}]}]}
