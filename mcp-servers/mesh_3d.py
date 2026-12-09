@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0, os.path.expanduser("~/projects/GIT-BASH/mcp-servers"))
+import os, sys; sys.path.insert(0, os.path.expanduser("~/projects/GIT-BASH/mcp-servers"))
 
 def _vla_stream(query=""):
     import urllib.parse
