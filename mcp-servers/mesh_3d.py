@@ -155,14 +155,7 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/api/ros2_build"):
             import json, subprocess
             out = subprocess.run(["python3", os.path.expanduser("~/projects/GIT-BASH/mcp-servers/anthropic_ros2_loop.py"), "HUD click mesh learn"], capture_output=True, text=True, timeout=25)
-            body = json.dumps({"ok": out.returncode == 0, "result": out.stdout.strip()}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
+            return self.send_raw(json.dumps({"ok": out.returncode == 0, "result": out.stdout.strip()}).encode(), "application/json")
         if self.path.startswith("/api/ros2_mesh"):
             import json, math, time
             t = time.time()
@@ -178,14 +171,7 @@ class H(BaseHTTPRequestHandler):
                 {"id": "torso_imu", "xyz": [0.0, 0.42, data["joints"]["shoulder_pitch"]], "state": "ACTIVE"},
                 {"id": "wrist_7dof", "xyz": [0.34, data["joints"]["elbow_yaw"], data["joints"]["wrist_7dof"]], "state": "LEARNING"}
             ]
-            body = json.dumps(data).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
+            return self.send_raw(json.dumps(data).encode(), "application/json")
         if self.path.split("?")[0] == "/api/retopo_bake_engine":
             import os, glob, json, time, math, hashlib
             t = time.time()
