@@ -1,3 +1,16 @@
+import sys; sys.path.insert(0, os.path.expanduser("~/projects/GIT-BASH/mcp-servers"))
+
+def _vla_stream(query=""):
+    import urllib.parse
+    from openvla_bridge import infer_7dof, OUT
+    qs = urllib.parse.parse_qs(query)
+    if "cmd" in qs and qs["cmd"]:
+        return infer_7dof(qs["cmd"][0])
+    if os.path.exists(OUT):
+        with open(OUT, "r") as f:
+            return json.load(f)
+    return infer_7dof("align thermal core")
+
 
 def _vault_stream():
     vdir = os.path.expanduser("~/projects/GIT-BASH/.json_vault")
