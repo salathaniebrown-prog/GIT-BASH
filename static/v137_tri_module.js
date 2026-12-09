@@ -37,7 +37,7 @@
     const load = Number(d.cpu_load) || 0;
     const torq = Number(d.torq_nm) || 0;
     const now = Date.now();
-    if ((torq > 68 || load > 8.8) && (now - lastHealMs > 25000)) {
+    if ((torq > 68 || load > 12.5) && (now - lastHealMs > 25000)) {
       lastHealMs = now;
       reflexState = "HEAL_TRIGGERED";
       try {
