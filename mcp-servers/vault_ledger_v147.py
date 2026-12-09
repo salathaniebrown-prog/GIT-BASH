@@ -28,10 +28,10 @@ def record_snapshot():
     row = conn.execute("SELECT entry_hash FROM telemetry_chain ORDER BY seq DESC LIMIT 1").fetchone()
     prev_hash = row[0] if row else "0" * 64
 
-    aos = json.loads(urllib.request.urlopen("http://localhost:8321/api/aos_backhaul", timeout=3).read().decode())
-    rpc_body = json.dumps(dict(jsonrpc="2.0", id=int(time.time()), method="ros2.introspect", params={})).encode()
-    req = urllib.request.Request("http://localhost:8321/api/jsonrpc", data=rpc_body, headers={"Content-Type": "application/json"})
-    rpc = json.loads(urllib.request.urlopen(req, timeout=3).read().decode())
+    aos = json.loads(urllib.request.urlopen("http://localhost:8321/api/aos_backhaul", timeout=8).read().decode())
+    # GET rpc_exec
+    req = "http://localhost:8321/api/rpc_exec?method=ros2.introspect"
+    rpc = json.loads(urllib.request.urlopen(req, timeout=8).read().decode())
 
     ts = int(time.time())
     ae = aos.get("autoencoder", {})
