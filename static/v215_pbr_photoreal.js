@@ -91,10 +91,7 @@
   function declutterHUD() {
     var nodes = document.querySelectorAll("div, section, aside");
     nodes.forEach(function(el) {
-      var t = (el.innerText || "");
-      if (t.indexOf("FULL MATRIX & LAYER CONTROL") !== -1 && el.offsetHeight < 340) {
-        el.style.display = "none";
-      }
+      el.style.display = "";
     });
   }
 
