@@ -10,6 +10,7 @@
     'astra-edge-gpu-v239',
     'astra-uvm-cxl-v240',
     'astra-cuda-nsight-v243',
+    'astra-elite-ram-v246',
     'astra-elite-ram-v246'
   ];
 
