@@ -1,4 +1,30 @@
 
+def get_local_git_mesh():
+    import subprocess as _gm_sub, os as _gm_os
+    repo = _gm_os.path.expanduser("~/projects/GIT-BASH")
+    commits = []
+    try:
+        out = _gm_sub.check_output(
+            ["git", "-C", repo, "log", "-n", "12", "--pretty=format:%h|%s|%cr"],
+            timeout=2.0
+        ).decode()
+        for line in out.splitlines():
+            parts = line.split("|", 2)
+            if len(parts) == 3:
+                commits.append({"hash": parts[0], "msg": parts[1][:34], "age": parts[2]})
+    except Exception:
+        pass
+    branch = "main"
+    try:
+        branch = _gm_sub.check_output(
+            ["git", "-C", repo, "rev-parse", "--abbrev-ref", "HEAD"],
+            timeout=1.5
+        ).decode().strip()
+    except Exception:
+        pass
+    return {"ok": True, "repo": "GIT-BASH (LOCAL)", "branch": branch, "nodes": commits}
+
+
 import time as _pg_time, json as _pg_json, urllib.request as _pg_req, subprocess as _pg_sub
 _PG_CACHE = {"ts": 0, "data": None}
 
