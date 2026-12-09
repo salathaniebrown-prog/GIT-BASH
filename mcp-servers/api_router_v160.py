@@ -18,6 +18,7 @@ from isaac_sim_bridge_v167 import step_isaac_sim
 from isaac_lab_v168 import get_isaac_lab_telemetry
 from trajectory_v173 import update_and_get_trajectory
 from depth_avoid_v176 import get_depth_obstacles_and_replan
+from macro_vault_v177 import load_macro, save_macro
 
 def _send_json(handler, payload, code=200):
     raw = json.dumps(payload).encode("utf-8")
@@ -129,6 +130,11 @@ def route_get(handler):
 
     if p.startswith("/api/depth_obstacles"):
         return _send_json(handler, get_depth_obstacles_and_replan())
+
+    if p.startswith("/api/mission_macro"):
+        if "steps" in qs:
+            return _send_json(handler, save_macro(qs["steps"][0]))
+        return _send_json(handler, load_macro())
 
     if p.startswith("/api/v160_manifest"):
         v = verify_chain()
