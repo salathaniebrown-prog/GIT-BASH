@@ -39,7 +39,7 @@ def _probe_single(item):
     t0 = time.time()
     try:
         target = url + ("/api/aos_backhaul" if ":8321" in url else "/")
-        with urllib.request.urlopen(target, timeout=1.2) as resp:
+        with urllib.request.urlopen(target, timeout=0.25) as resp:
             code = resp.getcode()
         ms = int((time.time() - t0) * 1000)
         return dict(node=nid, url=url, role=meta["role"], transport=meta["transport"], state="ONLINE", http=code, rtt_ms=ms)
