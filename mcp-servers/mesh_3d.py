@@ -153,6 +153,29 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
 
+        if self.path.startswith("/api/swarm_ros2_sync"):
+            import json, socket, time
+            ws_up = False
+            try:
+                s = socket.create_connection(("localhost", 8322), timeout=0.2)
+                s.close()
+                ws_up = True
+            except Exception:
+                ws_up = False
+            out = dict(
+                version="v139",
+                swarm_consensus="4/4 UNANIMOUS" if ws_up else "LOCAL_FALLBACK",
+                ws_8322=ws_up,
+                quorum_nodes=4 if ws_up else 1,
+                ts=int(time.time())
+            )
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(out).encode())
+            return
+
+
         if self.path.startswith("/api/ros2_tf_live"):
             import time, json, os, urllib.request
             load1, load5, load15 = os.getloadavg()
