@@ -613,6 +613,15 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(payload)
             return
+        if self.path.startswith("/static/v13") or self.path.startswith("/static/v14"):
+            import os
+            rel = self.path.split("?")[0].lstrip("/")
+            if os.path.isfile(rel):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(open(rel, "rb").read())
+                return
         elif self.path.startswith("/static/thermal_hypermesh_v81.js"):
             self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.end_headers()
             self.wfile.write(open("static/thermal_hypermesh_v81.js", "rb").read()); return
