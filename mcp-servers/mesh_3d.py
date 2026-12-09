@@ -153,6 +153,18 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
 
+        if self.path.startswith("/api/auto_remediate"):
+            import json
+            from remediator_v155 import run_closed_loop_remediation
+            force = "force=1" in self.path
+            out = run_closed_loop_remediation(force=force)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(out).encode())
+            return
+
+
         if self.path.startswith("/api/discover_peers"):
             import json
             from discover_peers_v152 import discover_network_peers
