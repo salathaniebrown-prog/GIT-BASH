@@ -51,8 +51,10 @@ def record_snapshot():
         row = conn.execute("SELECT entry_hash FROM telemetry_chain ORDER BY seq DESC LIMIT 1").fetchone()
         prev_hash = row[0] if row else "0" * 64
 
-        aos = json.loads(urllib.request.urlopen("http://localhost:8321/api/aos_backhaul", timeout=8).read().decode())
-        rpc = json.loads(urllib.request.urlopen("http://localhost:8321/api/rpc_exec?method=ros2.introspect", timeout=8).read().decode())
+        from aos_autoencoder_v143 import get_aos_backhaul_telemetry
+        from rpc_primitives_v141 import handle_jsonrpc_v141
+        aos = get_aos_backhaul_telemetry(force_rca=False)
+        rpc = handle_jsonrpc_v141(json.dumps(dict(jsonrpc="2.0", id=172, method="ros2.introspect", params={})))
 
         ts = int(time.time())
         ae = aos.get("autoencoder", {})
