@@ -49,3 +49,11 @@ if (window.ASTRA_SCENE_HOOKS && Array.isArray(window.ASTRA_SCENE_HOOKS)) {
     if (window.ASTRA_V186) window.ASTRA_V186.update(scene);
   });
 }
+
+if (window.ASTRA_SCENE_HOOKS && Array.isArray(window.ASTRA_SCENE_HOOKS)) {
+  window.ASTRA_SCENE_HOOKS.push(function(scene, camera) {
+    if (window.ASTRA_V187_TF) window.ASTRA_V187_TF.update(scene);
+    if (window.ASTRA_V187_CLOUD) window.ASTRA_V187_CLOUD.update(scene);
+    if (window.ASTRA_V187_ISAAC) window.ASTRA_V187_ISAAC.update(scene);
+  });
+}
