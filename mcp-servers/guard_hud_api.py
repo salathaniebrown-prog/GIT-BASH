@@ -67,6 +67,47 @@ def get_status():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/cellular-ai":
+            net_type, rssi, rx_bytes = "CELL/LAN", -65, 0
+            try:
+                wi = json.loads(subprocess.check_output(["termux-wifi-connectioninfo"], timeout=1.2))
+                if wi.get("rssi"):
+                    rssi = int(wi.get("rssi", -65))
+                    net_type = "HOTSPOT/WIFI"
+            except Exception:
+                pass
+            try:
+                ti = json.loads(subprocess.check_output(["termux-telephony-deviceinfo"], timeout=1.2))
+                if ti.get("network_type"):
+                    net_type = f"CELL-{ti.get('network_type')} ({ti.get('data_state','ON')})"
+            except Exception:
+                pass
+            try:
+                for ln in open("/proc/net/dev"):
+                    if ":" in ln and not ln.strip().startswith("lo:"):
+                        rx_bytes += int(ln.split(":")[1].split()[0])
+            except Exception:
+                pass
+            st = get_status()
+            ram_ok = st["ram_mb"] > 450
+            temp_ok = st.get("temp_c", 32.0) < 38.5
+            sig_score = max(0, min(100, int((rssi + 110) * 1.6)))
+            stability = round(min(99.8, (sig_score * 0.55) + (30.0 if ram_ok else 12.0) + (15.0 if temp_ok else 5.0)), 1)
+            pred_state = "OPTIMAL_LOCK" if stability >= 78 else ("PRE_BUFFER_SHIELD" if stability >= 55 else "HANDOVER_GUARD")
+            out = json.dumps({
+                "link": net_type,
+                "rssi_dbm": rssi,
+                "stability_pct": stability,
+                "horizon_60s": pred_state,
+                "rx_mb": round(rx_bytes / 1048576, 1)
+            }).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(out)
+            return
         if parsed.path == "/peer-script":
             pf = DIR / "mcp-servers/astra_peer_join.py"
             data = pf.read_bytes() if pf.exists() else b""
