@@ -30,3 +30,4 @@
 {"ts": 1796915644.9065, "tag": "HUD_MANUAL", "payload": "Manual HUD seal at 2026-12-10 10:14:02", "prev": "8d6b4059cb2ef9a038e9fb5e3cf71b134690822db9c870bbc28290a8b56a0ee4", "sha256": "bacc97a2fec881fb854da1715fff3386ca21ca72a0ba1f02f45419c125f88873"}
 {"ts": 1796915802.4615, "tag": "BOOT_SNAP", "payload": "8310/8321 stack verified", "prev": "bacc97a2fec881fb854da1715fff3386ca21ca72a0ba1f02f45419c125f88873", "sha256": "82dbad490bf25f44eb244dc9fc99666a0703aac1890567cdc59e0a67fd6b4a02"}
 {"ts": 1796915803.8087, "tag": "BOOT_SNAP", "payload": "8310/8321 stack verified", "prev": "82dbad490bf25f44eb244dc9fc99666a0703aac1890567cdc59e0a67fd6b4a02", "sha256": "29c8eec0b546a5cb9e1a18e8b05d5734a2392979d578de0169c07d0eed4530f6"}
+{"ts": 1796915811.3538, "tag": "BOOT_SNAP", "payload": "8310/8321 stack verified", "prev": "29c8eec0b546a5cb9e1a18e8b05d5734a2392979d578de0169c07d0eed4530f6", "sha256": "b9218de2cbb97da22c8fe4c7707a19eee8f5ddae88b7ec413845a093ae978cbd"}
