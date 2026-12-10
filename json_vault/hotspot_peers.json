@@ -2,7 +2,10 @@
   "192.168.1.68": {
     "node": "MASTER_HOTSPOT",
     "ip": "192.168.1.68",
-    "last_seen": 1796918705.2268093,
+    "last_seen": 1796918730.4408824,
     "status": "ONLINE"
+  }
+}3856,
+    "status": "LINKED"
   }
 }
