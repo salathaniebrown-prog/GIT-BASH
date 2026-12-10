@@ -5,7 +5,7 @@ STATE = {
     "link": "8323_WAIT", "rssi_dbm": -90.0, "stability_pct": 0.0,
     "horizon_60s": "HOLD", "rx_mb": 0.0, "port_8080_up": False,
     "active_nodes": 0, "cpu_pct": 15.0, "ram_pct": 40.0,
-    "ram_mb": 0, "temp_c": 32.0, "flux_hz": 122.5, "phase_deg": 0.0, "apex_z": 3.45, "base_r": 0.98, "conical_lock": True, "omega_sr": 0.24, "coherence_pct": 94.0, "vault_count": 0,
+    "ram_mb": 0, "temp_c": 32.0, "flux_hz": 122.5, "phase_deg": 0.0, "apex_z": 3.45, "base_r": 0.98, "conical_lock": True, "ram_shield": False, "omega_sr": 0.24, "coherence_pct": 94.0, "vault_count": 0,
     "fusion_score": 0.0, "core_energy": 0.0, "servo_torque": 12.0,
     "rot_speed": 0.015, "stance": "STABILIZE", "manual_gain": 1.0,
     "hub_8088_up": False, "udp_8155_up": False,
@@ -122,6 +122,8 @@ def poll_loop():
         except Exception:
             pass
         tick += 1
-        if tick % 4 == 0:
+        shield = STATE.get("ram_pct", 0.0) >= 84.0
+        STATE["ram_shield"] = shield
+        if shield or tick % 3 == 0:
             gc.collect()
-        time.sleep(3.5)
+        time.sleep(6.0 if shield else 3.5)

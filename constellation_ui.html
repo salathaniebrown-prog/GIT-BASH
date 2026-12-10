@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA 30-NODE CONSTELLATION // 8323</title>
+<style>
+body{margin:0;background:#02050a;color:#6ef7ff;font-family:monospace;overflow:hidden}
+#hud{position:fixed;top:10px;left:10px;background:rgba(2,10,20,0.92);border:1px solid #00f0ff;padding:9px 11px;border-radius:8px;width:275px;z-index:10}
+.row{display:flex;justify-content:space-between;margin:3px 0;font-size:11px}
+b{color:#fff} .ok{color:#00ffaa} .warn{color:#ffbb44} .bad{color:#ff4466}
+a{color:#02060c;background:#00ffaa;padding:2px 6px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:10px}
+canvas{display:block;width:100vw;height:100vh}
+</style></head><body>
+<div id="hud">
+  <div class="row" style="font-size:12px;color:#00ffaa"><b>30-NODE CONSTELLATION</b><a href="/robot">3D MECH ↗</a></div>
+  <div class="row"><span>RAM SHIELD: <b id="shd" class="ok">READY</b></span><span>RAM: <b id="ram">--</b>%</span></div>
+  <div class="row"><span>FLUX: <b id="flx">122.5</b>Hz / <b id="phs">0</b>°</span><span>COH: <b id="coh" class="ok">94</b>%</span></div>
+  <div class="row"><span>ACTIVE MESH NODES: <b id="nod" class="ok">0</b> / 30</span><span>TEMP: <b id="tmp">32</b>°C</span></div>
+</div>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById("c"),ctx=c.getContext("2d");
+let w,h,ang=0,last=0,flux=122.5,phase=0,coh=94,ram=50,shield=false,nodes=6;
+function resize(){w=c.width=Math.floor(innerWidth*0.7);h=c.height=Math.floor(innerHeight*0.7)}
+window.onresize=resize; resize();
+
+const es=new EventSource("/neuro-stream");
+es.onmessage=e=>{
+  try{
+    const d=JSON.parse(e.data).r;
+    flux=Number(d.flux_hz)||122.5; phase=Number(d.phase_deg)||0; coh=Number(d.coherence_pct)||94;
+    ram=Number(d.ram_pct)||50; shield=Boolean(d.ram_shield); nodes=Math.max(4,Number(d.active_nodes)||6);
+    flx.textContent=flux.toFixed(1); phs.textContent=phase.toFixed(0); coh.textContent=coh.toFixed(0);
+    ram.textContent=ram.toFixed(1); tmp.textContent=Number(d.temp_c||32).toFixed(1); nod.textContent=nodes;
+    shd.textContent=shield?"ACTIVE":"STANDBY"; shd.className=shield?"warn":"ok";
+  }catch(err){}
+};
+
+function draw(ts){
+  requestAnimationFrame(draw);
+  if(document.hidden || ts-last<66) return; last=ts;
+  ctx.clearRect(0,0,w,h);
+  ang+=0.008*(flux/120);
+  const cx=w*0.55, cy=h*0.52, maxR=Math.min(w,h)*0.4;
+
+  // 3 Concentric Orbital Rings (30 Supercomputer Nodes)
+  for(let ring=1;ring<=3;ring++){
+    const r=(maxR/3)*ring;
+    ctx.strokeStyle="rgba(0,240,255,0.16)"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+    const count=ring*10;
+    for(let i=0;i<count;i++){
+      const idx=(ring-1)*10+i;
+      const a=ang*(ring%2?1:-0.7)+(i/count)*Math.PI*2+(phase*Math.PI/180);
+      const nx=cx+Math.cos(a)*r, ny=cy+Math.sin(a)*r;
+      const active=idx<nodes*3;
+      if(active){
+        ctx.strokeStyle=shield?"rgba(255,187,68,0.22)":"rgba(0,255,170,0.22)";
+        ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(nx,ny); ctx.stroke();
+      }
+      ctx.fillStyle=active?(shield?"#ffbb44":"#00ffaa"):"#15364d";
+      ctx.beginPath(); ctx.arc(nx,ny,active?3.5:2,0,Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.fillStyle="#00f0ff"; ctx.beginPath(); ctx.arc(cx,cy,7+Math.sin(ang*4)*2,0,Math.PI*2); ctx.fill();
+}
+requestAnimationFrame(draw);
+</script></body></html>

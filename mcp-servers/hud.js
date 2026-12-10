@@ -137,9 +137,51 @@ function draw(t) {
       ctx.fillStyle = "#f8fafc"; ctx.font = "700 10px sans-serif"; ctx.fillText(n.name, n.p.x + 8, n.p.y + 3);
     }
   }
-  requestAnimationFrame(draw);
+  
+// ASTRA 8321 Lite Mode Toggle & Visibility Guard
+(function () {
+  if (window.__astraLiteMounted) return;
+  window.__astraLiteMounted = true;
+  const KEY = "astra_8321_lite";
+  window.ASTRA_LITE = localStorage.getItem(KEY) === "1";
+
+  function syncLiteUI() {
+    localStorage.setItem(KEY, window.ASTRA_LITE ? "1" : "0");
+    document.querySelectorAll("canvas").forEach((el) => {
+      el.style.display = window.ASTRA_LITE ? "none" : "";
+    });
+    const btn = document.getElementById("astra-lite-btn");
+    if (btn) {
+      btn.textContent = window.ASTRA_LITE ? "LITE: ON" : "LITE: OFF";
+    }
+  }
+
+  function mountBtn() {
+    if (document.getElementById("astra-lite-btn") || !document.body) return;
+    const btn = document.createElement("button");
+    btn.id = "astra-lite-btn";
+    btn.type = "button";
+    btn.style.cssText =
+      "position:fixed;bottom:10px;right:10px;z-index:99999;padding:6px 10px;" +
+      "background:#0b1220;color:#38bdf8;border:1px solid #38bdf8;font:11px monospace;";
+    btn.addEventListener("click", () => {
+      window.ASTRA_LITE = !window.ASTRA_LITE;
+      syncLiteUI();
+    });
+    document.body.appendChild(btn);
+    syncLiteUI();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountBtn);
+  } else {
+    mountBtn();
+  }
+})();
+
+if (!document.hidden && !window.ASTRA_LITE) { if (!document.hidden && !window.ASTRA_LITE) { requestAnimationFrame(draw); } }
 }
-requestAnimationFrame(draw);
+if (!document.hidden && !window.ASTRA_LITE) { if (!document.hidden && !window.ASTRA_LITE) { requestAnimationFrame(draw); } }
 function setCam(mode, btn) {
   document.querySelectorAll(".cam-pill").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
@@ -1162,7 +1204,7 @@ ctx.fillText = function(text, x, y, maxW) {
           ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
         }
       }
-      requestAnimationFrame(drawOpticalGrid);
+      if (!document.hidden && !window.ASTRA_LITE) { if (!document.hidden && !window.ASTRA_LITE) { requestAnimationFrame(drawOpticalGrid); } }
     }
     drawOpticalGrid();
 

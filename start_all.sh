@@ -1,15 +1,10 @@
 #!/data/data/com.termux/files/usr/bin/bash
 termux-wake-lock 2>/dev/null || true
-pkill -9 -f "[g]iant_robot_port.py" 2>/dev/null || true
-
-SRV8323=$(grep -rl "8323" ~/projects/GIT-BASH/*.py 2>/dev/null | grep -vE "giant_robot_port|robot_poller" | head -n 1)
-if [ -n "$SRV8323" ]; then
-  pkill -9 -f "[$(basename "$SRV8323" | cut -c1)]$(basename "$SRV8323" | cut -c2-)" 2>/dev/null || true
-  sleep 1
-  nohup python3 "$SRV8323" > ~/projects/GIT-BASH/port_8323.log 2>&1 &
-  echo "Started unified 8323 server: $SRV8323"
-fi
-
+pkill -9 -f "[g]uard_hud_api.py" 2>/dev/null || true
+pkill -9 -f "[s]olar_grid_ws_bridge.py" 2>/dev/null || true
+sleep 1
+nohup python3 ~/projects/GIT-BASH/mcp-servers/guard_hud_api.py > ~/projects/GIT-BASH/port_8323.log 2>&1 &
+nohup python3 -u ~/projects/GIT-BASH/solar_grid_ws_bridge.py > ~/projects/GIT-BASH/solar_grid.log 2>&1 &
 sleep 2
-curl -s http://localhost:8323/cellular-ai | python3 -m json.tool
-curl -s http://localhost:8323/neuro-telemetry | python3 -m json.tool
+curl -s http://localhost:8323/cellular-ai | head -n 8
+curl -s http://localhost:8323/neuro-telemetry | head -n 8

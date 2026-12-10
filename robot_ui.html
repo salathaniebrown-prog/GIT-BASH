@@ -12,10 +12,15 @@ button{background:#07192b;color:#6ef7ff;border:1px solid #00f0ff;border-radius:4
 button.act{background:#00ffaa;color:#02060c;font-weight:bold;border-color:#00ffaa}
 #spark{width:100%;height:26px;background:#040d18;border:1px solid #0a2a42;border-radius:4px;margin-top:3px;display:block}
 #c{display:block;width:100vw;height:100vh}
+
+.deck{display:flex;align-items:center;padding:3px 2px}
+.deck button,.deck a,.deck span.pill{position:relative;margin-left:-7px;transition:transform 0.16s ease,box-shadow 0.16s ease;box-shadow:-3px 0 8px rgba(0,0,0,0.75);border-radius:10px;padding:3px 7px;font-size:10px;font-family:monospace;cursor:pointer;text-decoration:none}
+.deck button:first-child,.deck a:first-child,.deck span.pill:first-child{margin-left:0}
+.deck button:hover,.deck button:active,.deck a:hover,.deck span.pill:active{z-index:30!important;transform:translateY(-3px) scale(1.09);box-shadow:0 4px 14px rgba(0,255,170,0.55)}
 </style></head><body>
 <div id="hud">
   <div id="fbanner">HIGH-FORCE ALERT // AUTO-UNLOCKED</div>
-  <div class="row" style="font-size:12px;color:#00ffaa"><b>ASTRA STEREOTACTIC // 8323</b><span id="vlt" style="font-size:10px;color:#6ef7ff">VLT:--</span></div>
+  <div class="row" style="font-size:11px;color:#00ffaa"><b>ASTRA 3D</b><div class="deck"><span id="rshd" class="pill" onclick="triggerGC()" style="z-index:2;background:#07192b;color:#00ffaa;border:1px solid #00ffaa;padding:1px 5px;border-radius:8px;font-size:9px;font-weight:bold;">SHD:OK</span><a href="/constellation" style="z-index:3;background:#00f0ff;color:#02060c;font-weight:bold;text-decoration:none;padding:2px 6px;border-radius:8px;font-size:10px;">NODES ↗</a><span id="vlt" class="pill" style="background:#07192b;color:#6ef7ff;border:1px solid #00f0ff;z-index:4">VLT:--</span></div></div>
   <div class="row"><span>LINK: <b id="link">--</b> (<span id="rssi">--</span>dBm)</span><span>STAB: <b id="stab">--</b>%</span></div>
   <div class="row"><span>RAM: <b id="rmb" class="ok">--</b>MB (<b id="ram">--</b>%)</span><span>TEMP: <b id="tmp" class="ok">--</b>°C</span></div>
   <div class="row"><span>FLUX: <b id="flx">--</b>Hz | N:<b id="nod">0</b></span><span>CORE: <b id="eng" class="ok">--</b>%</span></div>
@@ -25,12 +30,16 @@ button.act{background:#00ffaa;color:#02060c;font-weight:bold;border-color:#00ffa
   <div class="row"><span>PHASE: <b id="nph" class="ok">--</b></span><b id="nlk">--</b></div>
   <div class="row"><span>FORCE: <b id="ntf" class="ok">--</b>/<b id="nlim">25.0</b>mN</span><span id="nsrc">--</span></div>
   <div class="row" style="color:#9beeff;font-size:10px">6-DOF: <b id="njt">--</b></div>
-  <div class="row" style="margin-top:3px">
-    <button onclick="setPreset('STN-L',12.4,-4.8,18.2,this)">STN-L</button>
-    <button onclick="setPreset('STN-R',-12.4,-4.8,18.2,this)">STN-R</button>
-    <button onclick="setPreset('VIM',14.2,-6.5,15.0,this)">VIM</button>
-    <button onclick="setPreset('GPI',20.5,2.4,12.8,this)">GPI</button>
-    <button id="sndBtn" onclick="toggleAudio()">MUTE</button>
+  <div class="row" style="margin-top:4px">
+    <div class="deck">
+      <button style="z-index:6" onclick="setPreset('STN-L',12.4,-4.8,18.2,this)">STN-L</button>
+      <button style="z-index:5" onclick="setPreset('STN-R',-12.4,-4.8,18.2,this)">STN-R</button>
+      <button style="z-index:4" onclick="setPreset('VIM',14.2,-6.5,15.0,this)">VIM</button>
+      <button style="z-index:3" onclick="setPreset('GPI',20.5,2.4,12.8,this)">GPI</button>
+      <button id="sndBtn" style="z-index:3" onclick="toggleAudio()">MUTE</button>
+      <button id="coneBtn" class="act" style="z-index:2" onclick="toggleCone()">CONE</button>
+      <button id="gcBtn" style="z-index:1;border-color:#ffbb44;color:#ffbb44" onclick="triggerGC()">GC</button>
+    </div>
   </div>
   <div class="row"><span>TGT X: <b id="vx">12.4</b></span><input id="sx" type="range" min="-35" max="35" step="0.5" value="12.4" oninput="setTgt('x',this.value)"></div>
   <div class="row"><span>TGT Y: <b id="vy">-4.8</b></span><input id="sy" type="range" min="-35" max="35" step="0.5" value="-4.8" oninput="setTgt('y',this.value)"></div>
@@ -44,7 +53,7 @@ button.act{background:#00ffaa;color:#02060c;font-weight:bold;border-color:#00ffa
 const c=document.getElementById("c"),ctx=c.getContext("2d");
 const sp=document.getElementById("spark"),sctx=sp.getContext("2d");
 const HIST=45, ramBuf=new Float32Array(HIST), frcBuf=new Float32Array(HIST);
-let hIdx=0,w,h,ang=0,pitch=0.18,spd=0.015,last=0,isAlert=false,isLock=false,audioOn=false,actx=null,cFlux=122.5,cPhase=0,cApex=3.45,cBaseR=0.98;
+let hIdx=0,w,h,ang=0,pitch=0.18,spd=0.015,last=0,isAlert=false,isLock=false,coneLocked=true,audioOn=false,actx=null,cFlux=122.5,cPhase=0,cApex=3.45,cBaseR=0.98;
 let drag=false,lx=0,ly=0;
 let tgt=Array.of(12.4,-4.8,18.2), jts=Array.of(0,14.5,-22,8.4,0,31.2);
 function resize(){w=c.width=Math.floor(innerWidth*0.65);h=c.height=Math.floor(innerHeight*0.65)}
@@ -56,6 +65,17 @@ window.addEventListener("pointermove",e=>{
   ang+=(e.clientX-lx)*0.008; pitch=Math.max(-0.7,Math.min(0.7,pitch+(e.clientY-ly)*0.006));
   lx=e.clientX;ly=e.clientY;
 });
+
+
+function toggleCone(){
+  coneLocked=!coneLocked;
+  coneBtn.className=coneLocked?"act":"";
+  fetch("/robot-cmd?clook="+(coneLocked?1:0)).catch(()=>{});
+}
+function triggerGC(){
+  fetch("/robot-cmd?gc=1").catch(()=>{});
+  if(typeof gcBtn!=="undefined"){gcBtn.textContent="CLEAN";setTimeout(()=>gcBtn.textContent="GC",1200);}
+}
 function toggleAudio(){
   audioOn=!audioOn; sndBtn.textContent=audioOn?"AUDIO ON":"MUTE"; sndBtn.className=audioOn?"act":"";
   if(audioOn && !actx) actx=new (window.AudioContext||window.webkitAudioContext)();
@@ -96,10 +116,11 @@ function drawSpark(){
 function applyPacket(pkt){
   const d=pkt.r, n=pkt.n;
   link.textContent=d.link; rssi.textContent=d.rssi_dbm; stab.textContent=d.stability_pct;
+  const shd=Boolean(d.ram_shield); rshd.textContent=shd?"SHD:ACT":"SHD:OK"; rshd.style.color=shd?"#ffbb44":"#00ffaa"; rshd.style.borderColor=shd?"#ffbb44":"#00ffaa";
   rmb.textContent=d.ram_mb||"--"; ram.textContent=d.ram_pct;
   tmp.textContent=d.temp_c; tmp.className=d.temp_c>42?"bad":"ok";
   cFlux=Number(d.flux_hz)||122.5; cPhase=Number(d.phase_deg)||0; cApex=Number(d.apex_z)||3.45;
-  cBaseR=Number(d.base_r)||0.98; comg.textContent=Number(d.omega_sr||0.24).toFixed(2); ccoh.textContent=Number(d.coherence_pct||94).toFixed(0); capx.textContent=cApex.toFixed(2);
+  cBaseR=Number(d.base_r)||0.98; if(typeof d.conical_lock==="boolean"){coneLocked=d.conical_lock; coneBtn.className=coneLocked?"act":"";} comg.textContent=Number(d.omega_sr||0.24).toFixed(2); ccoh.textContent=Number(d.coherence_pct||94).toFixed(0); capx.textContent=cApex.toFixed(2);
   flx.textContent=cFlux.toFixed(1)+"/"+cPhase.toFixed(0)+"°"; nod.textContent=d.active_nodes; eng.textContent=d.core_energy;
   vlt.textContent="VLT:"+d.vault_count; spd=d.rot_speed; nph.textContent=n.surgical_phase;
   isAlert=Boolean(n.force_alert); isLock=Boolean(n.kinematic_lock);
@@ -153,7 +174,7 @@ function draw(ts){
   const ex=tx+Math.sin(j1r)*55+42, ey=ty-Math.cos(j2r)*68-35, ez=tz+38;
   const pE=proj3(ex,ey,ez,cx,cy,sc), pT=proj3(tx,ty,tz,cx,cy,sc);
   const rCol=isAlert?"#ff3355":(isLock?"#00ffaa":"#ffbb44");
-  const coneR=Math.max(10,cBaseR*22), spin=(cPhase*Math.PI)/180+ang*0.8;
+  const coneR=Math.max(10,cBaseR*22), spin=(cPhase*Math.PI)/180+(coneLocked?0:ang*0.8);
   ctx.strokeStyle=isAlert?"rgba(255,51,85,0.28)":"rgba(0,240,255,0.26)"; ctx.lineWidth=1;
   ctx.beginPath();
   for(let k=0;k<=16;k++){

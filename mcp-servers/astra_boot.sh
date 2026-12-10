@@ -1,4 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
+[ "${LEAN_MODE:-1}" = "1" ] && exit 0
 DIR="$HOME/projects/GIT-BASH"
 mkdir -p "$DIR/json_vault" "$HOME/.ssh/cm"
 

@@ -70,6 +70,8 @@ while True:
 
     push_to_grid_spine(GRID_STATE)
     tick += 1
+    if tick == 0 or tick % 12 == 0:
+        print(f"[GRID-WS] linked={GRID_STATE['ws_linked']} solar={GRID_STATE['solar_w']}W grid={GRID_STATE['grid_v']}V free_ram={GRID_STATE['ram_free_mb']}MB", flush=True)
     if tick % 3 == 0:
         gc.collect()
     time.sleep(5.0)
