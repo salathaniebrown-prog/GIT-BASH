@@ -67,6 +67,32 @@ def get_status():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/export-vault":
+            jsonl = DIR / "json_vault/forever_chain.jsonl"
+            data = jsonl.read_bytes() if jsonl.exists() else b"[]"
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Disposition", "attachment; filename=forever_vault_export.jsonl")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if parsed.path == "/moe":
+            qs = parse_qs(parsed.query)
+            q = qs.get("q", [""])[0].strip()
+            expert = "SPATIAL_3D" if any(w in q.lower() for w in ("3d","cone","mesh","render")) else ("VAULT_OPS" if any(w in q.lower() for w in ("vault","git","save","seal")) else "MOE_CORE_8310")
+            ans = f"[{expert}] Routed: {q} | 8310={port_open(8310)} | RAM={get_status().get('ram_mb')}MB"
+            if VAULT_PY.exists() and q:
+                subprocess.run(["python3", str(VAULT_PY), "save", "MOE_ROUTE", ans], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            out = json.dumps({"expert": expert, "reply": ans}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(out)
+            return
         if parsed.path == "/git-snap":
             subprocess.run(["git", "-C", str(DIR), "add", "-A"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run(["git", "-C", str(DIR), "commit", "-m", f"HUD Git Snap {time.strftime('%Y-%m-%d %H:%M:%S')}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
