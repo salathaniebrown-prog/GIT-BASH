@@ -7,7 +7,7 @@ SERVICES = {
     8321: ["python3", "-u", str(DIR / "mcp-servers/mesh_3d.py")],
     8323: ["python3", str(DIR / "mcp-servers/guard_hud_api.py")]
 }
-WHITELIST = ("astra_lean_master.py", "mcp_8310_bridge.py", "mesh_3d.py", "guard_hud_api.py")
+WHITELIST = ("astra_lean_master.py", "mcp_8310_bridge.py", "mesh_3d.py", "guard_hud_api.py", "hotspot_mesh_beacon.py")
 
 def is_open(port):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -35,6 +35,8 @@ def coolant_flush():
 coolant_flush()
 while True:
     temp = get_temp_c()
+    if subprocess.run(["pgrep", "-f", "[h]otspot_mesh_beacon.py"], stdout=subprocess.DEVNULL).returncode != 0:
+        subprocess.Popen(["python3", str(DIR / "mcp-servers/hotspot_mesh_beacon.py")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for port, cmd in SERVICES.items():
         if not is_open(port):
             subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
