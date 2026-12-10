@@ -14,8 +14,10 @@
     'astra-elite-ram-v246',
     'astra-orbital-exo-v248',
     'astra-orbital-cv-v249',
+    'astra-orbital-cv-v249',
     'astra-elite-ram-v246',
     'astra-orbital-exo-v248',
+    'astra-orbital-cv-v249',
     'astra-orbital-cv-v249'
   ];
 
