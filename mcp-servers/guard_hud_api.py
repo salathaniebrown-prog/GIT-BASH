@@ -67,6 +67,26 @@ def get_status():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/cluster":
+            mesh_log = DIR / "json_vault/ssh_mesh.log"
+            mesh_txt = mesh_log.read_text(errors="ignore").strip()[-240:] if mesh_log.exists() else "LOCAL_MASTER_NODE: ONLINE"
+            st = get_status()
+            payload = {
+                "master_node": "ASTRA-LOCAL-01",
+                "total_nodes": 30,
+                "active_ports": sum(1 for v in st["ports"].values() if v),
+                "ram_mb": st["ram_mb"],
+                "temp_c": st.get("temp_c", 32.0),
+                "mesh_tail": mesh_txt
+            }
+            out = json.dumps(payload).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(out)
+            return
         if parsed.path == "/export-vault":
             jsonl = DIR / "json_vault/forever_chain.jsonl"
             data = jsonl.read_bytes() if jsonl.exists() else b"[]"
