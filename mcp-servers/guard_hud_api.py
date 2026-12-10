@@ -58,6 +58,7 @@ def get_status():
         "vault_count": vault_count,
         "vault_hash": last_hash,
         "history": [{"seq": r[0], "tag": r[1], "msg": r[2][:40], "hash": r[3][:8]} for r in hist],
+        "master": alive("[a]stra_lean_master.py"),
         "forever": alive("[a]stra_forever.sh"),
         "guard": alive("[e]lite_guard_tonight.sh"),
         "crond": alive("^crond$")

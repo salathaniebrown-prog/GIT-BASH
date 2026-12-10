@@ -1,10 +1,14 @@
 (function(){
   const origRAF = window.requestAnimationFrame;
-  let last = 0;
+  let frameTs = 0;
   window.requestAnimationFrame = function(cb){
     return origRAF(function(ts){
-      if (ts - last >= 33) { last = ts; cb(ts); }
-      else { origRAF(cb); }
+      if (ts - frameTs >= 32 || Math.abs(ts - frameTs) < 4) {
+        if (ts - frameTs >= 32) frameTs = ts;
+        cb(ts);
+      } else {
+        origRAF(cb);
+      }
     });
   };
 })();

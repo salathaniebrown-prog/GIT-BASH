@@ -19,7 +19,7 @@
     const p = presets[i];
     style.textContent = `
       html, body { background: #000000 !important; color: ${p.color} !important; }
-      canvas { background: #000000 !important; filter: ${p.filter}; transition: filter 0.25s ease; }
+      canvas { background: transparent !important; filter: ${p.filter}; transition: filter 0.25s ease; }
       .panel, .card, .hud-box, #elite-guard-hud-badge {
         background: rgba(0, 0, 0, 0.94) !important;
         border-color: ${p.color} !important;

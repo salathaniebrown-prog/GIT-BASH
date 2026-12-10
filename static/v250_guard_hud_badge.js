@@ -23,7 +23,7 @@
     const ok = d.forever && d.guard;
     box.style.borderColor = ok ? "#00ff88" : "#ff4444";
     statsEl.style.color = ok ? "#00ff88" : "#ff4444";
-    statsEl.innerHTML = `<b>[ELITE GUARD ${ok ? "LOCKED" : "HEALING"}]</b><br>RAM: ${d.ram_mb} MB | COOLANT: ${d.temp_c||32}°C | VAULT: #${d.vault_count} (${d.vault_hash})<br>PORTS: ${Object.entries(d.ports||{}).map(([k,v])=>`${k}:${v?"✓":"✕"}`).join(" ")}<br>PORTS: ${Object.entries(d.ports||{}).map(([k,v])=>`${k}:${v?"✓":"✕"}`).join(" ")}<br>DAEMONS: F:${d.forever?1:0} G:${d.guard?1:0} C:${d.crond?1:0}`;
+    statsEl.innerHTML = `<b>[ELITE GUARD ${ok ? "LOCKED" : "HEALING"}]</b><br>RAM: ${d.ram_mb} MB | COOLANT: ${d.temp_c||32}°C | VAULT: #${d.vault_count} (${d.vault_hash})<br>PORTS: ${Object.entries(d.ports||{}).map(([k,v])=>`${k}:${v?"✓":"✕"}`).join(" ")}<br>PORTS: ${Object.entries(d.ports||{}).map(([k,v])=>`${k}:${v?"✓":"✕"}`).join(" ")}<br>MASTER: ${d.master?"LOCKED":"OFF"} | COOLANT: ACTIVE`;
     if (d.history && d.history.length){
       drawerEl.innerHTML = d.history.map(h => `<div style="margin-bottom:3px;"><b>#${h.seq} [${h.tag}]</b> ${h.msg} <span style="color:#00ff88;">(${h.hash})</span></div>`).join("");
     }

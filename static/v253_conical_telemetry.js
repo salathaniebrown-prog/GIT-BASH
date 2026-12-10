@@ -1,7 +1,7 @@
 (function(){
   const hud = document.createElement("div");
   hud.id = "conical-telem-hud";
-  hud.style.cssText = "position:fixed;bottom:48px;right:12px;z-index:99998;background:rgba(0,0,0,0.92);border:1px solid #00f0ff;border-radius:6px;padding:6px 10px;font-family:monospace;font-size:10px;color:#00f0ff;box-shadow:0 0 12px rgba(0,240,255,0.28);width:210px;";
+  hud.style.cssText = "position:fixed;bottom:78px;right:12px;z-index:99998;background:rgba(0,0,0,0.92);border:1px solid #00f0ff;border-radius:6px;padding:6px 10px;font-family:monospace;font-size:10px;color:#00f0ff;box-shadow:0 0 12px rgba(0,240,255,0.28);width:210px;";
   hud.innerHTML = "<b>[CONICAL TELEMETRY]</b><br><canvas id=\"cone-mini-cvs\" width=\"190\" height=\"74\" style=\"display:block;margin:4px 0;background:#000;border:1px solid #004455;\"></canvas><div id=\"cone-readout\">SYNCING CONE...</div>";
   document.body.appendChild(hud);
 
