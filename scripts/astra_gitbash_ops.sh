@@ -155,3 +155,16 @@ status_report() {
   uptime
 }
 
+
+stack_check() {
+  echo "--- FRONTEND FILES ---"
+  for f in "$GITBASH_ROOT/mcp-servers/hud.js" "$GITBASH_ROOT/mcp-servers/mesh_hub.py"; do
+    [ -f "$f" ] && echo "OK: $f" || echo "MISSING: $f"
+  done
+  echo "--- BACKEND PORTS ---"
+  for p in 8090 8113 8177 8310 8321 8323; do
+    code="$(curl -s -o /dev/null -w "%{http_code}" --max-time 2 "http://127.0.0.1:${p}/")"
+    echo "Port $p -> HTTP $code"
+  done
+  status_report
+}
