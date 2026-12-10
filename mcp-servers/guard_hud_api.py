@@ -67,6 +67,39 @@ def get_status():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/forge":
+            qs = parse_qs(parsed.query)
+            spec = qs.get("spec", ["Self-Emissive Telemetry Node"])[0].strip()
+            sdir = next(DIR.rglob("static"), DIR / "static")
+            existing = sorted(sdir.glob("v26*_forge_*.js"))
+            ver = 262 + len(existing)
+            fname = f"v{ver}_forge_emissive.js"
+            safe_title = spec.replace("\"", "").replace("'", "")[:32].upper()
+            top_px = 198 + (len(existing) * 46)
+            code = (
+                "(function(){"
+                f"const d=document.createElement(\"div\");d.id=\"forge-node-{ver}\";"
+                f"d.style.cssText=\"position:fixed;top:{top_px}px;left:10px;z-index:99997;background:rgba(0,0,0,0.92);border:1px solid #00ffaa;border-radius:5px;padding:5px 8px;font-family:monospace;font-size:9.5px;color:#00ffaa;box-shadow:0 0 14px rgba(0,255,170,0.45);width:235px;\";"
+                f"d.innerHTML=\"<b>[FORGE v{ver} // SELF-EMISSIVE]</b><br>{safe_title} // ACTIVE\";"
+                "document.body.appendChild(d);"
+                "})();"
+            )
+            (sdir / fname).write_text(code)
+            for html in DIR.rglob("*.html"):
+                ht = html.read_text(errors="ignore")
+                if "v260_cluster_sync_panel.js" in ht and fname not in ht:
+                    ht = ht.replace("</body>", f"<script src=\"/static/{fname}\"></script>\n</body>")
+                    html.write_text(ht)
+            if VAULT_PY.exists():
+                subprocess.run(["python3", str(VAULT_PY), "save", "SELF_FORGE", f"Synthesized {fname}: {safe_title}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            out = json.dumps({"forged": fname, "version": ver, "spec": safe_title}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(out)
+            return
         if parsed.path == "/cluster":
             mesh_log = DIR / "json_vault/ssh_mesh.log"
             mesh_txt = mesh_log.read_text(errors="ignore").strip()[-240:] if mesh_log.exists() else "LOCAL_MASTER_NODE: ONLINE"
