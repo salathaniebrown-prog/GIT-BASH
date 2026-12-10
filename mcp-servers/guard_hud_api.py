@@ -13,6 +13,10 @@ def port_open(p):
         return s.connect_ex(("127.0.0.1", p)) == 0
 
 def get_status():
+    temp_c = 32.0
+    try:
+        temp_c = float(json.loads(subprocess.check_output(["termux-battery-status"], timeout=1.5)).get("temperature", 32.0))
+    except Exception: pass
     free_mb = 0
     try:
         with open("/proc/meminfo") as f:
@@ -39,8 +43,17 @@ def get_status():
     def alive(pat):
         return subprocess.run(["pgrep", "-f", pat], stdout=subprocess.DEVNULL).returncode == 0
 
+    active_cnt = sum(1 for port in PORTS if port_open(port))
+    cone_data = {
+        "apex_z": round(1.2 + (active_cnt * 0.45), 2),
+        "base_r": round(max(0.4, (free_mb / 512.0)), 2),
+        "flux_hz": round(60.0 + (active_cnt * 12.5) - max(0, temp_c - 32.0) * 1.5, 1),
+        "phase_deg": int((time.time() * 45) % 360),
+        "lock": active_cnt >= 3
+    }
     return {
-        "ram_mb": free_mb,
+        "conical": cone_data,
+        "ram_mb": free_mb, "temp_c": temp_c,
         "ports": {str(p): port_open(p) for p in PORTS},
         "vault_count": vault_count,
         "vault_hash": last_hash,
