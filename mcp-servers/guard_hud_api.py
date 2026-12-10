@@ -79,8 +79,8 @@ class Handler(BaseHTTPRequestHandler):
             code = (
                 "(function(){"
                 f"const d=document.createElement(\"div\");d.id=\"forge-node-{ver}\";"
-                f"d.style.cssText=\"position:fixed;top:{top_px}px;left:10px;z-index:99997;background:rgba(0,0,0,0.92);border:1px solid #00ffaa;border-radius:5px;padding:5px 8px;font-family:monospace;font-size:9.5px;color:#00ffaa;box-shadow:0 0 14px rgba(0,255,170,0.45);width:235px;\";"
-                f"d.innerHTML=\"<b>[FORGE v{ver} // SELF-EMISSIVE]</b><br>{safe_title} // ACTIVE\";"
+                f"d.style.cssText=\"position:fixed;top:{top_px}px;left:10px;z-index:99997;background:rgba(0,0,0,0.92);border:1px solid #ffdd66;border-radius:5px;padding:5px 8px;font-family:monospace;font-size:9.5px;color:#e6ffff;background-image:linear-gradient(90deg,rgba(255,0,60,0.04) 1px,transparent 1px);background-size:3px 100%;box-shadow:0 0 16px rgba(255,221,102,0.42),inset 0 0 10px rgba(0,240,255,0.28);width:235px;\";"
+                f"d.innerHTML=\"<b>[FORGE v{ver} // OLED+LCD CELESTIAL]</b><br>{safe_title} // ACTIVE\";"
                 "document.body.appendChild(d);"
                 "})();"
             )
