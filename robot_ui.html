@@ -1,0 +1,183 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>ASTRA STEREOTACTIC CORE // 8323</title>
+<style>
+body{margin:0;background:#02060c;color:#6ef7ff;font-family:monospace;overflow:hidden;touch-action:none}
+#hud{position:fixed;top:8px;left:8px;background:rgba(2,10,20,0.92);border:1px solid #00f0ff;padding:8px 10px;border-radius:8px;width:292px;z-index:10;transition:border-color 0.2s}
+#hud.alert{border-color:#ff3355;box-shadow:0 0 20px rgba(255,51,85,0.65)}
+#fbanner{display:none;background:#ff2244;color:#fff;font-weight:bold;text-align:center;padding:3px;border-radius:4px;margin-bottom:4px;font-size:10px}
+.row{margin:2px 0;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+b{color:#fff} .ok{color:#00ffaa} .warn{color:#ffbb44} .bad{color:#ff4466}
+input{background:#07192b;color:#6ef7ff;border:1px solid #00f0ff;width:120px;height:14px}
+button{background:#07192b;color:#6ef7ff;border:1px solid #00f0ff;border-radius:4px;font-family:monospace;font-size:10px;padding:2px 5px;cursor:pointer}
+button.act{background:#00ffaa;color:#02060c;font-weight:bold;border-color:#00ffaa}
+#spark{width:100%;height:26px;background:#040d18;border:1px solid #0a2a42;border-radius:4px;margin-top:3px;display:block}
+#c{display:block;width:100vw;height:100vh}
+</style></head><body>
+<div id="hud">
+  <div id="fbanner">HIGH-FORCE ALERT // AUTO-UNLOCKED</div>
+  <div class="row" style="font-size:12px;color:#00ffaa"><b>ASTRA STEREOTACTIC // 8323</b><span id="vlt" style="font-size:10px;color:#6ef7ff">VLT:--</span></div>
+  <div class="row"><span>LINK: <b id="link">--</b> (<span id="rssi">--</span>dBm)</span><span>STAB: <b id="stab">--</b>%</span></div>
+  <div class="row"><span>RAM: <b id="rmb" class="ok">--</b>MB (<b id="ram">--</b>%)</span><span>TEMP: <b id="tmp" class="ok">--</b>°C</span></div>
+  <div class="row"><span>FLUX: <b id="flx">--</b>Hz | N:<b id="nod">0</b></span><span>CORE: <b id="eng" class="ok">--</b>%</span></div>
+  <div class="row"><span>CONE: <b id="comg">0.24</b>sr | COH:<b id="ccoh" class="ok">94</b>%</span><span>APEX:<b id="capx">3.45</b></span></div>
+  <div class="row"><span>CONE: <b id="comg">0.24</b>sr | COH:<b id="ccoh" class="ok">94</b>%</span><span>APEX:<b id="capx">3.45</b></span></div>
+  <hr style="border-color:#0a2a42;margin:4px 0">
+  <div class="row"><span>PHASE: <b id="nph" class="ok">--</b></span><b id="nlk">--</b></div>
+  <div class="row"><span>FORCE: <b id="ntf" class="ok">--</b>/<b id="nlim">25.0</b>mN</span><span id="nsrc">--</span></div>
+  <div class="row" style="color:#9beeff;font-size:10px">6-DOF: <b id="njt">--</b></div>
+  <div class="row" style="margin-top:3px">
+    <button onclick="setPreset('STN-L',12.4,-4.8,18.2,this)">STN-L</button>
+    <button onclick="setPreset('STN-R',-12.4,-4.8,18.2,this)">STN-R</button>
+    <button onclick="setPreset('VIM',14.2,-6.5,15.0,this)">VIM</button>
+    <button onclick="setPreset('GPI',20.5,2.4,12.8,this)">GPI</button>
+    <button id="sndBtn" onclick="toggleAudio()">MUTE</button>
+  </div>
+  <div class="row"><span>TGT X: <b id="vx">12.4</b></span><input id="sx" type="range" min="-35" max="35" step="0.5" value="12.4" oninput="setTgt('x',this.value)"></div>
+  <div class="row"><span>TGT Y: <b id="vy">-4.8</b></span><input id="sy" type="range" min="-35" max="35" step="0.5" value="-4.8" oninput="setTgt('y',this.value)"></div>
+  <div class="row"><span>TGT Z: <b id="vz">18.2</b></span><input id="sz" type="range" min="-20" max="40" step="0.5" value="18.2" oninput="setTgt('z',this.value)"></div>
+  <div class="row"><span>GAIN:</span><input id="gain" type="range" min="0.5" max="2.0" step="0.1" value="1.0" oninput="fetch('/robot-cmd?gain='+this.value)"></div>
+  <div class="row"><span>LIMIT:</span><input id="flim" type="range" min="5" max="60" step="1" value="25" oninput="nlim.textContent=Number(this.value).toFixed(1);fetch('/neuro-cmd?limit='+this.value)"></div>
+  <canvas id="spark" width="270" height="26"></canvas>
+</div>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById("c"),ctx=c.getContext("2d");
+const sp=document.getElementById("spark"),sctx=sp.getContext("2d");
+const HIST=45, ramBuf=new Float32Array(HIST), frcBuf=new Float32Array(HIST);
+let hIdx=0,w,h,ang=0,pitch=0.18,spd=0.015,last=0,isAlert=false,isLock=false,audioOn=false,actx=null,cFlux=122.5,cPhase=0,cApex=3.45,cBaseR=0.98;
+let drag=false,lx=0,ly=0;
+let tgt=Array.of(12.4,-4.8,18.2), jts=Array.of(0,14.5,-22,8.4,0,31.2);
+function resize(){w=c.width=Math.floor(innerWidth*0.65);h=c.height=Math.floor(innerHeight*0.65)}
+window.onresize=resize; resize();
+c.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;ly=e.clientY});
+window.addEventListener("pointerup",()=>drag=false);
+window.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  ang+=(e.clientX-lx)*0.008; pitch=Math.max(-0.7,Math.min(0.7,pitch+(e.clientY-ly)*0.006));
+  lx=e.clientX;ly=e.clientY;
+});
+function toggleAudio(){
+  audioOn=!audioOn; sndBtn.textContent=audioOn?"AUDIO ON":"MUTE"; sndBtn.className=audioOn?"act":"";
+  if(audioOn && !actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+}
+function beepAlert(){
+  if(!audioOn||!actx)return;
+  try{
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type="triangle"; o.frequency.value=Math.max(320,Math.min(1400,cFlux*6.5)); g.gain.value=0.06;
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.12);
+  }catch(e){}
+}
+function setTgt(axis,val){
+  const v=Number(val);
+  if(axis==="x"){tgt.splice(0,1,v);vx.textContent=v.toFixed(1);}
+  if(axis==="y"){tgt.splice(1,1,v);vy.textContent=v.toFixed(1);}
+  if(axis==="z"){tgt.splice(2,1,v);vz.textContent=v.toFixed(1);}
+  fetch("/neuro-cmd?t"+axis+"="+v).catch(()=>{});
+}
+function setPreset(name,x,y,z,btn){
+  document.querySelectorAll("#hud button").forEach(b=>{if(b.id!=="sndBtn")b.className=""});
+  if(btn) btn.className="act"; sx.value=x; sy.value=y; sz.value=z;
+  setTgt("x",x); setTgt("y",y); setTgt("z",z);
+}
+function drawSpark(){
+  sctx.clearRect(0,0,270,26); sctx.strokeStyle="#00f0ff"; sctx.lineWidth=1.2; sctx.beginPath();
+  for(let i=0;i<HIST;i++){
+    const idx=(hIdx+i)%HIST, x=(i/(HIST-1))*270, y=24-(ramBuf.at(idx)/100)*20;
+    if(i===0)sctx.moveTo(x,y);else sctx.lineTo(x,y);
+  }
+  sctx.stroke(); sctx.strokeStyle=isAlert?"#ff3355":"#00ffaa"; sctx.beginPath();
+  for(let i=0;i<HIST;i++){
+    const idx=(hIdx+i)%HIST, x=(i/(HIST-1))*270, y=24-Math.min(1,frcBuf.at(idx)/50)*20;
+    if(i===0)sctx.moveTo(x,y);else sctx.lineTo(x,y);
+  }
+  sctx.stroke();
+}
+function applyPacket(pkt){
+  const d=pkt.r, n=pkt.n;
+  link.textContent=d.link; rssi.textContent=d.rssi_dbm; stab.textContent=d.stability_pct;
+  rmb.textContent=d.ram_mb||"--"; ram.textContent=d.ram_pct;
+  tmp.textContent=d.temp_c; tmp.className=d.temp_c>42?"bad":"ok";
+  cFlux=Number(d.flux_hz)||122.5; cPhase=Number(d.phase_deg)||0; cApex=Number(d.apex_z)||3.45;
+  cBaseR=Number(d.base_r)||0.98; comg.textContent=Number(d.omega_sr||0.24).toFixed(2); ccoh.textContent=Number(d.coherence_pct||94).toFixed(0); capx.textContent=cApex.toFixed(2);
+  flx.textContent=cFlux.toFixed(1)+"/"+cPhase.toFixed(0)+"°"; nod.textContent=d.active_nodes; eng.textContent=d.core_energy;
+  vlt.textContent="VLT:"+d.vault_count; spd=d.rot_speed; nph.textContent=n.surgical_phase;
+  isAlert=Boolean(n.force_alert); isLock=Boolean(n.kinematic_lock);
+  if(isAlert) beepAlert();
+  hud.className=isAlert?"alert":""; fbanner.style.display=isAlert?"block":"none";
+  nlk.textContent=isAlert?"FORCE-STOP":(isLock?"LOCKED":"UNLOCKED");
+  nlk.className=isAlert?"bad":(isLock?"ok":"warn");
+  ntf.textContent=n.tip_force_mn; ntf.className=isAlert?"bad":"ok";
+  nlim.textContent=Number(n.force_limit_mn).toFixed(1); nsrc.textContent=n.source_bridge;
+  if(n.target_coords_mm){
+    tgt=Array.of(Number(n.target_coords_mm.x),Number(n.target_coords_mm.y),Number(n.target_coords_mm.z));
+    vx.textContent=tgt.at(0).toFixed(1); vy.textContent=tgt.at(1).toFixed(1); vz.textContent=tgt.at(2).toFixed(1);
+  }
+  if(Array.isArray(n.joint_angles_deg)){
+    jts=n.joint_angles_deg.slice(0,6).map(Number);
+    njt.textContent=jts.map((v,i)=>"J"+(i+1)+":"+v.toFixed(0)+"°").join(" ");
+  }
+  ramBuf.set(Array.of(Number(d.ram_pct)||0),hIdx);
+  frcBuf.set(Array.of(Number(n.tip_force_mn)||0),hIdx);
+  hIdx=(hIdx+1)%HIST; drawSpark();
+}
+const es=new EventSource("/neuro-stream");
+es.onmessage=e=>{try{applyPacket(JSON.parse(e.data))}catch(err){}};
+function proj3(x,y,z,cx,cy,sc){
+  const rx=x*Math.cos(ang)-z*Math.sin(ang), rz0=x*Math.sin(ang)+z*Math.cos(ang);
+  const ry=y*Math.cos(pitch)-rz0*Math.sin(pitch), rz=y*Math.sin(pitch)+rz0*Math.cos(pitch);
+  const p=420/(420+rz); return Array.of(cx+rx*p*sc*1.5, cy+ry*p*sc*1.5);
+}
+function draw(ts){
+  requestAnimationFrame(draw);
+  if(document.hidden || ts-last<66) return; last=ts;
+  ctx.clearRect(0,0,w,h); if(!drag) ang+=spd;
+  const cx=w*0.58, cy=h*0.55, sc=Math.min(w,h)*0.0023;
+  ctx.strokeStyle=isAlert?"rgba(255,51,85,0.45)":"rgba(0,240,255,0.4)"; ctx.lineWidth=1.4;
+  const pts=Array.of(Array.of(0,-150,0),Array.of(-55,-95,25),Array.of(55,-95,25),Array.of(55,-95,-25),Array.of(-55,-95,-25),Array.of(-40,10,20),Array.of(40,10,20),Array.of(40,10,-20),Array.of(-40,10,-20),Array.of(-95,-30,15),Array.of(95,-30,15),Array.of(-50,145,15),Array.of(50,145,15));
+  const edges=Array.of(Array.of(0,1),Array.of(0,2),Array.of(0,3),Array.of(0,4),Array.of(1,2),Array.of(2,3),Array.of(3,4),Array.of(4,1),Array.of(1,5),Array.of(2,6),Array.of(3,7),Array.of(4,8),Array.of(5,6),Array.of(6,7),Array.of(7,8),Array.of(8,5),Array.of(1,9),Array.of(2,10),Array.of(5,11),Array.of(6,12));
+  const pR=pts.map(([x,y,z])=>proj3(x,y,z,cx,cy,sc));
+  edges.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(pR.at(a).at(0),pR.at(a).at(1));ctx.lineTo(pR.at(b).at(0),pR.at(b).at(1));ctx.stroke();});
+  const headY=-115, rCran=62; ctx.strokeStyle="rgba(110,247,255,0.26)"; ctx.lineWidth=1;
+  for(let ring=-1;ring<=1;ring++){
+    const ry=headY+ring*22, rr=Math.sqrt(Math.max(100,rCran*rCran-(ring*22)*(ring*22)));
+    ctx.beginPath();
+    for(let i=0;i<=20;i++){
+      const th=(i/20)*Math.PI*2, pt=proj3(Math.cos(th)*rr,ry,Math.sin(th)*rr,cx,cy,sc);
+      if(i===0)ctx.moveTo(pt.at(0),pt.at(1));else ctx.lineTo(pt.at(0),pt.at(1));
+    }
+    ctx.stroke();
+  }
+  const tx=tgt.at(0)*1.6, ty=headY-tgt.at(2)*0.8, tz=tgt.at(1)*1.6;
+  const j1r=(jts.at(0)||0)*Math.PI/180, j2r=(jts.at(1)||14.5)*Math.PI/180;
+  const ex=tx+Math.sin(j1r)*55+42, ey=ty-Math.cos(j2r)*68-35, ez=tz+38;
+  const pE=proj3(ex,ey,ez,cx,cy,sc), pT=proj3(tx,ty,tz,cx,cy,sc);
+  const rCol=isAlert?"#ff3355":(isLock?"#00ffaa":"#ffbb44");
+  const coneR=Math.max(10,cBaseR*22), spin=(cPhase*Math.PI)/180+ang*0.8;
+  ctx.strokeStyle=isAlert?"rgba(255,51,85,0.28)":"rgba(0,240,255,0.26)"; ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let k=0;k<=16;k++){
+    const a=(k/16)*Math.PI*2+spin;
+    const bp=proj3(ex+Math.cos(a)*coneR,ey+Math.sin(a)*coneR*0.45,ez+Math.sin(a)*coneR,cx,cy,sc);
+    if(k===0)ctx.moveTo(bp.at(0),bp.at(1));else ctx.lineTo(bp.at(0),bp.at(1));
+    if(k%2===0 && k<16){ctx.moveTo(bp.at(0),bp.at(1));ctx.lineTo(pT.at(0),pT.at(1));}
+  }
+  ctx.stroke();
+  ctx.save(); ctx.setLineDash(Array.of(5,4)); ctx.strokeStyle=rCol; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(pE.at(0),pE.at(1)); ctx.lineTo(pT.at(0),pT.at(1)); ctx.stroke(); ctx.restore();
+  ctx.fillStyle="#6ef7ff"; ctx.beginPath(); ctx.arc(pE.at(0),pE.at(1),3.5,0,Math.PI*2); ctx.fill();
+  const rx=pT.at(0), ry=pT.at(1), pRad=(cPhase*Math.PI)/180, fMod=(cFlux/120)*4.5;
+  const pulse=9+Math.sin(ang*fMod+pRad)*3;
+  for(let h=1;h<=3;h++){
+    const wave=((ang*fMod*0.45+pRad+h*2.09)%6.283)/6.283;
+    const hRad=8+wave*(24+cApex*2.5);
+    ctx.strokeStyle=isAlert?"rgba(255,51,85,"+(0.55*(1-wave)).toFixed(2)+")":"rgba(0,255,170,"+(0.48*(1-wave)).toFixed(2)+")";
+    ctx.lineWidth=1.1; ctx.beginPath(); ctx.arc(rx,ry,hRad,pRad+h,pRad+h+4.7); ctx.stroke();
+  }
+  ctx.strokeStyle=rCol; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(rx,ry,pulse,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(rx-16,ry); ctx.lineTo(rx-5,ry); ctx.moveTo(rx+5,ry); ctx.lineTo(rx+16,ry);
+  ctx.moveTo(rx,ry-16); ctx.lineTo(rx,ry-5); ctx.moveTo(rx,ry+5); ctx.lineTo(rx,ry+16); ctx.stroke();
+  ctx.fillStyle=rCol; ctx.font="10px monospace"; ctx.fillText("TGT("+tgt.map(v=>v.toFixed(1)).join(",")+")",rx+12,ry-7);
+}
+requestAnimationFrame(draw);
+</script></body></html>

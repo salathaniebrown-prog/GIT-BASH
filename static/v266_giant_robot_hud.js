@@ -8,12 +8,12 @@
   const out = document.getElementById("robot-hud-out");
   async function pollRobot(){
     try {
-      const r = await fetch("http://localhost:8324/robot-telemetry");
+      const r = await fetch("/robot-telemetry");
       const d = await r.json();
       const modes = Array.of("AUTO", "OVERDRIVE", "LOCK");
       const activeMode = modes.includes(d.control.mode) ? d.control.mode : "AUTO";
       const col = activeMode === "OVERDRIVE" ? "#ffdd66" : (activeMode === "LOCK" ? "#ff4466" : "#00ff88");
-      out.innerHTML = `GAIN: <b>${d.actuator_gain}x</b> | MODE: <b style="color:${col}">${activeMode}</b><br>CORE: <b>${d.limbs.core_reactor}%</b> | RAM: <b>${d.system.ram_pct}%</b><br><a href="http://localhost:8324/" target="_blank" style="color:#00ff88;text-decoration:none;">[OPEN 3D COCKPIT :8324]</a>`;
+      out.innerHTML = `GAIN: <b>${d.actuator_gain}x</b> | MODE: <b style="color:${col}">${activeMode}</b><br>CORE: <b>${d.limbs.core_reactor}%</b> | RAM: <b>${d.system.ram_pct}%</b><br><a href="/" target="_blank" style="color:#00ff88;text-decoration:none;">[OPEN 3D COCKPIT :8324]</a>`;
     } catch (e) {
       out.textContent = "PORT 8324 STANDBY";
     }
