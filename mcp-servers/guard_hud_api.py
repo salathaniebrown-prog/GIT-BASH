@@ -67,6 +67,28 @@ def get_status():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/peer-script":
+            pf = DIR / "mcp-servers/astra_peer_join.py"
+            data = pf.read_bytes() if pf.exists() else b""
+            self.send_response(200)
+            self.send_header("Content-Type", "text/x-python")
+            self.send_header("Content-Disposition", "attachment; filename=astra_peer_join.py")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if parsed.path == "/hotspot":
+            pf = DIR / "json_vault/hotspot_peers.json"
+            peers = json.loads(pf.read_text()) if pf.exists() else {}
+            out = json.dumps({"hotspot_peers": peers, "udp_port": 8329}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(out)
+            return
         if parsed.path == "/forge":
             qs = parse_qs(parsed.query)
             spec = qs.get("spec", ["Self-Emissive Telemetry Node"])[0].strip()
