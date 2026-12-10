@@ -1,3 +1,4 @@
+import pathlib
 import json, os, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -62,7 +63,7 @@ HTML_UI = """<!DOCTYPE html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D GIANT VIRTUAL ROBOT // 8324</title>
-<script src="https://cloudflare.com"></script>
+<script src="/static/three.min.js"></script>
 <style>
   body { margin:0; background:#030710; color:#00f0ff; font-family:monospace; overflow-x:hidden; }
   header { padding:8px; background:#081224; border-bottom:1px solid #00f0ff; text-align:center; font-weight:bold; font-size:13px; }
@@ -173,6 +174,13 @@ es.onmessage = (ev) => {
 
 class RobotHandler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path == "/static/three.min.js":
+            js = (pathlib.Path(__file__).resolve().parent / "static/three.min.js").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript")
+            self.end_headers()
+            self.wfile.write(js)
+            return
         if self.path == "/robot-telemetry":
             payload = json.dumps(build_telemetry()).encode("utf-8")
             self.send_response(200)
