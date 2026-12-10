@@ -43,6 +43,7 @@ def append_memory(tag, data):
     entry = {"ts": ts, "tag": tag, "payload": payload_str, "prev": prev_hash, "sha256": digest}
     with open(JSONL_PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
+    import subprocess; subprocess.run(["git", "-C", str(VAULT_DIR.parent), "add", "-A"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); subprocess.run(["git", "-C", str(VAULT_DIR.parent), "commit", "-m", f"Vault seal [{tag}]: {digest[:12]}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return digest
 
 def recall_memory(limit=10, tag=None):

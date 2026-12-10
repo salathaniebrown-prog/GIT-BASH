@@ -51,6 +51,9 @@ def guard_cycle():
         action = f"RAM_GUARD_TRIM(free={free_mb}MB)"
         seal_event("ELITE_GUARD", action)
 
+    ok_8323 = check_port("http://localhost:8323/status")
+    if not ok_8323:
+        subprocess.Popen(["python3", str(DIR / "mcp-servers/guard_hud_api.py")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     if not ok_8310 or not ok_8321:
         subprocess.run(["bash", str(DIR / "mcp-servers/astra_boot.sh")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         action = f"HEAL_PORTS(8310={ok_8310},8321={ok_8321})"
