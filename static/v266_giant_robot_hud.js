@@ -5,7 +5,10 @@
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <b>GIANT ROBOT // 8324</b>
-      <a href="http://localhost:8324/" target="_blank" style="color:#00ff88;text-decoration:none;">[3D &nearr;]</a>
+      <div>
+        <button id="rb-tts" style="background:#091d36;color:#00ff88;border:1px solid #00ff88;border-radius:3px;font-size:8px;padding:1px 4px;font-family:monospace;cursor:pointer;margin-right:4px;">TTS:ON</button>
+        <a href="http://localhost:8324/" target="_blank" style="color:#00ff88;text-decoration:none;">[3D &nearr;]</a>
+      </div>
     </div>
     <div id="robot-hud-out" style="margin:4px 0;color:#e6ffff;line-height:1.4;">LINKING 8324...</div>
     <div id="robot-voice-log" style="color:#88d8e6;font-size:8px;min-height:11px;">VOICE: READY</div>
@@ -20,22 +23,44 @@
 
   const out = document.getElementById("robot-hud-out");
   const vlog = document.getElementById("robot-voice-log");
+  const ttsBtn = document.getElementById("rb-tts");
+  let ttsEnabled = true;
   let lastState = { manual_gain: 1.0, rot_speed: 0.015, mode: "AUTO" };
 
-  async function sendCmd(payload){
+  function speakConfirm(msg){
+    if (!ttsEnabled || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(msg);
+    u.rate = 1.08;
+    u.pitch = 0.92;
+    window.speechSynthesis.speak(u);
+  }
+
+  ttsBtn.onclick = () => {
+    ttsEnabled = !ttsEnabled;
+    ttsBtn.textContent = ttsEnabled ? "TTS:ON" : "TTS:OFF";
+    ttsBtn.style.color = ttsEnabled ? "#00ff88" : "#ff4466";
+    ttsBtn.style.borderColor = ttsEnabled ? "#00ff88" : "#ff4466";
+    if (!ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  };
+
+  async function sendCmd(payload, confirmText){
     try {
       await fetch("http://localhost:8324/robot-command", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      if (confirmText) speakConfirm(confirmText);
       pollRobot();
-    } catch (e) {}
+    } catch (e) {
+      speakConfirm("Port 8324 offline");
+    }
   }
 
-  document.getElementById("rb-auto").onclick = () => sendCmd({ mode: "AUTO" });
-  document.getElementById("rb-over").onclick = () => sendCmd({ mode: "OVERDRIVE" });
-  document.getElementById("rb-lock").onclick = () => sendCmd({ mode: "LOCK" });
+  document.getElementById("rb-auto").onclick = () => sendCmd({ mode: "AUTO" }, "Auto mode engaged");
+  document.getElementById("rb-over").onclick = () => sendCmd({ mode: "OVERDRIVE" }, "Overdrive engaged");
+  document.getElementById("rb-lock").onclick = () => sendCmd({ mode: "LOCK" }, "Actuators locked");
 
   document.getElementById("rb-mic").onclick = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -49,16 +74,31 @@
       const cmd = ev.results.item(0).item(0).transcript.toUpperCase();
       vlog.textContent = "HEARD: " + cmd;
       const patch = {};
-      if (cmd.includes("OVERDRIVE")) patch.mode = "OVERDRIVE";
-      if (cmd.includes("LOCK") || cmd.includes("FREEZE")) patch.mode = "LOCK";
-      if (cmd.includes("AUTO") || cmd.includes("RESET")) { patch.mode = "AUTO"; patch.manual_gain = 1.0; patch.rot_speed = 0.015; }
-      if (cmd.includes("SPIN FAST") || cmd.includes("MAX SPIN")) patch.rot_speed = 0.065;
-      if (cmd.includes("SLOW SPIN")) patch.rot_speed = 0.008;
-      if (cmd.includes("HALT") || cmd.includes("STOP SPIN") || cmd.includes("STOP ROTATION")) patch.rot_speed = 0;
-      if (cmd.includes("BOOST GAIN") || cmd.includes("MAX GAIN")) patch.manual_gain = Math.min(3.0, Number((lastState.manual_gain + 0.5).toFixed(1)));
-      if (cmd.includes("LOWER GAIN") || cmd.includes("CUT GAIN")) patch.manual_gain = Math.max(0.2, Number((lastState.manual_gain - 0.5).toFixed(1)));
-      if (cmd.includes("NORMAL GAIN")) patch.manual_gain = 1.0;
-      if (Object.keys(patch).length > 0) sendCmd(patch);
+      const notes = Array.of();
+      if (cmd.includes("OVERDRIVE")) { patch.mode = "OVERDRIVE"; notes.push("Overdrive engaged"); }
+      if (cmd.includes("LOCK") || cmd.includes("FREEZE")) { patch.mode = "LOCK"; notes.push("Actuators locked"); }
+      if (cmd.includes("AUTO") || cmd.includes("RESET")) {
+        patch.mode = "AUTO"; patch.manual_gain = 1.0; patch.rot_speed = 0.015;
+        notes.push("Systems reset to auto");
+      }
+      if (cmd.includes("SPIN FAST") || cmd.includes("MAX SPIN")) { patch.rot_speed = 0.065; notes.push("Maximum rotation speed"); }
+      if (cmd.includes("SLOW SPIN")) { patch.rot_speed = 0.008; notes.push("Slow rotation"); }
+      if (cmd.includes("HALT") || cmd.includes("STOP SPIN") || cmd.includes("STOP ROTATION")) { patch.rot_speed = 0; notes.push("Rotation halted"); }
+      if (cmd.includes("BOOST GAIN") || cmd.includes("MAX GAIN")) {
+        patch.manual_gain = Math.min(3.0, Number((lastState.manual_gain + 0.5).toFixed(1)));
+        notes.push("Gain boosted to " + patch.manual_gain + "x");
+      }
+      if (cmd.includes("LOWER GAIN") || cmd.includes("CUT GAIN")) {
+        patch.manual_gain = Math.max(0.2, Number((lastState.manual_gain - 0.5).toFixed(1)));
+        notes.push("Gain reduced to " + patch.manual_gain + "x");
+      }
+      if (cmd.includes("NORMAL GAIN")) { patch.manual_gain = 1.0; notes.push("Gain normalized"); }
+
+      if (Object.keys(patch).length > 0) {
+        sendCmd(patch, notes.join(". "));
+      } else {
+        speakConfirm("Command not recognized");
+      }
     };
     rec.onend = () => { micBtn.textContent = "MIC"; };
     rec.start();
