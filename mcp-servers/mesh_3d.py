@@ -375,6 +375,12 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
+        if self.path == "/api/save":
+            for fn in ("ASTRA_FOREVER_VAULT.json", "ASTRA_VAULT_STATE.json"):
+                vp = pathlib.Path.home() / "projects/GIT-BASH" / fn
+                if vp.exists():
+                    return self.send_raw(vp.read_bytes(), "application/json")
+            return self.send_raw(b"{}", "application/json")
         if self.path.startswith("/api/power_grid"):
             try:
                 force_fresh = ("nocache=1" in self.path)
