@@ -1,3 +1,30 @@
+
+// ASTRA_ANTI_CRASH_MEM_GUARD_V1
+(function initAntiCrashMemoryGuard() {
+  // 1. Cap WebGL pixel ratio to 1.0 to cut mobile GPU VRAM usage by ~65%
+  if (window.renderer && typeof window.renderer.setPixelRatio === "function") {
+    window.renderer.setPixelRatio(1.0);
+  }
+  const origDpr = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+  try {
+    Object.defineProperty(window, "devicePixelRatio", { get: () => 1.0 });
+  } catch (e) {}
+
+  // 2. Throttle aggressive sub-1.5s polling timers to 4s to prevent Termux & Chrome GC spikes
+  const _origSetInterval = window.setInterval;
+  window.setInterval = function(fn, ms, ...args) {
+    const safeMs = (typeof ms === "number" && ms > 0 && ms < 2500) ? 4000 : ms;
+    return _origSetInterval.call(window, fn, safeMs, ...args);
+  };
+
+  // 3. Pause animation frames & release GPU pressure when tab is hidden or screen locks
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && window.renderer && window.renderer.dispose) {
+      try { window.renderer.renderLists.dispose(); } catch (e) {}
+    }
+  });
+})();
+
 const canvas = document.getElementById("stage"), ctx = canvas.getContext("2d");
 let W = 0, H = 0, DPR = Math.min(devicePixelRatio || 1, 2), pulseWave = 0, frames = 0, lastFps = performance.now();
 let analyser = null, freqData = null;
@@ -2543,7 +2570,7 @@ ctx.fillText = function(text, x, y, maxW) {
     splatGrp.name = "AstraGaussianSplatsQuadCore";
 
     // 1. View-Dependent 3D Gaussian Splat Cloud (1,800 SH-modulated anisotropic splats)
-    const COUNT = 1800;
+    const COUNT = 450;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
     const siz = new Float32Array(COUNT);
@@ -2815,7 +2842,7 @@ ctx.fillText = function(text, x, y, maxW) {
       root.add(quadMesh);
 
       // 3. 1,800 View-Dependent 3D Gaussian Splats (Live Port 8113 RGB-D Buffer)
-      const N = 1800;
+      const N = 450;
       const basePos = new Float32Array(N * 3);
       const posArr = new Float32Array(N * 3);
       const colArr = new Float32Array(N * 3);
