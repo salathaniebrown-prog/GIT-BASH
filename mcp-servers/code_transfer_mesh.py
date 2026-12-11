@@ -70,7 +70,7 @@ def run_self_correcting_breakdown() -> dict:
                 "to_model": dst_m["id"],
                 "module": mod["file"],
                 "functions_verified": mod.get("functions", 0),
-                "module_sha12": mod["sha12"],
+                "module_sha12": mod.get("sha12", ""),
                 "gate_result": "AST_0_ERR_PASS",
             })
 

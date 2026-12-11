@@ -1,3 +1,4 @@
+import pathlib
 import http.server
 
 import threading as _otel_th
@@ -231,6 +232,16 @@ def _compute_snap():
     return res
 
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/save":
+            ln = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(ln) if ln else b"{}"
+            pathlib.Path.home().joinpath("projects/GIT-BASH/ASTRA_VAULT_STATE.json").write_bytes(raw)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "11")
+            self.end_headers()
+            self.wfile.write(b"{\"ok\":true}")
+            return
 
         import os, sys
         _mcp_dir = os.path.dirname(os.path.abspath(__file__))
@@ -375,6 +386,43 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
+        clean_path = self.path.split("?")[0]
+        if clean_path in ("/", "/index.html", "/hud_3d.html"):
+            body = (pathlib.Path.home() / "projects/GIT-BASH/mcp-servers/hud_3d.html").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if clean_path.startswith("/static/"):
+            sp = pathlib.Path.home() / "projects/GIT-BASH" / clean_path.lstrip("/")
+            if sp.exists():
+                body = sp.read_bytes()
+                ct = "application/javascript" if sp.suffix == ".js" else "text/css" if sp.suffix == ".css" else "application/octet-stream"
+                self.send_response(200)
+                self.send_header("Content-Type", ct)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+        if clean_path == "/api/save":
+            for fn in ("ASTRA_FOREVER_VAULT.json", "ASTRA_VAULT_STATE.json"):
+                vp = pathlib.Path.home() / "projects/GIT-BASH" / fn
+                if vp.exists():
+                    body = vp.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            self.wfile.write(b"{}")
+            return
         if self.path == "/api/save":
             for fn in ("ASTRA_FOREVER_VAULT.json", "ASTRA_VAULT_STATE.json"):
                 vp = pathlib.Path.home() / "projects/GIT-BASH" / fn
