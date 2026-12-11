@@ -1450,7 +1450,7 @@ if __name__ == "__main__":
         except OSError as e:
             print(f"MIRROR_PORT {MIRROR_PORT} skipped: {e}")
 threading.Thread(target=_run_mirror, daemon=True).start()
-    FastHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+FastHTTPServer(("127.0.0.1", PORT), H).serve_forever()
 
 
 # === AUTO BACKUP ROTATION DAEMON (EVERY 30 MIN) ===
