@@ -1281,6 +1281,49 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/earth.jpg":
             if not EARTH_TEX.exists(): fetch_nasa_gibs_earth()
             return self.send_raw(EARTH_TEX.read_bytes(), "image/jpeg") if EARTH_TEX.exists() else self.send_raw(b"", "image/jpeg", 404)
+        if self.path.split("?")[0] == "/robot-telemetry":
+            import json, os, time, traceback
+            from pathlib import Path
+            import sys as _sys; _sys.stderr.write("[TELEMETRY_HIT]\n"); _sys.stderr.flush()
+            import os, time, traceback
+            try:
+                import os, time
+                mem_file = Path.home() / "projects/GIT-BASH/.json_vault/robot_mesh_memory.json"
+                mem = {}
+                if mem_file.exists():
+                    try:
+                        mem = json.loads(mem_file.read_text(encoding="utf-8", errors="ignore"))
+                    except Exception:
+                        mem = {}
+                ctrl = mem.get("control", {"mode": "AUTO", "rot_speed": 0.015, "manual_gain": 1.0})
+                ram_pct = 81.0
+                try:
+                    with open("/proc/meminfo", encoding="utf-8", errors="ignore") as f:
+                        kv = {}
+                        for line in f:
+                            parts = line.split(":", 1)
+                            if len(parts) == 2:
+                                num = "".join(ch for ch in parts[1] if ch.isdigit())
+                                if num:
+                                    kv[parts[0].strip()] = int(num)
+                    if kv.get("MemTotal"):
+                        avail = kv.get("MemAvailable", kv.get("MemFree", 0))
+                        ram_pct = round((1.0 - (avail / kv["MemTotal"])) * 100.0, 1)
+                except Exception:
+                    pass
+                payload = {
+                    "ok": True,
+                    "port": 8321,
+                    "ts": int(time.time()),
+                    "control": ctrl,
+                    "actuator_gain": ctrl.get("manual_gain", 1.0),
+                    "limbs": {"core_reactor": 88 if ctrl.get("mode") != "LOCK" else 62},
+                    "system": {"ram_pct": ram_pct, "pid": os.getpid()}
+                }
+                return self.send_raw(json.dumps(payload).encode("utf-8"), "application/json")
+            except Exception as _te:
+                err_payload = {"ok": False, "port": 8321, "error": str(_te), "trace": traceback.format_exc()[-600:]}
+                return self.send_raw(json.dumps(err_payload).encode("utf-8"), "application/json")
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
     def do_POST(self):
 
@@ -1336,6 +1379,35 @@ class H(BaseHTTPRequestHandler):
         except Exception as exc:
             self.send_raw(json.dumps({"ok": False, "err": str(exc)}).encode(), "application/json", 500)
     def _safe_post(self):
+        if self.path.split("?")[0] == "/robot-command":
+            import time
+            clen = int(self.headers.get("Content-Length", 0) or 0)
+            raw = self.rfile.read(clen).decode("utf-8", errors="replace") if clen > 0 else "{}"
+            try:
+                cmd = json.loads(raw)
+            except Exception:
+                cmd = {}
+            mem_file = Path.home() / "projects/GIT-BASH/.json_vault/robot_mesh_memory.json"
+            mem_file.parent.mkdir(parents=True, exist_ok=True)
+            mem = {}
+            if mem_file.exists():
+                try:
+                    mem = json.loads(mem_file.read_text(encoding="utf-8", errors="ignore"))
+                except Exception:
+                    mem = {}
+            ctrl = mem.get("control", {"mode": "AUTO", "rot_speed": 0.015, "manual_gain": 1.0})
+            if "mode" in cmd:
+                ctrl["mode"] = str(cmd["mode"]).upper()
+            if "rot_speed" in cmd:
+                ctrl["rot_speed"] = float(cmd["rot_speed"])
+            if "manual_gain" in cmd:
+                ctrl["manual_gain"] = float(cmd["manual_gain"])
+            mem["control"] = ctrl
+            mem["last_command"] = cmd
+            mem["updated_ts"] = int(time.time())
+            mem_file.write_text(json.dumps(mem, indent=2) + "\n", encoding="utf-8")
+            return self.send_raw(json.dumps({"ok": True, "control": ctrl}).encode("utf-8"), "application/json")
+        return self._safe_post()
         if self.read_only:
             return self.send_raw(b'{"ok":false,"err":"OK"}', "application/json", 403)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))

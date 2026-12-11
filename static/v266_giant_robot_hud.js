@@ -2,7 +2,7 @@
   const box = document.createElement("div");
   box.id = "giant-robot-mini-hud";
   box.style.cssText = "position:fixed;top:405px;left:10px;z-index:99997;background:rgba(3,9,18,0.94);border:1px solid #00f0ff;border-radius:6px;padding:7px 9px;font-family:monospace;font-size:9px;color:#00f0ff;box-shadow:0 0 12px rgba(0,240,255,0.35);width:235px;";
-  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><b>GIANT ROBOT // 8324</b><div><button id="rb-tts" style="background:#091d36;color:#00ff88;border:1px solid #00ff88;border-radius:3px;font-size:8px;padding:1px 4px;font-family:monospace;cursor:pointer;margin-right:4px;">TTS:ON</button><a href="http://localhost:8324/" target="_blank" style="color:#00ff88;text-decoration:none;">[3D &nearr;]</a></div></div><div id="rb-mini-3d" style="width:100%;height:96px;margin-top:5px;border:1px solid #12324a;border-radius:4px;background:radial-gradient(circle,#0a192f 0%,#02050a 100%);overflow:hidden;touch-action:none;cursor:grab;"></div><div id="robot-hud-out" style="margin:4px 0;color:#e6ffff;line-height:1.4;">LINKING 8324...</div><div id="robot-voice-log" style="color:#88d8e6;font-size:8px;min-height:11px;">VOICE: READY</div><div style="display:flex;gap:4px;margin-top:5px;"><button id="rb-auto" style="flex:1;background:#091d36;color:#00ff88;border:1px solid #00ff88;border-radius:3px;font-size:8px;padding:3px 0;font-family:monospace;">AUTO</button><button id="rb-over" style="flex:1;background:#091d36;color:#ffdd66;border:1px solid #ffdd66;border-radius:3px;font-size:8px;padding:3px 0;font-family:monospace;">OVERDRIVE</button><button id="rb-lock" style="flex:1;background:#091d36;color:#ff4466;border:1px solid #ff4466;border-radius:3px;font-size:8px;padding:3px 0;font-family:monospace;">LOCK</button><button id="rb-mic" style="background:#091d36;color:#00f0ff;border:1px solid #00f0ff;border-radius:3px;font-size:8px;padding:3px 6px;font-family:monospace;">MIC</button></div>`;
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><b>GIANT ROBOT // 8324</b><div><button id="rb-tts" style="background:#091d36;color:#00ff88;border:1px solid #00ff88;border-radius:3px;font-size:8px;padding:1px 4px;font-family:monospace;cursor:pointer;margin-right:4px;">TTS:ON</button><a href="http://127.0.0.1:8321/" target="_blank" style="color:#00ff88;text-decoration:none;">[3D &nearr;]</a></div></div><div id="rb-mini-3d" style="width:100%;height:96px;margin-top:5px;border:1px solid #12324a;border-radius:4px;background:radial-gradient(circle,#0a192f 0%,#02050a 100%);overflow:hidden;touch-action:none;cursor:grab;"></div><div id="robot-hud-out" style="margin:4px 0;color:#e6ffff;line-height:1.4;">LINKING 8324...</div><div id="robot-voice-log" style="color:#88d8e6;font-size:8px;min-height:11px;">VOICE: READY</div><div style="display:flex;gap:4px;margin-top:5px;"><button id="rb-auto" style="flex:1;background:#091d36;color:#00ff88;border:1px solid #00ff88;border-radius:3px;font-size:8px;padding:3px 0;font-family:monospace;">AUTO</button><button id="rb-over" style="flex:1;background:#091d36;color:#ffdd66;border:1px solid #ffdd66;border-radius:3px;font-size:8px;padding:3px 0;font-family:monospace;">OVERDRIVE</button><button id="rb-lock" style="flex:1;background:#091d36;color:#ff4466;border:1px solid #ff4466;border-radius:3px;font-size:8px;padding:3px 0;font-family:monospace;">LOCK</button><button id="rb-mic" style="background:#091d36;color:#00f0ff;border:1px solid #00f0ff;border-radius:3px;font-size:8px;padding:3px 6px;font-family:monospace;">MIC</button></div>`;
   document.body.appendChild(box);
   let ttsOn = true, liveGain = 1.0, coreHex = 0x00ff88;
   let lastState = { manual_gain: 1.0, rot_speed: 0.015, mode: "AUTO" };
@@ -52,7 +52,7 @@
   const say = m => { if (!ttsOn || !("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m); u.rate = 1.08; speechSynthesis.speak(u); };
   ttsBtn.onclick = () => { ttsOn = !ttsOn; ttsBtn.textContent = ttsOn ? "TTS:ON" : "TTS:OFF"; ttsBtn.style.color = ttsOn ? "#00ff88" : "#ff4466"; };
   async function sendCmd(p, msg){
-    try { await fetch("http://localhost:8324/robot-command", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }); if (msg) say(msg); poll(); } catch (e) { say("Port 8324 offline"); }
+    try { await fetch("http://127.0.0.1:8321/robot-command", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }); if (msg) say(msg); poll(); } catch (e) { say("Port 8321 offline"); }
   }
   document.getElementById("rb-auto").onclick = () => sendCmd({ mode: "AUTO" }, "Auto mode");
   document.getElementById("rb-over").onclick = () => sendCmd({ mode: "OVERDRIVE" }, "Overdrive engaged");
@@ -77,12 +77,12 @@
   };
   async function poll(){
     try {
-      const d = await (await fetch("http://localhost:8324/robot-telemetry")).json();
+      const d = await (await fetch("http://127.0.0.1:8321/robot-telemetry")).json();
       lastState = d.control || lastState; liveGain = d.actuator_gain || 1.0;
       const stab = d.limbs.core_reactor; coreHex = stab >= 78 ? 0x00ff88 : (stab >= 55 ? 0xffdd66 : 0xff4466);
       const col = lastState.mode === "OVERDRIVE" ? "#ffdd66" : (lastState.mode === "LOCK" ? "#ff4466" : "#00ff88");
       out.innerHTML = `GAIN: <b>${d.actuator_gain}x</b> | SPIN: <b>${lastState.rot_speed}</b> | <b style="color:${col}">${lastState.mode}</b><br>CORE: <b>${stab}%</b> | RAM: <b>${d.system.ram_pct}%</b>`;
-    } catch (e) { out.textContent = "PORT 8324 STANDBY"; }
+    } catch (e) { out.textContent = "PORT 8321 STANDBY"; }
   }
   poll(); setInterval(poll, 3000);
 })();

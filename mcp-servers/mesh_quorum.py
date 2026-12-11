@@ -17,7 +17,16 @@ def compute_byzantine_quorum(proposal: str = "STATE_TRANSITION") -> dict:
     now = int(time.time())
     snap_p = BASE / "mesh_snapshot.json"
     omni_p = BASE / "omni_skill_artifact.json"
-    snap = json.loads(snap_p.read_text(errors="ignore")) if snap_p.exists() else {}
+    snap = {}
+    if snap_p.exists():
+        try:
+            raw_s = snap_p.read_text(encoding='utf-8', errors='ignore').lstrip()
+            if raw_s:
+                obj_s, _ = json.JSONDecoder().raw_decode(raw_s)
+                if isinstance(obj_s, dict):
+                    snap = obj_s
+        except Exception:
+            snap = {}
     omni = json.loads(omni_p.read_text(errors="ignore")) if omni_p.exists() else {}
 
     state_digest = hashlib.sha256(
