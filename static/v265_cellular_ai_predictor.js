@@ -12,7 +12,7 @@
       const d = await r.json();
       const col = d.stability_pct >= 78 ? "#00ff88" : (d.stability_pct >= 55 ? "#ffdd66" : "#ff4466");
       box.style.borderColor = col;
-      out.innerHTML = `LINK: <b>${d.link}</b> (${d.rssi_dbm} dBm)<br>STABILITY: <b style="color:${col};">${d.stability_pct}%</b> | RX: ${d.rx_mb} MB<br>60s FORECAST: <b style="color:${col};">${d.horizon_60s}</b>`;
+      out.innerHTML = `LINK: <b>${d.link}</b> (${d.rssi_dbm} dBm)<br>STABILITY: <b style="color:${col};">${d.stability_pct}%</b> | RX: ${d.rx_mb} MB<br>60s FORECAST: <b style="color:${col};">${d.horizon_60s}</b><br>VAULT SHIELD: <b>${d.pre_sealed ? "AUTO-SEALED ✓" : (d.cooldown_s > 0 ? "ARMED (" + d.cooldown_s + "s)" : "STANDBY")}</b>`;
     } catch(e) {}
   }
   pollCell();

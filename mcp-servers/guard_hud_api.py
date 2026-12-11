@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 DIR = pathlib.Path.home() / "projects/GIT-BASH"
 DB_PATH = DIR / "json_vault/forever_memory.db"
 VAULT_PY = DIR / "mcp-servers/forever_vault.py"
+LAST_PRE_SEAL = 0
 PORTS = Array = (8310, 8321, 8323, 8088, 8501)
 
 def port_open(p):
@@ -94,7 +95,15 @@ class Handler(BaseHTTPRequestHandler):
             sig_score = max(0, min(100, int((rssi + 110) * 1.6)))
             stability = round(min(99.8, (sig_score * 0.55) + (30.0 if ram_ok else 12.0) + (15.0 if temp_ok else 5.0)), 1)
             pred_state = "OPTIMAL_LOCK" if stability >= 78 else ("PRE_BUFFER_SHIELD" if stability >= 55 else "HANDOVER_GUARD")
+            global LAST_PRE_SEAL
+            pre_sealed = False
+            if pred_state != "OPTIMAL_LOCK" and (time.time() - LAST_PRE_SEAL) > 180 and VAULT_PY.exists():
+                LAST_PRE_SEAL = time.time()
+                pre_sealed = True
+                subprocess.run(["python3", str(VAULT_PY), "save", "CELL_PRE_SEAL", f"{pred_state} ({stability}% | {rssi}dBm)"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             out = json.dumps({
+                "pre_sealed": pre_sealed,
+                "cooldown_s": max(0, int(180 - (time.time() - LAST_PRE_SEAL))) if LAST_PRE_SEAL else 0,
                 "link": net_type,
                 "rssi_dbm": rssi,
                 "stability_pct": stability,

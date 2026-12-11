@@ -1443,7 +1443,13 @@ if __name__ == "__main__":
     ensure_keys()
     generate_client_config()
     threading.Thread(target=snap, daemon=True).start()
-    threading.Thread(target=lambda: FastHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever(), daemon=True).start()
+    def _run_mirror():
+        try:
+            FastHTTPServer.allow_reuse_address = True
+            FastHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever()
+        except OSError as e:
+            print(f"MIRROR_PORT {MIRROR_PORT} skipped: {e}")
+threading.Thread(target=_run_mirror, daemon=True).start()
     FastHTTPServer(("127.0.0.1", PORT), H).serve_forever()
 
 
