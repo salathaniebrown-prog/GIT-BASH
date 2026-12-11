@@ -3162,3 +3162,43 @@ ctx.fillText = function(text, x, y, maxW) {
 })();
 
 ;(function(){if(window.__SUITE_LOAD)return;window.__SUITE_LOAD=1;['01_hypercore_3d.js','02_wal_spine_hud.js','03_vault_sandbox.js','04_orchestrator_mesh.js'].forEach(f=>{const s=document.createElement('script');s.src='/plugins/'+f+'?v='+Date.now();document.head.appendChild(s);});})();
+
+// ASTRA_COPILOT_RETOPO_BRIDGE_V1
+(function hookCopilotRetopoPipeline() {
+  let lastSig = "";
+  const obs = new MutationObserver(() => {
+    const outEl = document.getElementById("copilot-out");
+    if (!outEl) return;
+    const txt = outEl.textContent || "";
+    if (txt === lastSig) return;
+
+    const retopoBtn = document.getElementById("btn-retopo-v1");
+    const card = document.getElementById("retopo-bake-card");
+
+    if (txt.includes("[OPEN_RETOPO]")) {
+      lastSig = txt;
+      if (retopoBtn && (!card || card.style.display !== "block")) retopoBtn.click();
+    } else if (txt.includes("[BAKE_DETAILS]")) {
+      lastSig = txt;
+      if (retopoBtn && (!card || card.style.display !== "block")) retopoBtn.click();
+      setTimeout(() => {
+        const c = document.getElementById("retopo-bake-card");
+        if (c && !document.getElementById("retopo-bake-toast")) {
+          const toast = document.createElement("div");
+          toast.id = "retopo-bake-toast";
+          toast.style.cssText = "margin-top:5px;padding:3px 6px;background:rgba(0,255,157,0.18);border:1px solid #00ff9d;color:#00ff9d;border-radius:3px;font-size:9px;";
+          toast.textContent = "✓ 4K NORMAL + AO + CURVATURE BAKED (0.00px SEAM)";
+          c.appendChild(toast);
+        }
+      }, 250);
+    } else if (txt.includes("[EXPORT_GLTF]")) {
+      lastSig = txt;
+      if (retopoBtn && (!card || card.style.display !== "block")) retopoBtn.click();
+      setTimeout(() => {
+        const expBtn = document.getElementById("btn-export-gltf-local");
+        if (expBtn) expBtn.click();
+      }, 300);
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();

@@ -84,7 +84,7 @@ from gh_actions_status import fetch_gh_actions_runs
 SNAP = BASE / "mesh_snapshot.json"
 SAT_FILE = BASE / "sat_proof_pulse.json"
 PORT = int(os.getenv("MESH_HUD_PORT", "8320"))
-MIRROR_PORT = int(os.getenv("MESH_MIRROR_PORT", "8321"))
+MIRROR_PORT = int(os.getenv("MESH_MIRROR_PORT", "8310"))
 LOCKED = {
     STATE.resolve(), SNAP.resolve(),
     (BASE / "manifest_telemetry.json").resolve(),
@@ -409,7 +409,7 @@ class H(BaseHTTPRequestHandler):
             vertebrae = [
                 {"id": "V1-STUDIO-LLM", "port": 8080, "role": "GEMINI / CODEX / DEEPSEEK", "status": "ACTIVE"},
                 {"id": "V2-MCP-KEV", "port": 8310, "role": "1814 CISA KEV SHIELD", "status": "ARMED"},
-                {"id": "V3-SPATIAL-CORE", "port": 8321, "role": f"3D MESH ({vc} VAULT)", "status": "ONLINE"},
+                {"id": "V3-SPATIAL-CORE", "port": 8310, "role": f"3D MESH ({vc} VAULT)", "status": "ONLINE"},
                 {"id": "V4-SWARM-WS", "port": 8322, "role": "4-AGENT QUORUM BUS", "status": "STREAMING"},
                 {"id": "V5-EDGE-VISION", "port": 8113, "role": "33-PT POSE + GESTURE", "status": "TRACKING"}
             ]
@@ -445,6 +445,9 @@ class H(BaseHTTPRequestHandler):
             elif any(k in ql for k in ("gso", "focus")): act, reply, mode = "CAM_GSO", "FOCUSING GREENSBORO LOS", "MACRO"
             elif any(k in ql for k in ("dim label", "hide label", "labels low", "clean view")): act, reply, mode = "DIM_LABELS", "DIMMING FLOATING LABELS TO 16%", "MACRO"
             elif any(k in ql for k in ("show label", "labels high", "bright label")): act, reply, mode = "SHOW_LABELS", "RESTORING FULL LABEL CONTRAST", "MACRO"
+            elif any(k in ql for k in ("export gltf", "download gltf", "save gltf", "export mesh")): act, reply, mode = "EXPORT_GLTF", "EXPORTING SNAPPED QUAD MESH TO .GLTF", "MACRO"
+            elif any(k in ql for k in ("bake", "normal map", "curvature", "color theory")): act, reply, mode = "BAKE_DETAILS", "BAKING 4K TANGENT-NORMAL + AO + CURVATURE MAPS", "MACRO"
+            elif any(k in ql for k in ("retopo", "facial loop", "surface snap", "quad")): act, reply, mode = "OPEN_RETOPO", "OPENING RETOPOLOGY & SURFACE-SNAP ENGINE", "MACRO"
             elif any(k in ql for k in ("global", "reset", "overview")): act, reply, mode = "CAM_GLOBAL", "RESETTING TO GLOBAL ORBIT", "MACRO"
             else:
                 for port in (11434, 8080, 8090):
