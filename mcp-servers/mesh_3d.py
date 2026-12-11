@@ -448,6 +448,8 @@ class H(BaseHTTPRequestHandler):
             elif any(k in ql for k in ("export gltf", "download gltf", "save gltf", "export mesh")): act, reply, mode = "EXPORT_GLTF", "EXPORTING SNAPPED QUAD MESH TO .GLTF", "MACRO"
             elif any(k in ql for k in ("bake", "normal map", "curvature", "color theory")): act, reply, mode = "BAKE_DETAILS", "BAKING 4K TANGENT-NORMAL + AO + CURVATURE MAPS", "MACRO"
             elif any(k in ql for k in ("retopo", "facial loop", "surface snap", "quad")): act, reply, mode = "OPEN_RETOPO", "OPENING RETOPOLOGY & SURFACE-SNAP ENGINE", "MACRO"
+            elif any(k in ql for k in ("eco mode", "eco on", "save battery", "low power")): act, reply, mode = "ECO_ON", "ENGAGING ECO GPU POWER-SAVER MODE", "MACRO"
+            elif any(k in ql for k in ("eco off", "full power", "high fps")): act, reply, mode = "ECO_OFF", "RESTORING FULL 3D FRAME RATE", "MACRO"
             elif any(k in ql for k in ("global", "reset", "overview")): act, reply, mode = "CAM_GLOBAL", "RESETTING TO GLOBAL ORBIT", "MACRO"
             else:
                 for port in (11434, 8080, 8090):

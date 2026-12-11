@@ -3229,3 +3229,61 @@ ctx.fillText = function(text, x, y, maxW) {
   });
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
+
+// ASTRA_ECO_POWER_SAVER_V1
+(function initEcoPowerSaver() {
+  let ecoOn = false;
+  const _origRaf = window.requestAnimationFrame;
+  let lastTick = 0;
+
+  // Throttle all animation loops to ~3 FPS in ECO mode to drop mobile GPU/RAM pressure
+  window.requestAnimationFrame = function(cb) {
+    if (!ecoOn) return _origRaf.call(window, cb);
+    return _origRaf.call(window, (ts) => {
+      if (ts - lastTick >= 330) {
+        lastTick = ts;
+        cb(ts);
+      } else {
+        window.requestAnimationFrame(cb);
+      }
+    });
+  };
+
+  function boot() {
+    const anchor = document.getElementById("btn-retopo-v1") || document.getElementById("btn-splat-v3") || document.getElementById("btn-spatial-copilot");
+    if (!anchor || !anchor.parentElement) return setTimeout(boot, 350);
+    if (document.getElementById("btn-eco-mode")) return;
+
+    const btn = anchor.cloneNode(true);
+    btn.id = "btn-eco-mode";
+    btn.textContent = "ECO: OFF";
+    btn.style.borderColor = "#7ef9a9";
+    btn.style.color = "#7ef9a9";
+    btn.style.marginLeft = "4px";
+    anchor.parentElement.appendChild(btn);
+
+    btn.onclick = () => {
+      ecoOn = !ecoOn;
+      btn.textContent = ecoOn ? "ECO: ON" : "ECO: OFF";
+      btn.style.borderColor = ecoOn ? "#00ff9d" : "#7ef9a9";
+      btn.style.background = ecoOn ? "rgba(0,255,157,0.22)" : "";
+      if (window.renderer) {
+        try {
+          window.renderer.setPixelRatio(ecoOn ? 0.75 : 1.0);
+          if (ecoOn && window.renderer.renderLists) window.renderer.renderLists.dispose();
+        } catch (e) {}
+      }
+    };
+
+    // Listen for CMD-AI voice/text "eco mode" or "full power"
+    const obs = new MutationObserver(() => {
+      const outEl = document.getElementById("copilot-out");
+      if (!outEl) return;
+      const t = outEl.textContent || "";
+      if (t.includes("[ECO_ON]") && !ecoOn) btn.click();
+      if (t.includes("[ECO_OFF]") && ecoOn) btn.click();
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  boot();
+})();
