@@ -1324,7 +1324,83 @@ class H(BaseHTTPRequestHandler):
             except Exception as _te:
                 err_payload = {"ok": False, "port": 8321, "error": str(_te), "trace": traceback.format_exc()[-600:]}
                 return self.send_raw(json.dumps(err_payload).encode("utf-8"), "application/json")
+        if self.path.split("?")[0] == "/api/infra_nodes":
+            import json, socket, time
+            def _open(port):
+                try:
+                    with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+                        return True
+                except Exception:
+                    return False
+            payload = {
+                "ok": True,
+                "ts": int(time.time()),
+                "nodes": [
+                    {"id": "ai-node", "label": "PX20-H100 // 10K-HDC", "online": _open(8321)},
+                    {"id": "cf-tunnel", "label": "CLOUDFLARED-EDGE", "online": False},
+                    {"id": "llm-node", "label": "STUDIO-GATEWAY", "online": _open(11434) or _open(8080) or _open(8090)},
+                ],
+            }
+            return self.send_raw(json.dumps(payload).encode("utf-8"), "application/json")
+
+        if self.path.split("?")[0] == "/api/mbaas_core":
+            import json, time
+            from pathlib import Path
+            tok_p = Path.home() / "projects/GIT-BASH/.json_vault/mbaas_tokens.json"
+            tok_count = 0
+            if tok_p.exists():
+                try:
+                    d = json.loads(tok_p.read_text(encoding="utf-8", errors="ignore"))
+                    tok_count = len(d) if isinstance(d, (dict, list)) else 0
+                except Exception:
+                    tok_count = 0
+            payload = {
+                "ok": True,
+                "ts": int(time.time()),
+                "service": "RHMAP-MBAA-CORE",
+                "loopback_trusted": True,
+                "active_tokens": tok_count,
+                "routes": ["/mbaas/auth", "/mbaas/push", "/mbaas/sync"],
+            }
+            return self.send_raw(json.dumps(payload).encode("utf-8"), "application/json")
+
+        if self.path.split("?")[0] == "/api/body_motion_context":
+            import json, time
+            payload = {
+                "ok": True,
+                "ts": int(time.time()),
+                "vision_port": 8113,
+                "gestures": ["PINCH_ZOOM", "OPEN_PALM_SNAPSHOT", "ACTIVE_GESTURE_CMD"],
+                "snapshot_cooldown_s": 10,
+                "heal_cooldown_s": 12,
+            }
+            return self.send_raw(json.dumps(payload).encode("utf-8"), "application/json")
+
+        if self.path.split("?")[0] == "/api/ledger_stream":
+            import json, time
+            payload = {
+                "ok": True,
+                "ts": int(time.time()),
+                "ws_url": "ws://localhost:8322",
+                "rate_hz": 1,
+                "agents": ["SENTINEL-01", "TWIN-02", "HDC-NODE-03", "MBAAS-04"],
+            }
+            return self.send_raw(json.dumps(payload).encode("utf-8"), "application/json")
+
+        if self.path.split("?")[0] == "/api/git_seal":
+            import json, subprocess, time
+            from pathlib import Path
+            repo = str(Path.home() / "projects/GIT-BASH")
+            branch, head = "main", ""
+            try:
+                branch = subprocess.check_output(["git", "-C", repo, "rev-parse", "--abbrev-ref", "HEAD"], text=True, timeout=2).strip()
+                head = subprocess.check_output(["git", "-C", repo, "rev-parse", "--short", "HEAD"], text=True, timeout=2).strip()
+            except Exception:
+                pass
+            payload = {"ok": True, "ts": int(time.time()), "branch": branch, "head": head}
+            return self.send_raw(json.dumps(payload).encode("utf-8"), "application/json")
         self.send_raw((BASE / "hud_3d.html").read_bytes(), "text/html; charset=utf-8")
+
     def do_POST(self):
 
         import os, sys
