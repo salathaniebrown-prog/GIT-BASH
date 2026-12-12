@@ -3,7 +3,6 @@ import json
 import os
 import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = os.environ.get("ASTRA_ROBOT_HOST", "127.0.0.1")
@@ -92,17 +91,13 @@ def apply_build_action(action, step_id=None):
 
 def build_state():
     global _LAST_8323
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        f_pg = pool.submit(_fetch_json, "http://127.0.0.1:8321/api/power_grid", 1.5)
-        f_node = pool.submit(_fetch_json, "http://127.0.0.1:8323/", 1.5)
-        f_met = pool.submit(_fetch_metrics_summary, "http://127.0.0.1:4319/metrics", 1.0)
-        pg = f_pg.result()
-        node = f_node.result()
-        metrics = f_met.result()
+    pg = _fetch_json("http://127.0.0.1:8321/api/power_grid", timeout=2.0)
+    node = _fetch_json("http://127.0.0.1:8323/", timeout=2.5)
     if isinstance(node, dict) and node.get("ram_mb") is not None:
         _LAST_8323 = node
     elif _LAST_8323:
         node = _LAST_8323
+    metrics = _fetch_metrics_summary()
     built_count = sum(1 for w in WORKFLOWS if w["status"] == "BUILT")
     return {
         "ok": True,
@@ -131,7 +126,7 @@ def build_state():
     }
 
 
-HTML_PAGE = r"""<!doctype html>
+HTML_PAGE = """<!doctype html>
 <html>
 <head>
   <meta charset="utf-8">
