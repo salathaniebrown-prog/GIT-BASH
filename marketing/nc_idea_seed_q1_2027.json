@@ -1,0 +1,21 @@
+{
+  "program": "NC IDEA SEED ($50,000 Non-Dilutive Grant) \u2014 Spring 2027 Cycle",
+  "key_dates": {
+    "info_webinar": "2027-01-06",
+    "winston_salem_session": "2027-01-19 (12:00 PM)",
+    "applications_open": "2027-01-25",
+    "submission_deadline": "2027-02-22 (5:00 PM EST)",
+    "semi_finalists_notified": "2027-03-19",
+    "sprint_delivery_target": "2027-03-20"
+  },
+  "company_hq": "Greensboro, NC (Piedmont Triad)",
+  "project": "Mind Over Machine \u2014 Sovereign BCI, Autonomous AI & Robotics Command Spine",
+  "executive_answers": {
+    "1_problem": "Enterprise AI, industrial robotics, and multi-node compute suffer from high command latency, fragmented orchestration, and unverifiable audit trails across cloud silos.",
+    "2_solution": "Salathanie Enterprises built Mind Over Machine: a local-first, low-latency neural/command control plane unifying multi-model AI reasoning, humanoid robotics telemetry (Unitree Ultimate F), and SHA-256 verified execution.",
+    "3_traction_and_proof": "Live local supercomputing spine operating 11/11 locked services, 30/30 spatial mesh nodes, 200 autonomous patrol sweeps, and 47 cryptographic SHA-256 execution receipts with zero cloud exposure.",
+    "4_use_of_50k_grant": "100% milestone-driven commercialization in Greensboro, NC: (1) Hardware-in-the-loop BCI & Unitree telemetry kit ($22,500), (2) Enterprise pilot onboarding & SOC2/cryptographic compliance ($17,500), (3) Piedmont Triad customer discovery & field demos ($10,000).",
+    "5_march_20_milestone": "Complete 79-day production sprint (88 days remaining) culminating in live enterprise pilot demonstrations and Semi-Finalist review."
+  },
+  "merkle_sha256": "d557f2f6d53dcd3a96466fc2754b147c35f277e187a106ac6e20971337a5cddb"
+}

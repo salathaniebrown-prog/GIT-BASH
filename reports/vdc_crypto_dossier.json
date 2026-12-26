@@ -1,0 +1,19 @@
+{
+  "sla": 99.975,
+  "blocks": 1,
+  "swaps": 0,
+  "astra_bal": 1250625.0,
+  "physical_twin": {
+    "version": "v720",
+    "racks_total": 64,
+    "h100_active": 1024,
+    "storage_pb": 48.0,
+    "total_kw": 802.82,
+    "pue": 1.12,
+    "evap_delta_t_c": 12.6,
+    "dwdm_gbps": 2800.0,
+    "dwdm_cap_gbps": 3200.0,
+    "generators_ready": 20,
+    "cutover_sec": 90
+  }
+}

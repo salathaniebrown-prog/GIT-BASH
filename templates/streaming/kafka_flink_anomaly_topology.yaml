@@ -1,0 +1,14 @@
+# Real-Time Stream Processing: Apache Kafka + Apache Flink Low-Latency Anomaly CEP
+kafka:
+  bootstrap_servers: "127.0.0.1:9092"
+  topics:
+    in: "astra.telemetry.raw.v1"
+    out: "astra.anomalies.scored.v1"
+flink_job:
+  parallelism: 4
+  checkpoint_interval_ms: 2000
+  operators:
+    - "KeyedSlidingWindow(size=60s, slide=5s)"
+    - "PyOD_IForest_LOF_DBSCAN_Scorer"
+    - "TF_Autoencoder_Reconstruction_Gate(mse_thresh=0.045)"
+    - "Yahoo_EGADS_Olympic_Forecast_Filter"

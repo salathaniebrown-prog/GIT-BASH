@@ -1,0 +1,44 @@
+{
+  "v": "v961-pdu-dcgm-runai-orchestrator",
+  "location": "GREENSBORO-DC-ALPHA",
+  "infrastructure_transition": {
+    "legacy_tier": "Bitcoin ASIC Mining Rigs (SHA-256 / 819.4 TH/s)",
+    "upgraded_tier": "Continuous High-Uptime AI Datacenter GPU & Hybrid ASIC Compute",
+    "pdu_analytics": {
+      "intelligent_pdus": 64,
+      "input_feed": "415V 3-Phase Redundant A+B Bus",
+      "per_rack_budget_kw": 48.47,
+      "pue_ratio": 1.09,
+      "phase_imbalance_pct": 1.2,
+      "breaker_headroom_pct": 24.5
+    }
+  },
+  "telemetry_and_diagnostics": {
+    "stack": [
+      "NVIDIA DCGM Exporter (K8s DaemonSet :9400)",
+      "Prometheus 5s Scrape",
+      "Grafana Cluster Wallboards"
+    ],
+    "scraped_metrics": [
+      "DCGM_FI_DEV_GPU_UTIL",
+      "DCGM_FI_DEV_POWER_USAGE",
+      "DCGM_FI_DEV_GPU_TEMP",
+      "DCGM_FI_DEV_XID_ERRORS",
+      "DCGM_FI_PROF_SM_ACTIVE"
+    ],
+    "xid_error_count": 0,
+    "xid_status": "CLEAN // ZERO HARDWARE FAULTS"
+  },
+  "workload_orchestration_and_finance": {
+    "engine": "Run:ai GPU Orchestration + Fractional MIG / Dynamic Time-Slicing",
+    "problem_solved": "Eliminates idle GPU fragmentation & low utilization rates across large AI infrastructure",
+    "baseline_industry_util_pct": 31.0,
+    "runai_orchestrated_util_pct": 91.8,
+    "utilization_gain_pct": "+60.8%",
+    "financial_attributes": {
+      "cost_per_gpu_hour_usd": 1.42,
+      "effective_compute_savings_pct": 54.2,
+      "asic_to_gpu_revenue_uplift_ratio": "3.4x"
+    }
+  }
+}

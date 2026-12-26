@@ -1,0 +1,23 @@
+#usda 1.0
+(
+    defaultPrim = "AstraAIFactory"
+    metersPerUnit = 1.0
+    upAxis = "Y"
+    subLayers = [
+        @./05_optical_cabling_routing.usda@,
+        @./04_gpu_racks_simready.usda@,
+        @./03_mep_pg25_cooling_busbar.usda@,
+        @./02_architectural_shell.usda@,
+        @./01_usgs_terrain_site.usda@
+    ]
+)
+def Xform "AstraAIFactory" (
+    kind = "assembly"
+    customData = {
+        string site = "Piedmont-East-Greensboro-NC"
+        double usgsElevationMeters = 258.4
+        int totalAccelerators = 2048
+        int racks48U = 128
+        bool simReadyValidated = true
+    }
+) {}

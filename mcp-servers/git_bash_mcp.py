@@ -1,3 +1,6 @@
+import sys, os
+sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH/mcp-servers'))
+import assistant_pulse_tool
 
 def _list_vault_items():
     vault_dir = _vos.path.expanduser("~/projects/GIT-BASH/.json_vault")
@@ -419,6 +422,38 @@ if __name__ == "__main__":
             self.end_headers()
             self.wfile.write(b)
         def do_GET(self):
+            if self.path.startswith('/api/v1163/nasa_compute'):
+                import sys, json
+            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+            from v1163_radhard_sbc2_athena import get_nasa_compute_telemetry
+            payload = json.dumps(get_nasa_compute_telemetry()).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith('/api/v1163/athena_audit'):
+            import sys, json
+            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+            from v1163_radhard_sbc2_athena import get_athena_wal_audit
+            payload = json.dumps(get_athena_wal_audit(12)).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+            if getattr(self, "path", "").startswith("/api/shm_pose"):
+                import sys as _s439, json as _j439
+                if "mcp-servers" not in _s439.path: _s439.path.insert(0, "mcp-servers")
+                from astra_shm_bus import read_shm_pose
+                out = _j439.dumps({"ok": True, "port": 8310, "shm": read_shm_pose()}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(out)
+                return
             if self.path.startswith("/plugins/"):
                 _pf = _vos.path.basename(self.path.split("?")[0])
                 _pp = _vos.path.join(_vos.path.expanduser("~/projects/GIT-BASH/mcp-servers/astra_plugins"), _pf)

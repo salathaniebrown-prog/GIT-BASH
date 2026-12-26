@@ -1,0 +1,26 @@
+# Google SecOps (Chronicle) Bindplane + OpAMP OTel Collector Pipeline
+extensions:
+  opamp:
+    server:
+      ws:
+        endpoint: wss://127.0.0.1:4320/v1/opamp
+receivers:
+  otlp:
+    protocols:
+      grpc: { endpoint: 0.0.0.0:4317 }
+      http: { endpoint: 0.0.0.0:4318 }
+processors:
+  memory_limiter: { check_interval: 1s, limit_mib: 128 }
+  batch: { send_batch_size: 256, timeout: 2s }
+exporters:
+  chronicle/udm:
+    endpoint: https://googleapis.com
+    compression: gzip
+    log_type: ASTRA_TERMUX_OTEL_UDM
+service:
+  extensions: [opamp]
+  pipelines:
+    logs/secops:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [chronicle/udm]

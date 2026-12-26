@@ -1,0 +1,21 @@
+{
+  "ts": 1797381222.564755,
+  "ram": {
+    "free_mb": 157.9,
+    "total_mb": 3416.3,
+    "used_pct": 95.4
+  },
+  "rss_cap_mb": 220.0,
+  "recycled_rss": [],
+  "endpoints": {
+    "8355": "ROCK_SOLID",
+    "8350": "ROCK_SOLID",
+    "8340": "ROCK_SOLID",
+    "8335": "ROCK_SOLID",
+    "8330": "ROCK_SOLID",
+    "8325": "ROCK_SOLID",
+    "8321": "ROCK_SOLID",
+    "8310": "ROCK_SOLID"
+  },
+  "healed_last": []
+}

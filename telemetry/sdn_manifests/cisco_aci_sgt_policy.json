@@ -1,0 +1,46 @@
+{
+  "fvTenant": {
+    "attributes": {
+      "name": "ASTRA-PROD-TENANT",
+      "descr": "Mode=ENFORCED_ZERO_TRUST"
+    },
+    "children": [
+      {
+        "fvAp": {
+          "attributes": {
+            "name": "ASTRA-ZERO-TRUST-AP"
+          },
+          "children": [
+            {
+              "fvAEPg": {
+                "attributes": {
+                  "name": "EPG-CRYPTO-LAB",
+                  "pcEnfPref": "enforced",
+                  "annotation": "vlan=4010;sgt=0x000A (10);contract=CON-HSM-MTLS"
+                }
+              }
+            },
+            {
+              "fvAEPg": {
+                "attributes": {
+                  "name": "EPG-PROD-AI-NODES",
+                  "pcEnfPref": "enforced",
+                  "annotation": "vlan=4020;sgt=0x0014 (20);contract=CON-TELEMETRY-8335"
+                }
+              }
+            },
+            {
+              "fvAEPg": {
+                "attributes": {
+                  "name": "EPG-OOB-FABRIC",
+                  "pcEnfPref": "enforced",
+                  "annotation": "vlan=4099;sgt=0x0063 (99);contract=CON-OOB-MGMT"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": "v849-CLOUD-UNIFIED",
+  "gateway_port": 8080,
+  "routes": {
+    "/api/rack03": "http://127.0.0",
+    "/api/physics": "http://127.0.0",
+    "/api/fabric": "http://127.0.0",
+    "/api/pcm": "http://127.0.0",
+    "/api/trl7": "http://127.0.0",
+    "/api/nvl72": "http://127.0.0",
+    "/api/glacier": "http://127.0.0",
+    "/api/workstation9995": "http://localhost:8472/"
+  }
+}

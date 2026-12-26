@@ -1,5 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 termux-wake-lock 2>/dev/null || true
+bash "$HOME/projects/GIT-BASH/mcp-servers/system_ui_shield.sh" >/dev/null 2>&1 || true
 
 # 1. Lift Android 12+ phantom process limit & protect PM2/Python from Android LMKD (if rooted)
 if command -v su >/dev/null 2>&1; then

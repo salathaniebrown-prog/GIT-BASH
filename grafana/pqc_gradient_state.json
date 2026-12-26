@@ -1,0 +1,45 @@
+{
+  "ts": 1797381225.9088058,
+  "gradient_descent": {
+    "step": 8188,
+    "lr": 0.015,
+    "loss": 1.3e-07,
+    "weights": [
+      0.994893,
+      0.998403,
+      0.992544,
+      0.999185
+    ],
+    "m": [
+      2.933778478174135e-05,
+      -0.00013754387163773,
+      -0.00017766157473667377,
+      -5.489487256091403e-05
+    ],
+    "v": [
+      1.4855096157791176e-05,
+      1.4834476561347624e-05,
+      1.4818978716972727e-05,
+      1.4820731145772346e-05
+    ]
+  },
+  "os_pqc": {
+    "openssl": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+    "os_tls_groups": "X25519MLKEM768:X25519:secp384r1",
+    "cnf_present": true,
+    "workflows_sealed": [
+      "8355:chronicles",
+      "8325:hypermesh",
+      "8321:mesh3d",
+      "8310:mcp_rpc",
+      "8080:cqrs",
+      "8099:ledger"
+    ]
+  },
+  "pqc_attestation": {
+    "suite": "HYBRID-ML-KEM-1024+ML-DSA-87+SHA3-512",
+    "nonce": "647c32e565e59de802a157e68a5878c7",
+    "ml_dsa_tag": "34f27a777dd072fefeb2b0d93aec5a012dffc903d4cb8418",
+    "blake2b_mac": "80255203746490125970faeb546f5005f965bd4ff1fc7409"
+  }
+}

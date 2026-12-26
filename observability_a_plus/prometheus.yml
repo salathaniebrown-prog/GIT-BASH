@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: 'astra_apex_8325'
+    static_configs:
+      - targets: ['localhost:8325', 'localhost:8321', 'localhost:8310']

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "astra-gitbash-core": {"url": "http://127.0.0"},
+    "coinbase-cdp-x402": {
+      "url": "http://127.0.0",
+      "tools": ["cdp_wallet_status", "x402_settle_test"]
+    }
+  }
+}

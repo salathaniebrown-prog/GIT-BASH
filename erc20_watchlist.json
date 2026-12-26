@@ -1,0 +1,14 @@
+{
+  "rpc": "https://base.org",
+  "wallets": [
+    "0x5f04EBB30d3BBf356263c3ef4823080d05bEDDf5",
+    "0x8A91C4e20b71D44a9120F8c11E90b44A72c10002",
+    "0x3F40D91a77C2b81E5540A19d82B6e10C93d20003",
+    "0x7C12E88b40A9f63D2281B04c51F7a39E84e30004",
+    "0x9D55A10c63E8b17F9902C36d48A1c52B65f40005"
+  ],
+  "tokens": [
+    {"symbol": "USDC-BASE", "contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "decimals": 6},
+    {"symbol": "WETH-BASE", "contract": "0x4200000000000000000000000000000000000006", "decimals": 18}
+  ]
+}

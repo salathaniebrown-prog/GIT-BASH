@@ -1,0 +1,9 @@
+{
+  "remote": "gdrive:",
+  "required_paths": [
+    "00 - Recovery Vault",
+    "CCB Master Recovery & Operations Index",
+    "alstra-workspace",
+    "astra_datalab.db"
+  ]
+}

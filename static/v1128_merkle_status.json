@@ -1,0 +1,12 @@
+{
+  "version": "v1129",
+  "status": "FORCE_RESEALED",
+  "seal_tag": "4d04d810110475f8",
+  "jsonl_root": "8a4985f7d5c5f83e671ce7d82a4e21fee6ccc9815e06aa600939c8060f6c8ff0",
+  "db_root": "8a4985f7d5c5f83e671ce7d82a4e21fee6ccc9815e06aa600939c8060f6c8ff0",
+  "joint_merkle_root": "a6d5569b3015c8e6b0d1322f038cb87a0d829eae4bfdb28b33f80d796f2fcf4b",
+  "ledger_rows": 0,
+  "db_rows": 0,
+  "repaired_count": 0,
+  "ts": 1798162549.0903852
+}

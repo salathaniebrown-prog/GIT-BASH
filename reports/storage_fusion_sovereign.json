@@ -1,0 +1,12 @@
+{
+  "ts": 1797457361,
+  "hci_plane": "STORAGE_FUSION_HCI_v651",
+  "compute": "16x H100 + CPU/ASIC/NEURO Heterogeneous Mesh",
+  "storage": "24PB Erasure-Coded NVMe + Local Free 0.13GB",
+  "network": "1.6Tb/s Optical Spine + BGP/PoE+/WPA2 Zero-Trust",
+  "sovereignty": {
+    "airgap_egress_lock": "ENFORCED (127.0.0.1 ONLY)",
+    "local_model_runtime": "ASTRA-177B + Local Ollama/AST Agents",
+    "build_seal_sha256": "dae36c89310d02da"
+  }
+}

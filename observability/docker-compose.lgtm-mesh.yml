@@ -1,0 +1,37 @@
+version: "3.9"
+networks:
+  virtual-mesh:
+    driver: bridge
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    command: ["--config=/etc/otel/otel-unified-fanout.yaml"]
+    volumes: ["./otel-unified-fanout.yaml:/etc/otel/otel-unified-fanout.yaml:ro"]
+    ports: ["4317:4317", "4318:4318"]
+    networks: [virtual-mesh]
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    ports: ["9090:9090"]
+    networks: [virtual-mesh]
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    command: ["-target=all", "-storage.trace.backend=local", "-storage.trace.local.path=/tmp/tempo"]
+    ports: ["4319:4317", "3200:3200"]
+    networks: [virtual-mesh]
+
+  loki:
+    image: grafana/loki:3.3.0
+    ports: ["3100:3100"]
+    networks: [virtual-mesh]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=astra-sovereign
+      - GF_FEATURE_TOGGLES_ENABLE=traceqlEditor
+    ports: ["3000:3000"]
+    depends_on: [prometheus, tempo, loki]
+    networks: [virtual-mesh]

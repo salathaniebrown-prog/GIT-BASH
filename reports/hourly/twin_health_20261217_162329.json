@@ -1,0 +1,223 @@
+{
+  "report_version": "v679",
+  "generated_at": "2026-12-17T21:23:29Z",
+  "summary": {
+    "online_ports": 28,
+    "total_matrix": 29,
+    "wan_ready": false,
+    "auto_healer_sweeps": 0,
+    "heals_triggered": 0
+  },
+  "crypto_datalab_8370": {
+    "online": true,
+    "port": 8372,
+    "balanceBTC": 1.425089,
+    "networkStatus": "SYNCHRONIZED",
+    "recent": []
+  },
+  "ports": [
+    {
+      "port": 8088,
+      "role": "ASTRA-INGRESS",
+      "online": true,
+      "rtt_ms": 24.97,
+      "healable": true
+    },
+    {
+      "port": 8090,
+      "role": "ARCTIC-SAT-CORE",
+      "online": true,
+      "rtt_ms": 2.33,
+      "healable": false
+    },
+    {
+      "port": 8099,
+      "role": "TELEMETRY-RELAY",
+      "online": true,
+      "rtt_ms": 1.71,
+      "healable": false
+    },
+    {
+      "port": 8100,
+      "role": "MCP-BRIDGE",
+      "online": true,
+      "rtt_ms": 4.75,
+      "healable": false
+    },
+    {
+      "port": 8310,
+      "role": "GIT-BASH-MCP",
+      "online": true,
+      "rtt_ms": 1.25,
+      "healable": true
+    },
+    {
+      "port": 8321,
+      "role": "DC-ALPHA-3D-COCKPIT",
+      "online": false,
+      "rtt_ms": null,
+      "healable": true
+    },
+    {
+      "port": 8325,
+      "role": "HYPERMESH-ORBITAL",
+      "online": true,
+      "rtt_ms": 0.8,
+      "healable": true
+    },
+    {
+      "port": 8330,
+      "role": "DC-ALPHA-177B-CORE",
+      "online": true,
+      "rtt_ms": 1.72,
+      "healable": true
+    },
+    {
+      "port": 8335,
+      "role": "NEURAL-SYNC",
+      "online": true,
+      "rtt_ms": 0.8,
+      "healable": true
+    },
+    {
+      "port": 8340,
+      "role": "OPTICAL-DWDM",
+      "online": true,
+      "rtt_ms": 2.38,
+      "healable": true
+    },
+    {
+      "port": 8345,
+      "role": "DC-BETA-PIEDMONT-TWIN",
+      "online": true,
+      "rtt_ms": 1.32,
+      "healable": true
+    },
+    {
+      "port": 8350,
+      "role": "MISSION-BUS-SUB",
+      "online": true,
+      "rtt_ms": 1.35,
+      "healable": true
+    },
+    {
+      "port": 8355,
+      "role": "CHRONICLES-V13-HUD",
+      "online": true,
+      "rtt_ms": 1.91,
+      "healable": true
+    },
+    {
+      "port": 8364,
+      "role": "V664-DISCOVERY-MESH",
+      "online": true,
+      "rtt_ms": 1.2,
+      "healable": true
+    },
+    {
+      "port": 8370,
+      "role": "CRYPTO-DATALAB-NODE",
+      "online": true,
+      "rtt_ms": 2.29,
+      "healable": true
+    },
+    {
+      "port": 11434,
+      "role": "OLLAMA-LOCAL-LLM",
+      "online": true,
+      "rtt_ms": 1.37,
+      "healable": false
+    },
+    {
+      "port": 8113,
+      "role": "MEDIAPIPE_EDGE_ML",
+      "online": true,
+      "rtt_ms": 2.02,
+      "healable": true
+    },
+    {
+      "port": 8360,
+      "role": "V381_APEX_SPINE_8360",
+      "online": true,
+      "rtt_ms": 1.22,
+      "healable": true
+    },
+    {
+      "port": 8372,
+      "role": "CRYPTO_DATALAB_8372",
+      "online": true,
+      "rtt_ms": 2.03,
+      "healable": true
+    },
+    {
+      "port": 8375,
+      "role": "ASTRA_GITCURLS_8375",
+      "online": true,
+      "rtt_ms": 0.77,
+      "healable": true
+    },
+    {
+      "port": 8380,
+      "role": "MARS_FLIGHT_MESH_8380",
+      "online": true,
+      "rtt_ms": 1.54,
+      "healable": true
+    },
+    {
+      "port": 8385,
+      "role": "ASTRO_MULTISPECTRAL_8385",
+      "online": true,
+      "rtt_ms": 3.8,
+      "healable": true
+    },
+    {
+      "port": 8390,
+      "role": "ASTRA_MMAP_VAULT_8390",
+      "online": true,
+      "rtt_ms": 2.18,
+      "healable": true
+    },
+    {
+      "port": 8395,
+      "role": "ASTRA_UNIFIED_DECK_8395",
+      "online": true,
+      "rtt_ms": 1.75,
+      "healable": true
+    },
+    {
+      "port": 8400,
+      "role": "NEURAL_MESH_PQC_8400",
+      "online": true,
+      "rtt_ms": 2.7,
+      "healable": true
+    },
+    {
+      "port": 8405,
+      "role": "EXOMINER_RAYMARCH_A2UI_8405",
+      "online": true,
+      "rtt_ms": 1.4,
+      "healable": true
+    },
+    {
+      "port": 8410,
+      "role": "GRID_CRYPTO_MATRIX_8410",
+      "online": true,
+      "rtt_ms": 1.0,
+      "healable": true
+    },
+    {
+      "port": 8415,
+      "role": "OTEL_EARTH_CLONE_8415",
+      "online": true,
+      "rtt_ms": 0.96,
+      "healable": true
+    },
+    {
+      "port": 8501,
+      "role": "ASTRA_8501_PULSE",
+      "online": true,
+      "rtt_ms": 1.6,
+      "healable": true
+    }
+  ]
+}

@@ -1,0 +1,1092 @@
+{
+  "report_version": "v679",
+  "generated_at": "2026-12-17T21:07:15Z",
+  "summary": {
+    "online_ports": 28,
+    "total_matrix": 28,
+    "wan_ready": false,
+    "auto_healer_sweeps": 0,
+    "heals_triggered": 0
+  },
+  "crypto_datalab_8370": {
+    "port": 8395,
+    "rss_mb": 7.05,
+    "htop": {
+      "rss_mb": 7.05,
+      "avail_ram_mb": 503.3,
+      "load_1m": 8.04,
+      "procs": 93
+    },
+    "night_guard": {
+      "cycles": 137,
+      "healed": 0,
+      "verified_ports": 12,
+      "status": "ACTIVE_L7_LOCK (12/12 UP)",
+      "last_verdict": "COPILOT-DEEP-THINK: 11/11 ports UP | All 11 sockets locked & nominal."
+    },
+    "morning_brief": {
+      "total_patrols": 2027,
+      "latest": "COPILOT-DEEP-THINK: 11/11 ports UP | All 11 sockets locked & nominal.",
+      "entries": [
+        {
+          "ts": 1797541460.9,
+          "up": 11,
+          "verdict": "COPILOT-DEEP-THINK: 11/11 ports UP | All 11 sockets locked & nominal.",
+          "sha": "40d53c4e08239be3"
+        },
+        {
+          "ts": 1797541506.2,
+          "up": 11,
+          "verdict": "COPILOT-DEEP-THINK: 11/11 ports UP | All 11 sockets locked & nominal.",
+          "sha": "976c45f3482373de"
+        },
+        {
+          "ts": 1797541551.6,
+          "up": 11,
+          "verdict": "COPILOT-DEEP-THINK: 11/11 ports UP | All 11 sockets locked & nominal.",
+          "sha": "5fb7083258b27b00"
+        },
+        {
+          "ts": 1797541596.9,
+          "up": 11,
+          "verdict": "COPILOT-DEEP-THINK: 11/11 ports UP | All 11 sockets locked & nominal.",
+          "sha": "dc931af2e2d28dc2"
+        }
+      ]
+    },
+    "handoff_feed": {
+      "handoff_commit": "a0c854b v692.1: unify all v669-v692 GET and POST endpoints cleanly on :8370",
+      "headlines": [
+        "ASTRA HYPERVISOR: 11/11 PORTS LOCKED",
+        "EXOMINER: 4 TRANSIT TARGETS ACTIVE",
+        "PIEDMONT GRID: 60.00 HZ NOMINAL"
+      ]
+    },
+    "orbital_core": [
+      {
+        "node": "CARBON",
+        "region": "GSO",
+        "color": "#94a3b8",
+        "x": -0.999,
+        "y": 0.039,
+        "think_depth": 64,
+        "payload_kbps": 350.4
+      },
+      {
+        "node": "ASTRA",
+        "region": "DC",
+        "color": "#00f0ff",
+        "x": -0.346,
+        "y": -0.938,
+        "think_depth": 80,
+        "payload_kbps": 341.4
+      },
+      {
+        "node": "ALSTRA",
+        "region": "SF",
+        "color": "#d49eff",
+        "x": 0.785,
+        "y": -0.619,
+        "think_depth": 96,
+        "payload_kbps": 404.7
+      },
+      {
+        "node": "HYDROGEN",
+        "region": "TYO",
+        "color": "#38bdf8",
+        "x": 0.831,
+        "y": 0.556,
+        "think_depth": 112,
+        "payload_kbps": 482.1
+      },
+      {
+        "node": "NEON",
+        "region": "EU",
+        "color": "#f472b6",
+        "x": -0.272,
+        "y": 0.962,
+        "think_depth": 128,
+        "payload_kbps": 502.4
+      }
+    ],
+    "workflows": [
+      {
+        "id": "WF-CARBON-GSO",
+        "state": "THINKING_DEEP",
+        "tokens_s": 142
+      },
+      {
+        "id": "WF-HYDRO-NEON",
+        "state": "STREAM_SYNC",
+        "tokens_s": 218
+      },
+      {
+        "id": "WF-ALSTRA-3D",
+        "state": "MESH_LOCKED",
+        "tokens_s": 195
+      }
+    ],
+    "ubo_engine": {
+      "arch": "RHI_STD140_V5",
+      "w_4d_slice": 0.887,
+      "baseline_head": "a0c854b",
+      "entities": [
+        {
+          "id": "SAT-NODE-8355",
+          "port": 8355,
+          "online": true,
+          "ubo_model_col16": [
+            0.999,
+            -0.052,
+            0,
+            0,
+            0.052,
+            0.999,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            4.194,
+            -0.573,
+            -0.219,
+            1
+          ],
+          "ledger_hash": "f42a7e1ec7"
+        },
+        {
+          "id": "SAT-NODE-8365",
+          "port": 8365,
+          "online": true,
+          "ubo_model_col16": [
+            0.891,
+            0.454,
+            0,
+            0,
+            -0.454,
+            0.891,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            3.742,
+            -0.648,
+            1.907,
+            1
+          ],
+          "ledger_hash": "4e2bda0ad4"
+        },
+        {
+          "id": "SAT-NODE-8370",
+          "port": 8370,
+          "online": true,
+          "ubo_model_col16": [
+            0.545,
+            0.839,
+            0,
+            0,
+            -0.839,
+            0.545,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2.287,
+            -0.126,
+            3.523,
+            1
+          ],
+          "ledger_hash": "4451b59166"
+        },
+        {
+          "id": "SAT-NODE-8375",
+          "port": 8375,
+          "online": true,
+          "ubo_model_col16": [
+            0.052,
+            0.999,
+            0,
+            0,
+            -0.999,
+            0.052,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0.219,
+            0.511,
+            4.194,
+            1
+          ],
+          "ledger_hash": "b2f0db0534"
+        },
+        {
+          "id": "SAT-NODE-8380",
+          "port": 8380,
+          "online": true,
+          "ubo_model_col16": [
+            -0.454,
+            0.891,
+            0,
+            0,
+            -0.891,
+            -0.454,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            -1.907,
+            0.679,
+            3.742,
+            1
+          ],
+          "ledger_hash": "5750963912"
+        },
+        {
+          "id": "SAT-NODE-8385",
+          "port": 8385,
+          "online": true,
+          "ubo_model_col16": [
+            -0.839,
+            0.545,
+            0,
+            0,
+            -0.545,
+            -0.839,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            -3.523,
+            0.222,
+            2.287,
+            1
+          ],
+          "ledger_hash": "bb718b35a1"
+        },
+        {
+          "id": "SAT-NODE-8390",
+          "port": 8390,
+          "online": true,
+          "ubo_model_col16": [
+            -0.999,
+            0.052,
+            0,
+            0,
+            -0.052,
+            -0.999,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            -4.194,
+            -0.438,
+            0.219,
+            1
+          ],
+          "ledger_hash": "53ebba596f"
+        },
+        {
+          "id": "SAT-NODE-8395",
+          "port": 8395,
+          "online": true,
+          "ubo_model_col16": [
+            -0.891,
+            -0.454,
+            0,
+            0,
+            0.454,
+            -0.891,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            -3.742,
+            -0.696,
+            -1.907,
+            1
+          ],
+          "ledger_hash": "085778cbaf"
+        },
+        {
+          "id": "SAT-NODE-8400",
+          "port": 8400,
+          "online": true,
+          "ubo_model_col16": [
+            -0.545,
+            -0.839,
+            0,
+            0,
+            0.839,
+            -0.545,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            -2.287,
+            -0.314,
+            -3.523,
+            1
+          ],
+          "ledger_hash": "7ef8006db3"
+        },
+        {
+          "id": "SAT-NODE-8405",
+          "port": 8405,
+          "online": true,
+          "ubo_model_col16": [
+            -0.052,
+            -0.999,
+            0,
+            0,
+            0.999,
+            -0.052,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            -0.219,
+            0.357,
+            -4.194,
+            1
+          ],
+          "ledger_hash": "4c475459ee"
+        },
+        {
+          "id": "SAT-NODE-8410",
+          "port": 8410,
+          "online": true,
+          "ubo_model_col16": [
+            0.454,
+            -0.891,
+            0,
+            0,
+            0.891,
+            0.454,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1.907,
+            0.7,
+            -3.742,
+            1
+          ],
+          "ledger_hash": "cc816b72a5"
+        },
+        {
+          "id": "SAT-NODE-8415",
+          "port": 8415,
+          "online": true,
+          "ubo_model_col16": [
+            0.839,
+            -0.545,
+            0,
+            0,
+            0.545,
+            0.839,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            3.523,
+            0.399,
+            -2.287,
+            1
+          ],
+          "ledger_hash": "b0f952e6d9"
+        }
+      ]
+    },
+    "mars_mesh": {
+      "active_mesh_route": [
+        "MRO",
+        "MAVEN",
+        "ODY",
+        "TGO",
+        "EX-1",
+        "PHOBOS"
+      ]
+    },
+    "astro_bands": {
+      "ndvi_head": [
+        0.1443,
+        0.1353,
+        0.2594,
+        0.4024
+      ]
+    },
+    "mmap_vault": {
+      "port": 8390,
+      "model": "MODEL-90-ZERO-SPACE-SPARSE",
+      "virtual_slots": 134217728,
+      "disk_used_kb": 4.0,
+      "physical_rss_mb": 7.63,
+      "dlss": {
+        "mode": "DLSS_3.5_RAY_RECONSTRUCTION",
+        "fg_mult": "2.0x",
+        "render_res": "1440p->4K"
+      },
+      "path_tracing": {
+        "bounces": 3,
+        "spp": 4,
+        "rt_rays_m": 16.6
+      },
+      "xess": {
+        "preset": "INTEL_XESS_1.3_ULTRA",
+        "xmx_dp4a": "ACTIVE",
+        "latency_ms": 3.8
+      }
+    },
+    "neural_mesh": {
+      "splat_count": 28,
+      "splats": [
+        {
+          "xyz": [
+            -1.219,
+            -0.655,
+            -1.951
+          ],
+          "sigma": 0.105
+        },
+        {
+          "xyz": [
+            -0.807,
+            -0.74,
+            -2.154
+          ],
+          "sigma": 0.102
+        },
+        {
+          "xyz": [
+            -0.363,
+            -0.144,
+            -2.271
+          ],
+          "sigma": 0.125
+        },
+        {
+          "xyz": [
+            0.096,
+            0.584,
+            -2.298
+          ],
+          "sigma": 0.152
+        },
+        {
+          "xyz": [
+            0.55,
+            0.776,
+            -2.233
+          ],
+          "sigma": 0.159
+        },
+        {
+          "xyz": [
+            0.983,
+            0.254,
+            -2.079
+          ],
+          "sigma": 0.14
+        },
+        {
+          "xyz": [
+            1.376,
+            -0.501,
+            -1.843
+          ],
+          "sigma": 0.111
+        },
+        {
+          "xyz": [
+            1.715,
+            -0.795,
+            -1.532
+          ],
+          "sigma": 0.1
+        },
+        {
+          "xyz": [
+            1.985,
+            -0.359,
+            -1.161
+          ],
+          "sigma": 0.117
+        },
+        {
+          "xyz": [
+            2.176,
+            0.408,
+            -0.744
+          ],
+          "sigma": 0.145
+        },
+        {
+          "xyz": [
+            2.281,
+            0.799,
+            -0.296
+          ],
+          "sigma": 0.16
+        },
+        {
+          "xyz": [
+            2.294,
+            0.456,
+            0.163
+          ],
+          "sigma": 0.147
+        },
+        {
+          "xyz": [
+            2.216,
+            -0.307,
+            0.615
+          ],
+          "sigma": 0.118
+        },
+        {
+          "xyz": [
+            2.05,
+            -0.787,
+            1.043
+          ],
+          "sigma": 0.1
+        },
+        {
+          "xyz": [
+            1.802,
+            -0.544,
+            1.43
+          ],
+          "sigma": 0.11
+        },
+        {
+          "xyz": [
+            1.482,
+            0.2,
+            1.759
+          ],
+          "sigma": 0.137
+        },
+        {
+          "xyz": [
+            1.103,
+            0.76,
+            2.018
+          ],
+          "sigma": 0.158
+        },
+        {
+          "xyz": [
+            0.68,
+            0.621,
+            2.197
+          ],
+          "sigma": 0.153
+        },
+        {
+          "xyz": [
+            0.23,
+            -0.088,
+            2.289
+          ],
+          "sigma": 0.127
+        },
+        {
+          "xyz": [
+            -0.23,
+            -0.717,
+            2.289
+          ],
+          "sigma": 0.103
+        },
+        {
+          "xyz": [
+            -0.68,
+            -0.686,
+            2.197
+          ],
+          "sigma": 0.104
+        },
+        {
+          "xyz": [
+            -1.103,
+            -0.025,
+            2.018
+          ],
+          "sigma": 0.129
+        },
+        {
+          "xyz": [
+            -1.482,
+            0.659,
+            1.759
+          ],
+          "sigma": 0.155
+        },
+        {
+          "xyz": [
+            -1.802,
+            0.737,
+            1.43
+          ],
+          "sigma": 0.158
+        },
+        {
+          "xyz": [
+            -2.05,
+            0.137,
+            1.043
+          ],
+          "sigma": 0.135
+        },
+        {
+          "xyz": [
+            -2.216,
+            -0.589,
+            0.615
+          ],
+          "sigma": 0.108
+        },
+        {
+          "xyz": [
+            -2.294,
+            -0.774,
+            0.163
+          ],
+          "sigma": 0.101
+        },
+        {
+          "xyz": [
+            -2.281,
+            -0.247,
+            -0.296
+          ],
+          "sigma": 0.121
+        }
+      ]
+    },
+    "pqc_biome": {
+      "pqc_scheme": "ML-KEM-768_LWE_Z3329",
+      "aes256_tunnel_hash": "81a89e55121116779d7fb75af4c9a9cbd4963baf04f1b5dfdb82e468c4aa487f"
+    },
+    "exo_suite": {
+      "planets": [
+        {
+          "planet": "Kepler-452b",
+          "exominer_score": 0.994,
+          "ue5_cloud_density": 0.68
+        },
+        {
+          "planet": "TRAPPIST-1e",
+          "exominer_score": 0.989,
+          "ue5_cloud_density": 0.54
+        },
+        {
+          "planet": "TOI-700-d",
+          "exominer_score": 0.976,
+          "ue5_cloud_density": 0.72
+        },
+        {
+          "planet": "Proxima-b",
+          "exominer_score": 0.968,
+          "ue5_cloud_density": 0.41
+        }
+      ],
+      "warehouse_agvs": [
+        {
+          "id": "AGV-01",
+          "progress": 0.083,
+          "load_kg": 420
+        },
+        {
+          "id": "AGV-02",
+          "progress": 0.012,
+          "load_kg": 455
+        },
+        {
+          "id": "AGV-03",
+          "progress": 0.236,
+          "load_kg": 490
+        },
+        {
+          "id": "AGV-04",
+          "progress": 0.621,
+          "load_kg": 525
+        },
+        {
+          "id": "AGV-05",
+          "progress": 0.932,
+          "load_kg": 560
+        },
+        {
+          "id": "AGV-06",
+          "progress": 0.981,
+          "load_kg": 595
+        },
+        {
+          "id": "AGV-07",
+          "progress": 0.738,
+          "load_kg": 630
+        },
+        {
+          "id": "AGV-08",
+          "progress": 0.351,
+          "load_kg": 665
+        }
+      ],
+      "throughput_pph": 1510,
+      "raymarch_cfg": {
+        "steps": 24
+      }
+    },
+    "otel_earth": {
+      "port": 8415,
+      "otel_pipeline": "DAEMONSET + K8SATTRIBUTES + TAIL_SAMPLING",
+      "daemonsets": [
+        {
+          "k8s.daemonset.name": "astra-otel-collector",
+          "k8s.node.name": "gso-edge-01",
+          "k8s.namespace.name": "astra-telemetry",
+          "k8s.pod.name": "astra-otel-ds-0811d",
+          "cpu_millicores": 18,
+          "spans_s": 1263.1
+        },
+        {
+          "k8s.daemonset.name": "astra-otel-collector",
+          "k8s.node.name": "dc-astra-02",
+          "k8s.namespace.name": "astra-telemetry",
+          "k8s.pod.name": "astra-otel-ds-8e662",
+          "cpu_millicores": 22,
+          "spans_s": 1261.0
+        },
+        {
+          "k8s.daemonset.name": "astra-otel-collector",
+          "k8s.node.name": "sf-alstra-03",
+          "k8s.namespace.name": "astra-telemetry",
+          "k8s.pod.name": "astra-otel-ds-25ab3",
+          "cpu_millicores": 26,
+          "spans_s": 1405.0
+        },
+        {
+          "k8s.daemonset.name": "astra-otel-collector",
+          "k8s.node.name": "tyo-hydro-04",
+          "k8s.namespace.name": "astra-telemetry",
+          "k8s.pod.name": "astra-otel-ds-8703c",
+          "cpu_millicores": 30,
+          "spans_s": 1562.9
+        }
+      ],
+      "tail_traces": [
+        {
+          "trace_id": "8ed04e9661a542a4",
+          "span": "gitcurls->ubo->exo-0",
+          "latency_ms": 4.58,
+          "tail_policy": "KEEP_ROOT",
+          "retained": true
+        },
+        {
+          "trace_id": "f1db69d54715430a",
+          "span": "gitcurls->ubo->exo-1",
+          "latency_ms": 36.38,
+          "tail_policy": "KEEP_ANOMALY",
+          "retained": true
+        },
+        {
+          "trace_id": "fc872a7535198f97",
+          "span": "gitcurls->ubo->exo-2",
+          "latency_ms": 38.59,
+          "tail_policy": "KEEP_ANOMALY",
+          "retained": true
+        },
+        {
+          "trace_id": "b233aa4e530a0449",
+          "span": "gitcurls->ubo->exo-3",
+          "latency_ms": 9.18,
+          "tail_policy": "SAMPLE_10PCT",
+          "retained": false
+        },
+        {
+          "trace_id": "04127bcb4956c28e",
+          "span": "gitcurls->ubo->exo-4",
+          "latency_ms": 33.21,
+          "tail_policy": "KEEP_ANOMALY",
+          "retained": true
+        },
+        {
+          "trace_id": "02def6206a093ce3",
+          "span": "gitcurls->ubo->exo-5",
+          "latency_ms": 40.53,
+          "tail_policy": "KEEP_ANOMALY",
+          "retained": true
+        }
+      ],
+      "earth_clones": [
+        {
+          "planet": "Kepler-452b",
+          "earth_similarity_idx": 0.94,
+          "o2_pct": 20.8,
+          "mag_gauss": 0.48,
+          "stage": "BIOSPHERE_SEEDING",
+          "clone_sync_pct": 74.77,
+          "sat_driver": "NASA-AUTONAV-01"
+        },
+        {
+          "planet": "TRAPPIST-1e",
+          "earth_similarity_idx": 0.91,
+          "o2_pct": 19.6,
+          "mag_gauss": 0.42,
+          "stage": "ATMO_N2_O2_LOCK",
+          "clone_sync_pct": 76.64,
+          "sat_driver": "NASA-AUTONAV-02"
+        },
+        {
+          "planet": "TOI-700-d",
+          "earth_similarity_idx": 0.89,
+          "o2_pct": 18.9,
+          "mag_gauss": 0.39,
+          "stage": "OCEAN_SALINITY_SYNC",
+          "clone_sync_pct": 78.39,
+          "sat_driver": "NASA-AUTONAV-03"
+        },
+        {
+          "planet": "Proxima-b",
+          "earth_similarity_idx": 0.86,
+          "o2_pct": 17.4,
+          "mag_gauss": 0.55,
+          "stage": "MAGNETO_SHIELD_ACTIVE",
+          "clone_sync_pct": 82.53,
+          "sat_driver": "NASA-AUTONAV-04"
+        }
+      ]
+    },
+    "grid_crypto": {
+      "region": "PIEDMONT_TRIAD_NC",
+      "grid_hz": 59.987,
+      "total_mw": 984.5,
+      "chain": "BASE_SEPOLIA_84532"
+    }
+  },
+  "ports": [
+    {
+      "port": 8088,
+      "role": "ASTRA-INGRESS",
+      "online": true,
+      "rtt_ms": 26.82,
+      "healable": true
+    },
+    {
+      "port": 8090,
+      "role": "ARCTIC-SAT-CORE",
+      "online": true,
+      "rtt_ms": 1.16,
+      "healable": false
+    },
+    {
+      "port": 8099,
+      "role": "TELEMETRY-RELAY",
+      "online": true,
+      "rtt_ms": 0.77,
+      "healable": false
+    },
+    {
+      "port": 8100,
+      "role": "MCP-BRIDGE",
+      "online": true,
+      "rtt_ms": 1.18,
+      "healable": false
+    },
+    {
+      "port": 8310,
+      "role": "GIT-BASH-MCP",
+      "online": true,
+      "rtt_ms": 1.76,
+      "healable": true
+    },
+    {
+      "port": 8321,
+      "role": "DC-ALPHA-3D-COCKPIT",
+      "online": true,
+      "rtt_ms": 1.43,
+      "healable": true
+    },
+    {
+      "port": 8325,
+      "role": "HYPERMESH-ORBITAL",
+      "online": true,
+      "rtt_ms": 1.01,
+      "healable": true
+    },
+    {
+      "port": 8330,
+      "role": "DC-ALPHA-177B-CORE",
+      "online": true,
+      "rtt_ms": 0.95,
+      "healable": true
+    },
+    {
+      "port": 8335,
+      "role": "NEURAL-SYNC",
+      "online": true,
+      "rtt_ms": 0.84,
+      "healable": true
+    },
+    {
+      "port": 8340,
+      "role": "OPTICAL-DWDM",
+      "online": true,
+      "rtt_ms": 0.9,
+      "healable": true
+    },
+    {
+      "port": 8345,
+      "role": "DC-BETA-PIEDMONT-TWIN",
+      "online": true,
+      "rtt_ms": 1.06,
+      "healable": true
+    },
+    {
+      "port": 8350,
+      "role": "MISSION-BUS-SUB",
+      "online": true,
+      "rtt_ms": 3.64,
+      "healable": true
+    },
+    {
+      "port": 8355,
+      "role": "CHRONICLES-V13-HUD",
+      "online": true,
+      "rtt_ms": 1.25,
+      "healable": true
+    },
+    {
+      "port": 8364,
+      "role": "V664-DISCOVERY-MESH",
+      "online": true,
+      "rtt_ms": 1.23,
+      "healable": true
+    },
+    {
+      "port": 8370,
+      "role": "CRYPTO-DATALAB-NODE",
+      "online": true,
+      "rtt_ms": 1.4,
+      "healable": true
+    },
+    {
+      "port": 11434,
+      "role": "OLLAMA-LOCAL-LLM",
+      "online": true,
+      "rtt_ms": 0.83,
+      "healable": false
+    },
+    {
+      "port": 8113,
+      "role": "MEDIAPIPE_EDGE_ML",
+      "online": true,
+      "rtt_ms": 1.91,
+      "healable": true
+    },
+    {
+      "port": 8360,
+      "role": "V381_APEX_SPINE_8360",
+      "online": true,
+      "rtt_ms": 1.07,
+      "healable": true
+    },
+    {
+      "port": 8375,
+      "role": "ASTRA_GITCURLS_8375",
+      "online": true,
+      "rtt_ms": 0.76,
+      "healable": true
+    },
+    {
+      "port": 8380,
+      "role": "MARS_FLIGHT_MESH_8380",
+      "online": true,
+      "rtt_ms": 1.47,
+      "healable": true
+    },
+    {
+      "port": 8385,
+      "role": "ASTRO_MULTISPECTRAL_8385",
+      "online": true,
+      "rtt_ms": 2.32,
+      "healable": true
+    },
+    {
+      "port": 8390,
+      "role": "ASTRA_MMAP_VAULT_8390",
+      "online": true,
+      "rtt_ms": 3.2,
+      "healable": true
+    },
+    {
+      "port": 8395,
+      "role": "ASTRA_UNIFIED_DECK_8395",
+      "online": true,
+      "rtt_ms": 1.83,
+      "healable": true
+    },
+    {
+      "port": 8400,
+      "role": "NEURAL_MESH_PQC_8400",
+      "online": true,
+      "rtt_ms": 1.19,
+      "healable": true
+    },
+    {
+      "port": 8405,
+      "role": "EXOMINER_RAYMARCH_A2UI_8405",
+      "online": true,
+      "rtt_ms": 1.74,
+      "healable": true
+    },
+    {
+      "port": 8410,
+      "role": "GRID_CRYPTO_MATRIX_8410",
+      "online": true,
+      "rtt_ms": 2.01,
+      "healable": true
+    },
+    {
+      "port": 8415,
+      "role": "OTEL_EARTH_CLONE_8415",
+      "online": true,
+      "rtt_ms": 0.85,
+      "healable": true
+    },
+    {
+      "port": 8501,
+      "role": "ASTRA_8501_PULSE",
+      "online": true,
+      "rtt_ms": 2.83,
+      "healable": true
+    }
+  ]
+}

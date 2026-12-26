@@ -1,0 +1,2 @@
+#usda 1.0
+def Xform "USGSTerrain" { double elevationM = 258.4; double maxGradePct = 1.2; bool floodZone100YrClear = true; }

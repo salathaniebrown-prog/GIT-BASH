@@ -1,0 +1,7 @@
+{
+  "driver": "unitree_vla",
+  "type": "MOE_KERNEL_BRIDGE",
+  "target_port": 8325,
+  "status": "ONLINE",
+  "ts": "2026-12-14 08:55:57"
+}

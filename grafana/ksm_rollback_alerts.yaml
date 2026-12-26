@@ -1,0 +1,27 @@
+apiVersion: https://coreos.com
+kind: PrometheusRule
+metadata:
+  name: astra-ksm-autoheal-rollback
+  namespace: kube-system
+spec:
+  groups:
+    - name: astra.deployment.slo
+      interval: 5s
+      rules:
+        - alert: AstraDeploymentReplicaDegraded
+          expr: kube_deployment_status_replicas_available < kube_deployment_spec_replicas
+          for: 30s
+          labels:
+            severity: critical
+            autoheal: rollback
+          annotations:
+            summary: "Deployment {{ $labels.deployment }} degraded ({{ $value }} available)"
+            action: "Trigger kubectl rollout undo deployment/{{ $labels.deployment }} -n {{ $labels.namespace }}"
+        - alert: AstraNodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 15s
+          labels:
+            severity: critical
+            autoheal: cordon
+          annotations:
+            summary: "Cluster node {{ $labels.node }} Ready=false"

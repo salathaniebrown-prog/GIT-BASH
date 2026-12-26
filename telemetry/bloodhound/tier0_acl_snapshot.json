@@ -1,0 +1,1 @@
+{"meta":{"type":"domains","version":5},"data":[{"Properties":{"name":"CORP.LOCAL","highvalue":true},"Aces":[{"PrincipalName":"DOMAIN CONTROLLERS@CORP.LOCAL","RightName":"GetChangesAll"}]}]}

@@ -9,7 +9,10 @@ GS_LON = -79.7920
 
 def step_ai_drone_swarm(command: str = "ORBIT_PATROL") -> dict:
     now = int(time.time())
-    prev = json.loads(DRONE_STATE.read_text(errors="ignore")) if DRONE_STATE.exists() else {}
+    try:
+        prev = json.loads(DRONE_STATE.read_text(errors="ignore")) if DRONE_STATE.exists() else {}
+    except Exception:
+        prev = {}
     seq = int(prev.get("seq", 0)) + 1
     mode = command.upper().strip() or prev.get("mode", "ORBIT_PATROL")
 
@@ -53,8 +56,8 @@ def step_ai_drone_swarm(command: str = "ORBIT_PATROL") -> dict:
         "drones": drones,
     }
     swarm.update(sign_payload(swarm))
-    DRONE_STATE.write_text(json.dumps(swarm, indent=2) + "\n")
+    tmp = DRONE_STATE.with_suffix('.tmp'); tmp.write_text(json.dumps(swarm, indent=2) + "\n")
     return swarm
 
 if __name__ == "__main__":
-    print(json.dumps(step_ai_drone_swarm(), indent=2))
+    print(json.dumps(step_ai_drone_swarm(), indent=2)); tmp.replace(DRONE_STATE)

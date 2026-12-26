@@ -1,0 +1,8 @@
+{
+  "version": "v442",
+  "ts": "2026-12-14 10:31:36",
+  "token": "ECOG_SPEECH_SYN_04",
+  "engine": "DEEPSEEK:8100",
+  "llm_response": "[ECOG_SPEECH_SYN_04] Routed LLM_CONTEXT_INJECT:8100 via :8100 DeepSeek context spine (V1=40.64uA).",
+  "mesh_command": "LLM_CONTEXT_INJECT:8100"
+}

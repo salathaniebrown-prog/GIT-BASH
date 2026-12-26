@@ -1,0 +1,247 @@
+{
+  "ts": 1797453740,
+  "py_files": 344,
+  "ast_symbols": 867,
+  "sample": [
+    {
+      "file": "giant_robot_port.py",
+      "type": "FunctionDef",
+      "name": "read_sys_load",
+      "line": 13
+    },
+    {
+      "file": "giant_robot_port.py",
+      "type": "FunctionDef",
+      "name": "check_port_8080",
+      "line": 34
+    },
+    {
+      "file": "giant_robot_port.py",
+      "type": "FunctionDef",
+      "name": "poll_fusion",
+      "line": 47
+    },
+    {
+      "file": "giant_robot_port.py",
+      "type": "ClassDef",
+      "name": "Handler",
+      "line": 136
+    },
+    {
+      "file": "giant_robot_port.py",
+      "type": "FunctionDef",
+      "name": "log_message",
+      "line": 137
+    },
+    {
+      "file": "giant_robot_port.py",
+      "type": "FunctionDef",
+      "name": "do_GET",
+      "line": 138
+    },
+    {
+      "file": "robot_poller.py",
+      "type": "FunctionDef",
+      "name": "get_json",
+      "line": 19
+    },
+    {
+      "file": "robot_poller.py",
+      "type": "FunctionDef",
+      "name": "port_open",
+      "line": 26
+    },
+    {
+      "file": "robot_poller.py",
+      "type": "FunctionDef",
+      "name": "poll_loop",
+      "line": 33
+    },
+    {
+      "file": "solar_grid_ws_bridge.py",
+      "type": "FunctionDef",
+      "name": "fetch_json",
+      "line": 14
+    },
+    {
+      "file": "solar_grid_ws_bridge.py",
+      "type": "FunctionDef",
+      "name": "free_ram_mb",
+      "line": 21
+    },
+    {
+      "file": "solar_grid_ws_bridge.py",
+      "type": "FunctionDef",
+      "name": "push_to_grid_spine",
+      "line": 31
+    },
+    {
+      "file": "ws_rfc6455.py",
+      "type": "ClassDef",
+      "name": "RawWSSClient",
+      "line": 3
+    },
+    {
+      "file": "ws_rfc6455.py",
+      "type": "FunctionDef",
+      "name": "__init__",
+      "line": 4
+    },
+    {
+      "file": "ws_rfc6455.py",
+      "type": "FunctionDef",
+      "name": "connect",
+      "line": 8
+    },
+    {
+      "file": "ws_rfc6455.py",
+      "type": "FunctionDef",
+      "name": "send_text",
+      "line": 35
+    },
+    {
+      "file": "ws_rfc6455.py",
+      "type": "FunctionDef",
+      "name": "close",
+      "line": 50
+    },
+    {
+      "file": "qr_lan.py",
+      "type": "FunctionDef",
+      "name": "get_lan_ip",
+      "line": 3
+    },
+    {
+      "file": "qr_lan.py",
+      "type": "FunctionDef",
+      "name": "make_qr",
+      "line": 13
+    },
+    {
+      "file": "qr_lan.py",
+      "type": "FunctionDef",
+      "name": "finder",
+      "line": 55
+    },
+    {
+      "file": "code_placer.py",
+      "type": "FunctionDef",
+      "name": "heal_guard_hud",
+      "line": 6
+    },
+    {
+      "file": "code_placer.py",
+      "type": "FunctionDef",
+      "name": "place_code",
+      "line": 15
+    },
+    {
+      "file": "code_placer.py",
+      "type": "FunctionDef",
+      "name": "list_placed",
+      "line": 33
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "check_bottlenecks",
+      "line": 17
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "remediate_bottlenecks",
+      "line": 42
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "update_welford",
+      "line": 62
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "init_db",
+      "line": 71
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "fetch_port",
+      "line": 77
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "ml_workflow_loop",
+      "line": 88
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "ClassDef",
+      "name": "ReusableHTTP",
+      "line": 409
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "ClassDef",
+      "name": "Handler",
+      "line": 413
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "log_message",
+      "line": 414
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "send_data",
+      "line": 415
+    },
+    {
+      "file": "data_control_hub.py",
+      "type": "FunctionDef",
+      "name": "do_GET",
+      "line": 424
+    },
+    {
+      "file": "port_ram_governor.py",
+      "type": "ClassDef",
+      "name": "RamGovernor",
+      "line": 4
+    },
+    {
+      "file": "port_ram_governor.py",
+      "type": "ClassDef",
+      "name": "DashDevHandler",
+      "line": 39
+    },
+    {
+      "file": "port_ram_governor.py",
+      "type": "FunctionDef",
+      "name": "__init__",
+      "line": 5
+    },
+    {
+      "file": "port_ram_governor.py",
+      "type": "FunctionDef",
+      "name": "scan_and_reward",
+      "line": 11
+    },
+    {
+      "file": "port_ram_governor.py",
+      "type": "FunctionDef",
+      "name": "_read_rss_mb",
+      "line": 26
+    },
+    {
+      "file": "port_ram_governor.py",
+      "type": "FunctionDef",
+      "name": "log_message",
+      "line": 40
+    }
+  ]
+}

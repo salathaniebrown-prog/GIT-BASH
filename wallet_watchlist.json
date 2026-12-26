@@ -1,0 +1,23 @@
+{
+  "evm_wallets": [
+    {
+      "address": "0x5f04EBB30d3BBf356263c3ef4823080d05bEDDf5",
+      "label": "ASTRA_PRIMARY_EVM"
+    },
+    {
+      "address": "0x38435Eb469549166185b266c25c0391C650f0006",
+      "label": "PRIMARY_OWNER_COINBASE_EVM"
+    },
+    {
+      "address": "0x645ef94c764757b1f8b8e65838f34ffffa21b361",
+      "label": "COMMAND_WALLET_BASE_LEGACY"
+    }
+  ],
+  "btc_wallets": [],
+  "sol_wallets": [
+    {
+      "address": "BHyQz48vZemKNxUGjYDXE2B6nY2bg5vpeY6QEiX5DsBf",
+      "label": "SOLANA_OWNER"
+    }
+  ]
+}

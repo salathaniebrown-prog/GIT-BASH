@@ -1,0 +1,9 @@
+{
+  "generated_at_utc": "2026-12-19T17:10:36.175639+00:00",
+  "jurisdiction": "US Federal / North Carolina (Greensboro)",
+  "record_count": 5,
+  "gross_compute_income_usd": 0.02,
+  "deductible_power_expense_usd": 0.0016,
+  "net_taxable_income_usd": 0.0184,
+  "csv_path": "/data/data/com.termux/files/home/projects/GIT-BASH/exports/astra_tax_ledger_20261219_121036.csv"
+}

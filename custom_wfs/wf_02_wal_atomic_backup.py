@@ -1,0 +1,13 @@
+import os, time, sqlite3, glob
+root = os.path.expanduser('~/projects/GIT-BASH')
+bdir = os.path.join(root, 'backups')
+os.makedirs(bdir, exist_ok=True)
+dst = os.path.join(bdir, f'astra_v343_worlds_wf_{time.strftime("%Y%m%d_%H%M%S")}.db')
+src = sqlite3.connect(os.path.join(root, 'astra_v343_worlds.db'))
+out = sqlite3.connect(dst)
+src.backup(out)
+out.close()
+src.close()
+files = sorted(glob.glob(os.path.join(bdir, 'astra_v343_worlds_wf_*.db')))
+for old in files[:-7]: os.remove(old)
+print('WAL SNAPSHOT SAVED:', dst)

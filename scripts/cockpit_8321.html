@@ -1,0 +1,62 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100dvh;overflow:hidden;background:#040811;color:#e2f1ff;font-family:monospace;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100dvh;touch-action:none}
+.top{position:fixed;top:10px;left:10px;right:10px;background:#091324dd;border:1px solid #1e3a5f;border-radius:10px;padding:8px 12px;font-size:11px;line-height:1.45}
+.bot{position:fixed;bottom:12px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px}
+button{min-height:46px;flex:1 1 22%;background:#0d1f38;color:#00f5d4;border:1px solid #00f5d4;border-radius:10px;font-family:monospace;font-size:11px;font-weight:bold}
+button:active{background:#00f5d4;color:#04101c}
+#tip{position:fixed;top:72px;left:10px;right:10px;background:#060e1cee;border:1px solid #00f5d4;border-radius:10px;padding:10px;font-size:12px;display:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="top" id="hdr">:8321 ORBITAL + EDGE-CLOUD COCKPIT • SYNCING...<div id="sealBadge" style="margin-top:4px;color:#00f59b;font-weight:bold">CIPHER: AES-256-CBC-PBKDF2 | SEAL: SYNCING... | RETENTION: 30D</div></div>
+<div id="tip"></div>
+<div class="bot">
+  <button id="swBtn" onclick="switchRegion()">US-W / TYO</button>
+  <button id="satBtn" onclick="switchOrbit()">LEO 550KM</button>
+  <button onclick="showApi('/api/v1136/guard')">DISK/SAT</button>
+  <button onclick="syncVault()">VEC / VAULT</button>
+  <button onclick="showApi('/api/v1138/sentinel')">DRIVE / CI</button>
+  <button onclick="showApi('/api/v1137/heal')">AST HEAL</button>
+  <button onclick="yaw=0.6;pitch=0.4;zoom=1;tip.style.display='none'">RESET</button>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),tip=document.getElementById('tip'),hdr=document.getElementById('hdr'),swBtn=document.getElementById('swBtn'),satBtn=document.getElementById('satBtn');
+let W=0,H=0,yaw=0.6,pitch=0.4,zoom=1,pts=new Map(),ld=0,mv=false,dp=null,boxes=Array.of(),activeReg='US-WEST-OR',orbit='LEO-550KM',diskTxt='...';
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}onresize=rs;rs();
+function proj(px,py,pz){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+const rx=px*cy-pz*sy,rz=px*sy+pz*cy,ry=py*cp-rz*sp,fz=py*sp+rz*cp+11,s=(Math.min(W,H)*0.75*zoom)/Math.max(fz,2);
+return {sx:W*0.5+rx*s,sy:H*0.48-ry*s,s,d:fz}}
+function draw(){x.fillStyle='#040811';x.fillRect(0,0,W,H);boxes=Array.of();
+const isTokyo=activeReg==='AP-TOKYO-01',isGeo=orbit==='GEO-35786KM';
+for(let i=0;i<24;i++){const r=Math.floor(i/6),col=i%6,ldv=0.45+(i%8)*0.06,h=0.6+ldv*1.5;
+const p=proj((col-2.5)*1.4,h*0.5,(r-1.5)*1.8),bw=Math.max(18,p.s*0.7),bh=Math.max(22,p.s*h);
+x.strokeStyle=ldv>0.75?'#ff5f6d':(isTokyo?'#a855f7':'#00f5d4');
+x.fillStyle=ldv>0.75?'#ff5f6d33':(isTokyo?'#a855f722':'#00f5d422');
+const l=p.sx-bw*0.5,t=p.sy-bh*0.5;x.fillRect(l,t,bw,bh);x.strokeRect(l,t,bw,bh);
+boxes.push({l,t,r:l+bw,b:t+bh,id:'RACK-'+(i+1),ld:Math.round(ldv*100)})}
+const spd=isGeo?0.0004:0.0014,rad=isGeo?5.4:3.8,alt=isGeo?4.5:3.1,sa=(Date.now()*spd)%6.283;
+const sp=proj(Math.cos(sa)*rad,alt,Math.sin(sa)*rad),gp=proj(0,0.8,0);
+x.strokeStyle=isGeo?'#facc15':'#38bdf8';x.setLineDash(Array.of(4,4));x.beginPath();x.moveTo(sp.sx,sp.sy);x.lineTo(gp.sx,gp.sy);x.stroke();x.setLineDash(Array.of());
+x.fillStyle=isGeo?'#facc15':'#38bdf8';x.beginPath();x.arc(sp.sx,sp.sy,isGeo?8:6,0,6.283);x.fill();
+requestAnimationFrame(draw)}requestAnimationFrame(draw);
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(pts.size===1){dp={x:e.clientX,y:e.clientY};mv=false}
+if(pts.size===2){const a=Array.from(pts.values());ld=Math.hypot(a.at(0).x-a.at(1).x,a.at(0).y-a.at(1).y)}};
+c.onpointermove=e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId),cu={x:e.clientX,y:e.clientY};pts.set(e.pointerId,cu);
+if(pts.size===1){if(dp&&Math.hypot(cu.x-dp.x,cu.y-dp.y)>8)mv=true;yaw+=(cu.x-pr.x)*0.008;pitch=Math.max(0.1,Math.min(1.2,pitch+(cu.y-pr.y)*0.007))}
+else if(pts.size===2){mv=true;const a=Array.from(pts.values()),d=Math.hypot(a.at(0).x-a.at(1).x,a.at(0).y-a.at(1).y);if(ld>0)zoom=Math.max(0.5,Math.min(2.4,zoom*(d/ld)));ld=d}};
+c.onpointerup=e=>{pts.delete(e.pointerId);if(pts.size<2)ld=0;if(!mv)for(const b of boxes)if(e.clientX>=b.l&&e.clientX<=b.r&&e.clientY>=b.t&&e.clientY<=b.b){tip.style.display='block';tip.textContent=b.id+' ['+activeReg+' | '+orbit+'] • LOAD '+b.ld+'%'}};
+function updateHud(f,g){if(f&&f.router){activeReg=f.router.active_id;swBtn.textContent=(activeReg==='US-WEST-OR'?'● US-W':'● TYO')}
+if(g&&g.disk){orbit=g.active_orbit;satBtn.textContent=(orbit==='LEO-550KM'?'● LEO 550':'● GEO 35K');diskTxt=g.disk.free_gb+'GB FREE'}
+hdr.textContent='ROUTE: '+activeReg+' | SAT: '+orbit+' | DISK: '+diskTxt}
+async function switchRegion(){const f=await(await fetch('/api/v1133/switch',{method:'POST'})).json();updateHud(f,null);tip.style.display='block';tip.textContent=f.router.last_reason}
+async function switchOrbit(){const g=await(await fetch('/api/v1136/orbit',{method:'POST'})).json();updateHud(null,g);tip.style.display='block';tip.textContent='ACTIVE RELAY: '+g.telemetry.id+' ('+g.telemetry.laser_gbps+' Gbps, '+g.telemetry.rtt_ms+'ms)'}
+async function syncVault(){const r=await fetch('/api/v1140/sync',{method:'POST'});tip.style.display='block';tip.textContent=JSON.stringify(await r.json())}
+async function showApi(u){const r=await fetch(u);tip.style.display='block';tip.textContent=JSON.stringify(await r.json())}
+async function sync(){try{const [f,g,v]=await Promise.all([fetch('/api/v1133/failover').then(r=>r.json()),fetch('/api/v1136/guard').then(r=>r.json()),fetch('/api/v1140/vault').then(r=>r.json())]);updateHud(f,g);
+if(v&&v.cipher){document.getElementById('sealBadge').textContent='CIPHER: '+v.cipher+' | SHA256: '+(v.last_sha256||'READY')+' | 30D PRUNE: '+(v.pruned_status||'OK')}}catch(e){}}
+sync();setInterval(sync,4000);
+</script><script src="/static/v1142_storage_hud.js"></script>
+</body></html>

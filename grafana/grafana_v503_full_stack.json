@@ -1,0 +1,78 @@
+{
+  "uid": "astra-v503-full-stack",
+  "title": "ASTRA // v503 Full-Stack Silicon, PQC Merkle, 11-Port RTT & 5D HTOP SLO",
+  "tags": ["astra", "silicon", "pqc", "ml-kem-1024", "11-port", "htop-5d", "ksm", "slo"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "2s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "SLO Availability (99.95%) & KSM Deployment Rollout Health",
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "100 * (1 - (sum(rate(astra_rpc_errors_total[5m])) / clamp_min(sum(rate(astra_rpc_requests_total[5m])), 1)))", "legendFormat": "RPC SLO %" },
+        { "expr": "sum(kube_deployment_status_replicas_available) / clamp_min(sum(kube_deployment_spec_replicas), 1) * 100", "legendFormat": "K8s Ready %" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "PQC ML-KEM-1024 Epoch, 512-Bit Entropy & Adam Loss",
+      "gridPos": { "h": 5, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        { "expr": "astra_pqc_kem_epoch", "legendFormat": "KEM Epoch (30s)" },
+        { "expr": "astra_pqc_entropy_bits", "legendFormat": "Entropy Bits" },
+        { "expr": "astra_adam_gradient_loss", "legendFormat": "Adam Loss" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "5D Mesh Coherence % & GA102 SM Utilization",
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        { "expr": "astra_5d_mesh_coherence", "legendFormat": "5D Coherence %" },
+        { "expr": "avg(astra_gpu_utilization_ratio) * 100", "legendFormat": "GA102 SM %" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "8-Paradigm Heterogeneous Silicon Utilization (NPU, TPU, LPU, ASIC, PHOTONIC, FPGA, QPU, TSU)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "targets": [
+        { "expr": "astra_silicon_util_pct", "legendFormat": "{{chip}} ({{arch}})" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "bargauge",
+      "title": "8-Paradigm Silicon Thermal / Power Envelope (Watts)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "targets": [
+        { "expr": "astra_silicon_power_watts", "legendFormat": "{{chip}} W" }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "11-Port Spine TCP Handshake RTT Latency (ms) [8355..8080]",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 13 },
+      "targets": [
+        { "expr": "astra_port_rtt_ms", "legendFormat": ":{{port}} (up={{up}})" }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "7-Model Online HTOP Live Execution & Planetary Light-Time Latency",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 13 },
+      "targets": [
+        { "expr": "astra_htop_model_util_pct", "legendFormat": "{{model}} [{{state}}]" },
+        { "expr": "astra_planetary_light_time_minutes", "legendFormat": "{{body}} (min)" }
+      ]
+    }
+  ]
+}

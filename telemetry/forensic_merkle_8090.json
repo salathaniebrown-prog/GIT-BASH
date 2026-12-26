@@ -1,0 +1,40 @@
+{
+  "ts": "2026-12-24T09:39:14Z",
+  "alpha_primary_node": "DC-ALPHA-TERMUX-GREENSBORO",
+  "merkle_root_sha256": "e912c104e65018c1b85ef9e2ce442c2aa089a8d032ea1c9ff9ab6c6e5abc22be",
+  "audit_120_passed": 112,
+  "audit_120_total": 120,
+  "audit_120_ms": 147.53,
+  "xverify_status": "VERIFIED_SYNC",
+  "xverify_jsonl_blocks": 2,
+  "xverify_sqlite_blocks": 2,
+  "xverify_joint_root": "0d87c99843370daff15a40f3a98bac82cfb25d3565c4db359b89419155d6b185",
+  "multi_domain": {
+    "radar_phased_array": {
+      "band": "X-BAND-9.4GHZ",
+      "sweep_hz": 40,
+      "tracks": 20,
+      "status": "ACTIVE"
+    },
+    "orbital_satellites": {
+      "constellation": "ASTRA-LEO-MESH",
+      "locked_sats": 19,
+      "optical_gbps": 100.0,
+      "status": "LOCKED"
+    },
+    "subsea_acoustic_nodes": {
+      "tier": "ELF-ACOUSTIC-BUOY",
+      "active_uuv_links": 4,
+      "depth_m": 420,
+      "status": "NOMINAL"
+    }
+  },
+  "leaves": {
+    "orbital_sha": "bd299d7339f88c04",
+    "ad_sha": "AES256-CLEAN",
+    "dc_fabric_sha": "d757593e7c95f062",
+    "xverify_sha": "0d87c99843370daf"
+  },
+  "parity": "PARITY_MATCH",
+  "ack_count": 16
+}

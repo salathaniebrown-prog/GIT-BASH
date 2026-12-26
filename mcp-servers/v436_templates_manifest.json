@@ -1,0 +1,62 @@
+{
+  "version": "v436",
+  "count": 8,
+  "templates": [
+    {
+      "id": "wf_01_autoheal_sweep",
+      "category": "SELF-HEALING",
+      "title": "9-Port L7 Auto-Heal Sweep",
+      "desc": "Verifies and detaches any stopped cockpit across :8355-:8310 and :8360.",
+      "script": "wf_01_autoheal_sweep.sh"
+    },
+    {
+      "id": "wf_02_wal_atomic_backup",
+      "category": "PERSISTENCE",
+      "title": "Atomic SQLite WAL Backup",
+      "desc": "Creates an online consistent backup of astra_v343_worlds.db and prunes >7.",
+      "script": "wf_02_wal_atomic_backup.py"
+    },
+    {
+      "id": "wf_03_deepspace_ephemeris",
+      "category": "TELEMETRY",
+      "title": "Deep Space Ka-Band Frame",
+      "desc": "Computes live Greensboro Node-01 DSN dish lock, Doppler shift, and DTN queue.",
+      "script": "wf_03_deepspace_ephemeris.py"
+    },
+    {
+      "id": "wf_04_mission_bus_broadcast",
+      "category": "ORCHESTRATION",
+      "title": "Cross-Port Mission Bus Pulse",
+      "desc": "Posts a synchronized v436 heartbeat directive to v427_mission_bus across all ports.",
+      "script": "wf_04_mission_bus_broadcast.py"
+    },
+    {
+      "id": "wf_05_worlds_5of5_verify",
+      "category": "SPATIAL 5D",
+      "title": "5/5 Worlds & HyperMesh Audit",
+      "desc": "Verifies 5/5 sovereign worlds in SQLite and checks :8325 HyperMesh liveness.",
+      "script": "wf_05_worlds_5of5_verify.py"
+    },
+    {
+      "id": "wf_06_msp_sla_ledger",
+      "category": "MSP / RMM",
+      "title": "MSP / RMM SLA Ledger Export",
+      "desc": "Exports local RMM & SLA telemetry state into reports/ for offline audit.",
+      "script": "wf_06_msp_sla_ledger.py"
+    },
+    {
+      "id": "wf_07_local_git_checkpoint",
+      "category": "GITOPS",
+      "title": "Local-Only Git Checkpoint",
+      "desc": "Stages and commits local changes on main with strict zero-push enforcement.",
+      "script": "wf_07_local_git_checkpoint.sh"
+    },
+    {
+      "id": "wf_08_chained_master_pipeline",
+      "category": "CHAINED PIPELINE",
+      "title": "RUN ALL Chained Master Pipeline",
+      "desc": "Executes Auto-Heal -> WAL Backup -> Bus Broadcast -> 5/5 Worlds -> SLA Export in sequence.",
+      "script": "wf_08_chained_master_pipeline.sh"
+    }
+  ]
+}

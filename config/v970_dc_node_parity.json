@@ -1,0 +1,51 @@
+{
+  "v": "v970-dc-node-parity-spine-leaf",
+  "updated_at": "2026-12-21 13:00:36",
+  "server_node_hardware": {
+    "memory": "DDR5 ECC Registered (Error-Correcting Code) Multi-Channel",
+    "processors": "Quad-Socket Enterprise Xeon / EPYC Symmetric Multiprocessing",
+    "storage": "Hot-Swappable NVMe U.3 / SAS RAID-10 Bays (24/7 Duty Cycle)",
+    "power_redundancy": "Dual Titanium CRPS PSUs + Redundant A/B 415V 3-Phase PDUs"
+  },
+  "rack_anatomy": {
+    "rack_form_factor": "48U High-Density Enterprise Racks (RACK-01..RACK-64)",
+    "compute_chassis": "High-Density Blade Enclosures & 2U/4U GPU Rack Servers",
+    "pdu_topology": "Metered & Switched Vertical Zero-U Intelligent PDUs"
+  },
+  "network_topology": {
+    "architecture": "3-Tier Spine-Leaf Non-Blocking Full-Mesh Fabric",
+    "core_tier": "Core DWDM 3.2 Tb/s Inter-Site Optical Bridge",
+    "spine_tier": "1.6 Tb/s Non-Blocking Spine Switches (ECMP Any-to-Any)",
+    "leaf_tier": "400GbE Top-of-Rack (ToR) Leaf Switches + VXLAN EVPN"
+  },
+  "multi_host_fabric": {
+    "auth_mode": "Bearer API Token Authentication (X-ASTRA-TOKEN)",
+    "cluster_token_hint": "astra_mesh_d01a1a5b836200aa",
+    "registered_hosts": [
+      {
+        "host_id": "HOST-GREENSBORO-PRIMARY",
+        "role": "PRIMARY_DC_ALPHA",
+        "endpoint": "http://127.0.0.1:8395",
+        "status": "ONLINE"
+      },
+      {
+        "host_id": "HOST-PIEDMONT-TWIN",
+        "role": "ACTIVE_DC_BETA",
+        "endpoint": "http://127.0.0.1:8345",
+        "status": "ONLINE"
+      },
+      {
+        "host_id": "HOST-WINBOT-TR96",
+        "role": "WORKSTATION_CRYPTO_LAB",
+        "endpoint": "http://127.0.0.1:8321",
+        "status": "ONLINE"
+      },
+      {
+        "host_id": "HOST-BACKUP-VAULT",
+        "role": "HOT_STANDBY_BACKUP",
+        "endpoint": "http://127.0.0.1:8405",
+        "status": "ONLINE"
+      }
+    ]
+  }
+}

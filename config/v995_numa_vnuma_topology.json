@@ -1,0 +1,67 @@
+{
+  "v": "v995-numa-vnuma-host-alignment",
+  "updated_at": "2026-12-21 14:20:41",
+  "protection_mode": "QUIET_NUMA_STRICT_LOCAL_FIRST",
+  "host_numa_nodes": [
+    {
+      "node": "NUMA-0 (Socket 0)",
+      "local_mem_gb": 512,
+      "remote_mem_gb": 4,
+      "locality_pct": 99.2,
+      "pcie_root": "H100-NVLINK-A / NVMe-0"
+    },
+    {
+      "node": "NUMA-1 (Socket 1)",
+      "local_mem_gb": 512,
+      "remote_mem_gb": 6,
+      "locality_pct": 98.8,
+      "pcie_root": "H100-NVLINK-B / NIC-400G"
+    },
+    {
+      "node": "NUMA-2 (Winbot CCD-0)",
+      "local_mem_gb": 256,
+      "remote_mem_gb": 2,
+      "locality_pct": 99.2,
+      "pcie_root": "RTX-ADA-0 / WAL-NVMe"
+    },
+    {
+      "node": "NUMA-3 (Winbot CCD-1)",
+      "local_mem_gb": 256,
+      "remote_mem_gb": 3,
+      "locality_pct": 98.8,
+      "pcie_root": "Crypto-Prover / DWDM"
+    }
+  ],
+  "vnuma_vm_topologies": [
+    {
+      "vm": "COLOSSUS-H100-CTRL-01",
+      "vcpus": 16,
+      "vnuma_nodes": 1,
+      "cores_per_socket": 16,
+      "vram_gb": 256,
+      "local_mem_gb": 254.8,
+      "remote_mem_gb": 1.2,
+      "alignment": "ALIGNED_1_SOCKET"
+    },
+    {
+      "vm": "WINBOT-TR96-CRYPTO-02",
+      "vcpus": 32,
+      "vnuma_nodes": 2,
+      "cores_per_socket": 16,
+      "vram_gb": 256,
+      "local_mem_gb": 253.9,
+      "remote_mem_gb": 2.1,
+      "alignment": "ALIGNED_2_VNUMA_CCD"
+    },
+    {
+      "vm": "EAGLE-EYES-FLY-DC-03",
+      "vcpus": 32,
+      "vnuma_nodes": 2,
+      "cores_per_socket": 16,
+      "vram_gb": 512,
+      "local_mem_gb": 508.5,
+      "remote_mem_gb": 3.5,
+      "alignment": "ALIGNED_2_VNUMA_SYMMETRIC"
+    }
+  ]
+}

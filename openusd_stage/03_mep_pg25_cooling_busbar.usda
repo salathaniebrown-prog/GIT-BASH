@@ -1,0 +1,2 @@
+#usda 1.0
+def Xform "MEPSystems" { string coolant = "PG25"; double busbarVoltsDC = 54.0; bool cduRedundancyNPlus2 = true; }

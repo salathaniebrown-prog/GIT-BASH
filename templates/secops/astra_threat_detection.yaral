@@ -1,0 +1,11 @@
+rule astra_closed_loop_honeypot_and_ast_triage {
+  meta:
+    author = "ASTRA-SecOps-Autopilot"
+    description = "Correlates :8499 honeypot probes, rogue sockets & AST drift in UDM"
+    severity = "HIGH"
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.target.port = 8499
+  condition:
+    $e
+}

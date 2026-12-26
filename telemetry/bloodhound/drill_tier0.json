@@ -1,0 +1,1 @@
+{"meta":{"type":"domains","version":5},"data":[{"Properties":{"name":"CORP.LOCAL","highvalue":true},"Aces":[{"PrincipalName":"AUDIT_TEST_USER@CORP.LOCAL","RightName":"GetChangesAll"}]}]}

@@ -1,0 +1,7 @@
+{
+  "driver": "nvme_wal_io",
+  "type": "WAL_STORAGE_ENGINE",
+  "target_port": 8350,
+  "status": "ONLINE",
+  "ts": "2026-12-14 08:55:55"
+}

@@ -1,0 +1,74 @@
+{
+  "uid": "astra-gpu-slo-v456",
+  "title": "ASTRA // SLO-Driven GPU & Node Exporter Mesh",
+  "refresh": "2s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "SLO Availability (99.95%)",
+      "targets": [
+        {
+          "expr": "100*(1-(sum(rate(astra_rpc_errors_total[5m]))/clamp_min(sum(rate(astra_rpc_requests_total[5m])),1)))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "GA102 SM Utilization %",
+      "targets": [
+        {
+          "expr": "avg(astra_gpu_utilization_ratio)*100"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "HBM3E GB/s & Power W",
+      "targets": [
+        {
+          "expr": "max(astra_gpu_hbm_bw_gbs)"
+        },
+        {
+          "expr": "max(astra_gpu_power_watts)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "GPU + K8s RAM + RPC p99",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99,sum(rate(astra_rpc_rtt_ms_bucket[2m])) by (le))"
+        },
+        {
+          "expr": "sum(container_memory_working_set_bytes)/1073741824"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "7-Model Online HTOP Live Utilization & 5D Coherence",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "targets": [
+        {
+          "expr": "astra_htop_model_util_pct",
+          "legendFormat": "{{model}} ({{state}})"
+        },
+        {
+          "expr": "astra_5d_mesh_coherence",
+          "legendFormat": "5D Coherence %"
+        }
+      ]
+    }
+  ]
+}

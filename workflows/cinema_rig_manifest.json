@@ -1,0 +1,6 @@
+{
+  "workflow": "flagship_medium_format_cinema_telemetry",
+  "ports": {"mesh_3d": 8321, "rhi_camera": 8396, "studio_lighting": 8397, "cinema_rigs": 8398},
+  "systems": ["Hasselblad_H6D_100c", "PhaseOne_XF_IQ4_150MP", "RED_VRaptor_XL", "ARRI_Alexa_35"],
+  "external_push": false
+}

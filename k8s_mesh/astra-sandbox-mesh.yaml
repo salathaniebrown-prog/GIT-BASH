@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: astra-headless-agent-mesh
+  namespace: astra-mesh
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: astra-agent-mesh
+  template:
+    metadata:
+      labels:
+        app: astra-agent-mesh
+    spec:
+      runtimeClassName: kata-fc
+      containers:
+      - name: headless-coder
+        image: astra-agent:v831
+        env:
+        - name: OBSERVABILITY_OTEL
+          value: "http://127.0.0"
+        ports:
+        - containerPort: 8088

@@ -65,3 +65,19 @@ backups/
 
 reports/*.md
 reports/*.usda
+enterprise_modules
+vault/*.pem
+vault/*.env
+vault/local_knowledge/
+.env
+.env.*
+*.key
+exports/dockflare_data/
+exports/keys/
+exports/x402_settlements.jsonl
+
+astro_vault/*.bin
+*.bak.*
+
+astro_vault/*.bin
+*.bak.*

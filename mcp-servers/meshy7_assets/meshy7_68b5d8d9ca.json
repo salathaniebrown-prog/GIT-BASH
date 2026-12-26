@@ -1,0 +1,11 @@
+{
+  "engine": "Meshy-7-Apex",
+  "source": "SAT-TERRAIN",
+  "retopology": "Smart-Quad-Flow",
+  "raw_tris": 248600,
+  "clean_quads": 16400,
+  "textures_4k": "4096x4096 PBR (ALBEDO/NRM/RGH/EMI)",
+  "file": "GSO_ISS_DEM_QUAD.glb",
+  "sig": "68B5D8D9CA",
+  "ts": 1797767852.91
+}

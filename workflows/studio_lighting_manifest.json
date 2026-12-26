@@ -1,0 +1,7 @@
+{
+  "workflow": "ai_3light_bowens_metering",
+  "ports": {"mesh_3d": 8321, "rhi_camera_bridge": 8396, "studio_lighting_ai": 8397},
+  "mount": "Bowens S-Type",
+  "modes": ["Continuous_LED_Video", "HSS_Strobe_Hybrid"],
+  "external_push": false
+}

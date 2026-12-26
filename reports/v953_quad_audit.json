@@ -1,0 +1,14 @@
+{
+  "v": "v953-quad-mesh",
+  "active_repo": "GIT-BASH",
+  "repos_wired": [
+    "GIT-BASH",
+    "astra-enterprise-core",
+    "live-command-center",
+    "eagle-eyes"
+  ],
+  "count": 4,
+  "node": "GREENSBORO-DC-ALPHA",
+  "local_only": true,
+  "ts": "2026-12-21 14:22:45"
+}

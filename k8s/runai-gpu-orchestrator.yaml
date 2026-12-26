@@ -1,0 +1,38 @@
+apiVersion: scheduling.run.ai/v2alpha1
+kind: RunaiQueue
+metadata:
+  name: triad-equal-power-gpu-pool
+  namespace: runai
+spec:
+  priority: 100
+  resources:
+    gpu:
+      quota: 1024
+      limit: 1024
+      overQuotaWeight: 2
+  reclaimable: true
+  fractionalGpu:
+    enabled: true
+    migProfile: "1g.10gb"
+    dynamicTimeslicing: true
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-grafana-pdu-scrape
+  namespace: gpu-telemetry
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 5s
+    scrape_configs:
+      - job_name: 'dcgm-exporter-k8s-daemonset'
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+      - job_name: 'astra-pdu-telemetry-spine'
+        static_configs:
+          - targets: ['127.0.0.1:8395', '127.0.0.1:8405']

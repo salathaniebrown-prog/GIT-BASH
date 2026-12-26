@@ -1,0 +1,49 @@
+{
+  "ts": 1797381226.0337555,
+  "active": "ViT-VLM-Bridge",
+  "coherence": 99.9,
+  "models": [
+    {
+      "model": "Llama-3-70B-NF4",
+      "mb": 142,
+      "util_pct": 91.0,
+      "state": "HOT"
+    },
+    {
+      "model": "DeepSeek-R1-Distill",
+      "mb": 98,
+      "util_pct": 88.3,
+      "state": "PREFETCH"
+    },
+    {
+      "model": "Qwen2.5-Coder-32B",
+      "mb": 84,
+      "util_pct": 90.4,
+      "state": "HOT"
+    },
+    {
+      "model": "OpenVLA-7B-DoF",
+      "mb": 64,
+      "util_pct": 95.4,
+      "state": "LOCKED"
+    },
+    {
+      "model": "ViT-VLM-Bridge",
+      "mb": 56,
+      "util_pct": 98.6,
+      "state": "LIVE_EXEC"
+    },
+    {
+      "model": "Whisper-Turbo-ASR",
+      "mb": 48,
+      "util_pct": 97.1,
+      "state": "WARM"
+    },
+    {
+      "model": "Astra-405B-MoE-1L",
+      "mb": 56,
+      "util_pct": 92.3,
+      "state": "PREFETCH"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "uid": "astra-ksm-health-v459",
+  "title": "ASTRA // Kube-State-Metrics Health & Fast Deployment SLO (v459)",
+  "tags": ["kube-state-metrics", "k8s", "deployments", "gpu", "slo"],
+  "refresh": "2s",
+  "panels": [
+    {"id":1,"type":"stat","title":"Deployment Rollout Health (Available / Desired)","targets":[{"expr":"sum(kube_deployment_status_replicas_available)/clamp_min(sum(kube_deployment_spec_replicas),1)*100"}]},
+    {"id":2,"type":"stat","title":"30-Node Cluster Ready Ratio","targets":[{"expr":"sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})/clamp_min(count(kube_node_info),1)*100"}]},
+    {"id":3,"type":"bargauge","title":"Pod Phases (Running vs Pending vs Failed)","targets":[{"expr":"sum by (phase)(kube_pod_status_phase == 1)"}]},
+    {"id":4,"type":"timeseries","title":"CrashLoopBackOff & Container Restarts (5m)","targets":[{"expr":"sum(increase(kube_pod_container_status_restarts_total[5m])) by (namespace,pod)"}]},
+    {"id":5,"type":"gauge","title":"GA102 GPU & KSM Control-Plane SLO %","targets":[{"expr":"avg(astra_gpu_utilization_ratio)*100"}]}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "query": "Open swarms",
+  "timestamp": 1797106840,
+  "anchor": "GREENSBORO_NC",
+  "kernel_load": [
+    "0.0",
+    "0.0",
+    "0.0"
+  ],
+  "ram_pct": 81.2,
+  "healed": [],
+  "agents": [
+    {
+      "agent": "ASTRA-8321",
+      "http": 200,
+      "state": "ONLINE"
+    },
+    {
+      "agent": "MCP-8310",
+      "http": 0,
+      "state": "STANDBY"
+    },
+    {
+      "agent": "LLM-8088",
+      "http": 0,
+      "state": "STANDBY"
+    }
+  ]
+}

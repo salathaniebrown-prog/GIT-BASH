@@ -1,0 +1,38 @@
+{
+  "schema": "astra-planetary-clone-v465",
+  "nodes": [
+    {
+      "id": "SATURN-SYS-06",
+      "type": "PLANETARY_NODE",
+      "semi_major_axis_au": 9.5826,
+      "orbital_period_yr": 29.457,
+      "mean_temp_k": 134,
+      "moons_tracked": ["Titan", "Enceladus"],
+      "dsn_band": "Ka-Band // 32 GHz",
+      "light_time_min": 79.3,
+      "vector_xyz": [9.58, 0.42, -1.18]
+    },
+    {
+      "id": "PLUTO-KBO-09",
+      "type": "DWARF_KBO_NODE",
+      "semi_major_axis_au": 39.482,
+      "orbital_period_yr": 247.94,
+      "mean_temp_k": 44,
+      "moons_tracked": ["Charon"],
+      "dsn_band": "X-Band // 8.4 GHz",
+      "light_time_min": 328.0,
+      "vector_xyz": [-28.4, 6.15, 27.1]
+    },
+    {
+      "id": "EARTH-AI-CLONE-01",
+      "type": "DIGITAL_TWIN_CORE",
+      "semi_major_axis_au": 1.000,
+      "orbital_period_yr": 1.000,
+      "mean_temp_k": 288,
+      "twin_sync_pct": 99.94,
+      "compute_fabric": "Greensboro-30Node // GA102 + HBM3E",
+      "telemetry_feeds": ["ISS-418KM", "DSN-Goldstone-24", "KBO-Relay"],
+      "vector_xyz": [0.0, 0.0, 0.0]
+    }
+  ]
+}

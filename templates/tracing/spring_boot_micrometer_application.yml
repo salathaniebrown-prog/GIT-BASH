@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: astra-datacenter-gateway
+management:
+  tracing:
+    sampling:
+      probability: 1.0 # Overridden dynamically by Adaptive Tail Sampler
+  otlp:
+    tracing:
+      endpoint: http://127.0.0
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"

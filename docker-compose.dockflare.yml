@@ -1,0 +1,62 @@
+version: "3.9"
+
+networks:
+  astra_mesh:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+services:
+  dockflare:
+    image: alplat/dockflare:latest
+    container_name: astra-dockflare
+    restart: unless-stopped
+    networks:
+      astra_mesh:
+        ipv4_address: 172.28.0.10
+    environment:
+      - CF_API_TOKEN=${CF_API_TOKEN}
+      - CF_ACCOUNT_ID=${CF_ACCOUNT_ID}
+      - CF_ZONE_ID=${CF_ZONE_ID}
+      - TUNNEL_NAME=astra-sovereign-prod
+      - GRACE_PERIOD=300
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./exports/dockflare_data:/app/data
+
+  cloudflared-prod:
+    image: cloudflare/cloudflared:latest
+    container_name: astra-cloudflared-prod
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN}
+    networks:
+      astra_mesh:
+        ipv4_address: 172.28.0.11
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  astra-edge-gateway:
+    image: nginx:alpine
+    container_name: astra-edge-gateway
+    restart: unless-stopped
+    networks:
+      astra_mesh:
+        ipv4_address: 172.28.0.20
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    labels:
+      - "dockflare.enable=true"
+      - "dockflare.hostname=alstra.salathaniecomcenter.com"
+      - "dockflare.service=http://docker.internal"
+      - "dockflare.access.enable=true"
+      - "dockflare.access.policy=email_otp"
+      - "dockflare.access.allowed_emails=${CF_ALLOWED_EMAILS}"
+      - "dockflare.1.hostname=https://salathaniecomcenter.com"
+      - "dockflare.1.service=http://docker.internal"
+      - "dockflare.1.access.enable=true"
+      - "dockflare.2.hostname=https://salathaniecomcenter.com"
+      - "dockflare.2.service=http://docker.internal"
+      - "dockflare.2.access.enable=true"

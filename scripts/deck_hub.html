@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><body style="background:#060b14;color:#e2f1ff;font-family:monospace;padding:14px">
+<h3 style="color:#00f5d4">ASTRA v1131 EDGE-CLOUD & CRYPTO HUB</h3>
+<button style="min-height:44px;background:#00f5d4;border:none;border-radius:8px;padding:10px;font-weight:bold" onclick="go('/api/v1131/gpu_spot','GET')">GPU Spot</button>
+<button style="min-height:44px;background:#00f5d4;border:none;border-radius:8px;padding:10px;font-weight:bold" onclick="go('/api/v1131/chain_rpc','GET')">Chain RPC</button>
+<button style="min-height:44px;background:#00f5d4;border:none;border-radius:8px;padding:10px;font-weight:bold" onclick="go('/api/v1130/seal','POST')">Seal Merkle</button>
+<pre id="o" style="background:#09111e;padding:10px;border-radius:8px;overflow-x:auto"></pre>
+<script>async function go(u,m){const r=await fetch(u,{method:m});document.getElementById('o').textContent=JSON.stringify(await r.json(),null,2)}go('/api/v1131/status','GET')</script>
+</body></html>

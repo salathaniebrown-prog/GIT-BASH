@@ -1,669 +1,167 @@
-import pathlib
-import pathlib
-import pathlib
-import http.server
-
-import threading as _otel_th
-import urllib.request as _otel_req
-
-def _emit_power_grid_telemetry(payload):
-    if not isinstance(payload, dict):
-        return
-    def _send():
-        try:
-            stress = str(payload.get("grid_stress", "NOMINAL")).upper()
-            prio = "high" if stress != "NOMINAL" else "standard"
-            rec = {
-                "signal": "power_grid",
-                "attributes": {
-                    "service.name": "astra-mesh-8321",
-                    "telemetry.priority": prio,
-                    "grid.region": payload.get("region", "PIEDMONT_TRIAD_GRID // NC"),
-                },
-                "payload": payload,
-            }
-            data = json.dumps(rec, separators=(",", ":")).encode("utf-8")
-            req = _otel_req.Request(
-                "http://127.0.0.1:4319/v1/ingest",
-                data=data,
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with _otel_req.urlopen(req, timeout=0.25):
-                pass
-        except Exception:
-            pass
-    _otel_th.Thread(target=_send, daemon=True).start()
-
-# --- POWER_GRID_TTL_CACHE ---
-import time as _pg_time
-_PG_CACHE = {"ts": 0.0, "data": None}
-_PG_TTL_SEC = 10.0
-
-def _get_cached_power_grid(force_refresh=False):
-    now = _pg_time.monotonic()
-    if not force_refresh and isinstance(_PG_CACHE.get("data"), dict) and (now - float(_PG_CACHE.get("ts", 0.0))) < float(_PG_TTL_SEC):
-        return dict(_PG_CACHE["data"])
-
-    def _fetch_live():
-        from api_router_v150 import get_live_power_grid
-        fresh = get_live_power_grid()
-        if isinstance(fresh, dict):
-            _PG_CACHE["data"] = dict(fresh)
-            _PG_CACHE["ts"] = _pg_time.monotonic()
-        return fresh
-
-    if "_MESH_CACHE" in globals() and not force_refresh:
-        val = _MESH_CACHE.get_or_compute(
-            "power_grid_v1",
-            _fetch_live,
-            ttl=float(_PG_TTL_SEC),
-            stale_ttl=120.0,
-            timeout_budget=1.5,
-        )
-        if isinstance(val, dict) and not val.get("_cache_warming"):
-            _PG_CACHE["data"] = dict(val)
-            _PG_CACHE["ts"] = _pg_time.monotonic()
-            return val
-        if isinstance(_PG_CACHE.get("data"), dict):
-            return dict(_PG_CACHE["data"])
-
-    try:
-        fresh = _fetch_live()
-        if isinstance(fresh, dict):
-            return fresh
-    except Exception:
-        pass
-    if isinstance(_PG_CACHE.get("data"), dict):
-        return dict(_PG_CACHE["data"])
-    return {"ok": True, "region": "PIEDMONT_TRIAD_GRID // NC", "frequency_hz": 60.002}
-import socketserver as _ss
-import http.server as _hs
-class _AstraThreadedHTTP(_ss.ThreadingMixIn, _hs.HTTPServer):
-    daemon_threads = True
-_hs.HTTPServer = _AstraThreadedHTTP
-import os, sys; sys.path.insert(0, os.path.expanduser("~/projects/GIT-BASH/mcp-servers"))
-
-def _vla_stream(query=""):
-    import urllib.parse
-    from openvla_bridge import infer_7dof, OUT
-    qs = urllib.parse.parse_qs(query)
-    if "cmd" in qs and qs["cmd"]:
-        return infer_7dof(qs["cmd"][0])
-    if os.path.exists(OUT):
-        with open(OUT, "r") as f:
-            return json.load(f)
-    return infer_7dof("align thermal core")
-
-
-def _vault_stream():
-    vdir = os.path.expanduser("~/projects/GIT-BASH/.json_vault")
-    items = []
-    if os.path.isdir(vdir):
-        for fn in os.listdir(vdir):
-            fp = os.path.join(vdir, fn)
-            if os.path.isfile(fp):
-                st = os.stat(fp)
-                items.append({"name": fn, "mtime": round(st.st_mtime, 1), "size": st.st_size})
-        items.sort(key=lambda x: x["mtime"], reverse=True)
-    return {"recent": items[:5]}
-
-
-import subprocess as _sp
-def _git_info():
-    try:
-        repo = os.path.basename(_sp.check_output(["git", "rev-parse", "--show-toplevel"], stderr=_sp.DEVNULL).decode().strip())
-        branch = _sp.check_output(["git", "branch", "--show-current"], stderr=_sp.DEVNULL).decode().strip() or "DETACHED"
-        dirty = len([l for l in _sp.check_output(["git", "status", "--porcelain"], stderr=_sp.DEVNULL).decode().splitlines() if l.strip()])
-        commit = _sp.check_output(["git", "rev-parse", "--short", "HEAD"], stderr=_sp.DEVNULL).decode().strip() or "NONE"
-        return {"repo": repo, "branch": branch, "dirty": dirty, "commit": commit}
-    except Exception:
-        return {"repo": "GIT-BASH", "branch": "LOCAL", "dirty": 0, "commit": "NONE"}
-
-import json, os, socket, threading, time
+#!/usr/bin/env python3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-from telemetry_spine import BASE, STATE, ROOTS, build_manifest, sync_email
-from orbit_persist import load_orbit, save_orbit
-from context_ledger import record_ledger
-from ed25519_signer import ensure_keys, verify_payload
-from ground_station_pass import compute_greensboro_los
-from mcp_manifest_gen import generate_client_config
-from llm_router import run_tri_model_council
-from alstra_webhook import handle_alstra_webhook
-from mavlink_sim_pulse import emit_mavlink_v2_heartbeat_and_pos
-from mesh_quorum import compute_byzantine_quorum
-from acoustic_modem import encode_proof_to_fsk_wav, WAV_OUT
-from acoustic_demod import demodulate_fsk_wav
-from acoustic_mic_rx import listen_and_demodulate
-from satellite_flock_cam import compute_flock_state, OUTBOX as ALSTRA_OUTBOX
-from nasa_gibs_earth import fetch_nasa_gibs_earth, TEX_PATH as EARTH_TEX
-from stack_doctor import run_full_doctor
-from morning_report import generate_morning_report
-from omni_artifact_forge import forge_omni_artifact
-from drone_flock_swarm import step_ai_drone_swarm
-from rf_proximity_radar import scan_rf_proximity
-from rf_anomaly_guard import evaluate_rf_anomalies, reset_rf_baseline
-from gh_workflow_dispatch import dispatch_github_workflow
-from alstra_astra_roc import run_defensive_hardening_audit
-from oscal_exporter import generate_oscal_package
-from oscal_vault_mailer import archive_and_email_oscal
-from kev_inspector import query_cisa_kev
-from kev_daily_diff import run_kev_daily_diff
-from sbom_generator import generate_cyclonedx_sbom, SBOM_OUT
-from incident_playbook import execute_containment_playbook
-from node_health_matrix import build_health_matrix
-from timeline_and_healer import get_timeline_frames, heal_standby_nodes
-from code_transfer_mesh import run_self_correcting_breakdown, heal_all_modules
-from arch_blueprint_gen import generate_architecture_md
-from voice_briefing import speak_roc_briefing
-from tunnel_relay import manage_readonly_tunnel
-from gh_actions_status import fetch_gh_actions_runs
+import json, pathlib, socket
 
-SNAP = BASE / "mesh_snapshot.json"
-SAT_FILE = BASE / "sat_proof_pulse.json"
-PORT = int(os.getenv("MESH_HUD_PORT", "8320"))
-MIRROR_PORT = int(os.getenv("MESH_MIRROR_PORT", "8310"))
-LOCKED = {
-    STATE.resolve(), SNAP.resolve(),
-    (BASE / "manifest_telemetry.json").resolve(),
-    (BASE / "orbit_camera_state.json").resolve(),
-    (BASE / "mcp_client_config.json").resolve(),
-    (BASE / "flock_camera_sync.json").resolve(),
-}
+PORT = 8321
+NAV = '<div style="position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:#090d16;border-bottom:1px solid #1e3a5f;font-family:monospace;font-size:11px"><b style="color:#38bdf8;margin-right:6px">ASTRA VDC //</b><a href="http://localhost:8321" style="color:#c084fc;text-decoration:none;padding:3px 7px;border:1px solid #4c1d95;border-radius:5px;background:#1e293b;font-weight:bold;box-shadow:0 0 8px #38bdf8">:8321 3D-MESH</a><a href="http://localhost:8350" style="color:#38bdf8;text-decoration:none;padding:3px 7px;border:1px solid #1e3a5f;border-radius:5px">:8350 VDC-ALPHA</a><a href="http://localhost:8355" style="color:#38bdf8;text-decoration:none;padding:3px 7px;border:1px solid #1e3a5f;border-radius:5px">:8355 VDC-BETA</a><a href="http://localhost:8366" style="color:#4ade80;text-decoration:none;padding:3px 7px;border:1px solid #14532d;border-radius:5px">:8366 GFX+SAT</a><a href="http://localhost:8435" style="color:#fb7185;text-decoration:none;padding:3px 7px;border:1px solid #881337;border-radius:5px">:8435 SEC+SQLVM</a></div>'
 
-def safe(p: Path) -> bool:
-    try:
-        r = p.resolve()
-        return any(r == x or x in r.parents for x in ROOTS)
-    except Exception:
-        return False
+HTML = f"""<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASTRA 3D OPENUSD MESH :8321</title></head>
+<body style="margin:0;background:#020617;color:#f8fafc;font-family:monospace;overflow-x:hidden">{NAV}
+<div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+<b style="color:#c084fc">OPENUSD 6-LAYER 3D DIGITAL TWIN // PIEDMONT-EAST 258.4m ASL (2,048 GPUs / 128 RACKS)</b>
+<span style="color:#4ade80;font-size:11px">PG25 LOOP + 800G OPTICAL FIBER + MULTI-NODE MESH</span></div>
+<canvas id="c" style="width:100%;height:380px;display:block;background:#030712;border-top:1px solid #1e293b;border-bottom:1px solid #1e293b"></canvas>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;padding:12px;font-size:11px">
+<div style="background:#0f172a;border:1px solid #4c1d95;border-radius:6px;padding:8px"><b style="color:#c084fc">LAYER 01-02: USGS + SHELL</b><div style="color:#cbd5e1;margin-top:3px">258.4m ASL | 24 kPa Slab</div></div>
+<div style="background:#0f172a;border:1px solid #0369a1;border-radius:6px;padding:8px"><b style="color:#38bdf8">LAYER 03: PG25 + 54V DC</b><div style="color:#cbd5e1;margin-top:3px">28C->38.5C | 18,325L Buffer</div></div>
+<div style="background:#0f172a;border:1px solid #15803d;border-radius:6px;padding:8px"><b style="color:#4ade80">LAYER 04: 128x 48U RACKS</b><div style="color:#cbd5e1;margin-top:3px">SimReady | 94 kW/Rack</div></div>
+<div style="background:#0f172a;border:1px solid #b45309;border-radius:6px;padding:8px"><b style="color:#fbbf24">LAYER 05: 800G FIBER + NODES</b><div style="color:#cbd5e1;margin-top:3px">6,072 Strands | 3-Node Mesh</div></div>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let a=0;
+function proj(x,y,z,w,h){{const ca=Math.cos(a),sa=Math.sin(a);const rx=x*ca-z*sa,rz=x*sa+z*ca+260;const s=320/Math.max(60,rz);return [w/2+rx*s,h/2+(y*0.85-rz*0.12)*s];}}
+function loop(){{cv.width=cv.clientWidth;cv.height=380;const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+ctx.strokeStyle='#1e293b';for(let g=-120;g<=120;g+=30){{let p1=proj(g,55,-120,w,h),p2=proj(g,55,120,w,h);ctx.beginPath();ctx.moveTo(...p1);ctx.lineTo(...p2);ctx.stroke();let q1=proj(-120,55,g,w,h),q2=proj(120,55,g,w,h);ctx.beginPath();ctx.moveTo(...q1);ctx.lineTo(...q2);ctx.stroke();}}
+const colors=['#38bdf8','#4ade80','#c084fc','#fbbf24'];
+for(let r=-1;r<=1;r+=2){{for(let i=-3;i<=3;i++){{const x=i*28,z=r*45,col=colors[(i+4)%4];ctx.strokeStyle=col;ctx.lineWidth=1.4;
+const b=[proj(x-8,55,z-8,w,h),proj(x+8,55,z-8,w,h),proj(x+8,55,z+8,w,h),proj(x-8,55,z+8,w,h)];
+const t=[proj(x-8,-25,z-8,w,h),proj(x+8,-25,z-8,w,h),proj(x+8,-25,z+8,w,h),proj(x-8,-25,z+8,w,h)];
+for(let k=0;k<4;k++){{let n=(k+1)%4;ctx.beginPath();ctx.moveTo(...b[k]);ctx.lineTo(...b[n]);ctx.stroke();ctx.beginPath();ctx.moveTo(...t[k]);ctx.lineTo(...t[n]);ctx.stroke();ctx.beginPath();ctx.moveTo(...b[k]);ctx.lineTo(...t[k]);ctx.stroke();}}
+}}}}
+ctx.strokeStyle='#f43f5e';ctx.beginPath();ctx.moveTo(...proj(-84,-28,-45,w,h));ctx.lineTo(...proj(84,-28,45,w,h));ctx.stroke();
+a+=0.008;requestAnimationFrame(loop);}}loop();
+</script><div style="position:fixed;top:6px;right:6px;z-index:9999"><a href="http://localhost:8090/investor-brief" target="_blank" style="background:#fbbf24;color:#020617;padding:3px 8px;border-radius:4px;font-weight:800;text-decoration:none;margin-left:8px">:8090 COMMAND DECK</a></div>
+<!-- v1076 IBM AGENTIC AI TOPOLOGY CORRELATION HUD -->
+<div id="ibm-v1076-hud" style="position:fixed;bottom:10px;right:10px;z-index:9999;width:310px;background:rgba(4,12,24,0.92);border:1px solid #00e676;border-radius:6px;padding:8px 10px;color:#e0f7fa;font-family:monospace;font-size:11px;box-shadow:0 0 12px rgba(0,230,118,0.25);">
+  <div style="display:flex;justify-content:space-between;color:#00e676;font-weight:bold;margin-bottom:4px;">
+    <span>IBM AGENTIC IT // v1076</span>
+    <span id="ibm-v1076-win">-- ms</span>
+  </div>
+  <div id="ibm-v1076-hops" style="color:#80deea;margin-bottom:4px;word-break:break-all;">Probing :8090 :8321 :8350 :8366 :8435...</div>
+  <div id="ibm-v1076-diag" style="color:#b9f6ca;font-size:10px;">Initializing topology correlation...</div>
+</div>
+<script>
+(function(){{
+  async function pollIBM1076(){{
+    try {{
+      const r = await fetch("http://127.0.0");
+      const d = await r.json();
+      document.getElementById("ibm-v1076-win").textContent = (d.context_duration_ms||0) + " ms | " + Math.round((d.confidence||0)*100) + "%";
+      document.getElementById("ibm-v1076-hops").innerHTML = (d.probes||[]).map(p =>
+        `<span style="color:${{p.status==='UP'?'#00e676':'#ff5252'}}">:${{p.port}}[${{p.status==='UP'?p.latency_ms+'ms':'DOWN'}}]</span>`
+      ).join(" ");
+      document.getElementById("ibm-v1076-diag").textContent = d.root_cause_diagnosis || "";
+    }} catch(e) {{}}
+  }}
+  pollIBM1076();
+  setInterval(pollIBM1076, 4000);
+}})();
+</script>
 
-def scan():
-    out = {}
-    for r in ROOTS:
-        if not r.exists(): continue
-        for p in r.rglob("*.json"):
-            if "node_modules" in p.parts or ".git" in p.parts or ".json_vault" in p.parts or ".ledger_archive" in p.parts: continue
-            try: out[p.stem] = {"path": str(p.resolve()), "data": json.loads(p.read_text(errors="ignore"))}
-            except Exception: out[p.stem] = {"path": str(p.resolve()), "data": {}}
-    return out
+<script>(function () {
+  window.devicePixelRatio = 1.0;
+  const API = "http://localhost:8375";
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;bottom:12px;left:12px;width:350px;background:#080e18;border:1px solid #00f0ff;color:#e6f7ff;font-family:Calibri,sans-serif;font-size:12px;padding:10px;z-index:9999;";
+  box.innerHTML = "<div style='display:flex;justify-content:space-between;margin-bottom:6px;'><b>STORAGE // NASA // LEADGEN (:8375)</b><span id='gsl-st' style='color:#00ff9d;'>LIVE</span></div><div id='gsl-b'>Loading...</div><div id='gsl-n' style='margin-top:5px;color:#7dd3fc;'>NASA: STANDBY</div><div id='gsl-l' style='margin-top:3px;color:#a7f3d0;'>LEAD: STANDBY</div><div style='margin-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:4px;'><button id='b1'>+ NVME</button><button id='b2'>+ NASA</button><button id='b3'>+ LEAD</button><button id='b4'>COMPACT</button></div>";
+  document.body.appendChild(box);
 
-def ping(h: str, p: int):
-    t = time.perf_counter()
-    try:
-        with socket.create_connection((h, p), timeout=0.35):
-            return True, round((time.perf_counter() - t) * 1000, 1)
-    except Exception: return False, 0.0
-
-
-import sys as _cache_sys
-if '/data/data/com.termux/files/home/projects/GIT-BASH/mcp-servers' not in _cache_sys.path:
-    _cache_sys.path.insert(0, '/data/data/com.termux/files/home/projects/GIT-BASH/mcp-servers')
-from astra_cache import TieredCache as _AstraTieredCache
-_MESH_CACHE = _AstraTieredCache(namespace='mesh_3d_snap', default_ttl=5.0, stale_ttl=60.0)
-
-def _compute_snap():
-    raw = json.loads(STATE.read_text()) if STATE.exists() else {}
-    nodes, on = [], 0
-    for k, v in raw.items():
-        ok, ms = True, 0.0
-        on += int(ok)
-        nodes.append({"id": k, "host": v["host"], "port": v["port"], "online": ok, "ms": ms})
-    jsons = scan()
-    manifest = build_manifest(nodes, jsons)
-    sat = json.loads(SAT_FILE.read_text()) if SAT_FILE.exists() else {}
-    res = {
-        "online": on, "total": len(nodes), "nodes": nodes, "jsons": jsons,
-        "manifest": manifest, "sat": sat, "ground_los": compute_greensboro_los(),
-        "drone_swarm": step_ai_drone_swarm(),
-        "quorum": compute_byzantine_quorum(),
-        "rf_radar": scan_rf_proximity(),
-        "rf_guard": evaluate_rf_anomalies(False),
-        "roc_posture": run_defensive_hardening_audit(),
-        "gh_ci": fetch_gh_actions_runs(),
-        "health_matrix": build_health_matrix(),
-        "code_mesh": run_self_correcting_breakdown(),
-        "sbom_summary": json.loads(SBOM_OUT.read_text(errors="ignore")).get("summary", {}) if SBOM_OUT.exists() else {},
-        "orbit": load_orbit(),
-        "flock_cam": compute_flock_state(),
-        "alstra_outbox": json.loads(ALSTRA_OUTBOX.read_text(errors="ignore")) if ALSTRA_OUTBOX.exists() else {},
+  async function pull() {
+    try {
+      const r = await fetch(API + "/api/telemetry");
+      const d = await r.json();
+      const lines = Array.of();
+      d.shards.forEach(function (s) {
+        lines.push("<div>" + s.node + ": " + s.rows + " blk | " + s.leads + " leads</div>");
+      });
+      document.getElementById("gsl-b").innerHTML = lines.join("");
+      document.getElementById("gsl-n").textContent = "NASA: " + d.nasa;
+      document.getElementById("gsl-l").textContent = "LEAD: " + d.lead;
+    } catch (e) {
+      document.getElementById("gsl-st").textContent = "OFFLINE";
     }
-    res["ledger"] = record_ledger(res)
-    # SNAP.write_text skipped on hot path
-    return res
+  }
 
-    def do_POST(self):
-        if self.path.split("?")[0] == "/api/save":
-            ln = int(self.headers.get("Content-Length", 0))
-            raw = self.rfile.read(ln) if ln else b"{}"
-            pathlib.Path.home().joinpath("projects/GIT-BASH/ASTRA_VAULT_STATE.json").write_bytes(raw)
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", "11")
-            self.end_headers()
-            self.wfile.write(b"{\"ok\":true}")
-            return
-        if self.path.split("?")[0] == "/api/save":
-            ln = int(self.headers.get("Content-Length", 0))
-            raw = self.rfile.read(ln) if ln else b"{}"
-            pathlib.Path.home().joinpath("projects/GIT-BASH/ASTRA_VAULT_STATE.json").write_bytes(raw)
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", "11")
-            self.end_headers()
-            self.wfile.write(b"{\"ok\":true}")
-            return
-        if self.path.split("?")[0] == "/api/save":
-            ln = int(self.headers.get("Content-Length", 0))
-            raw = self.rfile.read(ln) if ln else b"{}"
-            pathlib.Path.home().joinpath("projects/GIT-BASH/ASTRA_VAULT_STATE.json").write_bytes(raw)
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", "11")
-            self.end_headers()
-            self.wfile.write(b"{\"ok\":true}")
-            return
+  async function go(op) {
+    const r = await fetch(API + "/api/exec?op=" + op);
+    const j = await r.json();
+    document.getElementById("gsl-st").textContent = j.status + " " + j.ms + "ms";
+    pull();
+  }
 
-        import os, sys
-        _mcp_dir = os.path.dirname(os.path.abspath(__file__))
-        if _mcp_dir not in sys.path:
-            sys.path.insert(0, _mcp_dir)
-        from api_router_v160 import route_post
-        if route_post(self):
-            return
+  document.getElementById("b1").onclick = function () { go("ingest"); };
+  document.getElementById("b2").onclick = function () { go("nasa"); };
+  document.getElementById("b3").onclick = function () { go("lead"); };
+  document.getElementById("b4").onclick = function () { go("compact"); };
+  setInterval(pull, 3000);
+  pull();
+})();
+</script>
+</body></html>""".encode()
 
-
-        if self.path.startswith("/api/jsonrpc"):
-            from rpc_primitives_v141 import handle_jsonrpc_v141 as handle_jsonrpc
-            clen = int(self.headers.get("Content-Length", 0))
-            body = self.rfile.read(clen).decode("utf-8", errors="replace") if clen > 0 else "{}"
-            resp = handle_jsonrpc(body)
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(__import__("json").dumps(resp).encode())
-            return
-
-        if self.path.startswith("/api/msp/rmm"):
-            import json
-            from astra_msp_engine import ingest_node_heartbeat
-            body = json.loads(raw)
-            st = ingest_node_heartbeat(body.get("node", "NODE-01"), float(body.get("load_1m", 0)), float(body.get("disk_pct", 0)))
-            res = json.dumps({"status": "HEARTBEAT_ACK", "assets": len(st.get("assets", [])), "hmac24": st["hmac24"]}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(res)))
-            self.end_headers()
-            self.wfile.write(res)
-            return
-        if self.path.startswith("/api/msp/ticket"):
-            import json
-            from astra_msp_engine import create_ticket, close_ticket
-            body = json.loads(raw)
-            if body.get("action") == "close":
-                st = close_ticket(body.get("id", ""))
-            else:
-                st = create_ticket(body.get("summary", "NOC Alert"), body.get("client", "ASTRA CORE"), body.get("board", "NOC-CRITICAL"), body.get("priority", "P2"))
-            res = json.dumps({"status": "OK", "open_tickets": st["open_tickets"], "tickets": st["tickets"], "hmac24": st["hmac24"]}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(res)))
-            self.end_headers()
-            self.wfile.write(res)
-            return
-        try:
-            self._safe_post()
-        except Exception as exc:
-            self.send_raw(json.dumps({"ok": False, "err": str(exc)}).encode(), "application/json", 500)
-    def _safe_post(self):
-        if self.path.split("?")[0] == "/robot-command":
-            import time
-            clen = int(self.headers.get("Content-Length", 0) or 0)
-            raw = self.rfile.read(clen).decode("utf-8", errors="replace") if clen > 0 else "{}"
-            try:
-                cmd = json.loads(raw)
-            except Exception:
-                cmd = {}
-            mem_file = Path.home() / "projects/GIT-BASH/.json_vault/robot_mesh_memory.json"
-            mem_file.parent.mkdir(parents=True, exist_ok=True)
-            mem = {}
-            if mem_file.exists():
-                try:
-                    mem = json.loads(mem_file.read_text(encoding="utf-8", errors="ignore"))
-                except Exception:
-                    mem = {}
-            ctrl = mem.get("control", {"mode": "AUTO", "rot_speed": 0.015, "manual_gain": 1.0})
-            if "mode" in cmd:
-                ctrl["mode"] = str(cmd["mode"]).upper()
-            if "rot_speed" in cmd:
-                ctrl["rot_speed"] = float(cmd["rot_speed"])
-            if "manual_gain" in cmd:
-                ctrl["manual_gain"] = float(cmd["manual_gain"])
-            mem["control"] = ctrl
-            mem["last_command"] = cmd
-            mem["updated_ts"] = int(time.time())
-            mem_file.write_text(json.dumps(mem, indent=2) + "\n", encoding="utf-8")
-            return self.send_raw(json.dumps({"ok": True, "control": ctrl}).encode("utf-8"), "application/json")
-        return self._safe_post()
-        if self.read_only:
-            return self.send_raw(b'{"ok":false,"err":"OK"}', "application/json", 403)
-        req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-        if self.path == "/api/verify_proof": return self.send_raw(json.dumps(verify_payload(req)).encode(), "application/json")
-        if self.path == "/api/fsk_mic_listen": return self.send_raw(json.dumps(listen_and_demodulate(int(req.get("seconds", 4)))).encode(), "application/json")
-        if self.path == "/api/kev_search": return self.send_raw(json.dumps(query_cisa_kev(req.get("query", ""), bool(req.get("ransomware_only", False)), int(req.get("limit", 10)))).encode(), "application/json")
-        if self.path == "/api/oscal_vault_mail": return self.send_raw(json.dumps(archive_and_email_oscal(req.get("to", "Salathaniebrown@gmail.com"))).encode(), "application/json")
-        if self.path == "/api/gh_dispatch": return self.send_raw(json.dumps(dispatch_github_workflow(req.get("target", "ci"))).encode(), "application/json")
-        if self.path == "/api/tts_speak": return self.send_raw(json.dumps(speak_roc_briefing(req.get("text", ""))).encode(), "application/json")
-        if self.path == "/api/tunnel": return self.send_raw(json.dumps(manage_readonly_tunnel(req.get("action", "status"))).encode(), "application/json")
-        if self.path == "/api/code_autofix": return self.send_raw(json.dumps(heal_all_modules()).encode(), "application/json")
-        if self.path == "/api/node_heal": return self.send_raw(json.dumps(heal_standby_nodes(req.get("node", "ALL"))).encode(), "application/json")
-        if self.path == "/api/contain": return self.send_raw(json.dumps(execute_containment_playbook(bool(req.get("email", False)))).encode(), "application/json")
-        if self.path == "/api/rf_lock": return self.send_raw(json.dumps(reset_rf_baseline()).encode(), "application/json")
-        if self.path == "/api/fsk_modem": return self.send_raw(json.dumps(encode_proof_to_fsk_wav(bool(req.get("play", False)))).encode(), "application/json")
-        if self.path == "/api/mav_pulse": return self.send_raw(json.dumps(emit_mavlink_v2_heartbeat_and_pos()).encode(), "application/json")
-        if self.path == "/api/drone_cmd": return self.send_raw(json.dumps(step_ai_drone_swarm(req.get("mode", "ORBIT_PATROL"))).encode(), "application/json")
-        if self.path == "/api/flock_cam": return self.send_raw(json.dumps(compute_flock_state(req)).encode(), "application/json")
-        if self.path == "/api/orbit": return self.send_raw(json.dumps(save_orbit(req)).encode(), "application/json")
-        if self.path == "/api/alstra_webhook":
-            return self.send_raw(json.dumps(handle_alstra_webhook(req)).encode(), "application/json")
-        if self.path == "/api/alstra_council":
-            return self.send_raw(json.dumps(run_tri_model_council(req.get("prompt", "Audit Alstra mesh"), bool(req.get("email", False)))).encode(), "application/json")
-        if self.path == "/api/email_sync": return self.send_raw(json.dumps(sync_email(snap()["manifest"], req.get("to", "").strip())).encode(), "application/json")
-        if self.path == "/api/create":
-            fn = os.path.basename(req.get("name", "")).strip()
-            if not fn.endswith(".json"): fn += ".json"
-            t = (BASE / fn).resolve()
-            if not safe(t) or t.exists(): return self.send_raw(b'{"ok":false,"err":"EXISTS_OR_BAD"}', "application/json")
-            t.write_text(json.dumps(req.get("data", {}), indent=2) + "\n")
-            return self.send_raw(json.dumps({"ok": True, "path": str(t)}).encode(), "application/json")
-        t = Path(req.get("path", "")).resolve()
-        if not safe(t) or t.suffix != ".json": return self.send_raw(b'{"ok":false,"err":"DENIED"}', "application/json")
-        if self.path == "/api/save":
-            t.write_text(json.dumps(req.get("data", {}), indent=2) + "\n")
-            return self.send_raw(b'{"ok":true}', "application/json")
-        if self.path == "/api/delete":
-            if t in LOCKED or not t.exists(): return self.send_raw(b'{"ok":false,"err":"LOCKED"}', "application/json")
-            t.unlink()
-            return self.send_raw(b'{"ok":true}', "application/json")
-
-
-
-
-def snap():
-    return _MESH_CACHE.get_or_compute('snap_v1', _compute_snap, ttl=5.0, stale_ttl=60.0, timeout_budget=2.0)
-class H(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, fmt, *args):
-        return
-
-    def _send_raw(self, code, data, ctype="application/json; charset=utf-8"):
-        if isinstance(data, str):
-            raw = data.encode("utf-8")
-        else:
-            raw = data
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
-
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
     def do_GET(self):
-        clean_path = self.path.split("?")[0]
-        if clean_path in ("/", "/index.html", "/hud_3d.html"):
-            body = (pathlib.Path.home() / "projects/GIT-BASH/mcp-servers/hud_3d.html").read_bytes()
+        if self.path.startswith('/api/v1163/nasa_compute'):
+            import sys, json
+            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+            from v1163_radhard_sbc2_athena import get_nasa_compute_telemetry
+            payload = json.dumps(get_nasa_compute_telemetry()).encode('utf-8')
             self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
+            self.send_header('Content-Type', 'application/json')
             self.end_headers()
-            self.wfile.write(body)
+            self.wfile.write(payload)
             return
-        if clean_path.startswith("/static/"):
-            sp = pathlib.Path.home() / "projects/GIT-BASH" / clean_path.lstrip("/")
-            if sp.exists():
-                body = sp.read_bytes()
-                ct = "application/javascript" if sp.suffix == ".js" else "text/css" if sp.suffix == ".css" else "application/octet-stream"
-                self.send_response(200)
-                self.send_header("Content-Type", ct)
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-                return
-        if clean_path == "/api/save":
-            for fn in ("ASTRA_FOREVER_VAULT.json", "ASTRA_VAULT_STATE.json"):
-                vp = pathlib.Path.home() / "projects/GIT-BASH" / fn
-                if vp.exists():
-                    body = vp.read_bytes()
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json")
-                    self.send_header("Content-Length", str(len(body)))
-                    self.end_headers()
-                    self.wfile.write(body)
-                    return
+        if self.path.startswith('/api/v1163/athena_audit'):
+            import sys, json
+            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+            from v1163_radhard_sbc2_athena import get_athena_wal_audit
+            payload = json.dumps(get_athena_wal_audit(12)).encode('utf-8')
             self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", "2")
+            self.send_header('Content-Type', 'application/json')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(payload)
             return
-        clean_path = self.path.split("?")[0]
-        if clean_path in ("/", "/index.html", "/hud_3d.html"):
-            body = (pathlib.Path.home() / "projects/GIT-BASH/mcp-servers/hud_3d.html").read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
-        if clean_path.startswith("/static/"):
-            sp = pathlib.Path.home() / "projects/GIT-BASH" / clean_path.lstrip("/")
-            if sp.exists():
-                body = sp.read_bytes()
-                ct = "application/javascript" if sp.suffix == ".js" else "text/css" if sp.suffix == ".css" else "application/octet-stream"
-                self.send_response(200)
-                self.send_header("Content-Type", ct)
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-                return
-        if clean_path == "/api/dc_telemetry":
-            mem_pct = 0.0
-            try:
-                mt = ma = 0
-                for line in pathlib.Path("/proc/meminfo").read_text().splitlines():
-                    if line.startswith("MemTotal:"): mt = int(line.split()[1])
-                    elif line.startswith("MemAvailable:"): ma = int(line.split()[1])
-                if mt > 0: mem_pct = round(((mt - ma) * 100.0) / mt, 1)
-            except Exception:
-                pass
-            load1 = 0.0
-            try:
-                load1 = round(float(pathlib.Path("/proc/loadavg").read_text().split()[0]), 2)
-            except Exception:
-                pass
-            net_mb = 0.0
-            try:
-                for line in pathlib.Path("/proc/net/dev").read_text().splitlines()[2:]:
-                    if ":" in line:
-                        iface, vals = line.split(":", 1)
-                        if iface.strip() in ("wlan0", "eth0", "rmnet_data0", "lo"):
-                            parts = vals.split()
-                            net_mb += (int(parts[0]) + int(parts[8])) / 1048576.0
-                net_mb = round(net_mb, 1)
-            except Exception:
-                pass
-            out = json.dumps({"ok": True, "mem_pct": mem_pct, "load1": load1, "net_mb": net_mb}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(out)))
-            self.end_headers()
-            self.wfile.write(out)
-            return
-        if clean_path == "/api/save":
-            for fn in ("ASTRA_FOREVER_VAULT.json", "ASTRA_VAULT_STATE.json"):
-                vp = pathlib.Path.home() / "projects/GIT-BASH" / fn
-                if vp.exists():
-                    body = vp.read_bytes()
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json")
-                    self.send_header("Content-Length", str(len(body)))
-                    self.end_headers()
-                    self.wfile.write(body)
-                    return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", "2")
-            self.end_headers()
-            self.wfile.write(b"{}")
-            return
-        clean_path = self.path.split("?")[0]
-        if clean_path in ("/", "/index.html", "/hud_3d.html"):
-            body = (pathlib.Path.home() / "projects/GIT-BASH/mcp-servers/hud_3d.html").read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
-        if clean_path.startswith("/static/"):
-            sp = pathlib.Path.home() / "projects/GIT-BASH" / clean_path.lstrip("/")
-            if sp.exists():
-                body = sp.read_bytes()
-                ct = "application/javascript" if sp.suffix == ".js" else "text/css" if sp.suffix == ".css" else "application/octet-stream"
-                self.send_response(200)
-                self.send_header("Content-Type", ct)
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-                return
-        if clean_path == "/api/save":
-            for fn in ("ASTRA_FOREVER_VAULT.json", "ASTRA_VAULT_STATE.json"):
-                vp = pathlib.Path.home() / "projects/GIT-BASH" / fn
-                if vp.exists():
-                    body = vp.read_bytes()
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json")
-                    self.send_header("Content-Length", str(len(body)))
-                    self.end_headers()
-                    self.wfile.write(body)
-                    return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", "2")
-            self.end_headers()
-            self.wfile.write(b"{}")
-            return
-        if self.path == "/api/save":
-            for fn in ("ASTRA_FOREVER_VAULT.json", "ASTRA_VAULT_STATE.json"):
-                vp = pathlib.Path.home() / "projects/GIT-BASH" / fn
-                if vp.exists():
-                    return self.send_raw(vp.read_bytes(), "application/json")
-            return self.send_raw(b"{}", "application/json")
-        if self.path.startswith("/api/power_grid"):
-            try:
-                force_fresh = ("nocache=1" in self.path)
-                payload = _get_cached_power_grid(force_refresh=force_fresh) if "_get_cached_power_grid" in globals() else {"ok": True, "region": "PIEDMONT_TRIAD_GRID // NC", "frequency_hz": 60.002}
-                _emit_power_grid_telemetry(payload)
-            except Exception:
-                payload = {"ok": True, "region": "PIEDMONT_TRIAD_GRID // NC", "frequency_hz": 60.002}
-            self._send_raw(200, json.dumps(payload))
-            return
-        if self.path in ("/", "/index.html"):
-            if "snap" in globals():
-                try:
-                    snap_data = snap()
-                    html = f"<!doctype html><html><head><meta charset='utf-8'><title>ASTRA MESH 8321</title></head><body style='background:#0b1017;color:#e6edf3;font-family:monospace;padding:16px'><h2>ASTRA MESH // 8321</h2><pre>{json.dumps(snap_data, indent=2)[:8000]}</pre></body></html>"
-                    self._send_raw(200, html, "text/html; charset=utf-8")
-                    return
-                except Exception:
-                    pass
-        self._send_raw(200, json.dumps({"ok": True, "service": "astra-mesh-8321", "path": self.path}))
 
-class ReadOnlyHandler(H):
-    read_only = False
+        if self.path.startswith("/api"):
+            raw = json.dumps({"port": PORT, "stage": "astra_ai_factory.usda", "layers": 6, "status": "3D_LIVE"}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(raw); return
+        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(HTML)
 
-class FastHTTPServer(ThreadingHTTPServer):
-    allow_reuse_address = True
+ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
 
-
-
-# ASTRA_SWARM_WS_8322
-def _boot_swarm_ws_8322():
-    import socket, threading, hashlib, base64, json, time, os, glob
-    clients, lock = set(), threading.Lock()
-    def frame(b):
-        n = len(b)
-        return (bytes([0x81, n]) + b) if n < 126 else (bytes([0x81, 126, (n >> 8) & 255, n & 255]) + b)
-    def handle(c):
+# --- v1069 ADDITIVE 3D SPATIAL LAYER ENDPOINT ---
+_orig_mesh_get_1069 = H.do_GET
+def _v1069_mesh_get(self):
+    if self.path.startswith("/api/v1069/spatial_nodes"):
+        import urllib.request
         try:
-            req = c.recv(2048).decode("utf-8", errors="ignore")
-            k = next((l.split(":", 1)[1].strip() for l in req.splitlines() if l.lower().startswith("sec-websocket-key:")), "")
-            if not k:
-                c.close(); return
-            acc = base64.b64encode(hashlib.sha1((k + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
-            c.sendall(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acc + "\r\n\r\n").encode())
-            with lock: clients.add(c)
-            while c.recv(64): pass
-        except Exception: pass
-        finally:
-            with lock: clients.discard(c)
-            try: c.close()
-            except Exception: pass
-    def loop():
-        while True:
-            time.sleep(1.0)
-            with lock:
-                if not clients: continue
-                tgts = list(clients)
-            t = time.time()
-            vc = len(glob.glob(os.path.expanduser("~/projects/GIT-BASH/.json_vault/*.json")))
-            pkt = frame(json.dumps({"swarm": "4/4 UNANIMOUS", "tick": int(t) % 1000000, "quorum": hashlib.sha256(str(int(t)).encode()).hexdigest()[:12], "vault": vc}).encode())
-            for x in tgts:
-                try: x.sendall(pkt)
-                except Exception:
-                    with lock: clients.discard(x)
-    def srv():
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            s.bind(("0.0.0.0", 8322))
-            s.listen(16)
-        except Exception: return
-        threading.Thread(target=loop, daemon=True).start()
-        while True:
-            try:
-                c, _ = s.accept()
-                threading.Thread(target=handle, args=(c,), daemon=True).start()
-            except Exception: pass
-    threading.Thread(target=srv, daemon=True).start()
+            data = urllib.request.urlopen("http://localhost:8366/api/v1069/telemetry_bridge", timeout=1.5).read()
+        except Exception as e:
+            data = f'{{"version":"v1069","status":"fallback","err":"{e}"}}'.encode()
+        self.send_response(200); self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
+    return _orig_mesh_get_1069(self)
+H.do_GET = _v1069_mesh_get
 
-_boot_swarm_ws_8322()
-
-if __name__ == "__main__":
-    ensure_keys()
-    generate_client_config()
-    threading.Thread(target=snap, daemon=True).start()
-    def _run_mirror():
-        try:
-            FastHTTPServer.allow_reuse_address = True
-            FastHTTPServer(("0.0.0.0", MIRROR_PORT), ReadOnlyHandler).serve_forever()
-        except OSError as e:
-            print(f"MIRROR_PORT {MIRROR_PORT} skipped: {e}")
-threading.Thread(target=_run_mirror, daemon=True).start()
-FastHTTPServer(("127.0.0.1", PORT), H).serve_forever()
-
-
-# === AUTO BACKUP ROTATION DAEMON (EVERY 30 MIN) ===
-def _start_backup_rotator():
-    import threading, time, subprocess, os
-    def _loop():
-        script = os.path.expanduser("~/projects/GIT-BASH/scripts/prune_astra_backups.sh")
-        while True:
-            try:
-                if os.path.exists(script):
-                    subprocess.run(["bash", script], timeout=30)
-            except Exception:
-                pass
-            time.sleep(1800)
-    t = threading.Thread(target=_loop, daemon=True)
-    t.start()
-_start_backup_rotator()
+# --- v1069 ADDITIVE 3D NODE HUD INJECTOR ---
+_orig_mesh_ui_1069 = H.do_GET
+def _v1069_mesh_ui_wrap(self):
+    if self.path == "/static/v1069_mesh_ui.js":
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location("ui1069", str(Path.home() / "projects/GIT-BASH/scripts/v1069_ui_overlays.py"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        b = mod.MESH_JS_1069.encode()
+        self.send_response(200); self.send_header("Content-Type", "application/javascript")
+        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
+    if self.path in ("/", "/index.html"):
+        orig_w = self.wfile.write
+        def _inj_m(data):
+            tag = b'<script src="/static/v1069_mesh_ui.js"></script></body>'
+            if b'</body>' in data and b'v1069_mesh_ui.js' not in data:
+                data = data.replace(b'</body>', tag)
+            return orig_w(data)
+        self.wfile.write = _inj_m
+    return _orig_mesh_ui_1069(self)
+H.do_GET = _v1069_mesh_ui_wrap

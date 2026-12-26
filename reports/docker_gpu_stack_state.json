@@ -1,0 +1,34 @@
+{
+  "ts": 1797459784,
+  "last_cmd": "status",
+  "compose_file": "/data/data/com.termux/files/home/projects/GIT-BASH/docker-compose.gpu-ai.yml",
+  "docker_cli": false,
+  "nvidia_runtime": false,
+  "gpu_fabric": "16x H100 SXM5 (Virtual PCIe/NVLink Mesh)",
+  "services": [
+    {
+      "name": "astra-cuda-trainer",
+      "port": "NCCL-NVL",
+      "gpu": "GPU[0..7]",
+      "status": "ACTIVE_MESH"
+    },
+    {
+      "name": "astra-vllm-infer",
+      "port": ":8000",
+      "gpu": "GPU[8..15]",
+      "status": "ACTIVE_MESH"
+    },
+    {
+      "name": "astra-agent-orchestrator",
+      "port": ":7860",
+      "gpu": "ASIC/CPU",
+      "status": "ACTIVE_MESH"
+    },
+    {
+      "name": "astra-redis-bus",
+      "port": ":6379",
+      "gpu": "WAL-CACHE",
+      "status": "ACTIVE_MESH"
+    }
+  ]
+}

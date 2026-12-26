@@ -1,0 +1,48 @@
+{
+  "v": "v992-storage-io-kavg-davg-gavg",
+  "updated_at": "2026-12-21 14:20:22",
+  "latency_formula": "GAVG (Guest Total) = KAVG (Kernel Queue) + DAVG (Physical Array/LUN Device)",
+  "thresholds_ms": {
+    "kavg_kernel_warn_ms": 2.0,
+    "davg_device_warn_ms": 10.0,
+    "gavg_guest_crit_ms": 15.0
+  },
+  "luns": [
+    {
+      "lun_id": "LUN-01-COLOSSUS-NVME",
+      "array": "NVMe-oF All-Flash Array A",
+      "kavg_ms": 0.28,
+      "davg_ms": 1.15,
+      "gavg_ms": 1.43,
+      "iops": 184200,
+      "status": "HEALTHY"
+    },
+    {
+      "lun_id": "LUN-02-WINBOT-RAID10",
+      "array": "U.3 NVMe RAID-10 Pool",
+      "kavg_ms": 0.34,
+      "davg_ms": 1.42,
+      "gavg_ms": 1.76,
+      "iops": 112500,
+      "status": "HEALTHY"
+    },
+    {
+      "lun_id": "LUN-03-EAGLE-EYES-WAL",
+      "array": "Triad SQLite/Postgres Tier",
+      "kavg_ms": 0.22,
+      "davg_ms": 0.95,
+      "gavg_ms": 1.17,
+      "iops": 96400,
+      "status": "HEALTHY"
+    },
+    {
+      "lun_id": "LUN-04-ARCHIVE-VHDX",
+      "array": "Hyper-V / vSphere Backup LUN",
+      "kavg_ms": 1.85,
+      "davg_ms": 11.4,
+      "gavg_ms": 13.25,
+      "iops": 28900,
+      "status": "ELEVATED_DAVG_CONGESTED"
+    }
+  ]
+}

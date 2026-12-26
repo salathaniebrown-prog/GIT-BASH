@@ -1,0 +1,62 @@
+{
+  "v": "v958-triad-equal-power-mesh",
+  "location": "GREENSBORO-DC-ALPHA",
+  "parity_mode": "TRIAD_EQUAL_POWER_MESH",
+  "updated_at": "2026-12-21 11:04:20",
+  "systems": [
+    {
+      "id": "COLOSSUS-H100-DC1",
+      "name": "xAI Colossus Supercluster",
+      "tier": "DC-01 // AI SUPERCLUSTER",
+      "compute": "Multi-Thousand Liquid-Cooled NVIDIA H100 GPUs",
+      "cpu": "Dual-Socket Server Host Mesh",
+      "cooling": "Closed-Loop Direct-to-Chip Liquid Cooling (24.2C Supply)",
+      "interconnect": "3.2 Tb/s Non-Blocking InfiniBand + DWDM Optical",
+      "power_parity_pct": 99.4,
+      "port": 8395,
+      "pos": [
+        -6.5,
+        1.4,
+        -4.0
+      ],
+      "color": "#00f0ff",
+      "status": "PERMANENT_ONLINE"
+    },
+    {
+      "id": "WINBOT-TR96-DC2",
+      "name": "InWin Winbot Threadripper Crypto Lab",
+      "tier": "DC-02 // WORKSTATION & CRYPTO LAB",
+      "compute": "NVIDIA Workstation RTX Ada/Blackwell Graphics",
+      "cpu": "96-Core / 192-Thread AMD Threadripper PRO",
+      "cooling": "InWin Winbot Spherical Active Airflow + Liquid Loop (26.8C)",
+      "interconnect": "400GbE + Low-Latency Local SQLite WAL & Mempool Bus",
+      "power_parity_pct": 98.9,
+      "port": 8321,
+      "pos": [
+        0.0,
+        1.4,
+        -4.0
+      ],
+      "color": "#a855f7",
+      "status": "PERMANENT_ONLINE"
+    },
+    {
+      "id": "EAGLE-EYES-FLY-DC3",
+      "name": "Eagle Eyes Fly Power Data Center",
+      "tier": "DC-03 // UNIFIED FLY-POWER FUSION CORE",
+      "compute": "Hybrid Liquid-Cooled NVIDIA H100 + Workstation RTX Tensor Array",
+      "cpu": "96-Core AMD Threadripper PRO + Autonomous Edge Spine",
+      "cooling": "Dual-Stage Direct Liquid + Winbot Aero-Thermal Matrix (24.5C)",
+      "interconnect": "3.2 Tb/s DWDM + Global Satellite/USGS/NWS + Crypto Mesh",
+      "power_parity_pct": 100.0,
+      "port": 8405,
+      "pos": [
+        6.5,
+        1.4,
+        -4.0
+      ],
+      "color": "#22c55e",
+      "status": "PERMANENT_ONLINE"
+    }
+  ]
+}

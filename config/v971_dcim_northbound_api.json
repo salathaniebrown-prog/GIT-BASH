@@ -1,0 +1,51 @@
+{
+  "v": "v971-ai-dcim-northbound-scom-athon27",
+  "port": 8430,
+  "updated_at": "2026-12-21 13:13:16",
+  "environmental_sensors": {
+    "cold_aisle_inlet_c": 21.4,
+    "hot_aisle_exhaust_c": 34.8,
+    "relative_humidity_pct": 46.2,
+    "dew_point_c": 9.4,
+    "differential_pressure_pa": 14.5,
+    "water_leak_rope": "DRY // 0.00V",
+    "evaporative_honeycomb_flow_lpm": 18.6
+  },
+  "northbound_providers": {
+    "open_api_spec": "OpenAPI 3.1.0 REST/JSON + Webhook Event Stream",
+    "microsoft_scom": {
+      "management_pack": "ASTRA.DCIM.Enterprise.MP.v971",
+      "connector_endpoint": "http://127.0.0",
+      "alert_severity_mapping": [
+        "Critical",
+        "Warning",
+        "Information"
+      ]
+    },
+    "athon_27": {
+      "protocol": "ATHON-27 Telemetry & Asset Bus",
+      "connector_endpoint": "http://127.0.0",
+      "sync_interval_sec": 5
+    }
+  },
+  "alert_rules": [
+    {
+      "id": "ENV-THERM-01",
+      "metric": "cold_aisle_inlet_c",
+      "threshold": "> 27.0",
+      "action": "BOOST_EVAP_COOLING + RUNAI_SHIFT"
+    },
+    {
+      "id": "ENV-HUMID-02",
+      "metric": "relative_humidity_pct",
+      "threshold": "< 35 or > 60",
+      "action": "SCOM_WARNING + ATHON27_DISPATCH"
+    },
+    {
+      "id": "PDU-XID-03",
+      "metric": "xid_errors_24h",
+      "threshold": "> 0",
+      "action": "ISOLATE_GPU + FAILOVER_EAGLE_EYES_FLY_DC"
+    }
+  ]
+}

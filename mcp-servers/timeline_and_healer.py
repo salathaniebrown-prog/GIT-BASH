@@ -70,7 +70,28 @@ def heal_standby_nodes(target_node: str = "ALL") -> dict:
                 f"class H(BaseHTTPRequestHandler):\n"
                 f"  allow_reuse_address = True\n"
                 f"  def log_message(self, *a): pass\n"
-                f"  def do_GET(self):\n"
+                f"  def do_GET(self):
+        if self.path.startswith('/api/v1163/nasa_compute'):
+            import sys, json
+            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+            from v1163_radhard_sbc2_athena import get_nasa_compute_telemetry
+            payload = json.dumps(get_nasa_compute_telemetry()).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith('/api/v1163/athena_audit'):
+            import sys, json
+            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+            from v1163_radhard_sbc2_athena import get_athena_wal_audit
+            payload = json.dumps(get_athena_wal_audit(12)).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+\n"
                 f"    b = json.dumps({{'node':'{key.upper()}','role':'{spec['role']}','port':{port},'status':'online'}}).encode()\n"
                 f"    self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)\n"
                 f"ThreadingHTTPServer(('127.0.0.1', {port}), H).serve_forever()\n"

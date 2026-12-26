@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: astra-otel-agent-cfg
+  namespace: astra-telemetry
+data:
+  otel-config.yaml: |
+    receivers:
+      otlp:
+        protocols:
+          grpc: { endpoint: 0.0.0.0:4317 }
+          http: { endpoint: 0.0.0.0:4318 }
+    processors:
+      k8sattributes:
+        auth_type: serviceAccount
+        extract:
+          metadata: [k8s.pod.name, k8s.pod.uid, k8s.deployment.name, k8s.namespace.name, k8s.node.name]
+      tail_sampling:
+        decision_wait: 5s
+        policies:
+          - { name: keep-errors, type: status_code, status_code: { status_codes: [ERROR] } }
+          - { name: keep-high-latency, type: latency, latency: { threshold_ms: 18 } }
+          - { name: baseline-sample, type: probabilistic, probabilistic: { sampling_percentage: 10 } }
+      batch: { timeout: 1s }
+    exporters:
+      otlphttp:
+        endpoint: http://localhost:8415
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [k8sattributes, tail_sampling, batch]
+          exporters: [otlphttp]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: astra-otel-collector
+  namespace: astra-telemetry
+spec:
+  selector:
+    matchLabels: { app: astra-otel-collector }
+  template:
+    metadata:
+      labels: { app: astra-otel-collector }
+    spec:
+      containers:
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:latest
+          args: ["--config=/conf/otel-config.yaml"]
+          resources:
+            limits: { cpu: "200m", memory: "128Mi" }
+          volumeMounts:
+            - { name: cfg, mountPath: /conf }
+      volumes:
+        - name: cfg
+          configMap: { name: astra-otel-agent-cfg }

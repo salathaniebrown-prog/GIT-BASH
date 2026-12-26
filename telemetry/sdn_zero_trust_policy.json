@@ -1,0 +1,53 @@
+{
+  "mode": "ENFORCED_ZERO_TRUST",
+  "zero_trust_baseline": "DEFAULT_DENY_INTRA_EPG_ISOLATED",
+  "nsx_dfw_rules": [
+    {
+      "id": "DFW-1001",
+      "src_sgt": "SGT-20-PROD",
+      "dst_sgt": "SGT-10-CRYPTO-HSM",
+      "proto": "TCP/8443-MTLS",
+      "action": "ALLOW",
+      "applied_to": "SG-CRYPTO-VNICS"
+    },
+    {
+      "id": "DFW-1002",
+      "src_sgt": "SGT-99-OOB",
+      "dst_sgt": "SGT-ALL",
+      "proto": "TCP/22-8335-TLS",
+      "action": "ALLOW",
+      "applied_to": "SG-OOB-BASTION"
+    },
+    {
+      "id": "DFW-9999",
+      "src_sgt": "ANY",
+      "dst_sgt": "ANY",
+      "proto": "ANY",
+      "action": "DROP_LOG",
+      "applied_to": "DISTRIBUTED_ALL"
+    }
+  ],
+  "cisco_aci_epgs": [
+    {
+      "epg": "EPG-CRYPTO-LAB",
+      "vlan": 4010,
+      "sgt": "0x000A (10)",
+      "intra_epg_isolation": "ENFORCED",
+      "contract": "CON-HSM-MTLS"
+    },
+    {
+      "epg": "EPG-PROD-AI-NODES",
+      "vlan": 4020,
+      "sgt": "0x0014 (20)",
+      "intra_epg_isolation": "ENFORCED",
+      "contract": "CON-TELEMETRY-8335"
+    },
+    {
+      "epg": "EPG-OOB-FABRIC",
+      "vlan": 4099,
+      "sgt": "0x0063 (99)",
+      "intra_epg_isolation": "ENFORCED",
+      "contract": "CON-OOB-MGMT"
+    }
+  ]
+}

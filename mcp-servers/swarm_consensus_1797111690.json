@@ -1,0 +1,15 @@
+{
+  "query": "Open swarms",
+  "ts": 1797111690,
+  "anchor": "GREENSBORO_NC",
+  "hw": {
+    "cpu_pct": 7,
+    "gpu_pct": 6,
+    "bat_pct": 85,
+    "bat_c": 31.0,
+    "ram_pct": 82.3,
+    "ram_free_mb": 606.3,
+    "load1": 0.4
+  },
+  "fan_mode": "AUTO"
+}

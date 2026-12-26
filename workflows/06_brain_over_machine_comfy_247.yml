@@ -1,0 +1,14 @@
+name: 06_brain_over_machine_seed_sprint
+version: v1037
+sprint_window: "2027-01-01 to 2027-03-20"
+milestone: "Mind Over Machine - Direct Investor Seed Build"
+repos:
+  - GIT-BASH
+  - astra-enterprise-core
+  - live-command-center
+  - eagle-eyes
+  - shell-catcher
+endpoints:
+  deck: "http://localhost:8366"
+  forensic: "http://localhost:8090/forensic"
+  mesh3d: "http://localhost:8321"

@@ -1,0 +1,44 @@
+receivers:
+  otlp:
+    protocols:
+      grpc: { endpoint: 0.0.0.0:4317 }
+      http: { endpoint: 0.0.0.0:4318 }
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: astra-dcgm-pdu
+          scrape_interval: 5s
+          static_configs:
+            - targets: ['127.0.0.1:8395', '127.0.0.1:8405', '127.0.0.1:9400', '127.0.0.1:8420']
+
+exporters:
+  # 1. Datadog OTLP / API Exporter
+  datadog:
+    api:
+      key: ${env:DD_API_KEY:-LOCAL_STUB_KEY}
+      site: datadoghq.com
+  # 2. Dynatrace OTLP Exporter
+  otlphttp/dynatrace:
+    endpoint: ${env:DT_OTLP_ENDPOINT:-http://127.0.0.1:4318}
+    headers:
+      Authorization: "Api-Token ${env:DT_API_TOKEN:-LOCAL_STUB_TOKEN}"
+  # 3. Grafana LGTM Stack (Mimir Metrics, Loki Logs, Tempo Traces)
+  prometheusremotewrite/mimir:
+    endpoint: http://127.0.0
+  loki:
+    endpoint: http://127.0.0
+  otlp/tempo:
+    endpoint: 127.0.0.1:4319
+    tls: { insecure: true }
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, prometheus]
+      exporters: [datadog, otlphttp/dynatrace, prometheusremotewrite/mimir]
+    logs:
+      receivers: [otlp]
+      exporters: [datadog, otlphttp/dynatrace, loki]
+    traces:
+      receivers: [otlp]
+      exporters: [datadog, otlphttp/dynatrace, otlp/tempo]

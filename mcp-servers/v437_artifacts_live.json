@@ -1,0 +1,68 @@
+{
+  "version": "v437",
+  "worlds": "5/5",
+  "count": 5,
+  "ts": "2026-12-14 10:31:40",
+  "artifacts": [
+    {
+      "id": "ART-SUB-01",
+      "name": "TESSERACT HYPERCORE",
+      "world": "KEPLER-452B",
+      "topology": "4D->5D Hopf Fibration",
+      "x": -57.96,
+      "y": 7.11,
+      "z": -127.44,
+      "w": 0.1519,
+      "v": 1.3997,
+      "sig": "1136D303E1E69BD4"
+    },
+    {
+      "id": "ART-SUB-02",
+      "name": "KA-BAND QUANTUM RELAY",
+      "world": "PROXIMA-CEN-B",
+      "topology": "DTN Phase-Locked Lattice",
+      "x": 103.28,
+      "y": -84.98,
+      "z": -94.51,
+      "w": 0.5547,
+      "v": 1.2017,
+      "sig": "C84F215AE74762C6"
+    },
+    {
+      "id": "ART-SUB-03",
+      "name": "CHRONO-LATTICE PRISM",
+      "world": "TRAPPIST-1E",
+      "topology": "Calabi-Yau 6-Fold Slice",
+      "x": 121.8,
+      "y": 3.56,
+      "z": 69.02,
+      "w": 0.9178,
+      "v": 0.676,
+      "sig": "E1FFDB375FB753EA"
+    },
+    {
+      "id": "ART-SUB-04",
+      "name": "UNITREE VLA MONOLITH",
+      "world": "GLIESE-667CC",
+      "topology": "7-DoF Tensor Field Anchor",
+      "x": -28.0,
+      "y": 84.53,
+      "z": 137.17,
+      "w": 0.978,
+      "v": 0.6768,
+      "sig": "CE22C5E99C6F26C0"
+    },
+    {
+      "id": "ART-SUB-05",
+      "name": "SOVEREIGN VAULT OBELISK",
+      "world": "ROSS-128B",
+      "topology": "SHA-256 Zero-Bloat Kernel",
+      "x": -139.11,
+      "y": -14.17,
+      "z": 15.77,
+      "w": 0.6916,
+      "v": 1.2029,
+      "sig": "3BCDFF0A95847606"
+    }
+  ]
+}

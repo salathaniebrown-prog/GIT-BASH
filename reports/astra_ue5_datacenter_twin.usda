@@ -1,0 +1,108 @@
+#usda 1.0
+(
+    defaultPrim = "Astra_TierIV_Datacenter_Twin"
+    metersPerUnit = 1.0
+    upAxis = "Z"
+)
+def Xform "Astra_TierIV_Datacenter_Twin" {
+    custom string site = "36.07N_79.79W_GREENSBORO_NC"
+    custom double storage_pb = 24.0
+    custom double switch_tbps = 1.6
+    custom int fiber_strands = 3000
+    def Cube "Storage_Pool_24PB" { double size = 1.0; double3 xformOp:scale = (8,8,2.6); double3 xformOp:translate = (20,0,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "Fiber_3000Strand_MPOE4" { double size = 1.0; double3 xformOp:scale = (56,1.2,0.4); double3 xformOp:translate = (0,0,3.6); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "Honeycomb_Cooling_North" { double size = 1.0; double3 xformOp:scale = (58,0.5,5.0); double3 xformOp:translate = (0,23,2.5); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "Honeycomb_Cooling_South" { double size = 1.0; double3 xformOp:scale = (58,0.5,5.0); double3 xformOp:translate = (0,-23,2.5); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RDS_MicroPod_MaxDensity" { custom int nodes = 2400; double size = 1.0; double3 xformOp:scale = (14,7.5,3.2); double3 xformOp:translate = (-18,13.5,1.6); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "Rooftop_Solar_Canopy" { double size = 1.0; double3 xformOp:scale = (60,44,0.2); double3 xformOp:translate = (0,0,6.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_01" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-20.5,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_02" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-18.3,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_03" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-16.1,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_04" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-13.9,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_05" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-11.7,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_06" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-9.5,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_07" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-7.3,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_08" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-5.1,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_09" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-2.9,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_10" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-0.7,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_11" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (1.5,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_12" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (3.7,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_13" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (5.9,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_14" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (8.1,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_15" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (10.3,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_16" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (12.5,3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_17" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-20.5,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_18" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-18.3,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_19" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-16.1,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_20" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-13.9,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_21" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-11.7,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_22" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-9.5,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_23" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-7.3,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_24" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-5.1,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_25" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-2.9,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_26" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (-0.7,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_27" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (1.5,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_28" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (3.7,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_29" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (5.9,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_30" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (8.1,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_31" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (10.3,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "RACK_32" { custom string spec = "16xH100+COMPUTE_IO_TRAY+1.6Tb_1TB+BBU"; double size = 1.0; double3 xformOp:scale = (1.6,1.4,2.6); double3 xformOp:translate = (12.5,-3.2,1.3); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_01" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-19.8,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_02" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-15.4,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_03" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-11.0,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_04" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-6.6,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_05" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-2.2,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_06" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (2.2,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_07" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (6.6,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_08" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (11.0,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_09" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (15.4,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_10" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (19.8,-31.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_11" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-19.8,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_12" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-15.4,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_13" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-11.0,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_14" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-6.6,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_15" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (-2.2,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_16" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (2.2,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_17" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (6.6,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_18" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (11.0,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_19" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (15.4,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+    def Cube "GEN_20" { custom int cutover_sec = 90; double size = 1.0; double3 xformOp:scale = (3.6,2.8,2.8); double3 xformOp:translate = (19.8,-36.5,1.4); uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]; }
+}
+def Xform "Unified_IT_Security_Ecosystem" {
+    custom string portSpec = "1x Gigabit Ethernet + 1x PoE Output"
+    custom string wifiSecurity = "WPA2-Enterprise AES-CCMP"
+    custom int routersAndSwitches = 12
+    custom int wifiAccessPoints = 24
+    custom int securityCameras = 64
+    custom int accessControlDoors = 16
+}
+
+def Xform "Heterogeneous_Neural_Enterprise_Racks" {
+    custom string enclosure = "Tempered Glass Doors + Addressable RGB LED Telemetry"
+    custom string fourChipArchitecture = "CPU + GPU (H100) + AI ASIC + Neuromorphic SNN"
+    custom string compilerOrchestration = "Dynamic Heterogeneous Graph Compiler & Energy Governor"
+    custom float flopsPerWatt = 48.6
+    custom string workloads = "Edge Sensory Inference, Molecular & Market Graph, Data Pipelines"
+}
+
+def Xform "AI_Native_Autonomous_Orchestration" {
+    custom string methodology = "Spec-Driven Development (SDD) + AST Context Engineering"
+    custom string loopIntegration = "Terminal + Compiler + AST Indexer + Local Git VCS"
+    custom string multiAgentDSLs = "Architect + AST-Patcher + Build-Verifier + Twin-Sync"
+}
+
+def Xform "Storage_Fusion_HCI_Sovereign_Plane" {
+    custom string architecture = "Hyperconverged Compute + 24PB NVMe Storage + 1.6Tb/s Network"
+    custom string sovereigntyPolicy = "Air-Gapped Local Agent Execution + SHA-256 Deterministic Build Seal"
+}
+
+def Xform "VM_GPU_Passthrough_SRIOV_Cluster" {
+    custom string hypervisors = "Proxmox VE (VFIO) + VMware ESXi (DirectPath I/O)"
+    custom string partitioning = "SR-IOV + NVIDIA vGPU + Direct IOMMU PCIe Passthrough"
+    custom string graphicsWorkload = "Native 3D Graphics, Raytracing, Rendering & Image Processing"
+}
+
+def Xform "Docker_GPU_AI_Stack" {
+    custom string runtime = "NVIDIA Container Runtime + CUDA/NCCL NVLink"
+    custom string services = "cuda-trainer, vllm-infer:8000, agent-orchestrator:7860, redis-bus:6379"
+}

@@ -390,6 +390,13 @@ HTML_PAGE = """<!doctype html>
     setInterval(refresh, 4000);
     requestAnimationFrame(drawRobot);
   </script>
+<script src="/static/v791_pod_telemetry.js" defer></script>
+<script src="/static/v792_pod_cluster.js" defer></script>
+<script src="/static/v793_pod_raycast_inspector.js" defer></script>
+<script src="/static/v794_pod_camera_glide.js" defer></script>
+<script src="/static/v795_quad_workflow_badge.js" defer></script>
+<script src="/static/v796_colossus_winbot_nodes.js" defer></script>
+<script src="/static/v797_pdu_dcgm_runai_hud.js" defer></script>
 </body>
 </html>
 """
@@ -412,6 +419,27 @@ class Handler(BaseHTTPRequestHandler):
             return
 
     def do_GET(self):
+        if self.path.startswith('/api/v1163/nasa_compute'):
+            import sys, json
+            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+            from v1163_radhard_sbc2_athena import get_nasa_compute_telemetry
+            payload = json.dumps(get_nasa_compute_telemetry()).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path.startswith('/api/v1163/athena_audit'):
+            import sys, json
+            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+            from v1163_radhard_sbc2_athena import get_athena_wal_audit
+            payload = json.dumps(get_athena_wal_audit(12)).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
         if self.path.startswith("/api/state"):
             body = json.dumps(build_state()).encode("utf-8")
             self._send_bytes(body, "application/json; charset=utf-8")

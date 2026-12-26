@@ -1,0 +1,34 @@
+{
+  "version": "v528",
+  "ts": 1797369464,
+  "head": "aadddd3",
+  "tags": [
+    "v526-cockpit-complete",
+    "v525-cockpit-upgraded",
+    "v504-full-stack-telemetry",
+    "v502-warp-nebula-baseline",
+    "v503-master-pulse-baseline",
+    "v500-deepspace-tsl-nebula",
+    "v498-synaptic-doppler-baseline",
+    "v493-30node-3d-datacenter",
+    "v487-pqc-datacenter-baseline",
+    "v480-sovereign-baseline"
+  ],
+  "guard": {
+    "pid": 30134,
+    "sweeps": 4,
+    "healed": [],
+    "ram_pct": 83.5,
+    "free_mb": 565.1,
+    "gated": true,
+    "ts": 1797367832.398893
+  },
+  "workers": {
+    "alstra-main-armor": "GATED (<80% RAM)",
+    "alstra-full-cockpit": "GATED (<80% RAM)",
+    "cloudflared": "ONLINE",
+    "alstra-ws-8230": "GATED (<80% RAM)",
+    "astra-vivid-ports": "GATED (<80% RAM)",
+    "salathanie-gw-8090": "GATED (<80% RAM)"
+  }
+}

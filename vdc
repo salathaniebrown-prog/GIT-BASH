@@ -1,0 +1,78 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -euo pipefail
+
+BASE_DIR="$HOME/projects/GIT-BASH"
+URL_FILE="$BASE_DIR/exports/active_tunnel_url.txt"
+SSH_FILE="$BASE_DIR/exports/active_ssh_tunnel.txt"
+CMD="${1:-status}"
+
+case "$CMD" in
+  overview)
+    curl -fsS "http://localhost:8438/api/overview" | python3 -m json.tool
+    ;;
+  sandbox)
+    curl -fsS "http://localhost:8440/api/sandbox" | python3 -m json.tool
+    ;;
+  deploy)
+    TAG="${2:-astra-agent:v831}"
+    curl -fsS -X POST "http://localhost:8440/api/deploy" -H "Content-Type: application/json" -d "{\"image_tag\":\"$TAG\"}" | python3 -m json.tool
+    ;;
+  status)
+    echo "=== ASTRA VDC SOVEREIGN STATUS (v826) ==="
+    echo "HTTP TUNNEL: $(cat "$URL_FILE" 2>/dev/null || echo 'OFFLINE')"
+    echo "SSH TUNNEL : $(cat "$SSH_FILE" 2>/dev/null || echo 'OFFLINE')"
+    echo "STORAGE    : $(df -h "$HOME" | awk 'NR==2 {print $4 " free / " $2 " (" $5 " used)"}')"
+    echo "--- SERVICES ---"
+    for spec in "8088:edge-router" "8321:hud-3d" "8414:tax-ledger" "8426:anycast-kvm" "8428:dc-crypto" "8430:x402-dispatch" "8432:treasury" "8434:btc-eth" "8436:build-credits" "8438:watchdog" "8440:sandbox-cicd"; do
+      PORT="${spec%%:*}"
+      NAME="${spec##*:}"
+      if curl -fsS -m 1 "http://localhost:$PORT/" >/dev/null 2>&1; then
+        printf "  [ONLINE]  :%-5s %s\n" "$PORT" "$NAME"
+      else
+        printf "  [STANDBY] :%-5s %s\n" "$PORT" "$NAME"
+      fi
+    done
+    ;;
+  credits)
+    AMT="${2:-}"
+    if [ -n "$AMT" ]; then
+      curl -fsS -X POST "http://localhost:8436/api/credits/consume" \
+        -H "Content-Type: application/json" \
+        -d "{\"vendor\":\"OpenAI OpCo, LLC\",\"amount_usd\":$AMT}" | python3 -m json.tool
+    fi
+    curl -fsS "http://localhost:8436/api/credits" | python3 -m json.tool
+    ;;
+  chain)
+    echo "=== LIVE BTC + ETH CHAIN ANCHORS ==="
+    curl -fsS "http://localhost:8434/api/btc-eth" | python3 -m json.tool
+    echo "=== LATEST CROSS-CHAIN MERKLE EPOCH ==="
+    curl -fsS "http://localhost:8428/api/dc-crypto" | python3 -m json.tool | head -n 22
+    ;;
+  ssh)
+    HOST=$(cat "$SSH_FILE" 2>/dev/null || echo "")
+    if [ -z "$HOST" ]; then
+      echo "SSH tunnel starting — check: cat $SSH_FILE"
+    else
+      echo "ssh -o ProxyCommand=\"cloudflared access ssh --hostname %h\" $(whoami)@${HOST}"
+    fi
+    ;;
+  tax)
+    curl -fsS "http://localhost:8414/api/tax" | python3 -m json.tool | head -n 28
+    curl -fsS "http://localhost:8414/api/tax/export?format=csv" -o "$BASE_DIR/exports/tax_ledger_latest.csv"
+    echo "SAVED: $BASE_DIR/exports/tax_ledger_latest.csv"
+    ;;
+  clean)
+    cd "$BASE_DIR"
+    find "$BASE_DIR" -maxdepth 3 \( -name "*.bundle" -o -name "*.tar.gz" \) -printf "%T@ %p\n" 2>/dev/null | sort -nr | tail -n +2 | awk '{print $2}' | xargs -r rm -f
+    pm2 flush >/dev/null 2>&1 || true
+    sqlite3 astra_datalab.db "PRAGMA wal_checkpoint(TRUNCATE); VACUUM;" 2>/dev/null || true
+    git gc --prune=now >/dev/null 2>&1 || true
+    df -h "$HOME" | awk 'NR==2 {print "CLEAN_OK: " $4 " free (" $5 " used)"}'
+    ;;
+  *)
+    echo "Usage: vdc {status|overview|sandbox|deploy|credits [amount_usd]|chain|ssh|tax|clean}"
+    exit 1
+    ;;
+esac
+
+# v832 Cloud Spine Ports: 8442, 8444, 8446, 8448, 8450

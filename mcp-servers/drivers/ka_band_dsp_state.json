@@ -1,0 +1,7 @@
+{
+  "driver": "ka_band_dsp",
+  "type": "TELEMETRY_HAL",
+  "target_port": 8355,
+  "status": "ONLINE",
+  "ts": "2026-12-14 08:55:52"
+}

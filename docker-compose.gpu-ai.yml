@@ -1,0 +1,42 @@
+version: "3.9"
+services:
+  astra-cuda-trainer:
+    image: nvcr.io/nvidia/pytorch:24.08-py3
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NCCL_P2P_LEVEL=NVL
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, compute, utility]
+    volumes:
+      - ./vault:/workspace/vault
+    networks: [astra-gpu-mesh]
+
+  astra-vllm-infer:
+    image: vllm/vllm-openai:latest
+    runtime: nvidia
+    ports: ["8000:8000"]
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - TENSOR_PARALLEL_SIZE=8
+    networks: [astra-gpu-mesh]
+
+  astra-agent-orchestrator:
+    image: langflowai/langflow:latest
+    ports: ["7860:7860"]
+    depends_on: [astra-redis-bus]
+    networks: [astra-gpu-mesh]
+
+  astra-redis-bus:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    networks: [astra-gpu-mesh]
+
+networks:
+  astra-gpu-mesh:
+    driver: bridge

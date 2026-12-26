@@ -1,0 +1,15 @@
+{
+  "system": "personal_intelligence_dc_spine",
+  "ui_endpoint": "http://127.0.0.1:8399",
+  "linked_ports": {
+    "git_bash_mcp": 8310,
+    "mesh_3d": 8321,
+    "ue5_rhi_camera": 8396,
+    "studio_lighting_ai": 8397,
+    "cinema_sensor_rigs": 8398,
+    "dc_intel_spine_ui": 8399
+  },
+  "storage": "SQLite_WAL_Store_And_Forward",
+  "modes": ["OFFLINE_AIRGAPPED", "ONLINE_MESH_SYNC"],
+  "external_push": false
+}

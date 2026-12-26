@@ -1,0 +1,6 @@
+{
+  "datacenter": "ASTRA-ALSTRA-PIEDMONT-CORE",
+  "mode": "LOCAL_ONLY_ZERO_PUSH",
+  "ports":,
+  "security": ["shell_catcher_guard", "ast_diff_alert", "port_sentinel", "tamper_guard", "io_health_guard"]
+}

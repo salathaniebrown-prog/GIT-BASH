@@ -1,0 +1,2 @@
+#usda 1.0
+def Xform "ArchShell" { double slabLoadKPa = 24.0; double clearHeightM = 7.5; string multiCadBridge = "Revit+SolidWorks+Inventor+USD"; }

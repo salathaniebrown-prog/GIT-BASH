@@ -1,0 +1,8 @@
+requires 1.2.0
+setext fit
+load galaxy_raw
+subsky 4
+asinh 12.0 0.05
+autostretch -2.8 0.15
+save galaxy_enhanced
+close

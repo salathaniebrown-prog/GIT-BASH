@@ -1,0 +1,2 @@
+#usda 1.0
+def Xform "SimReadyRacks" { int count = 128; bool rigidBodyCollider = true; bool thermalPortBound = true; }

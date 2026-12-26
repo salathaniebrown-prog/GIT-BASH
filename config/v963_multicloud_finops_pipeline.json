@@ -1,0 +1,99 @@
+{
+  "v": "v963-multicloud-finops-earth-chrome",
+  "globe_port": 8415,
+  "location": "GREENSBORO-DC-ALPHA (36.0726N, 79.7920W)",
+  "updated_at": "2026-12-21 11:06:50",
+  "monitoring_pipeline": {
+    "layer_1_collectors": [
+      "NVIDIA DCGM Exporter (:9400)",
+      "Node Exporter (/proc)",
+      "415V 3-Phase PDU SNMP/Modbus"
+    ],
+    "layer_2_timeseries": [
+      "Prometheus 5s Scrape",
+      "InfluxDB Sub-Second Ring",
+      "SQLite WAL (astra_datalab.db :8395)"
+    ],
+    "layer_3_orchestration": [
+      "Run:ai Fractional MIG / Dynamic Time-Slicing",
+      "XID Auto-Quarantine Watchdog"
+    ],
+    "layer_4_visualization": [
+      "Grafana Dashboards",
+      "Three.js Spatial Cockpit (:8321/:8325)",
+      "3D Earth Chrome Globe (:8415)"
+    ]
+  },
+  "multicloud_finops": {
+    "sovereign_triad_effective_hr_usd": 14.8,
+    "hyperscale_cloud_equivalent_hr_usd": 360.99,
+    "hourly_savings_usd": 346.19,
+    "annualized_finops_savings_usd": 3032624.4,
+    "runai_utilization_pct": 91.8,
+    "unorchestrated_cloud_util_pct": 31.0,
+    "providers_tracked": [
+      {
+        "provider": "SOVEREIGN TRIAD (COLOSSUS + WINBOT + EAGLE EYES FLY DC)",
+        "gpu_tier": "H100 + TR96 RTX",
+        "hr_usd": 14.8,
+        "util_pct": 91.8
+      },
+      {
+        "provider": "AWS P5 / CAPACITY BLOCKS",
+        "gpu_tier": "8x H100 80GB",
+        "hr_usd": 98.32,
+        "util_pct": 38.0
+      },
+      {
+        "provider": "AZURE ND H100 v5",
+        "gpu_tier": "8x H100 80GB",
+        "hr_usd": 110.4,
+        "util_pct": 35.0
+      },
+      {
+        "provider": "GCP A3 MEGA / ULTRA",
+        "gpu_tier": "8x H100 / H200",
+        "hr_usd": 118.5,
+        "util_pct": 34.0
+      }
+    ]
+  },
+  "earth_globe_nodes": [
+    {
+      "id": "DC-01",
+      "name": "xAI Colossus H100 Supercluster",
+      "lat": 35.05,
+      "lon": -90.05,
+      "color": "#00f0ff",
+      "vram_gb": 81920,
+      "kw": 1240
+    },
+    {
+      "id": "DC-02",
+      "name": "InWin Winbot 96C Threadripper Crypto Lab",
+      "lat": 36.07,
+      "lon": -79.79,
+      "color": "#a855f7",
+      "vram_gb": 512,
+      "kw": 18.5
+    },
+    {
+      "id": "DC-03",
+      "name": "Eagle Eyes Fly Power Data Center",
+      "lat": 36.12,
+      "lon": -79.85,
+      "color": "#22c55e",
+      "vram_gb": 82432,
+      "kw": 1258.5
+    },
+    {
+      "id": "DC-BETA",
+      "name": "Piedmont-East DWDM Optical Twin",
+      "lat": 35.99,
+      "lon": -78.9,
+      "color": "#f59e0b",
+      "vram_gb": 49152,
+      "kw": 680
+    }
+  ]
+}

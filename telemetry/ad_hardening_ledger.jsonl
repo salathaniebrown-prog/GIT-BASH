@@ -1,0 +1,18 @@
+{"ts": "2026-12-23T15:45:25Z", "ad": {"status": "ARMED_AES256", "gmsa_rotation_days": 30, "rc4_anomalies": 0, "bloodhound": {"tier0_acl_paths": 0, "dcsync_non_dc_aces": 0}, "receipt_sha": "AES256-CLEAN"}}
+{"ts": "2026-12-23T15:46:50Z", "ad": {"status": "REVIEW_REQUIRED", "gmsa_rotation_days": 30, "rc4_anomalies": 0, "bloodhound": {"tier0_acl_paths": 1, "dcsync_non_dc_aces": 1}, "receipt_sha": "AES256-CLEAN"}}
+{"ts": "2026-12-23T15:58:32Z", "ad": {"status": "REVIEW_REQUIRED", "gmsa_rotation_days": 30, "rc4_anomalies": 0, "bloodhound": {"tier0_acl_paths": 1, "dcsync_non_dc_aces": 1}, "receipt_sha": "AES256-CLEAN"}}
+{"ts": "2026-12-23T15:59:42Z", "ad": {"status": "REVIEW_REQUIRED", "gmsa_rotation_days": 30, "rc4_anomalies": 0, "bloodhound": {"tier0_acl_paths": 1, "dcsync_non_dc_aces": 1}, "receipt_sha": "AES256-CLEAN"}}
+{"ts": "2026-12-23T16:01:35Z", "path": "/api/v1104/rotate_spi", "spi": "0xd4d139dc", "dc_sha": "5080c8eea99eac75"}
+{"ts": "2026-12-23T16:02:05Z", "path": "/api/v1105/rotate_spi", "spi": "0xc954057a", "dc_sha": "0b8ff4242bfa3777"}
+{"ts": "2026-12-23T16:02:30Z", "path": "/api/v1106/rotate_spi", "spi": "0xf7bd9d8f", "dc_sha": "d466efa56934b28d"}
+{"ts": "2026-12-23T16:23:45Z", "path": "/api/v1110/audit120", "merkle_root": "ae4b68738ec4f54ff08207e9b82b0f4d39df470ae8b45cd6e0beeabd2e2f1165", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-23T16:24:33Z", "path": "/api/v1110/audit120", "merkle_root": "961809bb27a2caeb94dd12fe95d044f443c8144ac75cb301d427e2fdf10dadc1", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-23T19:20:21Z", "path": "/api/v1110/rollback", "merkle_root": "6c4cb42ead0ff81bfff06b7c30db0cc2b06c4f15cbde5a460793f026927b75ea", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-23T19:27:53Z", "path": "/api/v1110/rollback", "merkle_root": "0f78b9e77528b6a356c7dc7fe8f64cbedb9ed63761b1815b8266dbf7bb00d169", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-23T19:28:46Z", "path": "/api/v1110/rollback", "merkle_root": "ec0317e1cfcf03ba815a315930b0498fe2400ba84e3eedc5aa07e3f340e6d719", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-23T19:28:47Z", "path": "/api/v1110/audit120", "merkle_root": "c4472de6a10aa6b6116f8ecf4f297e48fa1ae781b00b6afd709ef4c6dd675a4e", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-23T19:44:51Z", "path": "/api/v1112/mach50_turbo", "merkle_root": "abdc06c8a5213e3cce7542021a71ca7f1709b478436013399921107ac6584f97", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-23T19:45:00Z", "path": "/api/v1110/rollback", "merkle_root": "6b1ad9a7e5a2248026285c6514679c64f0e1da1c4eb37abf33312bcfaa0a2d92", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-23T23:24:37Z", "path": "/api/v1110/audit120", "merkle_root": "39571b217eadb37ca4aed8c0f39caf95c4ad27221ee59dd6178d46e55f7a40d1", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-24T09:39:11Z", "path": "/api/v1110/rollback", "merkle_root": "e6adcfec52a795416cfad554308e5472c2f381ca31c47de32fe5d9b47f9f2c4d", "xverify": "VERIFIED_SYNC"}
+{"ts": "2026-12-24T09:39:13Z", "path": "/api/v1110/audit120", "merkle_root": "bae4dc5ca1765e6b456ea2183c15c564621fd3660cab0e4b02269384515220fa", "xverify": "VERIFIED_SYNC"}

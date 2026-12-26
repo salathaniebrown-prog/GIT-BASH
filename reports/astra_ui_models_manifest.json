@@ -1,0 +1,15 @@
+{
+  "source_ui": "ASTRA SPATIAL CORE (v28 - v266)",
+  "models": [
+    {"name": "MoE Router Console", "port": 8310, "role": "Mixture-of-Experts prompt router & Ask ASTRA orchestrator"},
+    {"name": "72B-VLA-FP8", "size_gb": 128.6, "tiering": "CXL 3.0 / Tier-0 VRAM 53.8GB + DDR5 18.2GB + Tier-2 CXL 56.6GB"},
+    {"name": "V1-STUDIO-LLM", "port": 8080, "role": "AI Studio Dev Spine primary LLM"},
+    {"name": "V5-EDGE-VISION", "port": 8113, "role": "Edge vision & spatial perception node"},
+    {"name": "Unitree H1 / OpenVLA 7-DOF", "port": 8324, "role": "Humanoid 7-DOF TCP grasp & TTS robotics controller"},
+    {"name": "7-DOF_OPENVLA_GRASP (Omniverse Sim2Real)", "rollouts": 148776, "robustness_pct": 96.7},
+    {"name": "Cellular AI 60s Predict", "role": "RF signal & 60s PRE_BUFFER_SHIELD forecasting"},
+    {"name": "Orbital AI Exo-Scan v249", "role": "12x LEO-AI transit & N2-O2-H2O spectral analysis"},
+    {"name": "Self-Emissive Forge v261", "role": "Autonomous live Three.js module synthesizer & sealer"},
+    {"name": "ASTRA-SWARM (SENTINEL-01, TWIN-02, HDC-NODE-03, MBAAS-04)", "port": 8322, "role": "4/4 unanimous consensus swarm"}
+  ]
+}

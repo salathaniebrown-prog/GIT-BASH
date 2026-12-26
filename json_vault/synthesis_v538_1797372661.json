@@ -1,0 +1,64 @@
+{
+  "version": "v538",
+  "ts": 1797372661,
+  "sha256": "934887c576e4cea33bc51dcebae90ea551d4c0786ee8b422b6d27622e7cc5e58",
+  "unified_5d_tensor": {
+    "vector_5d": [
+      0.583,
+      -1.191,
+      0.4904,
+      286,
+      2.4719
+    ],
+    "spatial_flux": 2.4719,
+    "coherence_idx": 3.3771,
+    "kem_anchor": "6ce5f4bd4f86cfcf",
+    "ast_anchor": "c00816948774"
+  },
+  "sources": {
+    "8330": {
+      "port": 8330,
+      "model": "ASTRA-177B",
+      "type": "5D_SHADER_MESH",
+      "vertices": 4096,
+      "curvature": 0.583,
+      "shader_id": "GLSL_732cd711"
+    },
+    "8335": {
+      "port": 8335,
+      "model": "OPENVLA-7B",
+      "type": "7DOF_KINEMATICS",
+      "joints": [
+        -1.191,
+        -1.003,
+        -0.344,
+        0.478,
+        1.075,
+        1.166,
+        0.709
+      ],
+      "twist_lx": -0.06
+    },
+    "8340": {
+      "port": 8340,
+      "model": "PQC-KEM1024",
+      "type": "LATTICE_SEAL",
+      "kem_hex": "6ce5f4bd4f86cfcf",
+      "entropy_bits": 1024
+    },
+    "8350": {
+      "port": 8350,
+      "model": "HDC-10KBIT",
+      "type": "HYPERDIM_DRIFT",
+      "popcount": 4904,
+      "free_mb": 616.4
+    },
+    "8090": {
+      "port": 8090,
+      "model": "FORENSIC-AST",
+      "type": "AST_WAL_AUDIT",
+      "verified_py": 286,
+      "ast_sha": "c00816948774"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+#usda 1.0
+def Xform "OpticalCabling" { int strands = 6072; double minBendRadiusMm = 30.0; bool aiCablingVerified = true; }

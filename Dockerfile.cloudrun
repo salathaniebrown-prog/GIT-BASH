@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONOPTIMIZE=2 \
+    MALLOC_ARENA_MAX=2 \
+    PORT=8080
+
+WORKDIR /app
+COPY port_registry_master.json \
+     astra_cloud_gateway_8080.py \
+     rack03_autosync.py \
+     rack_physics_bus_8462.py \
+     rack_mem_fabric_8464.py \
+     pcm_3d_feed_8466.py \
+     trl7_salathocto_bus_8468.py \
+     nvl72_hypervisor_upgrade_8470.py \
+     v840_dma_fabric_overlay.js ./
+
+EXPOSE 8080
+CMD ["python3", "astra_cloud_gateway_8080.py"]

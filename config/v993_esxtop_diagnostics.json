@@ -1,0 +1,44 @@
+{
+  "v": "v993-esxtop-cpu-ready-costop",
+  "tool": "esxtop (Interactive CLI Batch: esxtop -b -d 2 -n 5 > esxtop_diag.csv)",
+  "thresholds": {
+    "cpu_ready_rdy_warn_pct": 5.0,
+    "cpu_ready_rdy_crit_pct": 10.0,
+    "co_stop_cstp_warn_pct": 3.0,
+    "max_latency_mlmtd_pct": 0.0
+  },
+  "vms": [
+    {
+      "vm": "COLOSSUS-H100-CTRL-01",
+      "vcpus": 16,
+      "rdy_pct": 1.4,
+      "cstp_pct": 0.2,
+      "mlmtd_pct": 0.0,
+      "diagnosis": "OPTIMAL_SCHEDULING"
+    },
+    {
+      "vm": "WINBOT-TR96-CRYPTO-02",
+      "vcpus": 32,
+      "rdy_pct": 2.1,
+      "cstp_pct": 0.4,
+      "mlmtd_pct": 0.0,
+      "diagnosis": "OPTIMAL_SCHEDULING"
+    },
+    {
+      "vm": "EAGLE-EYES-FLY-DC-03",
+      "vcpus": 32,
+      "rdy_pct": 1.8,
+      "cstp_pct": 0.3,
+      "mlmtd_pct": 0.0,
+      "diagnosis": "OPTIMAL_SCHEDULING"
+    },
+    {
+      "vm": "LEGACY-ASIC-BRIDGE-04",
+      "vcpus": 24,
+      "rdy_pct": 8.7,
+      "cstp_pct": 4.6,
+      "mlmtd_pct": 0.0,
+      "diagnosis": "HIGH_RDY_AND_CSTP -> REDUCE_VCPU_24_TO_12"
+    }
+  ]
+}

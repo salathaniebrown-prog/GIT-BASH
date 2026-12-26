@@ -1,0 +1,37 @@
+{
+  "station_id": "ASTRA-GS-PIEDMONT-01",
+  "lat": 36.0726,
+  "lon": -79.792,
+  "alt_m": 258.4,
+  "integrations": {
+    "skyroof_sdr": {
+      "rigctl_port": 4532,
+      "rotctl_port": 4533,
+      "doppler_auto_track": true
+    },
+    "satnogs_network": {
+      "mode": "LOCAL_DEMOD_IQ_AND_WATERFALL",
+      "decoder": "gr-satellites"
+    },
+    "gpredict": {
+      "tle_source": "CelesTrak-Active",
+      "aos_threshold_deg": 5.0
+    },
+    "openc3_cosmos": {
+      "target": "ASTRA_SAT_BUS_01",
+      "tlm_port": 8366,
+      "cmd_auth": "SHA256_SIGNED"
+    },
+    "ardupilot_mavlink": {
+      "dialect": "ardupilotmega",
+      "sysid": 1,
+      "compid": 1,
+      "stream_hz": 10
+    }
+  },
+  "ai_anomaly_engines": [
+    "SatGuard-AI-Diagnostics",
+    "GMV-PitIA-Multivariate-PCA",
+    "OpenSource-IsolationForest-Telemetry"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "version": "v945",
+  "ts": "2026-12-20 17:14:49",
+  "workflow": "GIT-BASH",
+  "head": "8e9d123",
+  "online_ports": "14/16",
+  "ports": [
+    {
+      "port": 8321,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8371,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8373,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8377,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8379,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8380,
+      "status": 0,
+      "ok": false
+    },
+    {
+      "port": 8381,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8383,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8395,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8396,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8397,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8399,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8401,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8402,
+      "status": 0,
+      "ok": false
+    },
+    {
+      "port": 8403,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "port": 8405,
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "nodes": [
+    {
+      "node": "dwdm_telemetry",
+      "port": 8410,
+      "template": "worker",
+      "registered_at": "2026-12-20 17:24:58"
+    }
+  ]
+}

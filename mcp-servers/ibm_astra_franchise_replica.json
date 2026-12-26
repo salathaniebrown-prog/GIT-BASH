@@ -1,0 +1,4121 @@
+{
+  "keyspace": "astra_v343_sovereign",
+  "node": "GREENSBORO-NODE-01",
+  "ts": "2026-12-14 10:31:29",
+  "tables": {
+    "astra_lab_8335": {
+      "total_rows": 67,
+      "sample": [
+        {
+          "id": 67,
+          "ts": 1797214749.726287,
+          "cmd": "WAL_SYNC",
+          "detail": "WAL_SYNC 8/8 UP"
+        },
+        {
+          "id": 66,
+          "ts": 1797214749.1514845,
+          "cmd": "POLL",
+          "detail": "POLL 8/8 UP"
+        },
+        {
+          "id": 65,
+          "ts": 1797214747.6821432,
+          "cmd": "PORT_OP",
+          "detail": "PORT_OP ['PING:8330', 'PING:8325', 'PING:8321']"
+        },
+        {
+          "id": 64,
+          "ts": 1797214746.2688706,
+          "cmd": "PORT_OP",
+          "detail": "PORT_OP ['PING:8330', 'PING:8325', 'PING:8321']"
+        },
+        {
+          "id": 63,
+          "ts": 1797214744.6724772,
+          "cmd": "POLL",
+          "detail": "POLL 8/8 UP"
+        },
+        {
+          "id": 62,
+          "ts": 1797214740.3429816,
+          "cmd": "POLL",
+          "detail": "POLL 8/8 UP"
+        },
+        {
+          "id": 61,
+          "ts": 1797214735.8129241,
+          "cmd": "POLL",
+          "detail": "POLL 8/8 UP"
+        },
+        {
+          "id": 60,
+          "ts": 1797214731.2300534,
+          "cmd": "POLL",
+          "detail": "POLL 8/8 UP"
+        },
+        {
+          "id": 59,
+          "ts": 1797214726.7163856,
+          "cmd": "BOOT",
+          "detail": "BOOT 8/8 UP"
+        },
+        {
+          "id": 58,
+          "ts": 1797198616.9490776,
+          "cmd": "BOOT",
+          "detail": "BOOT 6/8 UP"
+        },
+        {
+          "id": 57,
+          "ts": 1797198265.3203568,
+          "cmd": "POLL",
+          "detail": "POLL 7/8 UP"
+        },
+        {
+          "id": 56,
+          "ts": 1797198260.538697,
+          "cmd": "POLL",
+          "detail": "POLL 7/8 UP"
+        },
+        {
+          "id": 55,
+          "ts": 1797198259.0669296,
+          "cmd": "PORT_OP",
+          "detail": "PORT_OP ['PING:8330', 'PING:8325', 'PING:8321']"
+        },
+        {
+          "id": 54,
+          "ts": 1797198256.8576517,
+          "cmd": "PORT_OP",
+          "detail": "PORT_OP ['PING:8330', 'PING:8325', 'PING:8321']"
+        },
+        {
+          "id": 53,
+          "ts": 1797198256.258303,
+          "cmd": "POLL",
+          "detail": "POLL 7/8 UP"
+        },
+        {
+          "id": 52,
+          "ts": 1797198253.0780964,
+          "cmd": "PUSH_ALL_WORKFLOWS",
+          "detail": "PUSH_ALL_WORKFLOWS 6/8 UP"
+        },
+        {
+          "id": 51,
+          "ts": 1797198251.5698967,
+          "cmd": "POLL",
+          "detail": "POLL 6/8 UP"
+        },
+        {
+          "id": 50,
+          "ts": 1797198249.771918,
+          "cmd": "PORT_OP",
+          "detail": "PORT_OP 6/8 UP"
+        },
+        {
+          "id": 49,
+          "ts": 1797198247.1608922,
+          "cmd": "POLL",
+          "detail": "POLL 6/8 UP"
+        },
+        {
+          "id": 48,
+          "ts": 1797198244.070912,
+          "cmd": "PORT_OP",
+          "detail": "PORT_OP ['START:8330']"
+        },
+        {
+          "id": 47,
+          "ts": 1797198242.5663612,
+          "cmd": "POLL",
+          "detail": "POLL 6/8 UP"
+        },
+        {
+          "id": 46,
+          "ts": 1797198241.8090427,
+          "cmd": "PORT_OP",
+          "detail": "PORT_OP 6/8 UP"
+        },
+        {
+          "id": 45,
+          "ts": 1797198240.864698,
+          "cmd": "PORT_OP",
+          "detail": "PORT_OP ['STOP:8330']"
+        },
+        {
+          "id": 44,
+          "ts": 1797198238.0250103,
+          "cmd": "POLL",
+          "detail": "POLL 7/8 UP"
+        },
+        {
+          "id": 43,
+          "ts": 1797198233.6567044,
+          "cmd": "POLL",
+          "detail": "POLL 6/8 UP"
+        }
+      ]
+    },
+    "astra_master_8350": {
+      "total_rows": 112,
+      "sample": [
+        {
+          "id": 112,
+          "ts": 1797214768.8221827,
+          "cmd": "PING",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 111,
+          "ts": 1797214760.2546327,
+          "cmd": "PING",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 110,
+          "ts": 1797214752.1081927,
+          "cmd": "PING",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 109,
+          "ts": 1797214750.7457788,
+          "cmd": "PING",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 108,
+          "ts": 1797214742.8468409,
+          "cmd": "PING",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 107,
+          "ts": 1797214734.8799038,
+          "cmd": "PING",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 106,
+          "ts": 1797214726.8267992,
+          "cmd": "PING",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 105,
+          "ts": 1797214724.2578323,
+          "cmd": "AUTO_SYNC",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 104,
+          "ts": 1797214721.1001768,
+          "cmd": "AUTO_SYNC",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 103,
+          "ts": 1797214717.9213157,
+          "cmd": "AUTO_SYNC",
+          "online": 9,
+          "detail": "OK"
+        },
+        {
+          "id": 102,
+          "ts": 1797214714.8310595,
+          "cmd": "PORT_CTL",
+          "online": 10,
+          "detail": "['UP:8325']"
+        },
+        {
+          "id": 101,
+          "ts": 1797214713.640726,
+          "cmd": "PORT_CTL",
+          "online": 10,
+          "detail": "OK"
+        },
+        {
+          "id": 100,
+          "ts": 1797214713.2934346,
+          "cmd": "PORT_CTL",
+          "online": 10,
+          "detail": "['STOP:8325']"
+        },
+        {
+          "id": 99,
+          "ts": 1797214709.7583566,
+          "cmd": "AUTO_SYNC",
+          "online": 10,
+          "detail": "OK"
+        },
+        {
+          "id": 98,
+          "ts": 1797214706.643367,
+          "cmd": "AUTO_SYNC",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 97,
+          "ts": 1797214703.5734975,
+          "cmd": "WAL_HEAL",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 96,
+          "ts": 1797214701.645612,
+          "cmd": "HEAL_ALL",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 95,
+          "ts": 1797214700.3961027,
+          "cmd": "AUTO_SYNC",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 94,
+          "ts": 1797214697.1598716,
+          "cmd": "PORT_CTL",
+          "online": 10,
+          "detail": "['UP:8090']"
+        },
+        {
+          "id": 93,
+          "ts": 1797214695.7100375,
+          "cmd": "PORT_CTL",
+          "online": 10,
+          "detail": "['STOP:8090']"
+        },
+        {
+          "id": 92,
+          "ts": 1797214694.2350967,
+          "cmd": "PORT_CTL",
+          "online": 11,
+          "detail": "OK"
+        },
+        {
+          "id": 91,
+          "ts": 1797214691.365643,
+          "cmd": "PORT_CTL",
+          "online": 9,
+          "detail": "['UP:8090']"
+        },
+        {
+          "id": 90,
+          "ts": 1797214690.592818,
+          "cmd": "PORT_CTL",
+          "online": 9,
+          "detail": "['UP:8088']"
+        },
+        {
+          "id": 89,
+          "ts": 1797214689.9403744,
+          "cmd": "PORT_CTL",
+          "online": 9,
+          "detail": "['UP:8088']"
+        },
+        {
+          "id": 88,
+          "ts": 1797214689.1769183,
+          "cmd": "PORT_CTL",
+          "online": 8,
+          "detail": "['UP:8090']"
+        }
+      ]
+    },
+    "chronicles_v13_8355": {
+      "total_rows": 106,
+      "sample": [
+        {
+          "id": 106,
+          "ts": 1797256835.7987285,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 105,
+          "ts": 1797256832.470423,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 104,
+          "ts": 1797256828.963965,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 103,
+          "ts": 1797256825.4512548,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 102,
+          "ts": 1797256821.769681,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 101,
+          "ts": 1797256818.43762,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 100,
+          "ts": 1797256815.05165,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 99,
+          "ts": 1797256811.2799084,
+          "cmd": "SYNC",
+          "online": 6
+        },
+        {
+          "id": 98,
+          "ts": 1797256807.9157374,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 97,
+          "ts": 1797256804.576075,
+          "cmd": "SYNC",
+          "online": 9
+        },
+        {
+          "id": 96,
+          "ts": 1797256800.8066685,
+          "cmd": "SYNC",
+          "online": 9
+        },
+        {
+          "id": 95,
+          "ts": 1797256797.1507034,
+          "cmd": "SYNC",
+          "online": 9
+        },
+        {
+          "id": 94,
+          "ts": 1797256793.8241467,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 93,
+          "ts": 1797256790.2719269,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 92,
+          "ts": 1797256786.7507477,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 91,
+          "ts": 1797256783.4540687,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 90,
+          "ts": 1797256779.943859,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 89,
+          "ts": 1797256776.3819947,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 88,
+          "ts": 1797256772.7502308,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 87,
+          "ts": 1797256769.6189332,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 86,
+          "ts": 1797256765.822894,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 85,
+          "ts": 1797256762.3339727,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 84,
+          "ts": 1797256758.7706883,
+          "cmd": "SYNC",
+          "online": 8
+        },
+        {
+          "id": 83,
+          "ts": 1797256755.2461407,
+          "cmd": "SYNC",
+          "online": 6
+        },
+        {
+          "id": 82,
+          "ts": 1797256752.3979247,
+          "cmd": "CTL",
+          "online": 8
+        }
+      ]
+    },
+    "model_autopilot_log": {
+      "total_rows": 12127,
+      "sample": [
+        {
+          "id": 12127,
+          "ts": 1797262288202,
+          "cycle": 4177,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12126,
+          "ts": 1797262278108,
+          "cycle": 4176,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12125,
+          "ts": 1797262267982,
+          "cycle": 4175,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12124,
+          "ts": 1797262257871,
+          "cycle": 4174,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12123,
+          "ts": 1797262247795,
+          "cycle": 4173,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12122,
+          "ts": 1797262237602,
+          "cycle": 4172,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12121,
+          "ts": 1797262227532,
+          "cycle": 4171,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12120,
+          "ts": 1797262216207,
+          "cycle": 4170,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"Remote end closed connection without response\"}"
+        },
+        {
+          "id": 12119,
+          "ts": 1797262206002,
+          "cycle": 4169,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12118,
+          "ts": 1797262195944,
+          "cycle": 4168,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12117,
+          "ts": 1797262185802,
+          "cycle": 4167,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12116,
+          "ts": 1797262175744,
+          "cycle": 4166,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12115,
+          "ts": 1797262165678,
+          "cycle": 4165,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12114,
+          "ts": 1797262153719,
+          "cycle": 4164,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"timed out\"}"
+        },
+        {
+          "id": 12113,
+          "ts": 1797262143590,
+          "cycle": 4163,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12112,
+          "ts": 1797262133461,
+          "cycle": 4162,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12111,
+          "ts": 1797262123132,
+          "cycle": 4161,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12110,
+          "ts": 1797262113009,
+          "cycle": 4160,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12109,
+          "ts": 1797262101122,
+          "cycle": 4159,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"timed out\"}"
+        },
+        {
+          "id": 12108,
+          "ts": 1797262090981,
+          "cycle": 4158,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12107,
+          "ts": 1797262080846,
+          "cycle": 4157,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12106,
+          "ts": 1797262070739,
+          "cycle": 4156,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12105,
+          "ts": 1797262060637,
+          "cycle": 4155,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12104,
+          "ts": 1797262050489,
+          "cycle": 4154,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        },
+        {
+          "id": 12103,
+          "ts": 1797262040367,
+          "cycle": 4153,
+          "world_count": 12,
+          "port_8321_ok": 0,
+          "port_8310_ok": 0,
+          "action": "ORBITAL_STABILITY_AUDIT_OK",
+          "telemetry_json": "{\"b8321\": false, \"r8310\": false, \"raw\": \"<urlopen error [Errno 111] Connection refused>\"}"
+        }
+      ]
+    },
+    "nexus_nb07_8340": {
+      "total_rows": 19,
+      "sample": [
+        {
+          "id": 19,
+          "ts": 1797200184.9546914,
+          "cmd": "STREAM",
+          "deployed": 6998,
+          "up_cnt": 8
+        },
+        {
+          "id": 18,
+          "ts": 1797200180.2645361,
+          "cmd": "BOOT",
+          "deployed": 6998,
+          "up_cnt": 8
+        },
+        {
+          "id": 17,
+          "ts": 1797199062.1718786,
+          "cmd": "BOOT",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 16,
+          "ts": 1797198671.0176787,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 15,
+          "ts": 1797198665.9978468,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 14,
+          "ts": 1797198662.980178,
+          "cmd": "GLYPH_3",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 13,
+          "ts": 1797198662.5365357,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 12,
+          "ts": 1797198657.3593342,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 11,
+          "ts": 1797198652.6764205,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 10,
+          "ts": 1797198648.1131668,
+          "cmd": "STREAM",
+          "deployed": 6840,
+          "up_cnt": 6
+        },
+        {
+          "id": 9,
+          "ts": 1797198643.6205225,
+          "cmd": "STREAM",
+          "deployed": 6840,
+          "up_cnt": 6
+        },
+        {
+          "id": 8,
+          "ts": 1797198639.046422,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 7,
+          "ts": 1797198638.413176,
+          "cmd": "PORT_OP",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 6,
+          "ts": 1797198634.6813695,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 5,
+          "ts": 1797198634.020616,
+          "cmd": "PORT_OP",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 4,
+          "ts": 1797198630.13364,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 3,
+          "ts": 1797198625.785832,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 2,
+          "ts": 1797198621.0477796,
+          "cmd": "STREAM",
+          "deployed": 6919,
+          "up_cnt": 7
+        },
+        {
+          "id": 1,
+          "ts": 1797198616.6289234,
+          "cmd": "BOOT",
+          "deployed": 6840,
+          "up_cnt": 6
+        }
+      ]
+    },
+    "sqlite_sequence": {
+      "total_rows": 18,
+      "sample": [
+        {
+          "name": "v449_termux_survival_log",
+          "seq": 31
+        },
+        {
+          "name": "v448_ndfc_fabric_sync",
+          "seq": 57
+        },
+        {
+          "name": "v448_ai_ram_actions",
+          "seq": 152
+        },
+        {
+          "name": "v447_k8s_dra_events",
+          "seq": 115
+        },
+        {
+          "name": "v446_hw_routing_log",
+          "seq": 829
+        },
+        {
+          "name": "v445_compound_memory",
+          "seq": 2
+        },
+        {
+          "name": "v444_ram_reclaims",
+          "seq": 378
+        },
+        {
+          "name": "v443_otel_traces",
+          "seq": 3360
+        },
+        {
+          "name": "v442_bci_llm_responses",
+          "seq": 476
+        },
+        {
+          "name": "v441_bci_telemetry",
+          "seq": 559
+        },
+        {
+          "name": "v435_deepspace_telemetry",
+          "seq": 1272
+        },
+        {
+          "name": "v427_mission_bus",
+          "seq": 1802
+        },
+        {
+          "name": "ue6_ndfc_8330",
+          "seq": 194
+        },
+        {
+          "name": "nexus_nb07_8340",
+          "seq": 19
+        },
+        {
+          "name": "model_autopilot_log",
+          "seq": 12127
+        },
+        {
+          "name": "chronicles_v13_8355",
+          "seq": 106
+        },
+        {
+          "name": "astra_master_8350",
+          "seq": 112
+        },
+        {
+          "name": "astra_lab_8335",
+          "seq": 67
+        }
+      ]
+    },
+    "temporal_frames": {
+      "total_rows": 0,
+      "sample": []
+    },
+    "ue6_ndfc_8330": {
+      "total_rows": 194,
+      "sample": [
+        {
+          "id": 194,
+          "ts": 1797202882.1344862,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 193,
+          "ts": 1797202881.5187178,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 192,
+          "ts": 1797202853.7468157,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 191,
+          "ts": 1797202853.5536256,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 190,
+          "ts": 1797202853.0926514,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 189,
+          "ts": 1797202849.5102956,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 188,
+          "ts": 1797202849.4759104,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 187,
+          "ts": 1797202846.3830204,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 186,
+          "ts": 1797202845.5041134,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 185,
+          "ts": 1797198042.763387,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 184,
+          "ts": 1797198039.8601797,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 183,
+          "ts": 1797198036.658433,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 182,
+          "ts": 1797198036.2258246,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 181,
+          "ts": 1797197379.4529247,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 180,
+          "ts": 1797197376.179223,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 179,
+          "ts": 1797197376.116016,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 178,
+          "ts": 1797197375.4149299,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 177,
+          "ts": 1797197372.2599,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 176,
+          "ts": 1797197372.1195307,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 175,
+          "ts": 1797197369.6898026,
+          "cmd": "DL_ACTIVATED:8100",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 174,
+          "ts": 1797197368.1543186,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 173,
+          "ts": 1797197368.121387,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 5
+        },
+        {
+          "id": 172,
+          "ts": 1797197364.836192,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 171,
+          "ts": 1797197364.140047,
+          "cmd": "STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        },
+        {
+          "id": 170,
+          "ts": 1797197363.847634,
+          "cmd": "WS_STREAM",
+          "vni": 10010,
+          "online_cnt": 6
+        }
+      ]
+    },
+    "v427_mission_bus": {
+      "total_rows": 1802,
+      "sample": [
+        {
+          "id": 1802,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8360 (v381_apex_spine_8360.py)",
+          "online_count": "AUTO-HEAL respawned :8360 (v381_apex_spine_8360.py)"
+        },
+        {
+          "id": 1801,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8360 (v381_apex_spine_8360.py)",
+          "online_count": "AUTO-HEAL respawned :8360 (v381_apex_spine_8360.py)"
+        },
+        {
+          "id": 1800,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8321 (mesh_3d.py)",
+          "online_count": "AUTO-HEAL respawned :8321 (mesh_3d.py)"
+        },
+        {
+          "id": 1799,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8321 (mesh_3d.py)",
+          "online_count": "AUTO-HEAL respawned :8321 (mesh_3d.py)"
+        },
+        {
+          "id": 1798,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8330 (ue6_datacenter_8330.py)",
+          "online_count": "AUTO-HEAL respawned :8330 (ue6_datacenter_8330.py)"
+        },
+        {
+          "id": 1797,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8335 (astra_lab_8335.py)",
+          "online_count": "AUTO-HEAL respawned :8335 (astra_lab_8335.py)"
+        },
+        {
+          "id": 1796,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8330 (ue6_datacenter_8330.py)",
+          "online_count": "AUTO-HEAL respawned :8330 (ue6_datacenter_8330.py)"
+        },
+        {
+          "id": 1795,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8335 (astra_lab_8335.py)",
+          "online_count": "AUTO-HEAL respawned :8335 (astra_lab_8335.py)"
+        },
+        {
+          "id": 1794,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8340 (nexus_nb07_8340.py)",
+          "online_count": "AUTO-HEAL respawned :8340 (nexus_nb07_8340.py)"
+        },
+        {
+          "id": 1793,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8340 (nexus_nb07_8340.py)",
+          "online_count": "AUTO-HEAL respawned :8340 (nexus_nb07_8340.py)"
+        },
+        {
+          "id": 1792,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8350 (astra_master_8350.py)",
+          "online_count": "AUTO-HEAL respawned :8350 (astra_master_8350.py)"
+        },
+        {
+          "id": 1791,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8355 (chronicles_v13_8355.py)",
+          "online_count": "AUTO-HEAL respawned :8355 (chronicles_v13_8355.py)"
+        },
+        {
+          "id": 1790,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8350 (astra_master_8350.py)",
+          "online_count": "AUTO-HEAL respawned :8350 (astra_master_8350.py)"
+        },
+        {
+          "id": 1789,
+          "ts": "2026-12-14 09:07:16",
+          "directive": "AUTO-HEAL respawned :8355 (chronicles_v13_8355.py)",
+          "online_count": "AUTO-HEAL respawned :8355 (chronicles_v13_8355.py)"
+        },
+        {
+          "id": 1788,
+          "ts": "2026-12-14 09:07:01",
+          "directive": "AUTO-HEAL respawned :8360 (v381_apex_spine_8360.py)",
+          "online_count": "AUTO-HEAL respawned :8360 (v381_apex_spine_8360.py)"
+        },
+        {
+          "id": 1787,
+          "ts": "2026-12-14 09:07:01",
+          "directive": "AUTO-HEAL respawned :8360 (v381_apex_spine_8360.py)",
+          "online_count": "AUTO-HEAL respawned :8360 (v381_apex_spine_8360.py)"
+        },
+        {
+          "id": 1786,
+          "ts": "2026-12-14 09:07:01",
+          "directive": "AUTO-HEAL respawned :8321 (mesh_3d.py)",
+          "online_count": "AUTO-HEAL respawned :8321 (mesh_3d.py)"
+        },
+        {
+          "id": 1785,
+          "ts": "2026-12-14 09:07:01",
+          "directive": "AUTO-HEAL respawned :8321 (mesh_3d.py)",
+          "online_count": "AUTO-HEAL respawned :8321 (mesh_3d.py)"
+        },
+        {
+          "id": 1784,
+          "ts": "2026-12-14 09:07:01",
+          "directive": "AUTO-HEAL respawned :8330 (ue6_datacenter_8330.py)",
+          "online_count": "AUTO-HEAL respawned :8330 (ue6_datacenter_8330.py)"
+        },
+        {
+          "id": 1783,
+          "ts": "2026-12-14 09:07:00",
+          "directive": "AUTO-HEAL respawned :8330 (ue6_datacenter_8330.py)",
+          "online_count": "AUTO-HEAL respawned :8330 (ue6_datacenter_8330.py)"
+        },
+        {
+          "id": 1782,
+          "ts": "2026-12-14 09:07:00",
+          "directive": "AUTO-HEAL respawned :8335 (astra_lab_8335.py)",
+          "online_count": "AUTO-HEAL respawned :8335 (astra_lab_8335.py)"
+        },
+        {
+          "id": 1781,
+          "ts": "2026-12-14 09:07:00",
+          "directive": "AUTO-HEAL respawned :8335 (astra_lab_8335.py)",
+          "online_count": "AUTO-HEAL respawned :8335 (astra_lab_8335.py)"
+        },
+        {
+          "id": 1780,
+          "ts": "2026-12-14 09:07:00",
+          "directive": "AUTO-HEAL respawned :8340 (nexus_nb07_8340.py)",
+          "online_count": "AUTO-HEAL respawned :8340 (nexus_nb07_8340.py)"
+        },
+        {
+          "id": 1779,
+          "ts": "2026-12-14 09:07:00",
+          "directive": "AUTO-HEAL respawned :8340 (nexus_nb07_8340.py)",
+          "online_count": "AUTO-HEAL respawned :8340 (nexus_nb07_8340.py)"
+        },
+        {
+          "id": 1778,
+          "ts": "2026-12-14 09:07:00",
+          "directive": "AUTO-HEAL respawned :8350 (astra_master_8350.py)",
+          "online_count": "AUTO-HEAL respawned :8350 (astra_master_8350.py)"
+        }
+      ]
+    },
+    "v435_deepspace_telemetry": {
+      "total_rows": 120,
+      "sample": [
+        {
+          "id": 1272,
+          "ts": "2026-12-14 10:31:25",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 305.69,
+          "gso_el_deg": 55.63,
+          "doppler_khz": -285.639,
+          "snr_db": 20.25,
+          "dtn_bundles_queued": 25
+        },
+        {
+          "id": 1271,
+          "ts": "2026-12-14 10:31:20",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 305.36,
+          "gso_el_deg": 55.86,
+          "doppler_khz": -283.312,
+          "snr_db": 20.24,
+          "dtn_bundles_queued": 20
+        },
+        {
+          "id": 1270,
+          "ts": "2026-12-14 10:31:15",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 305.03,
+          "gso_el_deg": 56.09,
+          "doppler_khz": -280.978,
+          "snr_db": 20.23,
+          "dtn_bundles_queued": 15
+        },
+        {
+          "id": 1269,
+          "ts": "2026-12-14 10:31:10",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 304.69,
+          "gso_el_deg": 56.32,
+          "doppler_khz": -278.621,
+          "snr_db": 20.22,
+          "dtn_bundles_queued": 47
+        },
+        {
+          "id": 1268,
+          "ts": "2026-12-14 10:31:05",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 304.35,
+          "gso_el_deg": 56.55,
+          "doppler_khz": -276.244,
+          "snr_db": 20.21,
+          "dtn_bundles_queued": 42
+        },
+        {
+          "id": 1267,
+          "ts": "2026-12-14 10:31:00",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 304.01,
+          "gso_el_deg": 56.78,
+          "doppler_khz": -273.857,
+          "snr_db": 20.2,
+          "dtn_bundles_queued": 37
+        },
+        {
+          "id": 1266,
+          "ts": "2026-12-14 10:30:55",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 303.67,
+          "gso_el_deg": 57.01,
+          "doppler_khz": -271.443,
+          "snr_db": 20.19,
+          "dtn_bundles_queued": 32
+        },
+        {
+          "id": 1265,
+          "ts": "2026-12-14 10:30:50",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 303.34,
+          "gso_el_deg": 57.23,
+          "doppler_khz": -269.05,
+          "snr_db": 20.19,
+          "dtn_bundles_queued": 27
+        },
+        {
+          "id": 1264,
+          "ts": "2026-12-14 10:30:45",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 303.0,
+          "gso_el_deg": 57.45,
+          "doppler_khz": -266.641,
+          "snr_db": 20.18,
+          "dtn_bundles_queued": 22
+        },
+        {
+          "id": 1263,
+          "ts": "2026-12-14 10:30:40",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 302.67,
+          "gso_el_deg": 57.66,
+          "doppler_khz": -264.242,
+          "snr_db": 20.17,
+          "dtn_bundles_queued": 17
+        },
+        {
+          "id": 1262,
+          "ts": "2026-12-14 10:30:34",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 302.33,
+          "gso_el_deg": 57.88,
+          "doppler_khz": -261.829,
+          "snr_db": 20.16,
+          "dtn_bundles_queued": 48
+        },
+        {
+          "id": 1261,
+          "ts": "2026-12-14 10:30:29",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 302.0,
+          "gso_el_deg": 58.09,
+          "doppler_khz": -259.413,
+          "snr_db": 20.15,
+          "dtn_bundles_queued": 43
+        },
+        {
+          "id": 1260,
+          "ts": "2026-12-14 10:30:24",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 301.66,
+          "gso_el_deg": 58.3,
+          "doppler_khz": -256.97,
+          "snr_db": 20.14,
+          "dtn_bundles_queued": 38
+        },
+        {
+          "id": 1259,
+          "ts": "2026-12-14 10:30:19",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 301.33,
+          "gso_el_deg": 58.51,
+          "doppler_khz": -254.526,
+          "snr_db": 20.13,
+          "dtn_bundles_queued": 33
+        },
+        {
+          "id": 1258,
+          "ts": "2026-12-14 10:30:14",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 300.99,
+          "gso_el_deg": 58.72,
+          "doppler_khz": -252.049,
+          "snr_db": 20.12,
+          "dtn_bundles_queued": 28
+        },
+        {
+          "id": 1257,
+          "ts": "2026-12-14 10:30:09",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 300.65,
+          "gso_el_deg": 58.93,
+          "doppler_khz": -249.58,
+          "snr_db": 20.11,
+          "dtn_bundles_queued": 23
+        },
+        {
+          "id": 1256,
+          "ts": "2026-12-14 10:30:04",
+          "dsn_station": "DSS-24 GOLDSTONE",
+          "target_craft": "PSYCHE / DSOC-LASER",
+          "band": "8.42 GHz X/Ka-Band",
+          "gso_az_deg": 300.32,
+          "gso_el_deg": 59.13,
+          "doppler_khz": -247.105,
+          "snr_db": 20.1,
+          "dtn_bundles_queued": 18
+        },
+        {
+          "id": 1255,
+          "ts": "2026-12-14 10:29:59",
+          "dsn_station": "DSS-54 MADRID",
+          "target_craft": "JWST / EUROPA-CLIPPER",
+          "band": "32.0 GHz Ka-Band",
+          "gso_az_deg": 299.98,
+          "gso_el_deg": 59.34,
+          "doppler_khz": -244.619,
+          "snr_db": 20.09,
+          "dtn_bundles_queued": 13
+        },
+        {
+          "id": 1254,
+          "ts": "2026-12-14 10:29:54",
+          "dsn_station": "DSS-54 MADRID",
+          "target_craft": "JWST / EUROPA-CLIPPER",
+          "band": "32.0 GHz Ka-Band",
+          "gso_az_deg": 299.64,
+          "gso_el_deg": 59.54,
+          "doppler_khz": -242.127,
+          "snr_db": 20.08,
+          "dtn_bundles_queued": 45
+        },
+        {
+          "id": 1253,
+          "ts": "2026-12-14 10:29:49",
+          "dsn_station": "DSS-54 MADRID",
+          "target_craft": "JWST / EUROPA-CLIPPER",
+          "band": "32.0 GHz Ka-Band",
+          "gso_az_deg": 299.3,
+          "gso_el_deg": 59.74,
+          "doppler_khz": -239.593,
+          "snr_db": 20.07,
+          "dtn_bundles_queued": 40
+        },
+        {
+          "id": 1252,
+          "ts": "2026-12-14 10:29:44",
+          "dsn_station": "DSS-54 MADRID",
+          "target_craft": "JWST / EUROPA-CLIPPER",
+          "band": "32.0 GHz Ka-Band",
+          "gso_az_deg": 298.96,
+          "gso_el_deg": 59.93,
+          "doppler_khz": -237.078,
+          "snr_db": 20.06,
+          "dtn_bundles_queued": 35
+        },
+        {
+          "id": 1251,
+          "ts": "2026-12-14 10:29:39",
+          "dsn_station": "DSS-54 MADRID",
+          "target_craft": "JWST / EUROPA-CLIPPER",
+          "band": "32.0 GHz Ka-Band",
+          "gso_az_deg": 298.62,
+          "gso_el_deg": 60.13,
+          "doppler_khz": -234.524,
+          "snr_db": 20.05,
+          "dtn_bundles_queued": 30
+        },
+        {
+          "id": 1250,
+          "ts": "2026-12-14 10:29:34",
+          "dsn_station": "DSS-54 MADRID",
+          "target_craft": "JWST / EUROPA-CLIPPER",
+          "band": "32.0 GHz Ka-Band",
+          "gso_az_deg": 298.29,
+          "gso_el_deg": 60.32,
+          "doppler_khz": -231.996,
+          "snr_db": 20.04,
+          "dtn_bundles_queued": 25
+        },
+        {
+          "id": 1249,
+          "ts": "2026-12-14 10:29:29",
+          "dsn_station": "DSS-54 MADRID",
+          "target_craft": "JWST / EUROPA-CLIPPER",
+          "band": "32.0 GHz Ka-Band",
+          "gso_az_deg": 297.95,
+          "gso_el_deg": 60.51,
+          "doppler_khz": -229.466,
+          "snr_db": 20.03,
+          "dtn_bundles_queued": 20
+        },
+        {
+          "id": 1248,
+          "ts": "2026-12-14 10:29:24",
+          "dsn_station": "DSS-54 MADRID",
+          "target_craft": "JWST / EUROPA-CLIPPER",
+          "band": "32.0 GHz Ka-Band",
+          "gso_az_deg": 297.61,
+          "gso_el_deg": 60.7,
+          "doppler_khz": -226.901,
+          "snr_db": 20.02,
+          "dtn_bundles_queued": 15
+        }
+      ]
+    },
+    "v437_5d_artifacts": {
+      "total_rows": 5,
+      "sample": [
+        {
+          "art_id": "ART-SUB-05",
+          "name": "SOVEREIGN VAULT OBELISK",
+          "world": "ROSS-128B",
+          "topology": "SHA-256 Zero-Bloat Kernel",
+          "x": 45.37,
+          "y": -66.6,
+          "z": -132.44,
+          "w_phase": 0.3811,
+          "v_curv": 1.3645,
+          "sha256_sig": "214426D904CB965E",
+          "ts": "2026-12-14 10:31:27"
+        },
+        {
+          "art_id": "ART-SUB-04",
+          "name": "UNITREE VLA MONOLITH",
+          "world": "GLIESE-667CC",
+          "topology": "7-DoF Tensor Field Anchor",
+          "x": -111.94,
+          "y": 56.89,
+          "z": -84.09,
+          "w_phase": 0.05,
+          "v_curv": 1.2734,
+          "sha256_sig": "9813AC8D4A00DCCB",
+          "ts": "2026-12-14 10:31:27"
+        },
+        {
+          "art_id": "ART-SUB-03",
+          "name": "CHRONO-LATTICE PRISM",
+          "world": "TRAPPIST-1E",
+          "topology": "Calabi-Yau 6-Fold Slice",
+          "x": -114.56,
+          "y": 59.46,
+          "z": 80.47,
+          "w_phase": 0.0452,
+          "v_curv": 0.738,
+          "sha256_sig": "D39EEF7D019B4F5A",
+          "ts": "2026-12-14 10:31:27"
+        },
+        {
+          "art_id": "ART-SUB-02",
+          "name": "KA-BAND QUANTUM RELAY",
+          "world": "PROXIMA-CEN-B",
+          "topology": "DTN Phase-Locked Lattice",
+          "x": 41.12,
+          "y": -64.35,
+          "z": 133.82,
+          "w_phase": 0.3702,
+          "v_curv": 0.6284,
+          "sha256_sig": "C18B9491B89607CF",
+          "ts": "2026-12-14 10:31:27"
+        },
+        {
+          "art_id": "ART-SUB-01",
+          "name": "TESSERACT HYPERCORE",
+          "world": "KEPLER-452B",
+          "topology": "4D->5D Hopf Fibration",
+          "x": 139.98,
+          "y": -51.39,
+          "z": 2.25,
+          "w_phase": 0.7893,
+          "v_curv": 1.1227,
+          "sha256_sig": "3D4C9E1AF0044F25",
+          "ts": "2026-12-14 10:31:27"
+        }
+      ]
+    },
+    "v441_bci_telemetry": {
+      "total_rows": 120,
+      "sample": [
+        {
+          "id": 559,
+          "ts": "2026-12-14 10:31:26",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 53.46,
+          "beta_erd_pct": 39.5,
+          "phosphene_ua": 41.37,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        },
+        {
+          "id": 558,
+          "ts": "2026-12-14 10:31:20",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 60.69,
+          "beta_erd_pct": 88.3,
+          "phosphene_ua": 33.7,
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "synthesized_speech": "Occipital V1 phosphene lock -> Kepler-452b Hypercore"
+        },
+        {
+          "id": 557,
+          "ts": "2026-12-14 10:31:08",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 55.21,
+          "beta_erd_pct": 87.0,
+          "phosphene_ua": 41.34,
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "synthesized_speech": "Broca/STG phoneme decode -> DeepSeek/Ollama context"
+        },
+        {
+          "id": 556,
+          "ts": "2026-12-14 10:31:02",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 60.06,
+          "beta_erd_pct": 42.0,
+          "phosphene_ua": 40.23,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        },
+        {
+          "id": 555,
+          "ts": "2026-12-14 10:30:56",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 44.86,
+          "beta_erd_pct": 85.0,
+          "phosphene_ua": 31.91,
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "synthesized_speech": "Occipital V1 phosphene lock -> Kepler-452b Hypercore"
+        },
+        {
+          "id": 554,
+          "ts": "2026-12-14 10:30:44",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 58.38,
+          "beta_erd_pct": 82.0,
+          "phosphene_ua": 41.62,
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "synthesized_speech": "Broca/STG phoneme decode -> DeepSeek/Ollama context"
+        },
+        {
+          "id": 553,
+          "ts": "2026-12-14 10:30:38",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 44.0,
+          "beta_erd_pct": 47.6,
+          "phosphene_ua": 39.8,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        },
+        {
+          "id": 552,
+          "ts": "2026-12-14 10:30:32",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 59.35,
+          "beta_erd_pct": 77.9,
+          "phosphene_ua": 29.97,
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "synthesized_speech": "Occipital V1 phosphene lock -> Kepler-452b Hypercore"
+        },
+        {
+          "id": 551,
+          "ts": "2026-12-14 10:30:20",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 45.34,
+          "beta_erd_pct": 72.1,
+          "phosphene_ua": 42.0,
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "synthesized_speech": "Broca/STG phoneme decode -> DeepSeek/Ollama context"
+        },
+        {
+          "id": 550,
+          "ts": "2026-12-14 10:30:14",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 59.89,
+          "beta_erd_pct": 58.9,
+          "phosphene_ua": 36.95,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        },
+        {
+          "id": 549,
+          "ts": "2026-12-14 10:30:08",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 55.81,
+          "beta_erd_pct": 66.3,
+          "phosphene_ua": 29.98,
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "synthesized_speech": "Occipital V1 phosphene lock -> Kepler-452b Hypercore"
+        },
+        {
+          "id": 548,
+          "ts": "2026-12-14 10:29:56",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 60.66,
+          "beta_erd_pct": 61.2,
+          "phosphene_ua": 41.7,
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "synthesized_speech": "Broca/STG phoneme decode -> DeepSeek/Ollama context"
+        },
+        {
+          "id": 547,
+          "ts": "2026-12-14 10:29:49",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 52.96,
+          "beta_erd_pct": 69.0,
+          "phosphene_ua": 35.54,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        },
+        {
+          "id": 546,
+          "ts": "2026-12-14 10:29:43",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 51.2,
+          "beta_erd_pct": 56.3,
+          "phosphene_ua": 31.66,
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "synthesized_speech": "Occipital V1 phosphene lock -> Kepler-452b Hypercore"
+        },
+        {
+          "id": 545,
+          "ts": "2026-12-14 10:29:31",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 49.78,
+          "beta_erd_pct": 51.9,
+          "phosphene_ua": 41.38,
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "synthesized_speech": "Broca/STG phoneme decode -> DeepSeek/Ollama context"
+        },
+        {
+          "id": 544,
+          "ts": "2026-12-14 10:29:25",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 54.05,
+          "beta_erd_pct": 78.6,
+          "phosphene_ua": 33.75,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        },
+        {
+          "id": 543,
+          "ts": "2026-12-14 10:29:19",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 60.46,
+          "beta_erd_pct": 47.4,
+          "phosphene_ua": 33.36,
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "synthesized_speech": "Occipital V1 phosphene lock -> Kepler-452b Hypercore"
+        },
+        {
+          "id": 542,
+          "ts": "2026-12-14 10:29:07",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 55.6,
+          "beta_erd_pct": 43.3,
+          "phosphene_ua": 39.92,
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "synthesized_speech": "Broca/STG phoneme decode -> DeepSeek/Ollama context"
+        },
+        {
+          "id": 541,
+          "ts": "2026-12-14 10:29:01",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 59.77,
+          "beta_erd_pct": 85.8,
+          "phosphene_ua": 31.16,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        },
+        {
+          "id": 540,
+          "ts": "2026-12-14 10:28:55",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 44.43,
+          "beta_erd_pct": 41.2,
+          "phosphene_ua": 35.72,
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "synthesized_speech": "Occipital V1 phosphene lock -> Kepler-452b Hypercore"
+        },
+        {
+          "id": 539,
+          "ts": "2026-12-14 10:28:43",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 58.39,
+          "beta_erd_pct": 39.8,
+          "phosphene_ua": 39.0,
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "synthesized_speech": "Broca/STG phoneme decode -> DeepSeek/Ollama context"
+        },
+        {
+          "id": 538,
+          "ts": "2026-12-14 10:28:37",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 43.79,
+          "beta_erd_pct": 88.5,
+          "phosphene_ua": 29.26,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        },
+        {
+          "id": 537,
+          "ts": "2026-12-14 10:28:31",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 59.91,
+          "beta_erd_pct": 39.5,
+          "phosphene_ua": 36.45,
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "synthesized_speech": "Occipital V1 phosphene lock -> Kepler-452b Hypercore"
+        },
+        {
+          "id": 536,
+          "ts": "2026-12-14 10:28:19",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 46.93,
+          "beta_erd_pct": 40.4,
+          "phosphene_ua": 37.66,
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "synthesized_speech": "Broca/STG phoneme decode -> DeepSeek/Ollama context"
+        },
+        {
+          "id": 535,
+          "ts": "2026-12-14 10:28:12",
+          "modality": "ECOG64+STENTRODE16+V1",
+          "gamma_uv": 60.53,
+          "beta_erd_pct": 86.9,
+          "phosphene_ua": 28.46,
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "synthesized_speech": "Precentral gyrus gamma-sync -> Cross-port directive"
+        }
+      ]
+    },
+    "v442_bci_llm_responses": {
+      "total_rows": 100,
+      "sample": [
+        {
+          "id": 476,
+          "ts": "2026-12-14 10:31:27",
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_GAZE_LOCK_02] Routed FOCUS_5D_ARTIFACT:ART-SUB-01 via :8100 DeepSeek context spine (V1=28.16uA)."
+        },
+        {
+          "id": 475,
+          "ts": "2026-12-14 10:31:18",
+          "decoded_token": "STENTRODE_CLICK_01",
+          "mesh_command": "EXEC_WORKFLOW:wf_02_wal_atomic_backup",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_CLICK_01] Routed EXEC_WORKFLOW:wf_02_wal_atomic_backup via :8100 DeepSeek context spine (V1=40.69uA)."
+        },
+        {
+          "id": 474,
+          "ts": "2026-12-14 10:31:09",
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_SWEEP_03] Routed SYNC_MESH_BUS:ALL_PORTS via :8100 DeepSeek context spine (V1=38.59uA)."
+        },
+        {
+          "id": 473,
+          "ts": "2026-12-14 10:30:59",
+          "decoded_token": "STENTRODE_CLICK_01",
+          "mesh_command": "EXEC_WORKFLOW:wf_02_wal_atomic_backup",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_CLICK_01] Routed EXEC_WORKFLOW:wf_02_wal_atomic_backup via :8100 DeepSeek context spine (V1=29.16uA)."
+        },
+        {
+          "id": 472,
+          "ts": "2026-12-14 10:30:50",
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_SPEECH_SYN_04] Routed LLM_CONTEXT_INJECT:8100 via :8100 DeepSeek context spine (V1=38.21uA)."
+        },
+        {
+          "id": 471,
+          "ts": "2026-12-14 10:30:40",
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_GAZE_LOCK_02] Routed FOCUS_5D_ARTIFACT:ART-SUB-01 via :8100 DeepSeek context spine (V1=40.82uA)."
+        },
+        {
+          "id": 470,
+          "ts": "2026-12-14 10:30:31",
+          "decoded_token": "STENTRODE_CLICK_01",
+          "mesh_command": "EXEC_WORKFLOW:wf_02_wal_atomic_backup",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_CLICK_01] Routed EXEC_WORKFLOW:wf_02_wal_atomic_backup via :8100 DeepSeek context spine (V1=29.41uA)."
+        },
+        {
+          "id": 469,
+          "ts": "2026-12-14 10:30:22",
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_SWEEP_03] Routed SYNC_MESH_BUS:ALL_PORTS via :8100 DeepSeek context spine (V1=39.78uA)."
+        },
+        {
+          "id": 468,
+          "ts": "2026-12-14 10:30:13",
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_GAZE_LOCK_02] Routed FOCUS_5D_ARTIFACT:ART-SUB-01 via :8100 DeepSeek context spine (V1=40.59uA)."
+        },
+        {
+          "id": 467,
+          "ts": "2026-12-14 10:30:03",
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_SPEECH_SYN_04] Routed LLM_CONTEXT_INJECT:8100 via :8100 DeepSeek context spine (V1=29.08uA)."
+        },
+        {
+          "id": 466,
+          "ts": "2026-12-14 10:29:54",
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_SWEEP_03] Routed SYNC_MESH_BUS:ALL_PORTS via :8100 DeepSeek context spine (V1=40.46uA)."
+        },
+        {
+          "id": 465,
+          "ts": "2026-12-14 10:29:45",
+          "decoded_token": "STENTRODE_CLICK_01",
+          "mesh_command": "EXEC_WORKFLOW:wf_02_wal_atomic_backup",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_CLICK_01] Routed EXEC_WORKFLOW:wf_02_wal_atomic_backup via :8100 DeepSeek context spine (V1=39.22uA)."
+        },
+        {
+          "id": 464,
+          "ts": "2026-12-14 10:29:36",
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_SWEEP_03] Routed SYNC_MESH_BUS:ALL_PORTS via :8100 DeepSeek context spine (V1=29.38uA)."
+        },
+        {
+          "id": 463,
+          "ts": "2026-12-14 10:29:26",
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_GAZE_LOCK_02] Routed FOCUS_5D_ARTIFACT:ART-SUB-01 via :8100 DeepSeek context spine (V1=41.26uA)."
+        },
+        {
+          "id": 462,
+          "ts": "2026-12-14 10:29:17",
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_SPEECH_SYN_04] Routed LLM_CONTEXT_INJECT:8100 via :8100 DeepSeek context spine (V1=38.95uA)."
+        },
+        {
+          "id": 461,
+          "ts": "2026-12-14 10:29:08",
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_SWEEP_03] Routed SYNC_MESH_BUS:ALL_PORTS via :8100 DeepSeek context spine (V1=31.31uA)."
+        },
+        {
+          "id": 460,
+          "ts": "2026-12-14 10:28:58",
+          "decoded_token": "STENTRODE_CLICK_01",
+          "mesh_command": "EXEC_WORKFLOW:wf_02_wal_atomic_backup",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_CLICK_01] Routed EXEC_WORKFLOW:wf_02_wal_atomic_backup via :8100 DeepSeek context spine (V1=41.77uA)."
+        },
+        {
+          "id": 459,
+          "ts": "2026-12-14 10:28:49",
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_SPEECH_SYN_04] Routed LLM_CONTEXT_INJECT:8100 via :8100 DeepSeek context spine (V1=36.77uA)."
+        },
+        {
+          "id": 458,
+          "ts": "2026-12-14 10:28:40",
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_GAZE_LOCK_02] Routed FOCUS_5D_ARTIFACT:ART-SUB-01 via :8100 DeepSeek context spine (V1=30.74uA)."
+        },
+        {
+          "id": 457,
+          "ts": "2026-12-14 10:28:30",
+          "decoded_token": "STENTRODE_CLICK_01",
+          "mesh_command": "EXEC_WORKFLOW:wf_02_wal_atomic_backup",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_CLICK_01] Routed EXEC_WORKFLOW:wf_02_wal_atomic_backup via :8100 DeepSeek context spine (V1=40.33uA)."
+        },
+        {
+          "id": 456,
+          "ts": "2026-12-14 10:28:21",
+          "decoded_token": "STENTRODE_SWEEP_03",
+          "mesh_command": "SYNC_MESH_BUS:ALL_PORTS",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_SWEEP_03] Routed SYNC_MESH_BUS:ALL_PORTS via :8100 DeepSeek context spine (V1=40.02uA)."
+        },
+        {
+          "id": 455,
+          "ts": "2026-12-14 10:28:11",
+          "decoded_token": "STENTRODE_CLICK_01",
+          "mesh_command": "EXEC_WORKFLOW:wf_02_wal_atomic_backup",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_CLICK_01] Routed EXEC_WORKFLOW:wf_02_wal_atomic_backup via :8100 DeepSeek context spine (V1=29.95uA)."
+        },
+        {
+          "id": 454,
+          "ts": "2026-12-14 10:28:02",
+          "decoded_token": "ECOG_SPEECH_SYN_04",
+          "mesh_command": "LLM_CONTEXT_INJECT:8100",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_SPEECH_SYN_04] Routed LLM_CONTEXT_INJECT:8100 via :8100 DeepSeek context spine (V1=37.74uA)."
+        },
+        {
+          "id": 453,
+          "ts": "2026-12-14 10:27:52",
+          "decoded_token": "ECOG_GAZE_LOCK_02",
+          "mesh_command": "FOCUS_5D_ARTIFACT:ART-SUB-01",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[ECOG_GAZE_LOCK_02] Routed FOCUS_5D_ARTIFACT:ART-SUB-01 via :8100 DeepSeek context spine (V1=42.0uA)."
+        },
+        {
+          "id": 452,
+          "ts": "2026-12-14 10:27:43",
+          "decoded_token": "STENTRODE_CLICK_01",
+          "mesh_command": "EXEC_WORKFLOW:wf_02_wal_atomic_backup",
+          "engine": "DEEPSEEK:8100",
+          "llm_response": "[STENTRODE_CLICK_01] Routed EXEC_WORKFLOW:wf_02_wal_atomic_backup via :8100 DeepSeek context spine (V1=34.89uA)."
+        }
+      ]
+    },
+    "v443_otel_traces": {
+      "total_rows": 150,
+      "sample": [
+        {
+          "id": 3360,
+          "ts": "2026-12-14 10:31:27",
+          "trace_id": "89b826a8f0fb494ea4159808227c0924",
+          "span_id": "876bbf31247e4260",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.78,
+          "gpu_tflops": 153.41,
+          "compute_verified": 1,
+          "spark_stage": "Stage-2 (shuffle-hash-join)",
+          "duration_ms": 15.4
+        },
+        {
+          "id": 3359,
+          "ts": "2026-12-14 10:31:26",
+          "trace_id": "fabd5a3240ee491c83be7b6ce7a07521",
+          "span_id": "9e78c919b4344759",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.83,
+          "gpu_tflops": 162.05,
+          "compute_verified": 1,
+          "spark_stage": "Stage-2 (shuffle-hash-join)",
+          "duration_ms": 13.45
+        },
+        {
+          "id": 3358,
+          "ts": "2026-12-14 10:31:25",
+          "trace_id": "77279328148a467f82b77b0e79e88279",
+          "span_id": "962d32be6a5f4b85",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 98.82,
+          "gpu_tflops": 153.91,
+          "compute_verified": 1,
+          "spark_stage": "Stage-2 (shuffle-hash-join)",
+          "duration_ms": 17.6
+        },
+        {
+          "id": 3357,
+          "ts": "2026-12-14 10:31:24",
+          "trace_id": "6a53ff0c90ad49898b00ef132693effa",
+          "span_id": "86ef6b58463947d1",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.74,
+          "gpu_tflops": 161.37,
+          "compute_verified": 1,
+          "spark_stage": "Stage-2 (shuffle-hash-join)",
+          "duration_ms": 14.18
+        },
+        {
+          "id": 3356,
+          "ts": "2026-12-14 10:31:23",
+          "trace_id": "bf93146f354c44d9908e05781d5a688b",
+          "span_id": "fba82c17969042a9",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.79,
+          "gpu_tflops": 142.88,
+          "compute_verified": 1,
+          "spark_stage": "Stage-2 (shuffle-hash-join)",
+          "duration_ms": 14.97
+        },
+        {
+          "id": 3355,
+          "ts": "2026-12-14 10:31:22",
+          "trace_id": "f895d3522f55444b8c9501611da5316e",
+          "span_id": "90110c19cb9544c3",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.1,
+          "gpu_tflops": 160.27,
+          "compute_verified": 1,
+          "spark_stage": "Stage-2 (shuffle-hash-join)",
+          "duration_ms": 17.58
+        },
+        {
+          "id": 3354,
+          "ts": "2026-12-14 10:31:21",
+          "trace_id": "76f7160b76ce4b518c1f45cc0a3af2f9",
+          "span_id": "c5018fb85c18432a",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 98.92,
+          "gpu_tflops": 156.11,
+          "compute_verified": 1,
+          "spark_stage": "Stage-2 (shuffle-hash-join)",
+          "duration_ms": 13.9
+        },
+        {
+          "id": 3353,
+          "ts": "2026-12-14 10:31:19",
+          "trace_id": "52cb9a139ded4a8cbb05402fc8f5a315",
+          "span_id": "9504325dbd4f4e72",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.8,
+          "gpu_tflops": 152.57,
+          "compute_verified": 1,
+          "spark_stage": "Stage-1 (shuffle-hash-join)",
+          "duration_ms": 15.23
+        },
+        {
+          "id": 3352,
+          "ts": "2026-12-14 10:31:18",
+          "trace_id": "762d7119340f449c99bf43b68ec7913f",
+          "span_id": "2ca7b3d05e184079",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.84,
+          "gpu_tflops": 162.2,
+          "compute_verified": 1,
+          "spark_stage": "Stage-1 (shuffle-hash-join)",
+          "duration_ms": 17.56
+        },
+        {
+          "id": 3351,
+          "ts": "2026-12-14 10:31:17",
+          "trace_id": "6e7633776a034ef1a37bfea18d35d4a1",
+          "span_id": "24781cbc7813486d",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.22,
+          "gpu_tflops": 150.86,
+          "compute_verified": 1,
+          "spark_stage": "Stage-1 (shuffle-hash-join)",
+          "duration_ms": 13.88
+        },
+        {
+          "id": 3350,
+          "ts": "2026-12-14 10:31:16",
+          "trace_id": "41f1d2ed6d2f4c189f503d1aff447c93",
+          "span_id": "748877e7ca484c79",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 98.65,
+          "gpu_tflops": 155.83,
+          "compute_verified": 1,
+          "spark_stage": "Stage-1 (shuffle-hash-join)",
+          "duration_ms": 15.09
+        },
+        {
+          "id": 3349,
+          "ts": "2026-12-14 10:31:15",
+          "trace_id": "645692c882ed493ba07edaf76276d16e",
+          "span_id": "1d8174e0531d4dae",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.55,
+          "gpu_tflops": 161.41,
+          "compute_verified": 1,
+          "spark_stage": "Stage-1 (shuffle-hash-join)",
+          "duration_ms": 17.56
+        },
+        {
+          "id": 3348,
+          "ts": "2026-12-14 10:31:14",
+          "trace_id": "104cc3e56b094637ac3269d0688c6233",
+          "span_id": "fd227c690967421f",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.9,
+          "gpu_tflops": 146.57,
+          "compute_verified": 1,
+          "spark_stage": "Stage-1 (shuffle-hash-join)",
+          "duration_ms": 13.99
+        },
+        {
+          "id": 3347,
+          "ts": "2026-12-14 10:31:13",
+          "trace_id": "0a3a42d63a5a4a8abbaf1509499e7c70",
+          "span_id": "03a0fb2d29ca4cbb",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.13,
+          "gpu_tflops": 161.72,
+          "compute_verified": 1,
+          "spark_stage": "Stage-1 (shuffle-hash-join)",
+          "duration_ms": 15.35
+        },
+        {
+          "id": 3346,
+          "ts": "2026-12-14 10:31:12",
+          "trace_id": "c86330f0e19e4c38848871ea5e85f58c",
+          "span_id": "0621ab4666434a3c",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 98.74,
+          "gpu_tflops": 154.34,
+          "compute_verified": 1,
+          "spark_stage": "Stage-1 (shuffle-hash-join)",
+          "duration_ms": 17.49
+        },
+        {
+          "id": 3345,
+          "ts": "2026-12-14 10:31:11",
+          "trace_id": "b91791a6c85d44fdaec2f84a84eb8569",
+          "span_id": "9effae5e601747e0",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.72,
+          "gpu_tflops": 154.41,
+          "compute_verified": 1,
+          "spark_stage": "Stage-4 (shuffle-hash-join)",
+          "duration_ms": 13.25
+        },
+        {
+          "id": 3344,
+          "ts": "2026-12-14 10:31:10",
+          "trace_id": "aaa93aee85354ed0a42db12f65d02e46",
+          "span_id": "c850c8b0b0974d08",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.79,
+          "gpu_tflops": 160.73,
+          "compute_verified": 1,
+          "spark_stage": "Stage-4 (shuffle-hash-join)",
+          "duration_ms": 15.78
+        },
+        {
+          "id": 3343,
+          "ts": "2026-12-14 10:31:09",
+          "trace_id": "56b30c2df99a416ab1fbb7b6c50d4d29",
+          "span_id": "6afdba51061847f1",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.11,
+          "gpu_tflops": 144.29,
+          "compute_verified": 1,
+          "spark_stage": "Stage-4 (shuffle-hash-join)",
+          "duration_ms": 17.41
+        },
+        {
+          "id": 3342,
+          "ts": "2026-12-14 10:31:08",
+          "trace_id": "7387bc7a7eee4dd0a7086565b066f0b1",
+          "span_id": "6982f5db6c6948d7",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 98.79,
+          "gpu_tflops": 160.05,
+          "compute_verified": 1,
+          "spark_stage": "Stage-4 (shuffle-hash-join)",
+          "duration_ms": 13.05
+        },
+        {
+          "id": 3341,
+          "ts": "2026-12-14 10:31:07",
+          "trace_id": "371b25b12f494bdab4a17169fca630c4",
+          "span_id": "169176f04c874423",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.72,
+          "gpu_tflops": 156.86,
+          "compute_verified": 1,
+          "spark_stage": "Stage-4 (shuffle-hash-join)",
+          "duration_ms": 15.84
+        },
+        {
+          "id": 3340,
+          "ts": "2026-12-14 10:31:06",
+          "trace_id": "7a15cbc0b4994e24afc8145955f406af",
+          "span_id": "1d949c112cd8476e",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.83,
+          "gpu_tflops": 150.59,
+          "compute_verified": 1,
+          "spark_stage": "Stage-4 (shuffle-hash-join)",
+          "duration_ms": 17.34
+        },
+        {
+          "id": 3339,
+          "ts": "2026-12-14 10:31:05",
+          "trace_id": "86db3e0b93d04f969322d14165ef6593",
+          "span_id": "db56ff41a6134f1e",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.02,
+          "gpu_tflops": 162.05,
+          "compute_verified": 1,
+          "spark_stage": "Stage-4 (shuffle-hash-join)",
+          "duration_ms": 12.63
+        },
+        {
+          "id": 3338,
+          "ts": "2026-12-14 10:31:03",
+          "trace_id": "c8905703c98745b8b0c097d2a0e1f993",
+          "span_id": "8df09de3b99b4043",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.51,
+          "gpu_tflops": 148.31,
+          "compute_verified": 1,
+          "spark_stage": "Stage-3 (shuffle-hash-join)",
+          "duration_ms": 16.58
+        },
+        {
+          "id": 3337,
+          "ts": "2026-12-14 10:31:02",
+          "trace_id": "fe6459b07264432c9beaabd9f64e444a",
+          "span_id": "811a5b9b05644720",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.89,
+          "gpu_tflops": 162.2,
+          "compute_verified": 1,
+          "spark_stage": "Stage-3 (shuffle-hash-join)",
+          "duration_ms": 16.83
+        },
+        {
+          "id": 3336,
+          "ts": "2026-12-14 10:31:01",
+          "trace_id": "71e17526ffc64fceba5171ac627b1915",
+          "span_id": "cb081f927d2d45e4",
+          "parent_span_id": "0000000000000000",
+          "service_chain": ":8365->:8355->:8370->:8375->:8100",
+          "ai_model": "DeepSeek-R1 + OpenVLA-7B (Auto-OTel)",
+          "gpu_sm_pct": 99.35,
+          "gpu_tflops": 150.03,
+          "compute_verified": 1,
+          "spark_stage": "Stage-3 (shuffle-hash-join)",
+          "duration_ms": 11.51
+        }
+      ]
+    },
+    "v444_ram_reclaims": {
+      "total_rows": 100,
+      "sample": [
+        {
+          "id": 378,
+          "ts": "2026-12-14 10:31:27",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 85.2,
+          "avail_mb_after": 480.4,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:31:27"
+        },
+        {
+          "id": 377,
+          "ts": "2026-12-14 10:31:26",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 85.1,
+          "avail_mb_after": 514.8,
+          "reclaimed_mb": 6.3,
+          "action": "MANUAL-TRIGGER @ 10:31:26"
+        },
+        {
+          "id": 376,
+          "ts": "2026-12-14 10:31:26",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 84.0,
+          "avail_mb_after": 513.8,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:31:26"
+        },
+        {
+          "id": 375,
+          "ts": "2026-12-14 10:31:21",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 86.0,
+          "avail_mb_after": 482.4,
+          "reclaimed_mb": 2.5,
+          "action": "AI-GUARD(85.9%) @ 10:31:21"
+        },
+        {
+          "id": 374,
+          "ts": "2026-12-14 10:31:21",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 85.0,
+          "avail_mb_after": 510.0,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:31:21"
+        },
+        {
+          "id": 373,
+          "ts": "2026-12-14 10:31:14",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 86.3,
+          "avail_mb_after": 455.8,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:31:14"
+        },
+        {
+          "id": 372,
+          "ts": "2026-12-14 10:31:08",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 84.6,
+          "avail_mb_after": 513.3,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:31:08"
+        },
+        {
+          "id": 371,
+          "ts": "2026-12-14 10:31:06",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 85.8,
+          "avail_mb_after": 479.3,
+          "reclaimed_mb": 0.0,
+          "action": "AI-GUARD(85.8%) @ 10:31:06"
+        },
+        {
+          "id": 370,
+          "ts": "2026-12-14 10:31:02",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 84.3,
+          "avail_mb_after": 545.5,
+          "reclaimed_mb": 7.7,
+          "action": "MANUAL-TRIGGER @ 10:31:02"
+        },
+        {
+          "id": 369,
+          "ts": "2026-12-14 10:31:01",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 83.7,
+          "avail_mb_after": 549.5,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:31:01"
+        },
+        {
+          "id": 368,
+          "ts": "2026-12-14 10:31:01",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 84.4,
+          "avail_mb_after": 564.8,
+          "reclaimed_mb": 32.6,
+          "action": "MANUAL-TRIGGER @ 10:31:01"
+        },
+        {
+          "id": 367,
+          "ts": "2026-12-14 10:30:54",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 85.8,
+          "avail_mb_after": 510.4,
+          "reclaimed_mb": 23.9,
+          "action": "MANUAL-TRIGGER @ 10:30:54"
+        },
+        {
+          "id": 366,
+          "ts": "2026-12-14 10:30:51",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 86.6,
+          "avail_mb_after": 471.7,
+          "reclaimed_mb": 15.5,
+          "action": "AI-GUARD(86.6%) @ 10:30:51"
+        },
+        {
+          "id": 365,
+          "ts": "2026-12-14 10:30:47",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 84.6,
+          "avail_mb_after": 482.3,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:30:47"
+        },
+        {
+          "id": 364,
+          "ts": "2026-12-14 10:30:41",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 84.8,
+          "avail_mb_after": 517.6,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:30:41"
+        },
+        {
+          "id": 363,
+          "ts": "2026-12-14 10:30:37",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 87.0,
+          "avail_mb_after": 436.4,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:30:37"
+        },
+        {
+          "id": 362,
+          "ts": "2026-12-14 10:30:37",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 86.1,
+          "avail_mb_after": 468.3,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:30:37"
+        },
+        {
+          "id": 361,
+          "ts": "2026-12-14 10:30:36",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 85.3,
+          "avail_mb_after": 500.0,
+          "reclaimed_mb": 0.0,
+          "action": "AI-GUARD(85.3%) @ 10:30:36"
+        },
+        {
+          "id": 360,
+          "ts": "2026-12-14 10:30:34",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 87.1,
+          "avail_mb_after": 444.1,
+          "reclaimed_mb": 4.9,
+          "action": "MANUAL-TRIGGER @ 10:30:34"
+        },
+        {
+          "id": 359,
+          "ts": "2026-12-14 10:30:28",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 83.6,
+          "avail_mb_after": 566.9,
+          "reclaimed_mb": 5.4,
+          "action": "MANUAL-TRIGGER @ 10:30:28"
+        },
+        {
+          "id": 358,
+          "ts": "2026-12-14 10:30:21",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 85.3,
+          "avail_mb_after": 508.9,
+          "reclaimed_mb": 8.1,
+          "action": "MANUAL-TRIGGER @ 10:30:21"
+        },
+        {
+          "id": 357,
+          "ts": "2026-12-14 10:30:21",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 85.0,
+          "avail_mb_after": 504.5,
+          "reclaimed_mb": 0.0,
+          "action": "AI-GUARD(85.0%) @ 10:30:21"
+        },
+        {
+          "id": 356,
+          "ts": "2026-12-14 10:30:15",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 84.0,
+          "avail_mb_after": 543.2,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:30:15"
+        },
+        {
+          "id": 355,
+          "ts": "2026-12-14 10:30:13",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 83.6,
+          "avail_mb_after": 554.0,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:30:13"
+        },
+        {
+          "id": 354,
+          "ts": "2026-12-14 10:30:13",
+          "platform": "TERMUX-ARM64-ZRAM",
+          "used_pct_before": 83.8,
+          "avail_mb_after": 550.8,
+          "reclaimed_mb": 0.0,
+          "action": "MANUAL-TRIGGER @ 10:30:13"
+        }
+      ]
+    },
+    "v445_compound_memory": {
+      "total_rows": 2,
+      "sample": [
+        {
+          "id": 2,
+          "ts": "2026-12-14 09:54:43",
+          "tier": "PROCEDURAL-SKILL",
+          "agent": "SUB-01..04",
+          "goal": "4-Subagent Plan-Then-Compose Pipeline",
+          "plan_json": "[\"skill_plan_architect\", \"skill_fullstack_composer\", \"skill_telemetry_sentinel\", \"skill_verifier_auditor\"]",
+          "status": "ACTIVE"
+        },
+        {
+          "id": 1,
+          "ts": "2026-12-14 09:54:43",
+          "tier": "SEMANTIC-RULE",
+          "agent": "SYSTEM-CORE",
+          "goal": "Strict Syntax & Transport Invariants",
+          "plan_json": "{\"js\": \"Array.of(...)\", \"py_html\": \"chr(60)\", \"http\": \"GET-only\", \"host\": \"localhost\"}",
+          "status": "LOCKED"
+        }
+      ]
+    },
+    "v445_subagent_runs": {
+      "total_rows": 0,
+      "sample": []
+    },
+    "v446_hw_routing_log": {
+      "total_rows": 120,
+      "sample": [
+        {
+          "id": 829,
+          "ts": "2026-12-14 10:31:27",
+          "mono_us": 181006425660,
+          "skew_us": -0.38,
+          "cpu_pct": 28.4,
+          "ram_pct": 86.0,
+          "vram0_pct": 85.6,
+          "bottleneck": "VRAM0-SATURATION (85.6%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 828,
+          "ts": "2026-12-14 10:31:25",
+          "mono_us": 181004313023,
+          "skew_us": -39.86,
+          "cpu_pct": 35.8,
+          "ram_pct": 84.7,
+          "vram0_pct": 66.0,
+          "bottleneck": "RAM-PRESSURE (84.7%)",
+          "routed_model": "Qwen2.5-Coder-32B",
+          "target_port": ":8100"
+        },
+        {
+          "id": 827,
+          "ts": "2026-12-14 10:31:23",
+          "mono_us": 181002279257,
+          "skew_us": -5.27,
+          "cpu_pct": 31.1,
+          "ram_pct": 84.1,
+          "vram0_pct": 79.9,
+          "bottleneck": "RAM-PRESSURE (84.1%)",
+          "routed_model": "DeepSeek-R1-Distill",
+          "target_port": ":11434"
+        },
+        {
+          "id": 826,
+          "ts": "2026-12-14 10:31:21",
+          "mono_us": 181000190996,
+          "skew_us": 9.21,
+          "cpu_pct": 29.0,
+          "ram_pct": 85.1,
+          "vram0_pct": 88.2,
+          "bottleneck": "VRAM0-SATURATION (88.2%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 825,
+          "ts": "2026-12-14 10:31:18",
+          "mono_us": 180998092240,
+          "skew_us": -22.72,
+          "cpu_pct": 35.9,
+          "ram_pct": 86.9,
+          "vram0_pct": 74.5,
+          "bottleneck": "RAM-PRESSURE (86.9%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 824,
+          "ts": "2026-12-14 10:31:16",
+          "mono_us": 180996033298,
+          "skew_us": 34.89,
+          "cpu_pct": 30.7,
+          "ram_pct": 85.4,
+          "vram0_pct": 72.6,
+          "bottleneck": "RAM-PRESSURE (85.4%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 823,
+          "ts": "2026-12-14 10:31:14",
+          "mono_us": 180993972250,
+          "skew_us": -13.97,
+          "cpu_pct": 29.6,
+          "ram_pct": 86.7,
+          "vram0_pct": 87.7,
+          "bottleneck": "VRAM0-SATURATION (87.7%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 822,
+          "ts": "2026-12-14 10:31:12",
+          "mono_us": 180991878428,
+          "skew_us": -32.3,
+          "cpu_pct": 36.0,
+          "ram_pct": 86.0,
+          "vram0_pct": 81.7,
+          "bottleneck": "RAM-PRESSURE (86.0%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 821,
+          "ts": "2026-12-14 10:31:10",
+          "mono_us": 180989823629,
+          "skew_us": -34.33,
+          "cpu_pct": 29.9,
+          "ram_pct": 86.8,
+          "vram0_pct": 63.7,
+          "bottleneck": "RAM-PRESSURE (86.8%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 820,
+          "ts": "2026-12-14 10:31:08",
+          "mono_us": 180987777318,
+          "skew_us": -44.95,
+          "cpu_pct": 30.6,
+          "ram_pct": 85.8,
+          "vram0_pct": 84.0,
+          "bottleneck": "VRAM0-SATURATION (84.0%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 819,
+          "ts": "2026-12-14 10:31:06",
+          "mono_us": 180985716157,
+          "skew_us": -6.05,
+          "cpu_pct": 36.0,
+          "ram_pct": 85.8,
+          "vram0_pct": 86.7,
+          "bottleneck": "VRAM0-SATURATION (86.7%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 818,
+          "ts": "2026-12-14 10:31:04",
+          "mono_us": 180983547623,
+          "skew_us": -41.2,
+          "cpu_pct": 29.9,
+          "ram_pct": 85.4,
+          "vram0_pct": 68.1,
+          "bottleneck": "RAM-PRESSURE (85.4%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 817,
+          "ts": "2026-12-14 10:31:02",
+          "mono_us": 180981463877,
+          "skew_us": 12.71,
+          "cpu_pct": 30.2,
+          "ram_pct": 82.5,
+          "vram0_pct": 78.8,
+          "bottleneck": "RAM-PRESSURE (82.5%)",
+          "routed_model": "DeepSeek-R1-Distill",
+          "target_port": ":11434"
+        },
+        {
+          "id": 816,
+          "ts": "2026-12-14 10:31:00",
+          "mono_us": 180979387537,
+          "skew_us": -27.45,
+          "cpu_pct": 36.0,
+          "ram_pct": 82.8,
+          "vram0_pct": 88.3,
+          "bottleneck": "VRAM0-SATURATION (88.3%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 815,
+          "ts": "2026-12-14 10:30:58",
+          "mono_us": 180977311087,
+          "skew_us": 22.45,
+          "cpu_pct": 29.4,
+          "ram_pct": 84.5,
+          "vram0_pct": 76.2,
+          "bottleneck": "RAM-PRESSURE (84.5%)",
+          "routed_model": "OpenVLA-7B-DoF",
+          "target_port": ":8321"
+        },
+        {
+          "id": 814,
+          "ts": "2026-12-14 10:30:56",
+          "mono_us": 180975210697,
+          "skew_us": -0.83,
+          "cpu_pct": 30.6,
+          "ram_pct": 86.5,
+          "vram0_pct": 71.2,
+          "bottleneck": "RAM-PRESSURE (86.5%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 813,
+          "ts": "2026-12-14 10:30:53",
+          "mono_us": 180973071527,
+          "skew_us": -35.36,
+          "cpu_pct": 36.0,
+          "ram_pct": 85.5,
+          "vram0_pct": 87.6,
+          "bottleneck": "VRAM0-SATURATION (87.6%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 812,
+          "ts": "2026-12-14 10:30:51",
+          "mono_us": 180971018688,
+          "skew_us": 23.96,
+          "cpu_pct": 29.5,
+          "ram_pct": 85.1,
+          "vram0_pct": 82.5,
+          "bottleneck": "RAM-PRESSURE (85.1%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 811,
+          "ts": "2026-12-14 10:30:49",
+          "mono_us": 180968931761,
+          "skew_us": -1.87,
+          "cpu_pct": 30.6,
+          "ram_pct": 86.6,
+          "vram0_pct": 63.0,
+          "bottleneck": "RAM-PRESSURE (86.6%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 810,
+          "ts": "2026-12-14 10:30:47",
+          "mono_us": 180966868258,
+          "skew_us": -49.06,
+          "cpu_pct": 36.0,
+          "ram_pct": 85.6,
+          "vram0_pct": 83.8,
+          "bottleneck": "RAM-PRESSURE (85.6%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 809,
+          "ts": "2026-12-14 10:30:45",
+          "mono_us": 180964775378,
+          "skew_us": 14.85,
+          "cpu_pct": 29.0,
+          "ram_pct": 85.7,
+          "vram0_pct": 86.7,
+          "bottleneck": "VRAM0-SATURATION (86.7%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 808,
+          "ts": "2026-12-14 10:30:43",
+          "mono_us": 180962743650,
+          "skew_us": -14.11,
+          "cpu_pct": 31.5,
+          "ram_pct": 84.8,
+          "vram0_pct": 69.7,
+          "bottleneck": "RAM-PRESSURE (84.8%)",
+          "routed_model": "Qwen2.5-Coder-32B",
+          "target_port": ":8100"
+        },
+        {
+          "id": 807,
+          "ts": "2026-12-14 10:30:41",
+          "mono_us": 180960695622,
+          "skew_us": -42.03,
+          "cpu_pct": 35.8,
+          "ram_pct": 85.0,
+          "vram0_pct": 77.1,
+          "bottleneck": "RAM-PRESSURE (85.0%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 806,
+          "ts": "2026-12-14 10:30:39",
+          "mono_us": 180958670344,
+          "skew_us": -17.23,
+          "cpu_pct": 27.0,
+          "ram_pct": 84.3,
+          "vram0_pct": 88.3,
+          "bottleneck": "VRAM0-SATURATION (88.3%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        },
+        {
+          "id": 805,
+          "ts": "2026-12-14 10:30:37",
+          "mono_us": 180956642450,
+          "skew_us": -15.15,
+          "cpu_pct": 33.1,
+          "ram_pct": 86.9,
+          "vram0_pct": 78.9,
+          "bottleneck": "RAM-PRESSURE (86.9%)",
+          "routed_model": "Whisper-Turbo-ASR",
+          "target_port": ":11434"
+        }
+      ]
+    },
+    "v447_k8s_dra_events": {
+      "total_rows": 100,
+      "sample": [
+        {
+          "id": 115,
+          "ts": "2026-12-14 10:31:23",
+          "queue_depth": 26,
+          "map_api_rps": 414.2,
+          "vram0_pct": 82.0,
+          "cpu_pct": 33.2,
+          "replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 2->3 pods | Q=26 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 114,
+          "ts": "2026-12-14 10:31:04",
+          "queue_depth": 30,
+          "map_api_rps": 471.0,
+          "vram0_pct": 68.1,
+          "cpu_pct": 29.9,
+          "replicas": 2,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 3->2 pods | Q=30 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 113,
+          "ts": "2026-12-14 10:30:58",
+          "queue_depth": 27,
+          "map_api_rps": 428.4,
+          "vram0_pct": 79.0,
+          "cpu_pct": 26.0,
+          "replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 2->3 pods | Q=27 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 112,
+          "ts": "2026-12-14 10:30:40",
+          "queue_depth": 30,
+          "map_api_rps": 471.0,
+          "vram0_pct": 86.4,
+          "cpu_pct": 29.9,
+          "replicas": 2,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 3->2 pods | Q=30 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 111,
+          "ts": "2026-12-14 10:30:37",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 73.9,
+          "cpu_pct": 28.2,
+          "replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 2->3 pods | Q=31 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 110,
+          "ts": "2026-12-14 10:30:31",
+          "queue_depth": 25,
+          "map_api_rps": 400.0,
+          "vram0_pct": 83.7,
+          "cpu_pct": 32.3,
+          "replicas": 2,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 3->2 pods | Q=25 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 109,
+          "ts": "2026-12-14 10:30:28",
+          "queue_depth": 29,
+          "map_api_rps": 456.8,
+          "vram0_pct": 72.1,
+          "cpu_pct": 33.0,
+          "replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 4->3 pods | Q=29 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 108,
+          "ts": "2026-12-14 10:30:25",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 87.0,
+          "cpu_pct": 31.5,
+          "replicas": 4,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 2->4 pods | Q=31 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 107,
+          "ts": "2026-12-14 10:30:21",
+          "queue_depth": 28,
+          "map_api_rps": 442.6,
+          "vram0_pct": 64.0,
+          "cpu_pct": 33.0,
+          "replicas": 2,
+          "dra_profile": "full-vram0-exclusive",
+          "action": "SCALE 3->2 pods | Q=28 | DRA=full-vram0-exclusive"
+        },
+        {
+          "id": 106,
+          "ts": "2026-12-14 10:30:15",
+          "queue_depth": 29,
+          "map_api_rps": 456.8,
+          "vram0_pct": 70.9,
+          "cpu_pct": 34.9,
+          "replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 4->3 pods | Q=29 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 105,
+          "ts": "2026-12-14 10:30:12",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 84.5,
+          "cpu_pct": 35.2,
+          "replicas": 4,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 3->4 pods | Q=31 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 104,
+          "ts": "2026-12-14 10:30:03",
+          "queue_depth": 28,
+          "map_api_rps": 442.6,
+          "vram0_pct": 84.5,
+          "cpu_pct": 35.3,
+          "replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 4->3 pods | Q=28 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 103,
+          "ts": "2026-12-14 10:30:00",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 71.1,
+          "cpu_pct": 35.5,
+          "replicas": 4,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 3->4 pods | Q=31 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 102,
+          "ts": "2026-12-14 10:29:51",
+          "queue_depth": 28,
+          "map_api_rps": 442.6,
+          "vram0_pct": 87.8,
+          "cpu_pct": 35.9,
+          "replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 4->3 pods | Q=28 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 101,
+          "ts": "2026-12-14 10:29:47",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 65.6,
+          "cpu_pct": 34.3,
+          "replicas": 4,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 3->4 pods | Q=31 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 100,
+          "ts": "2026-12-14 10:29:35",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 81.2,
+          "cpu_pct": 34.8,
+          "replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 2->3 pods | Q=31 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 99,
+          "ts": "2026-12-14 10:29:29",
+          "queue_depth": 26,
+          "map_api_rps": 414.2,
+          "vram0_pct": 86.4,
+          "cpu_pct": 35.3,
+          "replicas": 2,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 3->2 pods | Q=26 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 98,
+          "ts": "2026-12-14 10:29:25",
+          "queue_depth": 28,
+          "map_api_rps": 442.6,
+          "vram0_pct": 66.7,
+          "cpu_pct": 35.6,
+          "replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 4->3 pods | Q=28 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 97,
+          "ts": "2026-12-14 10:29:22",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 88.1,
+          "cpu_pct": 34.8,
+          "replicas": 4,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 3->4 pods | Q=31 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 96,
+          "ts": "2026-12-14 10:29:19",
+          "queue_depth": 29,
+          "map_api_rps": 456.8,
+          "vram0_pct": 63.8,
+          "cpu_pct": 35.3,
+          "replicas": 3,
+          "dra_profile": "full-vram0-exclusive",
+          "action": "SCALE 2->3 pods | Q=29 | DRA=full-vram0-exclusive"
+        },
+        {
+          "id": 95,
+          "ts": "2026-12-14 10:29:13",
+          "queue_depth": 28,
+          "map_api_rps": 442.6,
+          "vram0_pct": 75.2,
+          "cpu_pct": 36.0,
+          "replicas": 2,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 4->2 pods | Q=28 | DRA=mig-2g.12gb-cdi"
+        },
+        {
+          "id": 94,
+          "ts": "2026-12-14 10:29:10",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 82.2,
+          "cpu_pct": 36.0,
+          "replicas": 4,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 3->4 pods | Q=31 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 93,
+          "ts": "2026-12-14 10:28:54",
+          "queue_depth": 29,
+          "map_api_rps": 456.8,
+          "vram0_pct": 88.3,
+          "cpu_pct": 36.0,
+          "replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 2->3 pods | Q=29 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 92,
+          "ts": "2026-12-14 10:28:48",
+          "queue_depth": 27,
+          "map_api_rps": 428.4,
+          "vram0_pct": 86.8,
+          "cpu_pct": 35.7,
+          "replicas": 2,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "action": "SCALE 3->2 pods | Q=27 | DRA=mig-1g.6gb-timesliced"
+        },
+        {
+          "id": 91,
+          "ts": "2026-12-14 10:28:45",
+          "queue_depth": 31,
+          "map_api_rps": 485.2,
+          "vram0_pct": 75.2,
+          "cpu_pct": 35.4,
+          "replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "action": "SCALE 2->3 pods | Q=31 | DRA=mig-2g.12gb-cdi"
+        }
+      ]
+    },
+    "v448_ai_ram_actions": {
+      "total_rows": 100,
+      "sample": [
+        {
+          "id": 152,
+          "ts": "2026-12-14 10:31:27",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 505.515625,
+          "ram_used_pct": 85.2,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(503.859375MB<550.0MB) -> +1.7MB freed (505.515625MB free)",
+          "reclaimed_mb": 1.7
+        },
+        {
+          "id": 151,
+          "ts": "2026-12-14 10:31:26",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 508.25,
+          "ram_used_pct": 85.1,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] MANUAL-AI-CLAMP -> +0.0MB freed (508.25MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 150,
+          "ts": "2026-12-14 10:31:21",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 504.23828125,
+          "ram_used_pct": 85.2,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(506.50390625MB<550.0MB) -> +0.0MB freed (504.23828125MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 149,
+          "ts": "2026-12-14 10:31:14",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 458.33203125,
+          "ram_used_pct": 86.6,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(484.08984375MB<550.0MB) -> +0.0MB freed (458.33203125MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 148,
+          "ts": "2026-12-14 10:31:08",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 503.50390625,
+          "ram_used_pct": 85.3,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(528.3984375MB<550.0MB) -> +0.0MB freed (503.50390625MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 147,
+          "ts": "2026-12-14 10:31:01",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 559.0234375,
+          "ram_used_pct": 83.6,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] MANUAL-AI-CLAMP -> +0.0MB freed (559.0234375MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 146,
+          "ts": "2026-12-14 10:31:01",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 562.53515625,
+          "ram_used_pct": 83.5,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(534.3046875MB<550.0MB) -> +28.2MB freed (562.53515625MB free)",
+          "reclaimed_mb": 28.2
+        },
+        {
+          "id": 145,
+          "ts": "2026-12-14 10:30:54",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 502.65625,
+          "ram_used_pct": 85.3,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(510.16796875MB<550.0MB) -> +0.0MB freed (502.65625MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 144,
+          "ts": "2026-12-14 10:30:47",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 495.625,
+          "ram_used_pct": 85.5,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(539.3984375MB<550.0MB) -> +0.0MB freed (495.625MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 143,
+          "ts": "2026-12-14 10:30:41",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 510.0703125,
+          "ram_used_pct": 85.1,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(517.69921875MB<550.0MB) -> +0.0MB freed (510.0703125MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 142,
+          "ts": "2026-12-14 10:30:37",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 454.6875,
+          "ram_used_pct": 86.7,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] MANUAL-AI-CLAMP -> +0.0MB freed (454.6875MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 141,
+          "ts": "2026-12-14 10:30:34",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 469.8046875,
+          "ram_used_pct": 86.2,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(471.8125MB<550.0MB) -> +0.0MB freed (469.8046875MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 140,
+          "ts": "2026-12-14 10:30:28",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 563.515625,
+          "ram_used_pct": 83.5,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(573.796875MB<550.0MB) -> +0.0MB freed (563.515625MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 139,
+          "ts": "2026-12-14 10:30:21",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 511.53125,
+          "ram_used_pct": 85.0,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(492.40234375MB<550.0MB) -> +19.1MB freed (511.53125MB free)",
+          "reclaimed_mb": 19.1
+        },
+        {
+          "id": 138,
+          "ts": "2026-12-14 10:30:15",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 546.6328125,
+          "ram_used_pct": 84.0,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(548.42578125MB<550.0MB) -> +0.0MB freed (546.6328125MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 137,
+          "ts": "2026-12-14 10:30:13",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 564.6015625,
+          "ram_used_pct": 83.5,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] MANUAL-AI-CLAMP -> +12.7MB freed (564.6015625MB free)",
+          "reclaimed_mb": 12.7
+        },
+        {
+          "id": 136,
+          "ts": "2026-12-14 10:30:09",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 511.83984375,
+          "ram_used_pct": 85.0,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(516.30078125MB<550.0MB) -> +0.0MB freed (511.83984375MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 135,
+          "ts": "2026-12-14 10:30:02",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 617.13671875,
+          "ram_used_pct": 81.9,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(619.5MB<550.0MB) -> +0.0MB freed (617.13671875MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 134,
+          "ts": "2026-12-14 10:29:56",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 588.5859375,
+          "ram_used_pct": 82.8,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(592.2421875MB<550.0MB) -> +0.0MB freed (588.5859375MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 133,
+          "ts": "2026-12-14 10:29:49",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 554.4921875,
+          "ram_used_pct": 83.8,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(570.0859375MB<550.0MB) -> +0.0MB freed (554.4921875MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 132,
+          "ts": "2026-12-14 10:29:47",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 560.3046875,
+          "ram_used_pct": 83.6,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] MANUAL-AI-CLAMP -> +0.0MB freed (560.3046875MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 131,
+          "ts": "2026-12-14 10:29:42",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 511.9140625,
+          "ram_used_pct": 85.0,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(515.87890625MB<550.0MB) -> +0.0MB freed (511.9140625MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 130,
+          "ts": "2026-12-14 10:29:35",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 518.20703125,
+          "ram_used_pct": 84.8,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(491.0078125MB<550.0MB) -> +27.2MB freed (518.20703125MB free)",
+          "reclaimed_mb": 27.2
+        },
+        {
+          "id": 129,
+          "ts": "2026-12-14 10:29:29",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 511.4375,
+          "ram_used_pct": 85.0,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(542.9140625MB<550.0MB) -> +0.0MB freed (511.4375MB free)",
+          "reclaimed_mb": 0.0
+        },
+        {
+          "id": 128,
+          "ts": "2026-12-14 10:29:22",
+          "ai_mode": "NOMINAL",
+          "ram_avail_mb": 515.40234375,
+          "ram_used_pct": 84.9,
+          "psi_avg10": 0.0,
+          "decision": "AI-CLAMP [NOMINAL] LOW-RAM(556.15625MB<550.0MB) -> +0.0MB freed (515.40234375MB free)",
+          "reclaimed_mb": 0.0
+        }
+      ]
+    },
+    "v448_ndfc_fabric_sync": {
+      "total_rows": 57,
+      "sample": [
+        {
+          "id": 57,
+          "ts": "2026-12-14 10:31:27",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 56,
+          "ts": "2026-12-14 10:31:08",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 55,
+          "ts": "2026-12-14 10:31:01",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 54,
+          "ts": "2026-12-14 10:30:35",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 53,
+          "ts": "2026-12-14 10:30:21",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 52,
+          "ts": "2026-12-14 10:30:15",
+          "k8s_replicas": 4,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50104",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 51,
+          "ts": "2026-12-14 10:30:09",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 50,
+          "ts": "2026-12-14 10:30:02",
+          "k8s_replicas": 4,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50104",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 49,
+          "ts": "2026-12-14 10:29:56",
+          "k8s_replicas": 3,
+          "dra_profile": "full-vram0-exclusive",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 48,
+          "ts": "2026-12-14 10:29:49",
+          "k8s_replicas": 4,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50104",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 47,
+          "ts": "2026-12-14 10:29:36",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 46,
+          "ts": "2026-12-14 10:29:29",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 45,
+          "ts": "2026-12-14 10:29:22",
+          "k8s_replicas": 4,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50104",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 44,
+          "ts": "2026-12-14 10:29:16",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 43,
+          "ts": "2026-12-14 10:28:56",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 42,
+          "ts": "2026-12-14 10:28:43",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 41,
+          "ts": "2026-12-14 10:28:30",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 40,
+          "ts": "2026-12-14 10:28:22",
+          "k8s_replicas": 4,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50104",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 39,
+          "ts": "2026-12-14 10:27:23",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 38,
+          "ts": "2026-12-14 10:27:16",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 37,
+          "ts": "2026-12-14 10:26:24",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 36,
+          "ts": "2026-12-14 10:26:17",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 35,
+          "ts": "2026-12-14 10:26:10",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-1g.6gb-timesliced",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 34,
+          "ts": "2026-12-14 10:26:04",
+          "k8s_replicas": 3,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50103",
+          "fabric_status": "PROVISIONED"
+        },
+        {
+          "id": 33,
+          "ts": "2026-12-14 10:25:57",
+          "k8s_replicas": 2,
+          "dra_profile": "mig-2g.12gb-cdi",
+          "ndfc_vni_span": "VNI-50101..50102",
+          "fabric_status": "PROVISIONED"
+        }
+      ]
+    },
+    "v449_termux_survival_log": {
+      "total_rows": 31,
+      "sample": [
+        {
+          "id": 31,
+          "ts": "2026-12-14 10:31:26",
+          "child_procs": 1610,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1610/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:31:26"
+        },
+        {
+          "id": 30,
+          "ts": "2026-12-14 10:31:02",
+          "child_procs": 1610,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1610/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:31:02"
+        },
+        {
+          "id": 29,
+          "ts": "2026-12-14 10:30:37",
+          "child_procs": 1605,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1605/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:30:37"
+        },
+        {
+          "id": 28,
+          "ts": "2026-12-14 10:30:13",
+          "child_procs": 1601,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1601/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:30:13"
+        },
+        {
+          "id": 27,
+          "ts": "2026-12-14 10:29:48",
+          "child_procs": 1600,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1600/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:29:48"
+        },
+        {
+          "id": 26,
+          "ts": "2026-12-14 10:29:23",
+          "child_procs": 1598,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1598/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:29:23"
+        },
+        {
+          "id": 25,
+          "ts": "2026-12-14 10:28:57",
+          "child_procs": 1599,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1599/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:28:57"
+        },
+        {
+          "id": 24,
+          "ts": "2026-12-14 10:28:32",
+          "child_procs": 1599,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1599/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:28:32"
+        },
+        {
+          "id": 23,
+          "ts": "2026-12-14 10:28:08",
+          "child_procs": 1595,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1595/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:28:08"
+        },
+        {
+          "id": 22,
+          "ts": "2026-12-14 10:27:43",
+          "child_procs": 1597,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1597/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:27:43"
+        },
+        {
+          "id": 21,
+          "ts": "2026-12-14 10:27:19",
+          "child_procs": 1599,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1599/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:27:19"
+        },
+        {
+          "id": 20,
+          "ts": "2026-12-14 10:26:55",
+          "child_procs": 1611,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1611/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:26:55"
+        },
+        {
+          "id": 19,
+          "ts": "2026-12-14 10:26:31",
+          "child_procs": 1598,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1598/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:26:31"
+        },
+        {
+          "id": 18,
+          "ts": "2026-12-14 10:26:07",
+          "child_procs": 1597,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1597/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:26:07"
+        },
+        {
+          "id": 17,
+          "ts": "2026-12-14 10:25:42",
+          "child_procs": 1607,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1607/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:25:42"
+        },
+        {
+          "id": 16,
+          "ts": "2026-12-14 10:25:17",
+          "child_procs": 1595,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1595/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:25:17"
+        },
+        {
+          "id": 15,
+          "ts": "2026-12-14 10:24:52",
+          "child_procs": 1599,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1599/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:24:52"
+        },
+        {
+          "id": 14,
+          "ts": "2026-12-14 10:24:27",
+          "child_procs": 1595,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1595/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:24:27"
+        },
+        {
+          "id": 13,
+          "ts": "2026-12-14 10:24:03",
+          "child_procs": 1605,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1605/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:24:03"
+        },
+        {
+          "id": 12,
+          "ts": "2026-12-14 10:23:39",
+          "child_procs": 1610,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1610/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:23:39"
+        },
+        {
+          "id": 11,
+          "ts": "2026-12-14 10:23:15",
+          "child_procs": 1599,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1599/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:23:15"
+        },
+        {
+          "id": 10,
+          "ts": "2026-12-14 10:22:50",
+          "child_procs": 1603,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1603/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:22:50"
+        },
+        {
+          "id": 9,
+          "ts": "2026-12-14 10:22:25",
+          "child_procs": 1595,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1595/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:22:25"
+        },
+        {
+          "id": 8,
+          "ts": "2026-12-14 10:22:01",
+          "child_procs": 1601,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1601/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:22:01"
+        },
+        {
+          "id": 7,
+          "ts": "2026-12-14 10:21:35",
+          "child_procs": 1614,
+          "survival_score": 65,
+          "wake_lock": "FALLBACK-HEARTBEAT",
+          "action": "wake-lock + proc-cap-alert(1614/18) + v448-ai-clamp + v444-trim + alstra-sync @ 10:21:35"
+        }
+      ]
+    },
+    "v451_franchise_sync_log": {
+      "total_rows": 0,
+      "sample": []
+    },
+    "world_nodes": {
+      "total_rows": 12,
+      "sample": [
+        {
+          "id": 12,
+          "nx": 0.46,
+          "ny": 0.44,
+          "kind": "AUTO-SOLAR-RELAY",
+          "ts": 1797124063172
+        },
+        {
+          "id": 11,
+          "nx": 0.33,
+          "ny": 0.25,
+          "kind": "AUTO-TWIN-ANCHOR",
+          "ts": 1797124051316
+        },
+        {
+          "id": 10,
+          "nx": 0.2,
+          "ny": 0.58,
+          "kind": "AUTO-SOLAR-RELAY",
+          "ts": 1797124039492
+        },
+        {
+          "id": 9,
+          "nx": 0.71,
+          "ny": 0.39,
+          "kind": "AUTO-TWIN-ANCHOR",
+          "ts": 1797124027589
+        },
+        {
+          "id": 8,
+          "nx": 0.58,
+          "ny": 0.72,
+          "kind": "AUTO-SOLAR-RELAY",
+          "ts": 1797124015746
+        },
+        {
+          "id": 7,
+          "nx": 0.45,
+          "ny": 0.53,
+          "kind": "AUTO-TWIN-ANCHOR",
+          "ts": 1797124003888
+        },
+        {
+          "id": 6,
+          "nx": 0.32,
+          "ny": 0.34,
+          "kind": "AUTO-SOLAR-RELAY",
+          "ts": 1797123992040
+        },
+        {
+          "id": 5,
+          "nx": 0.19,
+          "ny": 0.67,
+          "kind": "AUTO-TWIN-ANCHOR",
+          "ts": 1797123980138
+        },
+        {
+          "id": 4,
+          "nx": 0.7,
+          "ny": 0.48,
+          "kind": "AUTO-SOLAR-RELAY",
+          "ts": 1797123968239
+        },
+        {
+          "id": 3,
+          "nx": 0.57,
+          "ny": 0.29,
+          "kind": "AUTO-TWIN-ANCHOR",
+          "ts": 1797123956371
+        },
+        {
+          "id": 2,
+          "nx": 0.44,
+          "ny": 0.62,
+          "kind": "AUTO-SOLAR-RELAY",
+          "ts": 1797123944497
+        },
+        {
+          "id": 1,
+          "nx": 0.31,
+          "ny": 0.43,
+          "kind": "AUTO-TWIN-ANCHOR",
+          "ts": 1797123933860
+        }
+      ]
+    }
+  }
+}

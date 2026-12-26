@@ -1,0 +1,249 @@
+{
+  "report_version": "v679",
+  "generated_at": "2026-12-21T05:38:10Z",
+  "summary": {
+    "online_ports": 28,
+    "total_matrix": 30,
+    "wan_ready": false,
+    "auto_healer_sweeps": 1809,
+    "heals_triggered": 632
+  },
+  "crypto_datalab_8370": {
+    "online": true,
+    "port": 8372,
+    "balanceBTC": 1.427089,
+    "networkStatus": "SYNCHRONIZED",
+    "recent": [
+      [
+        "BUY-1797636635205",
+        "purchase",
+        "DC-ALPHA-HSM",
+        0.001,
+        "192f8fb2d70ac83514cfec64e2348d7ce14cfb86a1e07521a1264683a7f5f2b7",
+        "CONFIRMED_ON_CHAIN",
+        "2026-12-18T23:30:35Z"
+      ],
+      [
+        "BUY-1797543772460",
+        "purchase",
+        "DC-ALPHA-HSM",
+        0.001,
+        "236cdb3dfbdb3ee63c79a8d7b282036bd281a79c2eadeb8331288ce6f7ae042a",
+        "CONFIRMED_ON_CHAIN",
+        "2026-12-17T21:42:52Z"
+      ]
+    ]
+  },
+  "ports": [
+    {
+      "port": 8088,
+      "role": "ASTRA-INGRESS",
+      "online": true,
+      "rtt_ms": 1.53,
+      "healable": true
+    },
+    {
+      "port": 8090,
+      "role": "ARCTIC-SAT-CORE",
+      "online": true,
+      "rtt_ms": 1.05,
+      "healable": false
+    },
+    {
+      "port": 8099,
+      "role": "TELEMETRY-RELAY",
+      "online": true,
+      "rtt_ms": 1.06,
+      "healable": false
+    },
+    {
+      "port": 8100,
+      "role": "MCP-BRIDGE",
+      "online": false,
+      "rtt_ms": null,
+      "healable": false
+    },
+    {
+      "port": 8310,
+      "role": "GIT-BASH-MCP",
+      "online": true,
+      "rtt_ms": 1.43,
+      "healable": true
+    },
+    {
+      "port": 8321,
+      "role": "DC-ALPHA-3D-COCKPIT",
+      "online": true,
+      "rtt_ms": 1.26,
+      "healable": true
+    },
+    {
+      "port": 8325,
+      "role": "HYPERMESH-ORBITAL",
+      "online": true,
+      "rtt_ms": 1.3,
+      "healable": true
+    },
+    {
+      "port": 8330,
+      "role": "DC-ALPHA-177B-CORE",
+      "online": true,
+      "rtt_ms": 1.29,
+      "healable": true
+    },
+    {
+      "port": 8335,
+      "role": "NEURAL-SYNC",
+      "online": true,
+      "rtt_ms": 1.32,
+      "healable": true
+    },
+    {
+      "port": 8340,
+      "role": "OPTICAL-DWDM",
+      "online": true,
+      "rtt_ms": 1.4,
+      "healable": true
+    },
+    {
+      "port": 8345,
+      "role": "DC-BETA-PIEDMONT-TWIN",
+      "online": true,
+      "rtt_ms": 1.38,
+      "healable": true
+    },
+    {
+      "port": 8350,
+      "role": "MISSION-BUS-SUB",
+      "online": true,
+      "rtt_ms": 1.25,
+      "healable": true
+    },
+    {
+      "port": 8355,
+      "role": "CHRONICLES-V13-HUD",
+      "online": true,
+      "rtt_ms": 1.65,
+      "healable": true
+    },
+    {
+      "port": 8364,
+      "role": "V664-DISCOVERY-MESH",
+      "online": true,
+      "rtt_ms": 2.16,
+      "healable": true
+    },
+    {
+      "port": 8370,
+      "role": "CRYPTO-DATALAB-NODE",
+      "online": true,
+      "rtt_ms": 1.05,
+      "healable": true
+    },
+    {
+      "port": 11434,
+      "role": "OLLAMA-LOCAL-LLM",
+      "online": true,
+      "rtt_ms": 1.05,
+      "healable": false
+    },
+    {
+      "port": 8113,
+      "role": "MEDIAPIPE_EDGE_ML",
+      "online": true,
+      "rtt_ms": 2.26,
+      "healable": true
+    },
+    {
+      "port": 8315,
+      "role": "GEMINI_CONNECTOR_8315",
+      "online": true,
+      "rtt_ms": 1.88,
+      "healable": true
+    },
+    {
+      "port": 8360,
+      "role": "V381_APEX_SPINE_8360",
+      "online": true,
+      "rtt_ms": 1.95,
+      "healable": true
+    },
+    {
+      "port": 8372,
+      "role": "CRYPTO_DATALAB_8372",
+      "online": true,
+      "rtt_ms": 1.53,
+      "healable": true
+    },
+    {
+      "port": 8375,
+      "role": "ASTRA_GITCURLS_8375",
+      "online": true,
+      "rtt_ms": 1.78,
+      "healable": true
+    },
+    {
+      "port": 8380,
+      "role": "MARS_FLIGHT_MESH_8380",
+      "online": true,
+      "rtt_ms": 1.8,
+      "healable": true
+    },
+    {
+      "port": 8385,
+      "role": "ASTRO_MULTISPECTRAL_8385",
+      "online": true,
+      "rtt_ms": 1.66,
+      "healable": true
+    },
+    {
+      "port": 8390,
+      "role": "ASTRA_MMAP_VAULT_8390",
+      "online": true,
+      "rtt_ms": 2.14,
+      "healable": true
+    },
+    {
+      "port": 8395,
+      "role": "ASTRA_UNIFIED_DECK_8395",
+      "online": true,
+      "rtt_ms": 1.98,
+      "healable": true
+    },
+    {
+      "port": 8400,
+      "role": "NEURAL_MESH_PQC_8400",
+      "online": true,
+      "rtt_ms": 1.86,
+      "healable": true
+    },
+    {
+      "port": 8405,
+      "role": "EXOMINER_RAYMARCH_A2UI_8405",
+      "online": true,
+      "rtt_ms": 1.72,
+      "healable": true
+    },
+    {
+      "port": 8410,
+      "role": "GRID_CRYPTO_MATRIX_8410",
+      "online": true,
+      "rtt_ms": 1.99,
+      "healable": true
+    },
+    {
+      "port": 8415,
+      "role": "OTEL_EARTH_CLONE_8415",
+      "online": false,
+      "rtt_ms": null,
+      "healable": true
+    },
+    {
+      "port": 8501,
+      "role": "ASTRA_8501_PULSE",
+      "online": true,
+      "rtt_ms": 2.19,
+      "healable": true
+    }
+  ]
+}

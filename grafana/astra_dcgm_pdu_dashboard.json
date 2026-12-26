@@ -1,0 +1,193 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "id": 1,
+      "title": "NVIDIA DCGM XID Errors (24h Hardware Fault Counter)",
+      "type": "stat",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(DCGM_FI_DEV_XID_ERRORS)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "DCGM GPU Power Draw (W) & PDU 415V 3-Phase Load",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 6,
+        "w": 9,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "avg(DCGM_FI_DEV_POWER_USAGE)",
+          "legendFormat": "Avg GPU Power (W)",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(DCGM_FI_DEV_POWER_USAGE) / 1000",
+          "legendFormat": "Cluster GPU Load (kW)",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Run:ai Fractional MIG Slice & SM Occupancy (%)",
+      "type": "gauge",
+      "gridPos": {
+        "h": 6,
+        "w": 9,
+        "x": 15,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "avg(DCGM_FI_DEV_GPU_UTIL)",
+          "legendFormat": "Run:ai Orchestrated Util %",
+          "refId": "A"
+        },
+        {
+          "expr": "avg(DCGM_FI_PROF_SM_ACTIVE) * 100",
+          "legendFormat": "SM Active %",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 85
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Liquid-Cooled H100 & Winbot RTX GPU Core Temperature (\u00b0C)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "expr": "max(DCGM_FI_DEV_GPU_TEMP)",
+          "legendFormat": "Peak GPU Temp (\u00b0C)",
+          "refId": "A"
+        },
+        {
+          "expr": "avg(DCGM_FI_DEV_GPU_TEMP)",
+          "legendFormat": "Mean GPU Temp (\u00b0C)",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Triad Equal-Power DC Parity (Colossus / Winbot / Eagle Eyes Fly DC)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "targets": [
+        {
+          "expr": "avg by (instance) (DCGM_FI_DEV_GPU_UTIL)",
+          "legendFormat": "{{instance}} Util %",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        }
+      }
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "astra",
+    "dcgm",
+    "pdu",
+    "runai",
+    "triad-equal-power",
+    "v962"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "America/New_York",
+  "title": "ASTRA Quad-Mesh // DCGM Exporter + PDU + Run:ai Orchestration (v962)",
+  "uid": "astra-dcgm-pdu-runai-v962",
+  "version": 1
+}

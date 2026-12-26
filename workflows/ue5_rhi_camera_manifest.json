@@ -1,0 +1,7 @@
+{
+  "workflow": "ue5_rhi_camera_breadcrumb_pipeline",
+  "ports": {"mesh_3d": 8321, "git_bash_mcp": 8310, "rhi_camera_bridge": 8396},
+  "feeds": ["GMSL_Coax", "RealSense_DepthRGB", "Local_RTSP_NDI"],
+  "rhi": ["UE5.5_5.6_Vulkan", "UE5.5_5.6_DX12"],
+  "external_push": false
+}

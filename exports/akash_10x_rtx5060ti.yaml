@@ -1,0 +1,42 @@
+---
+version: "2.0"
+services:
+  astra-inference-node:
+    image: nvidia/cuda:12.8.0-runtime-ubuntu24.04
+    expose:
+      - port: 8420
+        as: 80
+        to:
+          - global: true
+    env:
+      - PAYOUT_EVM=0x38435Eb469549166185b266c25c0391C650f0006
+      - PAYOUT_SOL=BHyQz48vZemKNxUGjYDXE2B6nY2bg5vpeY6QEiX5DsBf
+      - CLUSTER_SPEC=HP-Z8-Dual-Xeon-10x-RTX-5060-Ti-160GB
+profiles:
+  compute:
+    astra-inference-node:
+      resources:
+        cpu:
+          units: 48
+        memory:
+          size: 512Gi
+        storage:
+          - size: 8Ti
+        gpu:
+          units: 10
+          attributes:
+            vendor:
+              nvidia:
+                - model: rtx5060ti
+                  ram: 16Gi
+  placement:
+    dcloud:
+      pricing:
+        astra-inference-node:
+          denom: uakt
+          amount: 2400
+deployment:
+  astra-inference-node:
+    dcloud:
+      profile: astra-inference-node
+      count: 1

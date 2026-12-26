@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: dcgm-exporter
+  namespace: gpu-telemetry
+  labels:
+    app: dcgm-exporter
+    mesh: quad-unified-v961
+spec:
+  selector:
+    matchLabels:
+      app: dcgm-exporter
+  template:
+    metadata:
+      labels:
+        app: dcgm-exporter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9400"
+    spec:
+      nodeSelector:
+        https://nvidia.com: "true"
+      containers:
+        - name: dcgm-exporter
+          image: nvcr.io/nvidia/k8s/dcgm-exporter:3.3.8-3.6.0-ubuntu22.04
+          env:
+            - name: DCGM_EXPORTER_LISTEN
+              value: ":9400"
+            - name: DCGM_EXPORTER_KUBERNETES
+              value: "true"
+            - name: DCGM_EXPORTER_COLLECTORS
+              value: "/etc/dcgm-exporter/dcp-metrics-included.csv"
+          ports:
+            - name: metrics
+              containerPort: 9400
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            capabilities:
+              add: ["SYS_ADMIN"]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dcgm-metrics-profile
+  namespace: gpu-telemetry
+data:
+  dcp-metrics-included.csv: |
+    DCGM_FI_DEV_GPU_UTIL, gauge, GPU utilization (%)
+    DCGM_FI_DEV_MEM_COPY_UTIL, gauge, Memory utilization (%)
+    DCGM_FI_DEV_POWER_USAGE, gauge, Power draw (W)
+    DCGM_FI_DEV_GPU_TEMP, gauge, GPU temperature (C)
+    DCGM_FI_DEV_XID_ERRORS, counter, Value of the last XID error encountered
+    DCGM_FI_PROF_SM_ACTIVE, gauge, Ratio of cycles at least one warp was active

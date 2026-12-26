@@ -1,0 +1,12 @@
+{
+  "version": "GOV-V261.1",
+  "ram_floor_mb": 450,
+  "max_pm2_procs": 4,
+  "local_only_git": true,
+  "smoke_tests_enabled": false,
+  "controllers": {
+    "C1_ingestion": "ACTIVE",
+    "C2_chronicle_sha256": "ENFORCED",
+    "C3_operator_gate": "LOCAL_OWNER_ONLY"
+  }
+}

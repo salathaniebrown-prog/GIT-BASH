@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA v611 // Datacenter + RealSense + GMSL3</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#03090e;color:#d6fff7;font-family:monospace;overflow-x:hidden}
+  #scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0}
+  .hud{position:relative;z-index:10;max-width:740px;margin:8px auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+  .card{background:rgba(4,15,24,0.92);border:1px solid #00ffd5;border-radius:6px;padding:7px 9px}
+  .hdr{display:flex;justify-content:space-between;color:#00ffd5;font-weight:bold;font-size:11px;margin-bottom:4px}
+  .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:10.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:6px}
+  .sub{background:rgba(7,25,38,0.9);border:1px solid #00bfa5;border-radius:4px;padding:6px}
+  .sub h4{color:#00ffd5;font-size:10px;margin-bottom:3px}
+  .sub p{color:#9be7ff;font-size:10px;line-height:1.3}
+  button{background:#002b36;color:#00ffd5;border:1px solid #00bfa5;border-radius:3px;padding:3px 7px;font-family:monospace;font-size:10px;cursor:pointer}
+  button.warn{background:#3a2200;color:#ffcf66;border-color:#ffaa00}
+  button.ok{background:#003322;color:#76ff03;border-color:#76ff03}
+  input{flex:1;min-width:170px;background:#061824;color:#fff;border:1px solid #00bfa5;border-radius:3px;padding:4px 7px;font-family:monospace;font-size:10.5px}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="hud">
+  <div class="card">
+    <div class="hdr">
+      <span>ASTRA v611 // REALSENSE + GMSL3 + 15-GW</span>
+      <span id="port-badge" style="color:#76ff03">PORTS: SYNCING...</span>
+    </div>
+    <div class="row">
+      <input id="spec-in" placeholder="Type upgrade (RealSense D455, 15GW, MI350P 8x)...">
+      <button class="ok" onclick="applySpec()">APPLY LIVE</button>
+      <button onclick="sealGit('manual seal')">GIT COMMIT</button>
+    </div>
+    <div id="live-msg" class="row" style="color:#76ff03;margin-top:4px">BLUEPRINT ACTIVE: 1,240 Racks | 16x H100 + MI350P | Glycol 0-H2O | RealSense + GMSL3</div>
+  </div>
+  <div class="grid">
+    <div class="sub"><h4>[REALSENSE + ADI GMSL3]</h4><p>D455/D435i RGB-D (90fps) + GMSL3 12Gbps PoC (138ns jitter)</p></div>
+    <div class="sub"><h4>[15-GW + DUKE SPINE]</h4><p id="gw-txt">11.4 / 15.0 GW [PHASE-0] | Solar + 20x Diesel (90s) + BBU</p></div>
+    <div class="sub"><h4>[16x H100 + MI350P]</h4><p id="hw-txt">16x H100 (1.6Tb SW) + 4x MI350P (576GB HBM3e @ 16TB/s)</p></div>
+    <div class="sub"><h4>[GLYCOL + 24PB LVM]</h4><p>Closed-Loop Glycol (WUE 0.00 | 3.60 bar) | vg_astra_24pb</p></div>
+  </div>
+  <div class="card"><div class="row">
+    <button onclick="cam='AISLE'">AISLE</button>
+    <button onclick="cam='REALSENSE'">REALSENSE AMR</button>
+    <button onclick="cam='RDS'">RDS POD</button>
+    <button class="warn" onclick="toggleSpike()">15-GW SPIKE</button>
+    <button class="warn" onclick="gridCut=!gridCut;cutSec=90">90S GRID CUT</button>
+    <button onclick="cycleMi()">MI350P 2/4/8x</button>
+  </div></div>
+</div>
+<script src="/static/v611_canvas.js?v=611"></script>
+<script src="/static/v660_all_upgrades.js?v=662_1797461783"></script>
+<script src="/static/ad_defense_hud_v1098.js"></script>
+<script src="/static/dc_fabric_hud_v1102.js"></script>
+<script src="/static/multidomain_3d_v1115.js"></script>
+<script src="/static/sdn_hud_v1120.js"></script>
+<script src="/static/mesh_audit120_v1131.js"></script>
+</body>
+</html>

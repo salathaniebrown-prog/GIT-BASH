@@ -1,0 +1,31 @@
+{
+  "keyspace": "astra_v343_sovereign",
+  "node": "GREENSBORO-NODE-01",
+  "ts": "2026-12-14 10:31:32",
+  "collections": {
+    "world_nodes": 12,
+    "model_autopilot_log": 12127,
+    "sqlite_sequence": 18,
+    "temporal_frames": 0,
+    "ue6_ndfc_8330": 194,
+    "astra_lab_8335": 67,
+    "nexus_nb07_8340": 19,
+    "astra_master_8350": 112,
+    "chronicles_v13_8355": 106,
+    "v427_mission_bus": 1802,
+    "v435_deepspace_telemetry": 120,
+    "v437_5d_artifacts": 5,
+    "v441_bci_telemetry": 120,
+    "v442_bci_llm_responses": 100,
+    "v443_otel_traces": 150,
+    "v444_ram_reclaims": 100,
+    "v445_compound_memory": 2,
+    "v445_subagent_runs": 0,
+    "v446_hw_routing_log": 120,
+    "v447_k8s_dra_events": 100,
+    "v448_ai_ram_actions": 100,
+    "v448_ndfc_fabric_sync": 57,
+    "v449_termux_survival_log": 31,
+    "v451_franchise_sync_log": 0
+  }
+}

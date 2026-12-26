@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ASTRA ADMIN // 5-TIER PIPELINE + REDIS + POSTGRES (:3001)</title>
+  <script src="https://jsdelivr.net"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#020617;color:#e2e8f0;font:11.5px monospace;display:grid;grid-template-columns:195px 1fr;min-height:100vh}
+    aside{background:#071122;border-right:1px solid #38bdf8;padding:12px}
+    aside h2{color:#38bdf8;font-size:13px;margin-bottom:10px}
+    .nav{display:block;color:#cbd5e1;text-decoration:none;padding:6px 8px;margin-bottom:5px;border:1px solid #1e293b;border-radius:4px}
+    .nav:hover{border-color:#38bdf8;color:#38bdf8}
+    main{padding:12px;display:flex;flex-direction:column;gap:10px}
+    .pipe{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#071426;border:1px solid #22c55e;border-radius:5px;padding:8px 10px}
+    .step{background:rgba(34,197,94,0.14);border:1px solid #22c55e;border-radius:4px;padding:4px 8px;font-size:10.5px}
+    .step b{color:#4ade80;display:block}
+    .arrow{color:#38bdf8;font-weight:700}
+    .top{background:#0f172a;border:1px solid #38bdf8;border-radius:5px;padding:8px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px}
+    .card{background:#0f172a;border:1px solid #38bdf8;border-radius:5px;padding:10px}
+    .card h3{color:#38bdf8;font-size:11.5px;margin-bottom:6px}
+    canvas{max-height:215px}
+  </style>
+</head>
+<body>
+  <aside>
+    <h2>ASTRA ADMIN PANEL</h2>
+    <a class="nav" href="/api/mesh/all" target="_blank">JSON MESH (/all)</a>
+    <a class="nav" href="/api/mesh/order" target="_blank">5-TIER ORDER (/order)</a>
+    <a class="nav" href="/api/mesh/stream" target="_blank">REDIS STREAM (/stream)</a>
+    <a class="nav" href="/api/mesh/sessions" target="_blank">USER SESSIONS (/sessions)</a>
+    <a class="nav" href="/api/mesh/sessions/query" target="_blank">HASH INDEX (/query)</a>
+    <a class="nav" href="http://localhost:8321/" target="_blank">3D FLOOR (:8321)</a>
+    <a class="nav" href="http://localhost:8325/" target="_blank">HYPERMESH (:8325)</a>
+    <a class="nav" href="http://localhost:8415/" target="_blank">EARTH CHROME (:8415)</a>
+    <a class="nav" href="http://localhost:8420/" target="_blank">LGTM + HEAL (:8420)</a>
+    <a class="nav" href="http://localhost:8425/" target="_blank">SPINE-LEAF (:8425)</a>
+    <a class="nav" href="http://localhost:8430/" target="_blank">AI DCIM (:8430)</a>
+  </aside>
+  <main>
+    <div class="pipe" id="pipeBar">
+      <div class="step"><b>1. COOLING</b><span>LOCKED 24.2°C</span></div><span class="arrow">-&gt;</span>
+      <div class="step"><b>2. PC/GPU</b><span>TR96 + H100</span></div><span class="arrow">-&gt;</span>
+      <div class="step"><b>3. CRYPTO</b><span>PUB/SUB BOUND</span></div><span class="arrow">-&gt;</span>
+      <div class="step"><b>4. DATACENTERS</b><span>TRIAD EQUAL</span></div><span class="arrow">-&gt;</span>
+      <div class="step"><b>5. WORKFLOWS</b><span>4/4 VERIFIED</span></div>
+    </div>
+    
+    <div id="alertBanner" style="display:none;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;padding:8px 12px;border-radius:5px;font-weight:700;justify-content:space-between;align-items:center"><span id="alertTxt"></span><button onclick="dismissCrossAlert()" style="cursor:pointer;background:#ef4444;color:#fff;border:0;padding:2px 7px;border-radius:3px;font:700 10px monospace">[DISMISS]</button></div>
+    <div class="top" style="border-color:#a855f7">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button onclick="sendCrossAlert()" style="cursor:pointer;background:#f59e0b;color:#020617;border:0;padding:4px 8px;border-radius:3px;font:700 10.5px monospace">[BROADCAST ALERT TO ALL DEVICES]</button>
+        <button onclick="revokeOtherDevices()" style="cursor:pointer;background:#ef4444;color:#fff;border:0;padding:4px 8px;border-radius:3px;font:700 10.5px monospace">[DISCONNECT OTHER DEVICES]</button>
+      </div>
+      <div id="sockIdTag" style="color:#c084fc">SOCKET: CONNECTING...</div>
+    </div>
+    <div class="top">
+      <div id="redis-stat" style="color:#22c55e">REDIS PUB/SUB: astra:cooling · astra:pc · astra:crypto · astra:dc · astra:workflows</div>
+      <div id="pg-stat" style="color:#fbbf24">POSTGRESQL: CONNECTING...</div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>TRIAD DATACENTER COMPUTE SHARE (PIE)</h3><canvas id="pieChart"></canvas></div>
+      <div class="card"><h3>PC GRAPHICS &amp; GPU UTILIZATION % (BAR)</h3><canvas id="barChart"></canvas></div>
+      <div class="card"><h3>GPU TEMP (°C) &amp; XID ERRORS (LIVE LINE)</h3><canvas id="lineChart"></canvas></div>
+      <div class="card"><h3>NUMA LOCAL VS REMOTE MEMORY GB (99.0% LOCALITY)</h3><canvas id="numaChart"></canvas></div>
+    </div>
+    
+    <div class="grid">
+      <div class="card"><h3>ACTIVE SESSIONS REDIS HASH TABLE (LIVE HEARTBEAT)</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:10.5px">
+          <thead><tr style="color:#38bdf8;border-bottom:1px solid #1e293b;text-align:left">
+            <th>SOCKET ID</th><th>DEVICE</th><th>IP</th><th>LOGIN</th><th>HEARTBEAT</th>
+          </tr></thead>
+          <tbody id="sessTbl"><tr><td colspan="5">Waiting for heartbeat...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card"><h3>DATACENTERS EXACT API &amp; WEBSOCKET PERFORMANCE</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:10.5px">
+          <thead><tr style="color:#22c55e;border-bottom:1px solid #1e293b;text-align:left">
+            <th>DATACENTER</th><th>REST API</th><th>WS RTT</th><th>FABRIC</th>
+          </tr></thead>
+          <tbody id="perfTbl"><tr><td colspan="4">Measuring...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card"><h3>5-TIER REDIS PUB/SUB &amp; POSTGRESQL TELEMETRY</h3><pre id="meshJson">Waiting for Socket.io tick...</pre></div>
+  </main>
+  <script>
+    const pie = new Chart(document.getElementById("pieChart"), {
+      type: "pie",
+      data: {
+        labels: ["xAI Colossus H100", "InWin Winbot TR96 RTX", "Eagle Eyes Fly Power DC", "Piedmont DWDM Twin"],
+        datasets: [{ data:, backgroundColor: ["#00f0ff", "#a855f7", "#22c55e", "#f59e0b"] }]
+      },
+      options: { plugins: { legend: { labels: { color: "#e2e8f0" } } } }
+    });
+
+    const bar = new Chart(document.getElementById("barChart"), {
+      type: "bar",
+      data: {
+        labels: ["Colossus H100", "Winbot 96C RTX", "Eagle Eyes Fly DC", "Run:ai MIG Pool"],
+        datasets: [{ label: "GPU / Compute Utilization %", data: [91.8, 89.4, 94.2, 91.8], backgroundColor: "#38bdf8" }]
+      },
+      options: {
+        scales: { x: { ticks: { color: "#cbd5e1" } }, y: { min: 0, max: 100, ticks: { color: "#cbd5e1" } } },
+        plugins: { legend: { labels: { color: "#e2e8f0" } } }
+      }
+    });
+
+    const line = new Chart(document.getElementById("lineChart"), {
+      type: "line",
+      data: {
+        labels: Array.of(),
+        datasets: [
+          { label: "GPU Core Temp (°C)", data: Array.of(), borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.18)", tension: 0.3, fill: true },
+          { label: "DCGM XID Errors", data: Array.of(), borderColor: "#ef4444", backgroundColor: "rgba(239,68,68,0.25)", tension: 0.1 }
+        ]
+      },
+      options: {
+        scales: { x: { ticks: { color: "#cbd5e1" } }, y: { min: 0, max: 85, ticks: { color: "#cbd5e1" } } },
+        plugins: { legend: { labels: { color: "#e2e8f0" } } }
+      }
+    });
+
+
+    let activeJwt = "";
+    let jwtGen = 0;
+
+    async function rotateJwtToken() {
+      try {
+        const r = await fetch("/api/mesh/token");
+        const d = await r.json();
+        activeJwt = d.token || "";
+        jwtGen = d.gen || (jwtGen + 1);
+        socket.auth = { token: activeJwt };
+        document.querySelectorAll("aside a[href^='/api/mesh/']").forEach(a => {
+          const base = a.getAttribute("href").split("?")[0];
+          a.setAttribute("href", `${base}?token=${encodeURIComponent(activeJwt)}`);
+        });
+      } catch (_) {}
+      return activeJwt;
+    }
+
+    
+    socket.on("user_sessions", (s) => {
+      const el = document.getElementById("redis-stat");
+      if (el) {
+        el.textContent = `ROOM: ${s.room} | ACTIVE DEVICES: ${s.active_devices} | SESSIONS: ${(s.sessions || []).join(", ")}`;
+      }
+    });
+    
+    function sendCrossAlert() {
+      const msg = prompt("Alert message for all active devices:", "TRIAD DC THERMAL & RUN:AI SYNC VERIFIED");
+      if (msg) socket.emit("broadcast_alert", { message: msg });
+    }
+
+    async function revokeOtherDevices() {
+      const r = await fetch("/api/mesh/sessions/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + activeJwt },
+        body: JSON.stringify({ keep_socket_id: socket.id })
+      });
+      const d = await r.json();
+      const b = document.getElementById("alertBanner");
+      b.style.display = "flex";
+      document.getElementById("alertTxt").textContent = `[SESSION CONTROL] Revoked stale sessions — Active devices remaining: ${d.remaining_devices}`;
+    }
+
+    socket.on("device_alert", (a) => {
+      const b = document.getElementById("alertBanner");
+      b.style.display = "flex";
+      document.getElementById("alertTxt").textContent = `[ALERT FROM ${a.from_device} @ ${a.ts}] ${a.message}`;
+    });
+
+    socket.on("force_logout", (info) => {
+      if (info && info.keep_socket_id && info.keep_socket_id !== socket.id) {
+        socket.disconnect();
+        const b = document.getElementById("alertBanner");
+        b.style.display = "block";
+        b.textContent = "[DISCONNECTED] This session was signed out remotely by another device.";
+      }
+    });
+
+    
+    async function dismissCrossAlert() {
+      document.getElementById("alertBanner").style.display = "none";
+      try {
+        await fetch("/api/mesh/alerts", {
+          method: "DELETE",
+          headers: { "Authorization": "Bearer " + activeJwt }
+        });
+      } catch (_) {}
+    }
+
+    socket.on("clear_alert", () => {
+      document.getElementById("alertBanner").style.display = "none";
+    });
+
+    
+    const numaChart = new Chart(document.getElementById("numaChart"), {
+      type: "bar",
+      data: {
+        labels: ["NUMA-0", "NUMA-1", "NUMA-2", "NUMA-3"],
+        datasets: [
+          { label: "Local Memory (GB)", data:, backgroundColor: "#22c55e" },
+          { label: "Remote Cross-Socket (GB)", data:, backgroundColor: "#ef4444" }
+        ]
+      },
+      options: {
+        scales: { x: { stacked: true, ticks: { color: "#cbd5e1" } }, y: { stacked: true, ticks: { color: "#cbd5e1" } } },
+        plugins: { legend: { labels: { color: "#e2e8f0" } } }
+      }
+    });
+
+    const socket = io({
+      autoConnect: false,
+      reconnection: true,
+      reconnectionDelay: 1000,
+      auth: async (cb) => {
+        const tok = await rotateJwtToken();
+        cb({ token: tok, device: navigator.platform || 'mobile-termux' });
+      }
+    });
+
+    // Proactive rotation every 15 minutes before 24h expiry or any reconnect
+    setInterval(rotateJwtToken, 15 * 60 * 1000);
+    socket.io.on("reconnect_attempt", () => { rotateJwtToken(); });
+    rotateJwtToken().then(() => socket.connect());
+    socket.on("connect", () => {
+      const st = document.getElementById("sockIdTag"); if (st) st.textContent = "SOCKET ID: " + socket.id;
+      const el = document.getElementById("redis-stat");
+      if (el) {
+        const tag = (socket.recovered ? "RECOVERED" : "LIVE") + ` (JWT-GEN #${jwtGen})`;
+        el.dataset.rec = tag;
+      }
+    });
+    socket.on("mesh_tick", (d) => {
+      const pipe = document.getElementById("pipeBar");
+      if (pipe && Array.isArray(d.order_of_operations)) {
+        pipe.innerHTML = d.order_of_operations.map((s, idx) =>
+          `<div class="step"><b>${s.layer}</b><span>${s.status}</span></div>` +
+          (idx < d.order_of_operations.length - 1 ? '<span class="arrow">-&gt;</span>' : '')
+        ).join("");
+      }
+      document.getElementById("redis-stat").textContent = `${document.getElementById('redis-stat').dataset.rec || 'STREAM LIVE'} | REDIS: ${d.redis_adapter ? 'ACTIVE' : 'LOCAL'} | ${(d.redis_channels || []).join(' · ')}`;
+      const pgEl = document.getElementById("pg-stat");
+      pgEl.style.color = d.pg_connected ? "#22c55e" : "#fbbf24";
+      pgEl.textContent = `POSTGRESQL: ${d.pg_connected ? "CONNECTED (rows: " + d.pg_rows + ")" : "FALLBACK"} | PDU: ${d.pdu_kw} kW`;
+
+      pie.data.datasets.at(0).data = d.shares;
+      pie.update("none");
+      bar.data.datasets.at(0).data = d.utils;
+      bar.update("none");
+
+      const lbl = new Date().toTimeString().slice(0, 8);
+      line.data.labels.push(lbl);
+      line.data.datasets.at(0).data.push(d.gpu_temp_c);
+      line.data.datasets.at(1).data.push(d.xid_errors);
+      if (line.data.labels.length > 14) {
+        line.data.labels.shift();
+        line.data.datasets.at(0).data.shift();
+        line.data.datasets.at(1).data.shift();
+      }
+      line.update("none");
+      if (d.numa_memory) { numaChart.data.datasets.at(0).data = d.numa_memory.local_gb; numaChart.data.datasets.at(1).data = d.numa_memory.remote_gb; numaChart.update("none"); }
+      
+      const stBody = document.getElementById("sessTbl");
+      if (stBody && Array.isArray(d.active_session_hashes)) {
+        stBody.innerHTML = d.active_session_hashes.length
+          ? d.active_session_hashes.map(s => `<tr style="border-bottom:1px solid #0f172a"><td>${s.socket_id}</td><td>${s.device_type}</td><td>${s.ip}</td><td>${(s.connected_at||"").slice(11,19)}</td><td style="color:#22c55e">${(s.last_heartbeat||"").slice(11,19)}</td></tr>`).join("")
+          : '<tr><td colspan="5">No active hashes</td></tr>';
+      }
+      const pfBody = document.getElementById("perfTbl");
+      if (pfBody && Array.isArray(d.dc_api_ws_perf)) {
+        pfBody.innerHTML = d.dc_api_ws_perf.map(p => `<tr style="border-bottom:1px solid #0f172a"><td><b>${p.dc}</b></td><td>${p.api_ms} ms</td><td style="color:#38bdf8">${p.ws_ms} ms</td><td>${p.throughput_gbps} Gbps</td></tr>`).join("");
+      }
+      document.getElementById("meshJson").textContent = JSON.stringify(d, null, 2);
+    });
+  </script>
+<script src="http://localhost:3001/static/v997_top_nav_bar.js" defer></script>
+<script src="/static/ad_defense_hud_v1098.js"></script>
+<script src="/static/dc_fabric_hud_v1102.js"></script>
+<script src="/static/multidomain_3d_v1115.js"></script>
+<script src="/static/sdn_hud_v1120.js"></script>
+<script src="/static/mesh_audit120_v1131.js"></script>
+</body>
+</html>
