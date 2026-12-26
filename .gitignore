@@ -81,3 +81,10 @@ astro_vault/*.bin
 
 astro_vault/*.bin
 *.bak.*
+snapshots/locks/*.lock
+snapshots/local_vector_heartbeat.jsonl
+snapshots/virtual_audit_events.ndjson
+governance/*.ndjson
+telemetry/edge_ipsec_bundle/active_spi.json
+telemetry/edge_ipsec_bundle/dc_beta_outbox.jsonl
+exports/active_cockpit_3d_url.txt
