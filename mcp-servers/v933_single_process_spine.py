@@ -230,55 +230,55 @@ def serve_port(port):
             self.end_headers()
             self.wfile.write(payload)
             return
-        if self.path.startswith('/api/v1163/athena_audit'):
-            import sys, json
-            sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
-            from v1163_radhard_sbc2_athena import get_athena_wal_audit
-            payload = json.dumps(get_athena_wal_audit(12)).encode('utf-8')
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json')
-            self.end_headers()
-            self.wfile.write(payload)
-            return
+            if self.path.startswith('/api/v1163/athena_audit'):
+                import sys, json
+                sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
+                from v1163_radhard_sbc2_athena import get_athena_wal_audit
+                payload = json.dumps(get_athena_wal_audit(12)).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(payload)
+                return
 
 
 
 
-        if self.path in ("/", "/index.html") and "application/json" not in self.headers.get("Accept", "") and "json" not in self.path:
-            from plugins_v623.v1164_visual_port_ui_and_8330_guard import render_visual_port_html
-            html = render_visual_port_html(self.server.server_address[1]).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.end_headers()
-            self.wfile.write(html)
-            return
-            if getattr(self, "path", "").startswith("/observability"):
-                _ob = _ojson.dumps(_get_unified_observability(), indent=2).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.end_headers()
-            self.wfile.write(_ob)
-            return
-        if getattr(self, "path", "").startswith("/pdu-dcgm"):
-            _pb = _pjson.dumps(_get_pdu_dcgm_runai_telemetry(), indent=2).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.end_headers()
-            self.wfile.write(_pb)
-            return
-        if getattr(self, "path", "").startswith("/fleet"):
-            _fb = _fjson.dumps(_get_live_triad_fleet(), indent=2).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.end_headers()
-            self.wfile.write(_fb)
-            return
-            b = json.dumps(payload_for(port), indent=2).encode()
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(b)
+            if self.path in ("/", "/index.html") and "application/json" not in self.headers.get("Accept", "") and "json" not in self.path:
+                from plugins_v623.v1164_visual_port_ui_and_8330_guard import render_visual_port_html
+                html = render_visual_port_html(self.server.server_address[1]).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(html)
+                return
+                if getattr(self, "path", "").startswith("/observability"):
+                    _ob = _ojson.dumps(_get_unified_observability(), indent=2).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(_ob)
+                return
+            if getattr(self, "path", "").startswith("/pdu-dcgm"):
+                _pb = _pjson.dumps(_get_pdu_dcgm_runai_telemetry(), indent=2).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(_pb)
+                return
+            if getattr(self, "path", "").startswith("/fleet"):
+                _fb = _fjson.dumps(_get_live_triad_fleet(), indent=2).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(_fb)
+                return
+                b = json.dumps(payload_for(port), indent=2).encode()
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(b)
         def log_message(self, *a): pass
     try: ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
     except Exception: pass
