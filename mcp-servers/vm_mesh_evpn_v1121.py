@@ -30,7 +30,8 @@ def sync_mesh_state():
     digest = hashlib.sha256(raw).hexdigest()
     payload["sha256"] = digest
 
-    with sqlite3.connect(DB) as conn:
+    with sqlite3.connect(DB, timeout=15.0) as conn:
+        conn.execute("PRAGMA busy_timeout=15000;")
         conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("""CREATE TABLE IF NOT EXISTS vm_mesh_evpn_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, vni_count INTEGER, hv_count INTEGER, sha256 TEXT

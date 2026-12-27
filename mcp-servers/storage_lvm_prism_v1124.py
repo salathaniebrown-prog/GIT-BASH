@@ -42,7 +42,8 @@ def evaluate_storage_and_trigger():
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     payload["sha256"] = digest
 
-    with sqlite3.connect(DB) as conn:
+    with sqlite3.connect(DB, timeout=15.0) as conn:
+        conn.execute("PRAGMA busy_timeout=15000;")
         conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("""CREATE TABLE IF NOT EXISTS storage_lvm_audit (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, pools_checked INTEGER, triggers_fired INTEGER, sha256 TEXT

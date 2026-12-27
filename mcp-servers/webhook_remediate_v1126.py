@@ -27,7 +27,8 @@ def ingest_webhook(event: dict) -> dict:
     digest = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
     record["sha256"] = digest
 
-    with sqlite3.connect(DB) as conn:
+    with sqlite3.connect(DB, timeout=15.0) as conn:
+        conn.execute("PRAGMA busy_timeout=15000;")
         conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("""CREATE TABLE IF NOT EXISTS live_webhook_events (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, source TEXT, alert TEXT, util_pct REAL, sha256 TEXT
