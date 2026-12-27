@@ -15,6 +15,7 @@
     <div>Orch: <b>X-Play + Kestra + ServiceNow</b> | <b>GCP-PSC</b></div>
     <div>SD-WAN: <span style="color:#38bdf8;">UniFi Site Magic (3-Site WireGuard Mesh)</span></div>
     <div>Runtime: <span style="color:#4ade80;">LIVE WEBHOOK & LOCAL BARE-METAL EMULATION ACTIVE</span></div>
+    <div>Cache: <span style="color:#38bdf8;">L1-LRU (512) + L2-SQLite-WAL + Redis-6379 Auto-Sweep</span></div>
   `;
   document.body.appendChild(card);
 })();

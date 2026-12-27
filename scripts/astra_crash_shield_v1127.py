@@ -50,6 +50,7 @@ if __name__ == "__main__":
         ("fabric_tor_eor_v1123", "sync_fabric_edge"),
         ("storage_lvm_prism_v1124", "evaluate_storage_and_trigger"),
         ("event_sdwan_orch_v1125", "sync_orchestration_fabric"),
+        ("auto_cache_engine_v1130", "run_cache_cycle"),
     ]
     for m, f in tasks:
         try:

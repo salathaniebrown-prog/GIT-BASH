@@ -6,6 +6,7 @@ from fabric_tor_eor_v1123 import FABRIC_EDGE_MODEL, sync_fabric_edge
 from storage_lvm_prism_v1124 import STORAGE_TOPOLOGY, evaluate_storage_and_trigger
 from event_sdwan_orch_v1125 import ORCHESTRATION_FABRIC, sync_orchestration_fabric
 from webhook_remediate_v1126 import ingest_webhook
+from auto_cache_engine_v1130 import run_cache_cycle
 
 DB = Path.home() / "projects/GIT-BASH/astra_datalab.db"
 
@@ -35,6 +36,9 @@ def handle_rpc(req: dict) -> dict:
 
     if method == "orch.webhook_ingest":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": ingest_webhook(req.get("params", {}))}
+
+    if method == "cache.status":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": run_cache_cycle()}
 
     if method == "mesh.hypervisor_sync":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": sync_mesh_state()}
