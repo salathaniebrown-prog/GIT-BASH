@@ -75,3 +75,29 @@
 })();
 
 document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === "D") { const d = document.getElementById("astra-giant-dc-remote"); if (d) d.style.display = d.style.display === "none" ? "block" : "none"; } }); // Ctrl+Shift+D
+
+(() => {
+  window.astraPulseVtepArcs = () => {
+    const sc = window.scene || window.THREE_SCENE;
+    if (sc && window.THREE) {
+      if (!window._astraVtepGroup) {
+        window._astraVtepGroup = new window.THREE.Group();
+        const pts = [[-8, 2, -4], [0, 6, 0], [8, 2, 4]].map(p => new window.THREE.Vector3(...p));
+        const geo = new window.THREE.TubeGeometry(new window.THREE.CatmullRomCurve3(pts), 32, 0.14, 8, false);
+        window._astraVtepMat = new window.THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+        window._astraVtepGroup.add(new window.THREE.Mesh(geo, window._astraVtepMat));
+        sc.add(window._astraVtepGroup);
+      }
+      window._astraVtepMat.color.setHex(0x4ade80);
+      setTimeout(() => window._astraVtepMat.color.setHex(0x38bdf8), 1600);
+    }
+    const card = document.getElementById("astra-giant-dc-remote");
+    if (card) {
+      card.style.borderColor = "#4ade80";
+      setTimeout(() => { card.style.borderColor = "#38bdf8"; }, 1600);
+    }
+  };
+  document.addEventListener("click", e => {
+    if (e.target && e.target.closest("#dc-remote-btns")) window.astraPulseVtepArcs();
+  });
+})();
