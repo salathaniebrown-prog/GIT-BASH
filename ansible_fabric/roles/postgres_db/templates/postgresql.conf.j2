@@ -1,0 +1,7 @@
+listen_addresses = '{{ pg_listen_addresses | default("*") }}'
+port = {{ pg_port | default(5432) }}
+max_connections = {{ pg_max_connections | default(300) }}
+shared_buffers = '{{ pg_shared_buffers | default("2GB") }}'
+wal_level = {{ pg_wal_level | default('replica') }}
+synchronous_commit = {{ pg_sync_commit | default('on') }}
+effective_cache_size = '{{ pg_effective_cache | default("6GB") }}'

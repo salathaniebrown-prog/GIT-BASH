@@ -13,3 +13,10 @@
     state: started
     enabled: true
   become: true
+
+- name: Render Dynamic postgresql.conf from Jinja2 Template
+  ansible.builtin.template:
+    src: postgresql.conf.j2
+    dest: "/etc/postgresql/{{ pg_version | default('16') }}/main/postgresql.conf"
+    mode: "0640"
+  become: true

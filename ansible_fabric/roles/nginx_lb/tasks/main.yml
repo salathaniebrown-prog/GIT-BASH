@@ -17,3 +17,11 @@
       }
   become: true
   notify: Reload Nginx Zero-Downtime
+
+- name: Render Dynamic nginx.conf from Jinja2 Template
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    mode: "0644"
+  become: true
+  notify: Reload Nginx Zero-Downtime
