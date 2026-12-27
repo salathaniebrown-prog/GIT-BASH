@@ -50,12 +50,17 @@ def run_cycle():
     gc.collect()
 
 if __name__ == "__main__":
-    run_cycle()
     probe = load_mod(MCP, "rpc_http_probe_v1144")
-    if not probe.port_open(8311):
+    for p in (8311, 8355):
+        if not probe.port_open(p):
+            s = HTTPServer(("127.0.0.1", p), probe.RpcHandler)
+            threading.Thread(target=s.serve_forever, daemon=True).start()
+            print(f"SIDECAR_{p}_READY | SINGLE_PID={os.getpid()}", flush=True)
+    if False:
         srv = HTTPServer(("127.0.0.1", 8311), probe.RpcHandler)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         print(f"SIDECAR_8311_READY | SINGLE_PID={os.getpid()}", flush=True)
+    run_cycle()
     if "--serve" in sys.argv:
         while RUNNING:
             time.sleep(60)

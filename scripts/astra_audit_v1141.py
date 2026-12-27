@@ -23,11 +23,9 @@ MODS = [
     "mcp-servers/vm_mesh_hud_v1121.js",
     "mcp-servers/rpc_cors_bridge_v1143.py",
 ]
-
 free_mb = shutil.disk_usage(Path.home()).free // (1024 * 1024)
 db_mb = round(DB.stat().st_size / (1024 * 1024), 2) if DB.exists() else 0.0
 ready = sum(1 for m in MODS if (BASE / m).exists())
-
 print(f"=== ASTRA DATACENTER CONTROL AUDIT [PID={os.getpid()}] ===")
 print(f"Modules Active : {ready}/{len(MODS)} (v1121 -> v1141)")
 print(f"SQLite WAL DB  : {db_mb} MB (astra_datalab.db)")
@@ -38,7 +36,6 @@ if DB.exists():
             exists = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (tbl,)).fetchone()
             cnt = c.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0] if exists else 0
             print(f"Table {tbl:<22}: {cnt} receipts")
-
 for prt in (8310, 8311):
     with socket.socket() as s:
         s.settimeout(0.2)

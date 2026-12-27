@@ -1,0 +1,56 @@
+{
+  "ts": 1798412116,
+  "protocol": "VXLAN/BGP-EVPN",
+  "topology": {
+    "asn_spine": 65000,
+    "anycast_vtep_ip": "10.255.0.1",
+    "mtu_underlay": 9216,
+    "vnis": [
+      {
+        "vni": 10010,
+        "vlan": 10,
+        "tier": "L2-VM-Mesh",
+        "subnet": "10.10.10.0/24",
+        "vrf": "VRF-CORE"
+      },
+      {
+        "vni": 10020,
+        "vlan": 20,
+        "tier": "L2-GPU-Fabric",
+        "subnet": "10.10.20.0/24",
+        "vrf": "VRF-AI"
+      },
+      {
+        "vni": 50001,
+        "vlan": 501,
+        "tier": "L3-EVPN-Type5",
+        "subnet": "172.16.0.0/16",
+        "vrf": "VRF-MCP"
+      }
+    ],
+    "hypervisors": [
+      {
+        "node": "hv-kvm-01",
+        "role": "compute-gpu",
+        "vtep": "10.255.1.11",
+        "vms": 64,
+        "state": "ACTIVE"
+      },
+      {
+        "node": "hv-kvm-02",
+        "role": "compute-gpu",
+        "vtep": "10.255.1.12",
+        "vms": 64,
+        "state": "ACTIVE"
+      },
+      {
+        "node": "termux-edge-01",
+        "role": "mcp-orchestrator",
+        "vtep": "10.255.1.99",
+        "vms": 18,
+        "state": "ACTIVE"
+      }
+    ]
+  },
+  "sha256": "bd6a677793c635aad7cdb8fb17c8b47d630a9fabd53e50e378db95fc60ffdad7"
+}

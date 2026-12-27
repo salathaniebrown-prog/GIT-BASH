@@ -3,7 +3,7 @@
   if (document.getElementById(id)) return;
   const card = document.createElement("div");
   card.id = id;
-  card.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9999;background:rgba(10,15,26,0.92);border:1px solid #38bdf8;border-radius:8px;padding:10px 14px;color:#e2e8f0;font:12px monospace;box-shadow:0 0 18px rgba(56,189,248,0.25);";
+  card.style.cssText = "position:fixed;top:54px;right:14px;z-index:2147483646;background:rgba(10,15,26,0.92);border:1px solid #38bdf8;border-radius:8px;padding:10px 14px;color:#e2e8f0;font:12px monospace;box-shadow:0 0 18px rgba(56,189,248,0.25);";
   card.innerHTML = `
     <div style="color:#38bdf8;font-weight:bold;margin-bottom:4px;">VXLAN / BGP-EVPN VM MESH [v1121]</div>
     <div>Anycast VTEP: <span style="color:#4ade80;">10.255.0.1 (MTU 9216)</span></div>
@@ -47,7 +47,7 @@
   if (document.getElementById("astra-giant-dc-remote")) return;
   const deck = document.createElement("div");
   deck.id = "astra-giant-dc-remote";
-  deck.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:10000;width:360px;background:rgba(7,12,24,0.95);border:2px solid #38bdf8;border-radius:10px;padding:14px;color:#f8fafc;font:13px monospace;box-shadow:0 0 28px rgba(56,189,248,0.35);";
+  deck.style.cssText = "position:fixed;top:54px;left:14px;z-index:2147483647;width:360px;background:rgba(7,12,24,0.95);border:2px solid #38bdf8;border-radius:10px;padding:14px;color:#f8fafc;font:13px monospace;box-shadow:0 0 28px rgba(56,189,248,0.35);";
   const cmds = [
     ["SYNC EVPN MESH", "mesh.hypervisor_sync"],
     ["PRISM STORAGE AUTO", "storage.prism_evaluate"],
