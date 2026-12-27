@@ -1,0 +1,8 @@
+---
+- name: Ensure Application Runtime Dependencies Present
+  ansible.builtin.package:
+    name:
+      - python3
+      - python3-venv
+    state: present
+  become: true

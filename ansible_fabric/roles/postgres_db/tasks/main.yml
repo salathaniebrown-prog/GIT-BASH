@@ -1,8 +1,15 @@
 ---
-- name: Ensure PostgreSQL Server and Python Psycopg2 Present
+- name: Install PostgreSQL Server and Psycopg2
   ansible.builtin.package:
     name:
       - postgresql
       - python3-psycopg2
     state: present
+  become: true
+
+- name: Ensure PostgreSQL Service Running
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
   become: true

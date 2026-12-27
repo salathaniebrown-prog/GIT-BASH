@@ -1,19 +1,19 @@
 ---
-- name: Ensure Nginx Load Balancer Package Present
+- name: Install Nginx Load Balancer
   ansible.builtin.package:
     name: nginx
     state: present
   become: true
 
-- name: Deploy Upstream Load Balancer Configuration
+- name: Configure Least-Conn Upstream Pool
   ansible.builtin.copy:
     dest: /etc/nginx/conf.d/astra_upstream.conf
     mode: "0644"
     content: |
-      upstream astra_app_pool {
+      upstream astra_pool {
           least_conn;
-          server 10.10.20.11:{{ upstream_app_port }} max_fails=2 fail_timeout=5s;
-          server 10.10.20.12:{{ upstream_app_port }} max_fails=2 fail_timeout=5s;
+          server 10.10.20.11:8080 max_fails=2 fail_timeout=5s;
+          server 10.10.20.12:8080 max_fails=2 fail_timeout=5s;
       }
   become: true
   notify: Reload Nginx Zero-Downtime
