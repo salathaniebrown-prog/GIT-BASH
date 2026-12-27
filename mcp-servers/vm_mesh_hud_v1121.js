@@ -73,3 +73,5 @@
     grid.appendChild(b);
   });
 })();
+
+document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === "D") { const d = document.getElementById("astra-giant-dc-remote"); if (d) d.style.display = d.style.display === "none" ? "block" : "none"; } }); // Ctrl+Shift+D

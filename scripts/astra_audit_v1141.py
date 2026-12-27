@@ -32,5 +32,6 @@ print(f"Disk Headroom  : {free_mb} MB free")
 if DB.exists():
     with sqlite3.connect(str(DB), timeout=10.0) as c:
         for tbl in ["vm_mesh_evpn_log", "ansible_fabric_audit", "aap_job_runs"]:
-            cnt = c.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
+            exists = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (tbl,)).fetchone()
+            cnt = c.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0] if exists else 0
             print(f"Table {tbl:<22}: {cnt} receipts")
