@@ -1,0 +1,34 @@
+{
+  "definition": {
+    "triggers": {
+      "manual": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string" },
+              "upn": { "type": "string" },
+              "site": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "Dispatch_To_Astra_MCP": {
+        "type": "Http",
+        "inputs": {
+          "method": "POST",
+          "uri": "http://127.0.0",
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1131,
+            "method": "identity.cloud_sync_status"
+          }
+        }
+      }
+    }
+  }
+}

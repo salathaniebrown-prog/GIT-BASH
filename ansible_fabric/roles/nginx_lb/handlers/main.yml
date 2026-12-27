@@ -1,0 +1,6 @@
+---
+- name: Reload Nginx Zero-Downtime
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+  become: true

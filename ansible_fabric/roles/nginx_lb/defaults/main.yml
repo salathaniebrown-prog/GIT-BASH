@@ -1,0 +1,4 @@
+---
+nginx_worker_connections: 4096
+upstream_app_port: 8080
+healthcheck_uri: "/healthz"

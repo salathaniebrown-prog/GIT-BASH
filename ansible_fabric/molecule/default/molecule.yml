@@ -1,0 +1,12 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: default
+platforms:
+  - name: dc-web-01
+  - name: dc-db-01
+provisioner:
+  name: ansible
+verifier:
+  name: ansible

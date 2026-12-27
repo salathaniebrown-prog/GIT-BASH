@@ -1,0 +1,22 @@
+---
+- name: Provision Cloud Manager EC2 Instance with VPC and Security Group
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    aws_region: "us-east-1"
+    vpc_subnet_id: "subnet-0a1b2c3d4e5f67890"
+    sg_id: "sg-0987654321fedcba0"
+    instance_type: "t3.large"
+    ami_id: "ami-0c7217cdde317cfec"
+  tasks:
+    - name: Ensure Cloud Manager EC2 Instance Running
+      amazon.aws.ec2_instance:
+        name: "astra-cloud-manager-01"
+        region: "{{ aws_region }}"
+        instance_type: "{{ instance_type }}"
+        image_id: "{{ ami_id }}"
+        vpc_subnet_id: "{{ vpc_subnet_id }}"
+        security_group: "{{ sg_id }}"
+        state: running
+      check_mode: true

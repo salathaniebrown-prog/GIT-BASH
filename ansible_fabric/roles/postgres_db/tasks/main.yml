@@ -1,0 +1,8 @@
+---
+- name: Ensure PostgreSQL Server and Python Psycopg2 Present
+  ansible.builtin.package:
+    name:
+      - postgresql
+      - python3-psycopg2
+    state: present
+  become: true

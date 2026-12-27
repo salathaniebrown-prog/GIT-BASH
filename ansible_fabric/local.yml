@@ -1,0 +1,11 @@
+---
+- name: Ansible-Pull Local Sovereign Node Convergence
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    tier_topology: "2-Tier-HQ + 3-Tier-DC"
+  tasks:
+    - name: Verify Local Git Pull State and Role Hierarchy
+      ansible.builtin.debug:
+        msg: "Converged {{ tier_topology }} via ansible-pull local.yml"

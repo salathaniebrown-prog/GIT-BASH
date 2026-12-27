@@ -1,0 +1,10 @@
+---
+- name: Three-Tier Data Center & Two-Tier HQ Rolling Orchestration
+  hosts: all
+  become: true
+  serial: "50%"
+  roles:
+    - core_network
+    - postgres_db
+    - app_tier
+    - nginx_lb

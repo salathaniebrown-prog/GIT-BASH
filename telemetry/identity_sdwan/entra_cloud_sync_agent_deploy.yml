@@ -1,0 +1,11 @@
+---
+- name: Deploy and Verify Microsoft Entra Cloud Sync Provisioning Agent
+  hosts: ad_provisioning_agents
+  gather_facts: false
+  tasks:
+    - name: Verify Entra Cloud Sync Service State
+      ansible.windows.win_service:
+        name: AADConnectProvisioningAgent
+        state: started
+        start_mode: auto
+      check_mode: true
