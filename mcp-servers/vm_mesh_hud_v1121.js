@@ -1,0 +1,14 @@
+(() => {
+  const id = "astra-evpn-mesh-card";
+  if (document.getElementById(id)) return;
+  const card = document.createElement("div");
+  card.id = id;
+  card.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9999;background:rgba(10,15,26,0.92);border:1px solid #38bdf8;border-radius:8px;padding:10px 14px;color:#e2e8f0;font:12px monospace;box-shadow:0 0 18px rgba(56,189,248,0.25);";
+  card.innerHTML = `
+    <div style="color:#38bdf8;font-weight:bold;margin-bottom:4px;">VXLAN / BGP-EVPN VM MESH [v1121]</div>
+    <div>Anycast VTEP: <span style="color:#4ade80;">10.255.0.1 (MTU 9216)</span></div>
+    <div>VNIs Active: <b>10010</b> (L2-VM) | <b>10020</b> (GPU) | <b>50001</b> (L3-MCP)</div>
+    <div>Hypervisors: <b>2x KVM-GPU (128 VMs)</b> + <b>Termux MCP-18</b></div>
+  `;
+  document.body.appendChild(card);
+})();

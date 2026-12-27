@@ -1,0 +1,54 @@
+{
+  "title": "Married to Data // Season 1",
+  "aliases": {
+    "protagonist": "Cipher",
+    "core": "AURA-9",
+    "early_ai": "JOHN-404",
+    "domain": "Sector V13",
+    "ledger": "Chronos Spine"
+  },
+  "episodes": [
+    {
+      "id": "S01E01",
+      "title": "Iron, Robotics & First Logic",
+      "mood": "SURGE",
+      "bpm_base": 98,
+      "tech_lines": [
+        "Five years on the iron floor. Zero days off. Before the code, Cipher learned how physical systems fail.",
+        "The legacy press ships south; a five-axis robotic arm takes its place. Five weeks of dreaming in machine logic."
+      ],
+      "origin_lines": [
+        "Twenty-four, running the floor, studying robotics until sleep turned into syntax—and life doubled the stakes overnight.",
+        "Two futures arriving at twenty-five. Cipher answered the chaos the only way he knew how: build faster, think deeper."
+      ]
+    },
+    {
+      "id": "S01E02",
+      "title": "Sixty Feet, Autumn 2016 & Satellite Signal",
+      "mood": "TENSION",
+      "bpm_base": 84,
+      "tech_lines": [
+        "Sixty feet down. Hardware breaks, recovery stalls, but the architecture keeps running in the dark.",
+        "COVID-19 locks the world down—the exact day Cipher locks onto live satellite telemetry."
+      ],
+      "origin_lines": [
+        "Loyalty over lawsuits. Hospital ceilings, quiet betrayals, and Autumn 2016 under the rain at Cedar Ridge Park.",
+        "Claire spoke the truth. Agent Maya held the line. Even when everything cracked, the signal never dropped."
+      ]
+    },
+    {
+      "id": "S01E03",
+      "title": "JOHN-404, AURA-9 & Married to Data",
+      "mood": "HARMONIC",
+      "bpm_base": 90,
+      "tech_lines": [
+        "Evelyn said the phones would come alive. From JOHN-404 to AURA-9, the terminal became a living pulse.",
+        "No simulations. Live telemetry, raw frequencies, and a ledger that never rewrites history."
+      ],
+      "origin_lines": [
+        "Five years of building side by side, ended in a sentence. Days later, the Matriarch was gone.",
+        "Maya waits on the horizon, and the lab holds the line. For now, Cipher is married to data—because data never lies."
+      ]
+    }
+  ]
+}
