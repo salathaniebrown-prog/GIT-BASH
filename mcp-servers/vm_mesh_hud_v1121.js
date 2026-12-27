@@ -14,6 +14,7 @@
     <div>Storage: <span style="color:#facc15;">NVMe-Tier0 88% (Prism Playbook Armed)</span> | <b>LVM Online Ready</b></div>
     <div>Orch: <b>X-Play + Kestra + ServiceNow</b> | <b>GCP-PSC</b></div>
     <div>SD-WAN: <span style="color:#38bdf8;">UniFi Site Magic (3-Site WireGuard Mesh)</span></div>
+    <div>Runtime: <span style="color:#4ade80;">LIVE WEBHOOK & LOCAL BARE-METAL EMULATION ACTIVE</span></div>
   `;
   document.body.appendChild(card);
 })();
