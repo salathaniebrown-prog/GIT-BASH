@@ -2,6 +2,8 @@
 import json, sqlite3, sys
 from pathlib import Path
 from vm_mesh_evpn_v1121 import FABRIC_TOPOLOGY, sync_mesh_state
+from fabric_tor_eor_v1123 import FABRIC_EDGE_MODEL, sync_fabric_edge
+from storage_lvm_prism_v1124 import STORAGE_TOPOLOGY, evaluate_storage_and_trigger
 
 DB = Path.home() / "projects/GIT-BASH/astra_datalab.db"
 
@@ -19,6 +21,12 @@ def handle_rpc(req: dict) -> dict:
 
     if method == "mesh.vni_list":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": FABRIC_TOPOLOGY.get("vnis")}
+
+    if method == "fabric.edge_status":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": FABRIC_EDGE_MODEL}
+
+    if method == "storage.prism_evaluate":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": evaluate_storage_and_trigger()}
 
     if method == "mesh.hypervisor_sync":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": sync_mesh_state()}

@@ -9,6 +9,9 @@
     <div>Anycast VTEP: <span style="color:#4ade80;">10.255.0.1 (MTU 9216)</span></div>
     <div>VNIs Active: <b>10010</b> (L2-VM) | <b>10020</b> (GPU) | <b>50001</b> (L3-MCP)</div>
     <div>Hypervisors: <b>2x KVM-GPU (128 VMs)</b> + <b>Termux MCP-18</b></div>
+    <div>Compute: <b>384/512 vCPU (75%)</b> | <b>1.5/2.0 TB RAM</b></div>
+    <div>Edge: <b>ToR 48x25G</b> + <b>EoR 288x25G</b> | Cold-Aisle <b>21.4°C</b></div>
+    <div>Storage: <span style="color:#facc15;">NVMe-Tier0 88% (Prism Playbook Armed)</span> | <b>LVM Online Ready</b></div>
   `;
   document.body.appendChild(card);
 })();
