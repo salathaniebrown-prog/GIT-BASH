@@ -20,47 +20,45 @@ def log_msg(msg: str):
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(line)
 
-def run_module_in_process(mod_name: str, func_name: str):
-    path = MCP / f"{mod_name}.py"
+def run_in_proc(folder: Path, mod_name: str, func_name: str):
+    path = folder / f"{mod_name}.py"
     if not path.exists():
         return {"skip": mod_name}
     spec = importlib.util.spec_from_file_location(mod_name, str(path))
     mod = importlib.util.module_from_spec(spec)
-    if str(MCP) not in sys.path:
-        sys.path.insert(0, str(MCP))
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
     spec.loader.exec_module(mod)
     return getattr(mod, func_name)()
 
-def from backup_retention_guard_v1129 import enforce_retention
-    print('[OK] retention ->', enforce_retention(3), flush=True)
-    safe_maintenance():
+def safe_maintenance():
     if DB.exists():
         try:
-            with sqlite3.connect(str(DB), timeout=2.0) as conn:
-                conn.execute("PRAGMA busy_timeout=2000;")
+            with sqlite3.connect(str(DB), timeout=15.0) as conn:
+                conn.execute("PRAGMA busy_timeout=15000;")
                 conn.execute("PRAGMA wal_checkpoint(PASSIVE);")
         except Exception as exc:
             log_msg(f"WAL_SKIP: {exc}")
     gc.collect()
 
 if __name__ == "__main__":
-    log_msg("Crash-Shield v1128 non-blocking supervisor started")
+    log_msg("Crash-Shield v1131 clean single-PID supervisor started")
     tasks = [
-        ("vm_mesh_evpn_v1121", "sync_mesh_state"),
-        ("fabric_tor_eor_v1123", "sync_fabric_edge"),
-        ("storage_lvm_prism_v1124", "evaluate_storage_and_trigger"),
-        ("event_sdwan_orch_v1125", "sync_orchestration_fabric"),
-        ("auto_cache_engine_v1130", "run_cache_cycle"),
+        (MCP, "vm_mesh_evpn_v1121", "sync_mesh_state"),
+        (MCP, "fabric_tor_eor_v1123", "sync_fabric_edge"),
+        (MCP, "storage_lvm_prism_v1124", "evaluate_storage_and_trigger"),
+        (MCP, "event_sdwan_orch_v1125", "sync_orchestration_fabric"),
+        (MCP, "auto_cache_engine_v1130", "run_cache_cycle"),
+        (MCP, "entra_cloud_sync_v1131", "sync_hybrid_identity_fabric"),
+        (SCRIPTS, "backup_retention_guard_v1129", "enforce_retention"),
     ]
-    for m, f in tasks:
+    for folder, m, f in tasks:
         try:
-            res = run_module_in_process(m, f)
+            res = run_in_proc(folder, m, f)
             print(f"[OK] {m}.{f} -> {res}", flush=True)
             log_msg(f"OK {m}.{f} -> {res}")
         except Exception as exc:
             print(f"[RECOVERED] {m}.{f} -> {exc}", flush=True)
             log_msg(f"RECOVERED {m}.{f} -> {exc}")
-    from backup_retention_guard_v1129 import enforce_retention
-    print('[OK] retention ->', enforce_retention(3), flush=True)
     safe_maintenance()
     print(f"CRASH_SHIELD_OK | SINGLE_PID={os.getpid()} | LOG={LOG}", flush=True)
