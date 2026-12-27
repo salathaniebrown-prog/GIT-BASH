@@ -12,6 +12,8 @@
     <div>Compute: <b>384/512 vCPU (75%)</b> | <b>1.5/2.0 TB RAM</b></div>
     <div>Edge: <b>ToR 48x25G</b> + <b>EoR 288x25G</b> | Cold-Aisle <b>21.4°C</b></div>
     <div>Storage: <span style="color:#facc15;">NVMe-Tier0 88% (Prism Playbook Armed)</span> | <b>LVM Online Ready</b></div>
+    <div>Orch: <b>X-Play + Kestra + ServiceNow</b> | <b>GCP-PSC</b></div>
+    <div>SD-WAN: <span style="color:#38bdf8;">UniFi Site Magic (3-Site WireGuard Mesh)</span></div>
   `;
   document.body.appendChild(card);
 })();

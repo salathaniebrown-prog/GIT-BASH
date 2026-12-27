@@ -4,6 +4,7 @@ from pathlib import Path
 from vm_mesh_evpn_v1121 import FABRIC_TOPOLOGY, sync_mesh_state
 from fabric_tor_eor_v1123 import FABRIC_EDGE_MODEL, sync_fabric_edge
 from storage_lvm_prism_v1124 import STORAGE_TOPOLOGY, evaluate_storage_and_trigger
+from event_sdwan_orch_v1125 import ORCHESTRATION_FABRIC, sync_orchestration_fabric
 
 DB = Path.home() / "projects/GIT-BASH/astra_datalab.db"
 
@@ -27,6 +28,9 @@ def handle_rpc(req: dict) -> dict:
 
     if method == "storage.prism_evaluate":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": evaluate_storage_and_trigger()}
+
+    if method == "orch.sdwan_status":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": sync_orchestration_fabric()}
 
     if method == "mesh.hypervisor_sync":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": sync_mesh_state()}
