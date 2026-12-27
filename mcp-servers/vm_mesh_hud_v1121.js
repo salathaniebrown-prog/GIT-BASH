@@ -157,10 +157,10 @@ document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key
 })();
 
 (() => {
-  const specs = (
-    { hex: 0x38bdf8, pts: ((-8, 2, -4), (0, 5, -2), (8, 2, -4)) },
-    { hex: 0xa855f7, pts: ((-8, 2, 0), (0, 7, 0), (8, 2, 0)) },
-    { hex: 0xfacc15, pts: ((-8, 2, 4), (0, 5, 2), (8, 2, 4)) }
+  const specs = new Array(
+    { hex: 0x38bdf8, pts: new Array(new Array(-8, 2, -4), new Array(0, 5, -2), new Array(8, 2, -4)) },
+    { hex: 0xa855f7, pts: new Array(new Array(-8, 2, 0), new Array(0, 7, 0), new Array(8, 2, 0)) },
+    { hex: 0xfacc15, pts: new Array(new Array(-8, 2, 4), new Array(0, 5, 2), new Array(8, 2, 4)) }
   );
   setInterval(() => {
     const sc = window.scene || window.THREE_SCENE;
