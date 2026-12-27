@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import gc, importlib.util, os, signal, sqlite3, sys, threading, time
 from http.server import HTTPServer
+HTTPServer.allow_reuse_address = True
 from pathlib import Path
 
 BASE = Path.home() / "projects/GIT-BASH"
