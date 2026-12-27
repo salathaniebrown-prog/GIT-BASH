@@ -43,6 +43,9 @@ def handle_rpc(req: dict) -> dict:
     if method == "ansible.render_preview":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": render_all_previews()}
 
+    if method == "aap.dispatch_sim":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": run_aap_simulation()}
+
     if method == "mesh.hypervisor_sync":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": sync_mesh_state()}
 

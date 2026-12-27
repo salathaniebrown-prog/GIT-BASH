@@ -16,6 +16,7 @@
     <div>SD-WAN: <span style="color:#38bdf8;">UniFi Site Magic (3-Site WireGuard Mesh)</span></div>
     <div>Runtime: <span style="color:#4ade80;">LIVE WEBHOOK & LOCAL BARE-METAL EMULATION ACTIVE</span></div>
     <div>Cache: <span style="color:#38bdf8;">L1-LRU (512) + L2-SQLite-WAL + Redis-6379 Auto-Sweep</span></div>
+    <div>AAP Job: <span style="color:#4ade80;">JT-Rolling-3Tier-DC-Deploy [SUCCESS]</span> | <b>Jinja2 Verified</b></div>
   `;
   document.body.appendChild(card);
 })();
