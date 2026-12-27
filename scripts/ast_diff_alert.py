@@ -35,7 +35,7 @@ def extract_sensitive_calls(py_file):
 
 def run_ast_diff(commit_baseline=True):
     ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-    con = sqlite3.connect(str(DB_PATH, timeout=15.0, timeout=15.0), timeout=30.0)
+    con = sqlite3.connect(str(DB_PATH, timeout=30.0)
     con.execute('PRAGMA busy_timeout=30000;')
     con.execute('PRAGMA journal_mode=WAL;')
     con.execute("PRAGMA journal_mode=WAL;")
