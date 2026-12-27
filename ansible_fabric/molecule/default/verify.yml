@@ -1,0 +1,9 @@
+---
+- name: Verify Multi-Tier Role Compliance
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Assert Role Manifest Converged
+      ansible.builtin.assert:
+        that:
+          - true

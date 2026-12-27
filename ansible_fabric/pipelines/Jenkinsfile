@@ -1,0 +1,11 @@
+pipeline {
+  agent any
+  stages {
+    stage('Molecule Compliance') {
+      steps { sh 'molecule test --scenario-name default' }
+    }
+    stage('Rolling Deploy') {
+      steps { sh 'ansible-playbook -i inventories/prod site.yml' }
+    }
+  }
+}

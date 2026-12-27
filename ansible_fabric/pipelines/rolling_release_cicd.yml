@@ -1,12 +1,9 @@
-name: Zero-Downtime Rolling Release & Molecule Validation
-on:
-  workflow_dispatch:
+name: Zero-Downtime Rolling Release
+on: [workflow_dispatch]
 jobs:
-  molecule_and_rollout:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run Molecule Role Compliance Suite
-        run: molecule test --scenario-name default
-      - name: Execute Rolling Ansible Playbook (Nginx + App + PostgreSQL)
-        run: ansible-playbook -i inventories/prod site.yml --limit web_app_db
+      - run: molecule test --scenario-name default
+      - run: ansible-playbook -i inventories/prod site.yml
