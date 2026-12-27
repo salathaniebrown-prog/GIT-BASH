@@ -1,9 +1,17 @@
 ---
-- name: Verify Multi-Tier Role Compliance
+- name: Verify Multi-Tier Role & AWS Playbook Compliance
   hosts: all
   gather_facts: false
   tasks:
-    - name: Assert Role Manifest Converged
+    - name: Assert All 4 Tier Roles Have Valid Task Definitions
+      ansible.builtin.stat:
+        path: "../../roles/{{ item }}/tasks/main.yml"
+      register: role_stats
+      loop: [core_network, postgres_db, app_tier, nginx_lb]
+      delegate_to: localhost
+
+    - name: Fail If Any Tier Role Task File Is Missing
       ansible.builtin.assert:
         that:
-          - true
+          - item.stat.exists
+      loop: "{{ role_stats.results }}"

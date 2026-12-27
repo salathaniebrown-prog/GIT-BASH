@@ -4,9 +4,28 @@ dependency:
 driver:
   name: default
 platforms:
-  - name: dc-web-01
+  - name: dc-core-01
+    groups: [core_network]
   - name: dc-db-01
+    groups: [postgres_db]
+  - name: dc-app-01
+    groups: [app_tier]
+  - name: dc-lb-01
+    groups: [nginx_lb]
 provisioner:
   name: ansible
+  config_options:
+    defaults:
+      callbacks_enabled: profile_tasks
+  playbooks:
+    converge: converge.yml
+    verify: verify.yml
 verifier:
   name: ansible
+scenario:
+  test_sequence:
+    - dependency
+    - syntax
+    - converge
+    - idempotence
+    - verify

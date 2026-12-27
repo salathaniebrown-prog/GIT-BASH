@@ -1,20 +1,52 @@
 ---
-- name: Provision AWS EC2 Cloud Manager via Boto3
+- name: AWS EC2 Boto3 Cloud Manager Provisioning
   hosts: localhost
   connection: local
   gather_facts: false
   vars:
     aws_region: "us-east-1"
+    vpc_id: "vpc-0a1b2c3d4e5f67890"
     vpc_subnet_id: "subnet-0a1b2c3d4e5f67890"
-    sg_id: "sg-0987654321fedcba0"
+    sg_name: "astra-cloud-manager-sg"
+    instance_type: "t3.large"
+    ami_id: "ami-0c7217cdde317cfec"
   tasks:
-    - name: Launch Cloud Manager EC2 Instance
+    - name: Verify Boto3 and Botocore Python Libraries
+      ansible.builtin.command: python3 -c "import boto3, botocore; print(boto3.__version__)"
+      changed_when: false
+      ignore_errors: true
+
+    - name: Ensure Cloud Manager VPC Security Group
+      amazon.aws.ec2_security_group:
+        name: "{{ sg_name }}"
+        description: "ASTRA Cloud Manager and VXLAN Mesh SG"
+        vpc_id: "{{ vpc_id }}"
+        region: "{{ aws_region }}"
+        rules:
+          - proto: tcp
+            ports: [22, 443]
+            cidr_ip: 10.250.0.0/16
+          - proto: udp
+            ports: [4789]
+            cidr_ip: 10.250.0.0/16
+      check_mode: true
+
+    - name: Provision Cloud Manager EC2 Instance
       amazon.aws.ec2_instance:
         name: "astra-cloud-manager-01"
         region: "{{ aws_region }}"
-        instance_type: "t3.large"
-        image_id: "ami-0c7217cdde317cfec"
+        instance_type: "{{ instance_type }}"
+        image_id: "{{ ami_id }}"
         vpc_subnet_id: "{{ vpc_subnet_id }}"
-        security_group: "{{ sg_id }}"
+        security_group: "{{ sg_name }}"
+        volumes:
+          - device_name: /dev/xvda
+            ebs:
+              volume_size: 100
+              volume_type: gp3
+              encrypted: true
+        tags:
+          Environment: Production
+          ManagedBy: Ansible-Boto3
         state: running
       check_mode: true

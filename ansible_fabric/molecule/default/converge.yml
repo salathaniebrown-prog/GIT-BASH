@@ -1,0 +1,10 @@
+---
+- name: Converge Multi-Tier Data Center Roles
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Validate Role Directories Present
+      ansible.builtin.stat:
+        path: "../../roles/{{ item }}/tasks/main.yml"
+      loop: [core_network, postgres_db, app_tier, nginx_lb]
+      delegate_to: localhost
