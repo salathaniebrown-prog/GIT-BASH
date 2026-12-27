@@ -128,3 +128,30 @@ document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key
     if (e.target && e.target.closest("#dc-remote-btns")) window.astraRenderPerVniTunnels();
   });
 })();
+
+(() => {
+  window.astraRpcCall = async (method, id = 1145) => {
+    const body = JSON.stringify({ jsonrpc: "2.0", id, method });
+    for (const port of) {
+      try {
+        const r = await fetch(`http://127.0.0.1:${port}/rpc`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    return { result: { status: "OFFLINE_FALLBACK", method } };
+  };
+  const card = document.getElementById("astra-giant-dc-remote");
+  if (card && !document.getElementById("astra-vni-pills")) {
+    const bar = document.createElement("div");
+    bar.id = "astra-vni-pills";
+    bar.style.cssText = "display:flex;gap:6px;margin-top:8px;";
+    [["VNI 10010", "#38bdf8", 0], ["VNI 10020", "#a855f7", 1], ["VNI 50001", "#facc15", 2]].forEach(([lbl, col, idx]) => {
+      const s = document.createElement("button");
+      s.textContent = lbl;
+      s.style.cssText = `flex:1;background:#020617;color:${col};border:1px solid ${col};border-radius:4px;padding:4px;font:bold 10px monospace;cursor:pointer;`;
+      s.onclick = () => { if (window._astraVniMats && window._astraVniMats[idx]) window._astraVniMats[idx].mat.opacity = window._astraVniMats[idx].mat.opacity > 0.5 ? 0.15 : 0.95; };
+      bar.appendChild(s);
+    });
+    card.appendChild(bar);
+  }
+})();
