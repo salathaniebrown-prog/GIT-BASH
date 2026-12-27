@@ -47,7 +47,7 @@
   if (document.getElementById("astra-giant-dc-remote")) return;
   const deck = document.createElement("div");
   deck.id = "astra-giant-dc-remote";
-  deck.style.cssText = "position:fixed;top:14px;left:14px;z-index:10000;width:360px;background:rgba(7,12,24,0.95);border:2px solid #38bdf8;border-radius:10px;padding:14px;color:#f8fafc;font:13px monospace;box-shadow:0 0 28px rgba(56,189,248,0.35);";
+  deck.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:10000;width:360px;background:rgba(7,12,24,0.95);border:2px solid #38bdf8;border-radius:10px;padding:14px;color:#f8fafc;font:13px monospace;box-shadow:0 0 28px rgba(56,189,248,0.35);";
   const cmds = [
     ["SYNC EVPN MESH", "mesh.hypervisor_sync"],
     ["PRISM STORAGE AUTO", "storage.prism_evaluate"],

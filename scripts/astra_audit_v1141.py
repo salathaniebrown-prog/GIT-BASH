@@ -21,6 +21,7 @@ MODS = [
     "mcp-servers/prom_metrics_v1140.py",
     "mcp-servers/rpc_http_probe_v1144.py",
     "mcp-servers/vm_mesh_hud_v1121.js",
+    "mcp-servers/rpc_cors_bridge_v1143.py",
 ]
 
 free_mb = shutil.disk_usage(Path.home()).free // (1024 * 1024)
