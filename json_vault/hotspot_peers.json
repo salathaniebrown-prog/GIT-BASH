@@ -1,11 +1,9 @@
 {
   "192.168.1.68": {
-    "node": "MASTER_HOTSPOT",
+    "node": "localhost",
     "ip": "192.168.1.68",
-    "last_seen": 1798408349.6847653,
-    "status": "ONLINE"
-  }
-}4813,
+    "hud": "http://192.168.1.68:8321",
+    "last_seen": 1798408455.8804932,
     "status": "LINKED"
   }
 }
