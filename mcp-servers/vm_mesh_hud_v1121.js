@@ -101,3 +101,30 @@ document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key
     if (e.target && e.target.closest("#dc-remote-btns")) window.astraPulseVtepArcs();
   });
 })();
+
+(() => {
+  const VNI_ARCS = [
+    { vni: 10010, hex: 0x38bdf8, pts: [[-8, 2, -4], [0, 5, -2], [8, 2, -4]] },
+    { vni: 10020, hex: 0xa855f7, pts: [[-8, 2, 0], [0, 7, 0], [8, 2, 0]] },
+    { vni: 50001, hex: 0xfacc15, pts: [[-8, 2, 4], [0, 5, 2], [8, 2, 4]] }
+  ];
+  window.astraRenderPerVniTunnels = () => {
+    const sc = window.scene || window.THREE_SCENE;
+    if (!sc || !window.THREE) return;
+    if (!window._astraVniMats) {
+      window._astraVniMats = VNI_ARCS.map(a => {
+        const curve = new window.THREE.CatmullRomCurve3(a.pts.map(p => new window.THREE.Vector3(...p)));
+        const mat = new window.THREE.MeshBasicMaterial({ color: a.hex, transparent: true, opacity: 0.9 });
+        sc.add(new window.THREE.Mesh(new window.THREE.TubeGeometry(curve, 32, 0.12, 8, false), mat));
+        return { mat, base: a.hex };
+      });
+    }
+    window._astraVniMats.forEach(m => {
+      m.mat.color.setHex(0x4ade80);
+      setTimeout(() => m.mat.color.setHex(m.base), 1600);
+    });
+  };
+  document.addEventListener("click", e => {
+    if (e.target && e.target.closest("#dc-remote-btns")) window.astraRenderPerVniTunnels();
+  });
+})();
