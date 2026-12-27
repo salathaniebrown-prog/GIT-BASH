@@ -40,6 +40,9 @@ def handle_rpc(req: dict) -> dict:
     if method == "cache.status":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": run_cache_cycle()}
 
+    if method == "ansible.render_preview":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": render_all_previews()}
+
     if method == "mesh.hypervisor_sync":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": sync_mesh_state()}
 

@@ -1,0 +1,32 @@
+{
+  "aap_api_version": "v2",
+  "project": {
+    "endpoint": "/api/v2/projects/",
+    "body": {
+      "name": "ASTRA-Multi-Tier-Fabric",
+      "scm_type": "git",
+      "scm_url": "file:///data/data/com.termux/files/home/projects/GIT-BASH",
+      "scm_branch": "main",
+      "scm_update_on_launch": true
+    }
+  },
+  "inventory": {
+    "endpoint": "/api/v2/inventories/",
+    "body": {
+      "name": "ASTRA-2TierHQ-3TierDC-Prod",
+      "source_path": "ansible_fabric/inventories/prod/hosts.yml"
+    }
+  },
+  "job_templates": [
+    {
+      "endpoint": "/api/v2/job_templates/",
+      "body": {
+        "name": "JT-Rolling-3Tier-DC-Deploy",
+        "job_type": "run",
+        "playbook": "ansible_fabric/site.yml",
+        "ask_limit_on_launch": true,
+        "allow_simultaneous": false
+      }
+    }
+  ]
+}
