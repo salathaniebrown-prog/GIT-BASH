@@ -155,3 +155,28 @@ document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key
     card.appendChild(bar);
   }
 })();
+
+(() => {
+  const specs = (
+    { hex: 0x38bdf8, pts: ((-8, 2, -4), (0, 5, -2), (8, 2, -4)) },
+    { hex: 0xa855f7, pts: ((-8, 2, 0), (0, 7, 0), (8, 2, 0)) },
+    { hex: 0xfacc15, pts: ((-8, 2, 4), (0, 5, 2), (8, 2, 4)) }
+  );
+  setInterval(() => {
+    const sc = window.scene || window.THREE_SCENE;
+    if (!sc || !window.THREE) return;
+    if (!window._astraPkts) {
+      const geo = new window.THREE.SphereGeometry(0.24, 12, 12);
+      window._astraPkts = specs.map((s, i) => {
+        const curve = new window.THREE.CatmullRomCurve3(s.pts.map(p => new window.THREE.Vector3(...p)));
+        const mesh = new window.THREE.Mesh(geo, new window.THREE.MeshBasicMaterial({ color: s.hex }));
+        sc.add(mesh);
+        return { curve, mesh, t: i * 0.33 };
+      });
+    }
+    window._astraPkts.forEach(p => {
+      p.t = (p.t + 0.025) % 1;
+      p.mesh.position.copy(p.curve.getPointAt(p.t));
+    });
+  }, 50);
+})();

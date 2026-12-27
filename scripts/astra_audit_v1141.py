@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, shutil, sqlite3
+import os, shutil, socket, sqlite3
 from pathlib import Path
 
 BASE = Path.home() / "projects/GIT-BASH"
@@ -19,6 +19,7 @@ MODS = [
     "mcp-servers/render_preview_v1137.py",
     "mcp-servers/aap_dispatch_v1138.py",
     "mcp-servers/prom_metrics_v1140.py",
+    "mcp-servers/rpc_http_probe_v1144.py",
 ]
 
 free_mb = shutil.disk_usage(Path.home()).free // (1024 * 1024)
@@ -35,3 +36,9 @@ if DB.exists():
             exists = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (tbl,)).fetchone()
             cnt = c.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0] if exists else 0
             print(f"Table {tbl:<22}: {cnt} receipts")
+
+for prt in (8310, 8311):
+    with socket.socket() as s:
+        s.settimeout(0.2)
+        st = "OPEN" if s.connect_ex(("127.0.0.1", prt)) == 0 else "STANDBY"
+        print(f"Port {prt} Status      : {st}")
