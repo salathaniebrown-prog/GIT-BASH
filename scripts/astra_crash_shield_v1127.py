@@ -1,64 +1,63 @@
 #!/usr/bin/env python3
-import gc, importlib.util, os, signal, sqlite3, sys, time
+import gc, importlib.util, os, signal, sqlite3, sys, threading, time
+from http.server import HTTPServer
 from pathlib import Path
 
 BASE = Path.home() / "projects/GIT-BASH"
-MCP = BASE / "mcp-servers"
-SCRIPTS = BASE / "scripts"
-DB = BASE / "astra_datalab.db"
-LOG = BASE / "telemetry/crash_shield.log"
+MCP, SCRIPTS = BASE / "mcp-servers", BASE / "scripts"
+DB, LOG = BASE / "astra_datalab.db", BASE / "telemetry/crash_shield.log"
 LOG.parent.mkdir(parents=True, exist_ok=True)
+RUNNING = True
 
-def _ignore_hup(_signum, _frame):
-    pass
+def _handle_sig(signum, _frame):
+    global RUNNING
+    if signum != getattr(signal, "SIGHUP", 1):
+        RUNNING = False
 
-if hasattr(signal, "SIGHUP"):
-    signal.signal(signal.SIGHUP, _ignore_hup)
+for s in (signal.SIGINT, signal.SIGTERM, getattr(signal, "SIGHUP", 1)):
+    signal.signal(s, _handle_sig)
 
-def log_msg(msg: str):
-    line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] PID={os.getpid()} {msg}\n"
-    with open(LOG, "a", encoding="utf-8") as f:
-        f.write(line)
-
-def run_in_proc(folder: Path, mod_name: str, func_name: str):
-    path = folder / f"{mod_name}.py"
-    if not path.exists():
-        return {"skip": mod_name}
-    spec = importlib.util.spec_from_file_location(mod_name, str(path))
-    mod = importlib.util.module_from_spec(spec)
+def load_mod(folder: Path, name: str):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
+    spec = importlib.util.spec_from_file_location(name, str(folder / f"{name}.py"))
+    mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return getattr(mod, func_name)()
+    return mod
 
-def safe_maintenance():
-    if DB.exists():
-        try:
-            with sqlite3.connect(str(DB), timeout=15.0) as conn:
-                conn.execute("PRAGMA busy_timeout=15000;")
-                conn.execute("PRAGMA wal_checkpoint(PASSIVE);")
-        except Exception as exc:
-            log_msg(f"WAL_SKIP: {exc}")
-    gc.collect()
-
-if __name__ == "__main__":
-    log_msg("Crash-Shield v1131 clean single-PID supervisor started")
-    tasks = [
+def run_cycle():
+    tasks = (
         (MCP, "vm_mesh_evpn_v1121", "sync_mesh_state"),
         (MCP, "fabric_tor_eor_v1123", "sync_fabric_edge"),
         (MCP, "storage_lvm_prism_v1124", "evaluate_storage_and_trigger"),
         (MCP, "event_sdwan_orch_v1125", "sync_orchestration_fabric"),
         (MCP, "auto_cache_engine_v1130", "run_cache_cycle"),
         (MCP, "entra_cloud_sync_v1131", "sync_hybrid_identity_fabric"),
+        (MCP, "ansible_roles_cicd_v1132", "audit_ansible_fabric"),
+        (MCP, "aap_dispatch_v1138", "run_aap_simulation"),
         (SCRIPTS, "backup_retention_guard_v1129", "enforce_retention"),
-    ]
+    )
     for folder, m, f in tasks:
         try:
-            res = run_in_proc(folder, m, f)
+            res = getattr(load_mod(folder, m), f)()
             print(f"[OK] {m}.{f} -> {res}", flush=True)
-            log_msg(f"OK {m}.{f} -> {res}")
         except Exception as exc:
             print(f"[RECOVERED] {m}.{f} -> {exc}", flush=True)
-            log_msg(f"RECOVERED {m}.{f} -> {exc}")
-    safe_maintenance()
-    print(f"CRASH_SHIELD_OK | SINGLE_PID={os.getpid()} | LOG={LOG}", flush=True)
+    if DB.exists():
+        with sqlite3.connect(str(DB), timeout=15.0) as conn:
+            conn.execute("PRAGMA busy_timeout=15000;")
+            conn.execute("PRAGMA wal_checkpoint(PASSIVE);")
+    gc.collect()
+
+if __name__ == "__main__":
+    run_cycle()
+    probe = load_mod(MCP, "rpc_http_probe_v1144")
+    if not probe.port_open(8311):
+        srv = HTTPServer(("127.0.0.1", 8311), probe.RpcHandler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        print(f"SIDECAR_8311_READY | SINGLE_PID={os.getpid()}", flush=True)
+    if "--serve" in sys.argv:
+        while RUNNING:
+            time.sleep(60)
+            run_cycle()
+    print(f"CRASH_SHIELD_OK | SINGLE_PID={os.getpid()}", flush=True)
