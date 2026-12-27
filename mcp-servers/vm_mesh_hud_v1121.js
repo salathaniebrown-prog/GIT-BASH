@@ -132,7 +132,7 @@ document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key
 (() => {
   window.astraRpcCall = async (method, id = 1145) => {
     const body = JSON.stringify({ jsonrpc: "2.0", id, method });
-    for (const port of) {
+    for (const port of new Array(8310, 8311)) {
       try {
         const r = await fetch(`http://127.0.0.1:${port}/rpc`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
         if (r.ok) return await r.json();

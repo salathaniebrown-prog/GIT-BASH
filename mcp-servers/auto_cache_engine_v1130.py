@@ -107,7 +107,7 @@ class AstraAutoCache:
 
 def run_cache_cycle() -> dict:
     cache = AstraAutoCache()
-    cache.put("mesh:evpn:vni_summary", {"vnis":, "mtu": 9216}, ttl_sec=7200)
+    cache.put("mesh:evpn:vni_summary", {"vnis": list((10010, 10020, 50001)), "mtu": 9216}, ttl_sec=7200)
     _ = cache.get("mesh:evpn:vni_summary")
     return cache.sweep()
 
