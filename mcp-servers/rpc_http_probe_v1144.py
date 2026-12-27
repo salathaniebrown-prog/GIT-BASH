@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+import sys
+from pathlib import Path
+_D = str(Path(__file__).resolve().parent)
+if _D not in sys.path: sys.path.insert(0, _D)
 import json, socket, threading, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from rpc_cors_bridge_v1143 import CORS_HEADERS, dispatch_http_rpc
