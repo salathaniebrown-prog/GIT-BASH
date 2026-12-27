@@ -4,6 +4,7 @@ from pathlib import Path
 
 BASE = Path.home() / "projects/GIT-BASH"
 MCP = BASE / "mcp-servers"
+SCRIPTS = BASE / "scripts"
 DB = BASE / "astra_datalab.db"
 LOG = BASE / "telemetry/crash_shield.log"
 LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -30,7 +31,9 @@ def run_module_in_process(mod_name: str, func_name: str):
     spec.loader.exec_module(mod)
     return getattr(mod, func_name)()
 
-def safe_maintenance():
+def from backup_retention_guard_v1129 import enforce_retention
+    print('[OK] retention ->', enforce_retention(3), flush=True)
+    safe_maintenance():
     if DB.exists():
         try:
             with sqlite3.connect(str(DB), timeout=2.0) as conn:
@@ -56,5 +59,7 @@ if __name__ == "__main__":
         except Exception as exc:
             print(f"[RECOVERED] {m}.{f} -> {exc}", flush=True)
             log_msg(f"RECOVERED {m}.{f} -> {exc}")
+    from backup_retention_guard_v1129 import enforce_retention
+    print('[OK] retention ->', enforce_retention(3), flush=True)
     safe_maintenance()
     print(f"CRASH_SHIELD_OK | SINGLE_PID={os.getpid()} | LOG={LOG}", flush=True)
