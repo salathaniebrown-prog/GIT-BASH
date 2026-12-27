@@ -578,3 +578,6 @@ if __name__ == "__main__":
                 self._send({"ok": False, "err": f"UNKNOWN_TOOL:{tool}"})
     ThreadingHTTPServer.allow_reuse_address = True
     ThreadingHTTPServer((HOST, PORT), MCPNodeHTTP).serve_forever()
+
+# v1122 VXLAN/EVPN JSON-RPC Hook
+from vm_mesh_rpc_v1122 import handle_rpc as handle_evpn_rpc

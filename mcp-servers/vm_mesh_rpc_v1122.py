@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+import json, sqlite3, sys
+from pathlib import Path
+from vm_mesh_evpn_v1121 import FABRIC_TOPOLOGY, sync_mesh_state
+
+DB = Path.home() / "projects/GIT-BASH/astra_datalab.db"
+
+def handle_rpc(req: dict) -> dict:
+    rpc_id = req.get("id", 1)
+    method = req.get("method", "")
+
+    if method == "mesh.evpn_status":
+        with sqlite3.connect(DB) as conn:
+            row = conn.execute(
+                "SELECT ts, vni_count, hv_count, sha256 FROM vm_mesh_evpn_log ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+        res = {"ts": row[0], "vnis": row[1], "hypervisors": row[2], "sha256": row[3]} if row else sync_mesh_state()
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": res}
+
+    if method == "mesh.vni_list":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": FABRIC_TOPOLOGY.get("vnis")}
+
+    if method == "mesh.hypervisor_sync":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": sync_mesh_state()}
+
+    return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32601, "message": f"Unknown method: {method}"}}
+
+if __name__ == "__main__":
+    raw = sys.argv[1] if len(sys.argv) > 1 else '{"jsonrpc":"2.0","id":1,"method":"mesh.evpn_status"}'
+    print(json.dumps(handle_rpc(json.loads(raw))))
