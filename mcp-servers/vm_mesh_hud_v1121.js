@@ -20,3 +20,25 @@
   `;
   document.body.appendChild(card);
 })();
+
+(() => {
+  const poll = async () => {
+    try {
+      const r = await fetch("http://127.0.0", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1139, method: "aap.dispatch_sim" })
+      });
+      const d = await r.json();
+      const res = d.result || {};
+      const el = document.getElementById("astra-evpn-mesh-card");
+      if (el && res.sha256) {
+        let b = document.getElementById("astra-live-j2-receipt");
+        if (!b) { b = document.createElement("div"); b.id = "astra-live-j2-receipt"; el.appendChild(b); }
+        b.innerHTML = `Live Receipt: <span style="color:#4ade80;">J2:${res.j2_hash || "OK"} | SHA:${res.sha256}</span>`;
+      }
+    } catch (_) {}
+  };
+  poll();
+  setInterval(poll, 15000);
+})();

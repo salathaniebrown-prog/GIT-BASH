@@ -1,0 +1,38 @@
+---
+- name: Canary Healthcheck and Automatic Config Rollback
+  hosts: nginx_lb:postgres_db
+  become: true
+  tasks:
+    - name: Deploy with Automatic Rollback Guard
+      block:
+        - name: Backup Active Nginx and PostgreSQL Configs
+          ansible.builtin.copy:
+            src: "{{ item }}"
+            dest: "{{ item }}.bak"
+            remote_src: true
+          loop:
+            - /etc/nginx/nginx.conf
+            - /etc/postgresql/16/main/postgresql.conf
+          ignore_errors: true
+
+        - name: Probe Post-Deploy /healthz Endpoint (Expect 200)
+          ansible.builtin.uri:
+            url: "http://127.0.0"
+            status_code: 200
+            timeout: 5
+      rescue:
+        - name: Revert Configs from .bak Snapshot on Non-200
+          ansible.builtin.copy:
+            src: "{{ item }}.bak"
+            dest: "{{ item }}"
+            remote_src: true
+          loop:
+            - /etc/nginx/nginx.conf
+            - /etc/postgresql/16/main/postgresql.conf
+          ignore_errors: true
+
+        - name: Reload Nginx After Automatic Rollback
+          ansible.builtin.service:
+            name: nginx
+            state: reloaded
+          ignore_errors: true
