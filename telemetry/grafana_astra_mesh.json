@@ -1,0 +1,10 @@
+{
+  "title": "ASTRA Sovereign VM Mesh & Ansible Fabric",
+  "uid": "astra-mesh-v1141",
+  "refresh": "15s",
+  "panels": [
+    {"id": 1, "type": "stat", "title": "Jinja2 Render Status", "targets": [{"expr": "astra_j2_render_status"}]},
+    {"id": 2, "type": "stat", "title": "Canary & AAP Health", "targets": [{"expr": "astra_canary_health"}]},
+    {"id": 3, "type": "gauge", "title": "Active VXLAN/EVPN VNIs", "targets": [{"expr": "astra_evpn_active_vnis"}]}
+  ]
+}

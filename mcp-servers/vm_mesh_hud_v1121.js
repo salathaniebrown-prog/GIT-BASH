@@ -42,3 +42,34 @@
   poll();
   setInterval(poll, 15000);
 })();
+
+(() => {
+  if (document.getElementById("astra-giant-dc-remote")) return;
+  const deck = document.createElement("div");
+  deck.id = "astra-giant-dc-remote";
+  deck.style.cssText = "position:fixed;top:14px;left:14px;z-index:10000;width:360px;background:rgba(7,12,24,0.95);border:2px solid #38bdf8;border-radius:10px;padding:14px;color:#f8fafc;font:13px monospace;box-shadow:0 0 28px rgba(56,189,248,0.35);";
+  const cmds = [
+    ["SYNC EVPN MESH", "mesh.hypervisor_sync"],
+    ["PRISM STORAGE AUTO", "storage.prism_evaluate"],
+    ["AAP 3-TIER DEPLOY", "aap.dispatch_sim"],
+    ["L1/L2 CACHE SWEEP", "cache.status"],
+    ["PROMETHEUS GAUGES", "metrics.prometheus"]
+  ];
+  deck.innerHTML = `<div style="font-size:15px;font-weight:bold;color:#38bdf8;margin-bottom:8px;">DATACENTER GIANT REMOTE [v1141]</div><div id="dc-remote-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div><pre id="dc-remote-out" style="margin-top:8px;max-height:110px;overflow:auto;background:#020617;padding:6px;border-radius:6px;color:#4ade80;font-size:11px;">READY // 127.0.0.1:8310</pre>`;
+  document.body.appendChild(deck);
+  const grid = document.getElementById("dc-remote-btns");
+  cmds.forEach(([label, method]) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.style.cssText = "background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:6px;padding:8px 6px;font:bold 11px monospace;cursor:pointer;";
+    b.onclick = async () => {
+      const out = document.getElementById("dc-remote-out");
+      out.textContent = `EXEC ${method}...`;
+      try {
+        const r = await fetch("http://127.0.0", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1141, method }) });
+        out.textContent = JSON.stringify((await r.json()).result, null, 2);
+      } catch (e) { out.textContent = "RPC_LOCAL_MODE: " + method; }
+    };
+    grid.appendChild(b);
+  });
+})();
