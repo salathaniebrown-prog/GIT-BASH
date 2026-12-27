@@ -36,6 +36,7 @@ def run_cycle():
         (MCP, "entra_cloud_sync_v1131", "sync_hybrid_identity_fabric"),
         (MCP, "ansible_roles_cicd_v1132", "audit_ansible_fabric"),
         (MCP, "aap_dispatch_v1138", "run_aap_simulation"),
+        (MCP, "sat_earth_twin_v1158", "execute_satellite_phases"),
         (SCRIPTS, "backup_retention_guard_v1129", "enforce_retention"),
     )
     for folder, m, f in tasks:

@@ -1,0 +1,40 @@
+{
+  "ts": 1798414445,
+  "version": "v1131",
+  "identity_fabric": {
+    "migration_stage": "Entra-Connect -> Entra-Cloud-Sync (Lightweight Provisioning Agent)",
+    "source_ad_forest": "corp.astra.local",
+    "target_tenant": "https://microsoft.com",
+    "sync_capabilities": {
+      "password_hash_sync": true,
+      "group_writeback_v2": true,
+      "scoping_filters": [
+        "OU=Admins,DC=astra,DC=local",
+        "OU=GPU-Nodes,DC=astra,DC=local"
+      ],
+      "provisioning_interval_min": 2,
+      "ha_agents": [
+        "AD-AGENT-01",
+        "AD-AGENT-02"
+      ]
+    },
+    "power_automate_trigger": {
+      "flow_name": "ASTRA-Identity-SDWAN-Event-Bridge",
+      "trigger_type": "When a HTTP request is received (HMAC-SHA256 verified)",
+      "downstream_target": "http://127.0.0 (method: identity.cloud_sync_status)"
+    },
+    "unifi_site_magic": {
+      "mesh_topology": "Hub-and-Spoke Zero-Touch WireGuard",
+      "gateways": [
+        "UDM-Pro-Max-Greensboro",
+        "UXG-Enterprise-Cloud-Edge"
+      ],
+      "auto_bgp_failover": true
+    },
+    "ansible_cloud_playbooks": [
+      "playbooks/entra_cloud_sync_agent_deploy.yml",
+      "playbooks/unifi_sdwan_policy_push.yml"
+    ]
+  },
+  "sha256": "79c55588ef9aadc42fc4a9e08037569943ecc829d9d1743cc4341aef87fd22b4"
+}

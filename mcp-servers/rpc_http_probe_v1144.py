@@ -20,7 +20,8 @@ const cmds = new Array(
   new Array("AAP 3-TIER DEPLOY", "aap.dispatch_sim"),
   new Array("L1/L2 CACHE SWEEP", "cache.status"),
   new Array("ENTRA CLOUD SYNC", "identity.cloud_sync_status"),
-  new Array("PROMETHEUS GAUGES", "metrics.prometheus")
+  new Array("PROMETHEUS GAUGES", "metrics.prometheus"),
+  new Array("SAT PHASES (EARTH TWIN)", "sat.phase_cycle")
 );
 const g = document.getElementById("grid");
 cmds.forEach(([lbl, m]) => {
