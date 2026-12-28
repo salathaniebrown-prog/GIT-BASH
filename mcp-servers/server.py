@@ -13,11 +13,11 @@ from vm_twin_cx import export_cx_certificate, get_twin_cx_status, optimize_ai_co
 from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_mode
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
-from vm_iot_wsn import get_iot_wsn_status, set_wsn_topology, sync_cellular_backhaul
 from vm_guard import lock_main_baseline, run_host_guard, verify_main_baseline
+from vm_iot_wsn import get_iot_wsn_status, set_wsn_topology, sync_cellular_backhaul
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
-READ_ONLY_METHODS = {"vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status", "tandem.status", "infinite.scale", "guard.status", "guard.verify"}
+READ_ONLY_METHODS = {"vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status", "tandem.status", "infinite.scale", "guard.status", "guard.verify", "iot.status"}
 
 def auto_maintenance_loop():
     while True:
@@ -92,7 +92,6 @@ def dispatch_rpc(m, params):
     if m == "iot.status": return get_iot_wsn_status()
     if m == "iot.wsn_topo": return set_wsn_topology(params.get("topo", "SELF_HEALING_MESH"))
     if m == "iot.cell_sync": return sync_cellular_backhaul(bool(params.get("drop", False)))
-            sync_cellular_backhaul(simulate_drop=False)
     return {"ok": True, "mounted": params.get("target", "")}
 
 class VMHandler(BaseHTTPRequestHandler):
