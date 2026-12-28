@@ -1094,3 +1094,53 @@ openBimModal = async function(){
   mb.insertBefore(ncBox, mb.children[2] || null);
 };
 </script>
+<script>
+let sliceActive = false, dualBridgeActive = true;
+const _origTandemFilter = setTandemFilter;
+setTandemFilter = async function(level, category, section_box){
+  if(section_box){
+    sliceActive = section_box.includes('50%');
+    document.getElementById('hud').textContent = sliceActive ? '3D SECTION BOX: 50% MEP CUTAWAY ACTIVE' : '3D SECTION BOX: FULL ENVELOPE (100%)';
+  }
+  await _origTandemFilter(level, category, section_box);
+};
+
+(function(){
+  const gl3 = cv.getContext('webgl');
+  if(!gl3) return;
+  const vs3 = 'attribute vec3 p;uniform vec2 r;uniform float zoom;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.75*zoom,q.y*1.25*zoom,q.z*0.5,1.0+q.z*0.4);gl_PointSize=4.5;}';
+  const fs3 = 'precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
+  const sh = (t,s)=>{const o=gl3.createShader(t);gl3.shaderSource(o,s);gl3.compileShader(o);return o;};
+  const pr3 = gl3.createProgram();gl3.attachShader(pr3,sh(gl3.VERTEX_SHADER,vs3));gl3.attachShader(pr3,sh(gl3.FRAGMENT_SHADER,fs3));gl3.linkProgram(pr3);
+  const fBuf = gl3.createBuffer(), loc3 = gl3.getAttribLocation(pr3,'p'), uR3 = gl3.getUniformLocation(pr3,'r'), uZ3 = gl3.getUniformLocation(pr3,'zoom'), uC3 = gl3.getUniformLocation(pr3,'col');
+
+  function renderFrontierSpine(){
+    gl3.useProgram(pr3);
+    gl3.bindBuffer(gl3.ARRAY_BUFFER, fBuf);
+    gl3.enableVertexAttribArray(loc3);
+    gl3.vertexAttribPointer(loc3,3,gl3.FLOAT,false,0,0);
+    gl3.uniform2f(uR3, rotX, rotY);
+    gl3.uniform1f(uZ3, zoom);
+
+    const pulse = 0.25 + Math.sin(Date.now() * 0.004) * 0.08;
+    const cutX = sliceActive ? 0.0 : 0.52;
+    const verts = new Float32Array([
+      -0.85, 0.22, -0.35,  0.85, 0.22,  0.35,
+      -0.85, 0.24, -0.35,  0.85, 0.24,  0.35,
+      cutX, -0.34, -0.45,  cutX,  0.22, -0.45,
+      cutX,  0.22, -0.45,  cutX,  0.22,  0.45,
+      cutX,  0.22,  0.45,  cutX, -0.34,  0.45,
+      cutX, -0.34,  0.45,  cutX, -0.34, -0.45
+    ]);
+    gl3.bufferData(gl3.ARRAY_BUFFER, verts, gl3.DYNAMIC_DRAW);
+    gl3.uniform4f(uC3, 0.92, 0.28, 0.60, pulse + 0.55);
+    gl3.drawArrays(gl3.LINES, 0, 4);
+    if(sliceActive){
+      gl3.uniform4f(uC3, 0.96, 0.62, 0.04, 0.95);
+      gl3.drawArrays(gl3.LINES, 4, 8);
+    }
+    requestAnimationFrame(renderFrontierSpine);
+  }
+  renderFrontierSpine();
+})();
+</script>
