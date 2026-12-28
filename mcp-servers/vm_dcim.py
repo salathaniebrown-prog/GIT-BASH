@@ -38,7 +38,7 @@ def get_dcim_state():
         "ok": True,
         "facility": {
             "name": "FACILITY-A // 1 GW AI DATACENTER",
-            "geo": "36.0726 N, 79.7920 W (GREENSBORO-WEST)",
+            "geo": "36.1048 N, 79.9352 W (NC-68 / PTI-GSO AIRPORT CORRIDOR)",
             "capacity_mw": 1000,
             "active_it_kw": total_kw,
             "pue": 1.08,

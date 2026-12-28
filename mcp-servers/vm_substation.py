@@ -67,7 +67,7 @@ def export_compliance(fmt="json"):
         "ok": True,
         "schema": "ASTRA_FACILITY_A_COMPLIANCE_V1",
         "issued_ts": ts,
-        "geo": "36.0726 N, 79.7920 W (GREENSBORO-WEST)",
+        "geo": "36.1048 N, 79.9352 W (NC-68 / PTI-GSO AIRPORT CORRIDOR)",
         "substation": POWER_STATE,
         "dcim": dcim
     }

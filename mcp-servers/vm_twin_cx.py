@@ -66,7 +66,7 @@ def export_cx_certificate(fmt="json"):
         "ok": True,
         "schema": "ASTRA_COMMISSIONING_IST_CERT_V1",
         "issued_ts": ts,
-        "geo": "36.0726 N, 79.7920 W (GREENSBORO-WEST)",
+        "geo": "36.1048 N, 79.9352 W (NC-68 / PTI-GSO AIRPORT CORRIDOR)",
         "platform": TWIN_CX["platform"],
         "ai_thermal": th,
         "cx_levels": TWIN_CX["cx_levels"]

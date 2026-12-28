@@ -5,6 +5,8 @@ from pathlib import Path
 from vm_index import DB_PATH, WRITE_Q, db_worker, index_all
 from vm_exec import run_module
 from vm_telemetry import get_live_snapshot
+from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
+from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_mode
 from vm_twin_cx import export_cx_certificate, get_twin_cx_status, optimize_ai_cooling, run_cx_level
 from vm_bim import export_bim_20mw_usda, export_master_package, get_bim_status, run_bim_clash_audit, set_construction_phase
@@ -121,6 +123,16 @@ class VMHandler(BaseHTTPRequestHandler):
             res = toggle_auto_mep(params.get("enabled", True))
         elif m == "twin.peering_status":
             res = get_peering_and_mep()
+        elif m == "tandem.status":
+            res = get_tandem_status()
+        elif m == "tandem.filter":
+            res = apply_tandem_filter(params.get("level"), params.get("category"), params.get("section_box"))
+        elif m == "tandem.import":
+            res = import_tandem_cad(params.get("file", "POD_B.rvt"), params.get("fmt", "REVIT_2026"))
+        elif m == "infinite.scale":
+            res = get_infinite_scale(params.get("campus", 1), params.get("hall", 1))
+        elif m == "infinite.compact":
+            res = deep_compact_memory_and_disk()
         elif m == "redfish.power":
             res = bmc_power_action(params.get("node", ""), params.get("action", "PowerCycle"))
         elif m == "substation.status":
@@ -138,7 +150,7 @@ class VMHandler(BaseHTTPRequestHandler):
         else:
             res = {"ok": True, "mounted": params.get("target", "")}
         res.update({"method": m, "port": p, "pid": os.getpid()})
-        if m not in ("vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status"):
+        if m not in ("vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status", "tandem.status", "infinite.scale"):
             WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
         self._json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})
 
@@ -155,9 +167,4 @@ def main():
     threading.Thread(target=db_worker, daemon=True).start()
     threading.Thread(target=auto_frontier_loop, daemon=True).start()
     ports = [int(x) for x in args.ports.split(",") if x.strip()]
-    for pt in ports[1:]:
-        threading.Thread(target=lambda port=pt: ThreadingHTTPServer((args.host, port), VMHandler).serve_forever(), daemon=True).start()
-    ThreadingHTTPServer((args.host, ports[0]), VMHandler).serve_forever()
-
-if __name__ == "__main__":
-    main()
+    for pt in p

@@ -866,3 +866,168 @@ async function setAutoMep(enabled){
   pollTelemetry();
 }
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const tdBtn = document.createElement('button');
+  tdBtn.textContent = 'TANDEM BIM';
+  tdBtn.style.cssText = 'background:#8b5cf6;color:#fff;font-size:10px';
+  tdBtn.onclick = openTandemModal;
+  hdrBtns.prepend(tdBtn);
+})();
+
+async function openTandemModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'AUTODESK TANDEM // WHOLE-BUILDING LIFECYCLE TWIN';
+  mb.textContent = 'Loading Revit/IFC/DWG models, section box & IoT facility metrics...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Tandem unavailable'; return; }
+  const td = res.tandem, ops = td.facility_ops;
+
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'background:#020617;border:1px solid #8b5cf6;padding:7px;border-radius:4px;margin-bottom:8px;color:#c4b5fd';
+  hdr.textContent = td.account + ' | Template: ' + td.template + ' | Energy: ' + ops.energy_mwh_day + ' MWh/d | Occ: ' + ops.occupancy_pct + '% | Operator: ' + ops.shift_lead;
+  mb.appendChild(hdr);
+
+  mb.appendChild(mkRow(
+    'VIEWS & 3D SECTION BOX',
+    '(' + td.active_level + ' | ' + td.active_category + ' | ' + td.section_box + ')',
+    null,
+    [
+      ['L1 WHITE SPACE', '#0284c7', '#fff', () => setTandemFilter('L1_WHITE_SPACE', null, null)],
+      ['MEP ONLY', '#10b981', '#022c22', () => setTandemFilter(null, 'MEP_COOLING_ELEC', null)],
+      ['SLICE BOX', '#f59e0b', '#020617', () => setTandemFilter(null, null, 'SECTION_SLICE_50%')],
+      ['RESET VIEW', '#334155', '#fff', () => setTandemFilter('ALL_LEVELS', 'ALL_MEP_STRUCT', 'FULL_ENVELOPE (100%)')]
+    ]
+  ));
+
+  mb.appendChild(mkRow(
+    'CAD / BIM INGESTION',
+    '(Revit .rvt / IFC / AutoCAD .dwg)',
+    null,
+    [
+      ['+ REVIT .RVT', '#8b5cf6', '#fff', () => importCad('EXPANSION_HALL_B.rvt', 'REVIT_2026')],
+      ['+ IFC4 MEP', '#06b6d4', '#020617', () => importCad('CHILLER_PLANT_B.ifc', 'IFC4_ADD2')]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='BOUND DIGITAL TWIN MODELS & IOT STREAMS (' + ops.rest_streams + ' REST FEEDS)'; mb.appendChild(h1);
+  td.imports.forEach(m => {
+    mb.appendChild(mkRow(m.file, '(' + m.format + ' | ' + m.elements + ' elems | ' + m.status + ')', null, []));
+  });
+}
+
+async function setTandemFilter(level, category, section_box){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.filter',params:{level,category,section_box}})});
+  openTandemModal();
+  pollTelemetry();
+}
+
+async function importCad(file, fmt){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.import',params:{file,fmt}})});
+  openTandemModal();
+  pollTelemetry();
+}
+</script>
+<script>
+let curCampus = 1, curHall = 1;
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const infBtn = document.createElement('button');
+  infBtn.textContent = 'INFINITE 10GW';
+  infBtn.style.cssText = 'background:#22c55e;color:#022c22;font-size:10px';
+  infBtn.onclick = openInfiniteModal;
+  hdrBtns.prepend(infBtn);
+
+  const ramBtn = document.querySelector('#ramCard button');
+  if(ramBtn){
+    const vacBtn = document.createElement('button');
+    vacBtn.textContent = 'VACUUM';
+    vacBtn.style.cssText = 'padding:1px 5px;font-size:9px;margin-left:3px;background:#38bdf8;color:#020617';
+    vacBtn.onclick = () => runRpc('infinite.compact', 'deep');
+    ramBtn.parentNode.appendChild(vacBtn);
+  }
+})();
+
+async function openInfiniteModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'INFINITE PROCEDURAL DATACENTER (ZERO-RAM STREAMING)';
+  mb.textContent = 'Streaming procedural slice...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'infinite.scale',params:{campus:curCampus,hall:curHall}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Infinite engine unavailable'; return; }
+  const vc = res.virtual_capacity;
+
+  const info = document.createElement('div');
+  info.style.cssText = 'background:#020617;border:1px solid #22c55e;padding:7px;border-radius:4px;margin-bottom:8px;color:#4ade80';
+  info.textContent = 'VIR<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const tdBtn = document.createElement('button');
+  tdBtn.textContent = 'TANDEM BIM';
+  tdBtn.style.cssText = 'background:#8b5cf6;color:#fff;font-size:10px';
+  tdBtn.onclick = openTandemModal;
+  hdrBtns.prepend(tdBtn);
+})();
+
+async function openTandemModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'AUTODESK TANDEM // WHOLE-BUILDING LIFECYCLE TWIN';
+  mb.textContent = 'Loading Revit/IFC/DWG models, section box & IoT facility metrics...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Tandem unavailable'; return; }
+  const td = res.tandem, ops = td.facility_ops;
+
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'background:#020617;border:1px solid #8b5cf6;padding:7px;border-radius:4px;margin-bottom:8px;color:#c4b5fd';
+  hdr.textContent = td.account + ' | Template: ' + td.template + ' | Energy: ' + ops.energy_mwh_day + ' MWh/d | Occ: ' + ops.occupancy_pct + '% | Operator: ' + ops.shift_lead;
+  mb.appendChild(hdr);
+
+  mb.appendChild(mkRow(
+    'VIEWS & 3D SECTION BOX',
+    '(' + td.active_level + ' | ' + td.active_category + ' | ' + td.section_box + ')',
+    null,
+    [
+      ['L1 WHITE SPACE', '#0284c7', '#fff', () => setTandemFilter('L1_WHITE_SPACE', null, null)],
+      ['MEP ONLY', '#10b981', '#022c22', () => setTandemFilter(null, 'MEP_COOLING_ELEC', null)],
+      ['SLICE BOX', '#f59e0b', '#020617', () => setTandemFilter(null, null, 'SECTION_SLICE_50%')],
+      ['RESET VIEW', '#334155', '#fff', () => setTandemFilter('ALL_LEVELS', 'ALL_MEP_STRUCT', 'FULL_ENVELOPE (100%)')]
+    ]
+  ));
+
+  mb.appendChild(mkRow(
+    'CAD / BIM INGESTION',
+    '(Revit .rvt / IFC / AutoCAD .dwg)',
+    null,
+    [
+      ['+ REVIT .RVT', '#8b5cf6', '#fff', () => importCad('EXPANSION_HALL_B.rvt', 'REVIT_2026')],
+      ['+ IFC4 MEP', '#06b6d4', '#020617', () => importCad('CHILLER_PLANT_B.ifc', 'IFC4_ADD2')]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='BOUND DIGITAL TWIN MODELS & IOT STREAMS (' + ops.rest_streams + ' REST FEEDS)'; mb.appendChild(h1);
+  td.imports.forEach(m => {
+    mb.appendChild(mkRow(m.file, '(' + m.format + ' | ' + m.elements + ' elems | ' + m.status + ')', null, []));
+  });
+}
+
+async function setTandemFilter(level, category, section_box){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.filter',params:{level,category,section_box}})});
+  openTandemModal();
+  pollTelemetry();
+}
+
+async function importCad(file, fmt){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.import',params:{file,fmt}})});
+  openTandemModal();
+  pollTelemetry();
+}
+</script>

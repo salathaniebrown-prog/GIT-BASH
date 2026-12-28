@@ -99,7 +99,7 @@ def export_master_package(fmt="json"):
         "ok": True,
         "schema": "ASTRA_MASTER_ENGINEERING_PACKAGE_V1",
         "issued_ts": ts,
-        "geo": "36.0726 N, 79.7920 W (GREENSBORO-WEST)",
+        "geo": "36.1048 N, 79.9352 W (NC-68 / PTI-GSO AIRPORT CORRIDOR)",
         "bim_20mw": bim,
         "substation_1gw": sub,
         "dcim_facility_a": dc
