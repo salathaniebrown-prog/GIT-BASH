@@ -441,6 +441,31 @@ initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
   setInterval(refreshStudio, 7000);
 })();
 </script>
+
+<div id="finopsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;padding:16px;overflow:auto;">
+  <div style="background:#0b1220;border:1px solid #0d9488;border-radius:8px;padding:14px;max-width:520px;margin:20px auto;color:#e2e8f0;font-family:monospace;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;">
+      <strong style="color:#2dd4bf;">SOLAR FINOPS &amp; PUE ATTRIBUTION</strong>
+      <button onclick="document.getElementById('finopsModal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+    </div>
+    <div id="finopsBody" style="margin-top:10px;font-size:12px;line-height:1.5;">Loading telemetry...</div>
+    <button onclick="shedNonCritical()" style="margin-top:12px;background:#f59e0b;color:#000;font-weight:bold;border:none;padding:6px 12px;border-radius:4px;">SHED NON-CRITICAL BATCH (-2.4 kW)</button>
+  </div>
+</div>
+<script>
+async function openFinopsModal(){
+  document.getElementById('finopsModal').style.display='block';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'finops.status',params:{}})});
+  const d = (await r.json()).result || {};
+  const rows = (d.clusters||[]).map(c => `<div>• <b>${c.cluster}</b>: ${c.watts}W | $${c.cost_hr}/hr | Solar ${c.solar_pct}%</div>`).join('');
+  document.getElementById('finopsBody').innerHTML = `<div>PUE: <b>${d.pue}</b> | Solar: <b>${d.solar_kw} kW</b> | Net Grid: <b>${d.net_grid_kw} kW</b> | Est Daily: <b>$${d.est_daily_usd}</b></div><hr style="border-color:#1e293b">${rows}`;
+}
+async function shedNonCritical(){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'finops.shed_noncritical',params:{}})});
+  openFinopsModal();
+  pollTelemetry();
+}
+</script>
 </body></html>
 <script>
 (function(){
