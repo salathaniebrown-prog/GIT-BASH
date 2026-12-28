@@ -6,7 +6,7 @@ body{background:#050811;color:#e2e8f0;font-family:monospace;padding:12px;margin:
 h1{font-size:14px;color:#38bdf8;margin:0}
 h2{font-size:12px;color:#f59e0b;margin:0}
 .cwrap{position:relative;margin-bottom:10px;overflow:hidden;border-radius:6px}
-canvas{width:100%;height:210px;display:block;background:#020617;border:1px solid #1e293b;border-radius:6px;touch-action:none}
+canvas{width:100%;height:280px;display:block;background:radial-gradient(circle at 50% 45%, #07192e 0%, #020617 75%);border:1px solid #0ea5e9;box-shadow:inset 0 0 28px rgba(14,165,233,0.22),0 0 14px rgba(14,165,233,0.15);border-radius:6px;touch-action:none}
 #hud{position:absolute;top:8px;left:10px;font-size:11px;color:#38bdf8;pointer-events:none}
 #nlabel{position:absolute;display:none;transform:translate(-50%,-135%);background:rgba(2,6,23,0.92);border:1px solid #10b981;color:#34d399;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:bold;white-space:nowrap;pointer-events:none}
 .gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
@@ -80,7 +80,7 @@ function initGL(){
   const uR=gl.getUniformLocation(pr,'r'), uZ=gl.getUniformLocation(pr,'zoom'), uC=gl.getUniformLocation(pr,'col');
   function frame(){
     cv.width=cv.clientWidth;cv.height=cv.clientHeight;gl.viewport(0,0,cv.width,cv.height);
-    gl.clearColor(0.01,0.02,0.06,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.clearColor(0.0,0.0,0.0,0.0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
     if(!dragging) rotY+=spinRate;
     const dyn=pts.slice(); screenNodes=Array.of();
     const n=Math.max(1,ST.projects.length);
@@ -1537,4 +1537,73 @@ async function openEccModal(injectBits){
   }
   pollTelemetry();
 }
+</script>
+<script>
+(function(){
+  const cwrap = document.querySelector('.cwrap');
+  const beacons = [
+    {id:'bSub', txt:'230kV SUBSTATION [LOCKED]', x:0.16, y:0.22, col:'#f59e0b'},
+    {id:'bOpt', txt:'3,000-STRAND DWDM // 3.2Tb/s', x:0.78, y:0.18, col:'#ec4899'},
+    {id:'bCore', txt:'FACILITY-A // 1GW AI CORE', x:0.50, y:0.78, col:'#38bdf8'},
+    {id:'bBeta', txt:'DC-BETA // PIEDMONT-EAST', x:0.82, y:0.72, col:'#10b981'}
+  ];
+  beacons.forEach(b => {
+    const el = document.createElement('div');
+    el.textContent = b.txt;
+    el.style.cssText = 'position:absolute;left:'+(b.x*100)+'%;top:'+(b.y*100)+'%;transform:translate(-50%,-50%);font-size:9px;font-weight:bold;color:'+b.col+';background:rgba(2,6,23,0.78);border:1px solid '+b.col+';padding:2px 5px;border-radius:3px;pointer-events:none;white-space:nowrap;box-shadow:0 0 6px rgba(0,0,0,0.8)';
+    cwrap.appendChild(el);
+  });
+
+  const gl4 = cv.getContext('webgl');
+  if(!gl4) return;
+  const vs4 = 'attribute vec3 p;uniform vec2 r;uniform float zoom;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.78*zoom,q.y*1.28*zoom,q.z*0.5,1.0+q.z*0.38);gl_PointSize=6.0;}';
+  const fs4 = 'precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
+  const sh = (t,s)=>{const o=gl4.createShader(t);gl4.shaderSource(o,s);gl4.compileShader(o);return o;};
+  const pr4 = gl4.createProgram();gl4.attachShader(pr4,sh(gl4.VERTEX_SHADER,vs4));gl4.attachShader(pr4,sh(gl4.FRAGMENT_SHADER,fs4));gl4.linkProgram(pr4);
+  const hBuf = gl4.createBuffer(), loc4 = gl4.getAttribLocation(pr4,'p'), uR4 = gl4.getUniformLocation(pr4,'r'), uZ4 = gl4.getUniformLocation(pr4,'zoom'), uC4 = gl4.getUniformLocation(pr4,'col');
+
+  function renderHDScene(){
+    gl4.useProgram(pr4);
+    gl4.bindBuffer(gl4.ARRAY_BUFFER, hBuf);
+    gl4.enableVertexAttribArray(loc4);
+    gl4.vertexAttribPointer(loc4,3,gl4.FLOAT,false,0,0);
+    gl4.uniform2f(uR4, rotX, rotY);
+    gl4.uniform1f(uZ4, zoom);
+
+    const t = Date.now() * 0.0015;
+    const ring = [];
+    for(let i=0;i<64;i++){
+      const u = (i/64)*Math.PI*2 + t;
+      ring.push(1.08*Math.cos(u), -0.08*Math.cos(u*2), 1.08*Math.sin(u));
+    }
+    const rArr = new Float32Array(ring);
+    gl4.bufferData(gl4.ARRAY_BUFFER, rArr, gl4.DYNAMIC_DRAW);
+    gl4.uniform4f(uC4, 0.06, 0.85, 0.95, 0.55);
+    gl4.drawArrays(gl4.LINE_LOOP, 0, 64);
+
+    if(bimPhase >= 5){
+      const boxes = [];
+      const hTop = bimPhase >= 6 ? 0.08 : -0.06;
+      for(let r=-1;r<=1;r++){
+        for(let c=-3;c<=3;c++){
+          const cx = c*0.13, cz = r*0.24, dx = 0.038, dz = 0.055, y0 = -0.32;
+          boxes.push(
+            cx-dx,y0,cz-dz, cx+dx,y0,cz-dz, cx+dx,y0,cz-dz, cx+dx,y0,cz+dz,
+            cx+dx,y0,cz+dz, cx-dx,y0,cz+dz, cx-dx,y0,cz+dz, cx-dx,y0,cz-dz,
+            cx-dx,hTop,cz-dz, cx+dx,hTop,cz-dz, cx+dx,hTop,cz-dz, cx+dx,hTop,cz+dz,
+            cx+dx,hTop,cz+dz, cx-dx,hTop,cz+dz, cx-dx,hTop,cz+dz, cx-dx,hTop,cz-dz,
+            cx-dx,y0,cz-dz, cx-dx,hTop,cz-dz, cx+dx,y0,cz-dz, cx+dx,hTop,cz-dz,
+            cx+dx,y0,cz+dz, cx+dx,hTop,cz+dz, cx-dx,y0,cz+dz, cx-dx,hTop,cz+dz
+          );
+        }
+      }
+      const bArr = new Float32Array(boxes);
+      gl4.bufferData(gl4.ARRAY_BUFFER, bArr, gl4.DYNAMIC_DRAW);
+      gl4.uniform4f(uC4, 0.02, 0.92, 0.65, 0.85);
+      gl4.drawArrays(gl4.LINES, 0, bArr.length/3);
+    }
+    requestAnimationFrame(renderHDScene);
+  }
+  renderHDScene();
+})();
 </script>
