@@ -16,6 +16,7 @@ def auto_frontier_loop():
         time.sleep(300)
         try:
             frontier_sync_and_audit(mode="auto_5m")
+            run_load_shed_cascade(force_surge=False)
         except Exception:
             pass
 

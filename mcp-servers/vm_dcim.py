@@ -53,6 +53,19 @@ def get_dcim_state():
             "water_flow_lpm": 4820,
             "wue_l_kwh": 0.14
         },
+                "optical_mpoe": {
+            "trunk": "MPOE-01..04 // 3,000-STRAND DWDM",
+            "bandwidth_tbps": 3.2,
+            "optical_loss_db": 1.18,
+            "span": "GREENSBORO-WEST <-> PIEDMONT-EAST"
+        },
+        "ae_storage": {
+            "raw_capacity_pb": 24.0,
+            "usable_pb": 21.6,
+            "codec": "DUAL-NET-AUTOENCODER-Z16",
+            "compression_ratio": "4.8:1",
+            "active_datasets_pb": 18.4
+        },
         "nodes": nodes,
         "topology": [
             "PROX-A01-H100 -> STOR-A03-NVME (400GbE RoCEv2)",
