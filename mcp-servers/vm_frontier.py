@@ -42,6 +42,28 @@ def list_capsules():
         out.append({"name": d.name, "ts": ts, "seal": seal, "files": files})
     return {"ok": True, "capsules": out}
 
+def build_forensic_receipt(target_name):
+    cap = CAPSULE_DIR / target_name
+    if not cap.is_dir():
+        return {"ok": False, "error": f"Capsule not found: {target_name}"}
+    manifest = {}
+    for f in sorted(cap.iterdir()):
+        if f.is_file():
+            full_sha = hashlib.sha256(f.read_bytes()).hexdigest()
+            manifest[f.name] = {"bytes": f.stat().st_size, "sha256": full_sha}
+    digest = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+    return {
+        "ok": True,
+        "schema": "ASTRA_FRONTIER_FORENSIC_V1",
+        "capsule": target_name,
+        "issued_ts": round(time.time(), 3),
+        "node": "GREENSBORO-01",
+        "repos_verified": [r.name for r in REPOS if r.exists()],
+        "file_count": len(manifest),
+        "receipt_sha256": digest,
+        "manifest": manifest
+    }
+
 def diff_capsule(target_name):
     cap = CAPSULE_DIR / target_name
     live = HOME / "projects/GIT-BASH/mcp-servers"

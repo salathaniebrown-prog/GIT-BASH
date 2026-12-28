@@ -149,6 +149,14 @@ async function openCapsules(){
     return '<div class="row"><span><b style="color:#a855f7">'+c.seal+'</b> <i style="color:#94a3b8">('+dt+' | '+c.files+'f)</i></span><button style="background:#a855f7;color:#fff" onclick="restoreCap(''+c.name+'')">RESTORE</button></div>';
   }).join('');
 }
+async function dlReceipt(name){
+  const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.receipt',params:{target:name}})});
+  const j=await r.json(), res=j.result;
+  if(!res.ok){alert(res.error);return;}
+  const blob=new Blob([JSON.stringify(res,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+'_forensic_receipt.json'; a.click();
+  URL.revokeObjectURL(a.href);
+}
 async function previewDiff(name){
   const box=document.getElementById('diffBox')||(()=>{const d=document.createElement('div');d.id='diffBox';d.style.cssText='margin-top:10px;border-top:1px solid #334155;padding-top:8px';document.getElementById('mBody').appendChild(d);return d;})();
   box.innerHTML='<i style="color:#38bdf8">Computing LIVE vs CAPSULE diff...</i>';
