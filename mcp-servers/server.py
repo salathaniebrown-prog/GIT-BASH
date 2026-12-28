@@ -1,12 +1,25 @@
 #!/usr/bin/env python3
-import argparse, json, os, signal, threading, time
+import argparse, gc, json, os, signal, sqlite3, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from vm_index import WRITE_Q, db_worker, index_all
+from vm_index import DB_PATH, WRITE_Q, db_worker, index_all
 from vm_exec import run_module
 from vm_telemetry import get_live_snapshot
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
+
+def reclaim_memory():
+    collected = gc.collect()
+    wal_pages = 0
+    if DB_PATH.exists():
+        try:
+            conn = sqlite3.connect(str(DB_PATH), timeout=5.0)
+            row = conn.execute("PRAGMA wal_checkpoint(TRUNCATE);").fetchone()
+            conn.close()
+            wal_pages = row[1] if row and len(row) > 1 else 0
+        except Exception:
+            pass
+    return {"ok": True, "gc_collected": collected, "wal_checkpoint_pages": wal_pages}
 
 class VMHandler(BaseHTTPRequestHandler):
     def _json(self, code, data):
@@ -42,7 +55,12 @@ class VMHandler(BaseHTTPRequestHandler):
         req = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
         m = req.get("method", "unknown")
         params = req.get("params", {})
-        res = run_module(params.get("target", "")) if m == "vm.exec" else {"ok": True, "mounted": params.get("target", "")}
+        if m == "vm.exec":
+            res = run_module(params.get("target", ""))
+        elif m == "vm.reclaim":
+            res = reclaim_memory()
+        else:
+            res = {"ok": True, "mounted": params.get("target", "")}
         res.update({"method": m, "port": p, "pid": os.getpid()})
         WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
         self._json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})

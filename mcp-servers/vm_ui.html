@@ -23,7 +23,7 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
 <div class="box"><h1>ASTRA ALL-PROJECT VM DATACENTER</h1><div id="meta">Loading...</div></div>
 <div class="cwrap"><canvas id="glc"></canvas><div id="hud">Drag to rotate 3D | Tap orbiting node to mount</div><div id="nlabel"></div></div>
 <div class="gauges">
-  <div class="g" id="ramCard"><div class="t">DEVICE RAM (/proc/meminfo)</div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
+  <div class="g" id="ramCard"><div class="t" style="display:flex;justify-content:space-between"><span>DEVICE RAM</span><button style="padding:1px 5px;font-size:9px" onclick="runRpc('vm.reclaim','ram')">RECLAIM</button></div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
   <div class="g"><div class="t">THERMAL & BATTERY</div><div class="v" id="gTherm">--</div><div class="s" id="gBatt">--</div></div>
   <div class="g"><div class="t">SOLAR MATRIX</div><div class="v" id="gSolar">--</div><div class="s" id="gSolarSub">GREENSBORO-01</div></div>
   <div class="g"><div class="t">SATELLITE & MESH3D</div><div class="v" id="gSat">--</div><div class="s" id="gMeshSub">--</div></div>
@@ -33,17 +33,17 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
 <div class="box"><h2>PROJECT CLUSTERS</h2><div id="pl"></div></div>
 <div class="box"><h2>CORE ENGINES & SNAPSHOTS</h2><div id="ml"></div></div>
 <script>
-let ST={projects:Array.of(),modules:Array.of()}, spinRate=0.012, rotY=0, rotX=0.25, dragging=false, moved=false, lx=0, ly=0, screenNodes=Array.of(), activeNode=null;
+let ST={projects:Array.of(),modules:Array.of()}, spinRate=0.012, rotY=0, rotX=0.25, zoom=1.0, pinchD=0, dragging=false, moved=false, lx=0, ly=0, screenNodes=Array.of(), activeNode=null;
 const cv=document.getElementById('glc'), gl=cv.getContext('webgl'), lbl=document.getElementById('nlabel');
 function proj3D(x,y,z){
   const cy=Math.cos(rotY),sy=Math.sin(rotY),rx=x*cy-z*sy,rz=x*sy+z*cy;
   const cx=Math.cos(rotX),sx=Math.sin(rotX),ry=y*cx-rz*sx,fz=y*sx+rz*cx;
   const w=1.0+fz*0.4;
-  return {sx:(rx*0.75/w+1)*0.5*cv.clientWidth, sy:(1-ry*1.25/w)*0.5*cv.clientHeight, z:fz};
+  return {sx:(rx*0.75*zoom/w+1)*0.5*cv.clientWidth, sy:(1-ry*1.25*zoom/w)*0.5*cv.clientHeight, z:fz};
 }
 function initGL(){
   if(!gl)return;
-  const vs='attribute vec3 p;uniform vec2 r;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.75,q.y*1.25,q.z*0.5,1.0+q.z*0.4);gl_PointSize=5.5;}';
+  const vs='attribute vec3 p;uniform vec2 r;uniform float zoom;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.75*zoom,q.y*1.25*zoom,q.z*0.5,1.0+q.z*0.4);gl_PointSize=5.5;}';
   const fs='precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
@@ -51,7 +51,7 @@ function initGL(){
   for(let i=0;i<60;i++){const th=i*0.35,ph=Math.acos(1-2*(i+0.5)/60);pts.push(0.5*Math.sin(ph)*Math.cos(th),0.5*Math.cos(ph),0.5*Math.sin(ph)*Math.sin(th));}
   const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
-  const uR=gl.getUniformLocation(pr,'r'), uC=gl.getUniformLocation(pr,'col');
+  const uR=gl.getUniformLocation(pr,'r'),uZ=gl.getUniformLocation(pr,'zoom'), uC=gl.getUniformLocation(pr,'col');
   function frame(){
     cv.width=cv.clientWidth;cv.height=cv.clientHeight;gl.viewport(0,0,cv.width,cv.height);
     gl.clearColor(0.01,0.02,0.06,1);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -74,7 +74,7 @@ function initGL(){
       lbl.textContent=tracked.name+' ('+tracked.files+'f)';
     }else{lbl.style.display='none';}
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);
-    gl.uniform2f(uR,rotX,rotY);
+    gl.uniform2f(uR,rotX,rotY);gl.uniform1f(uZ,zoom);
     gl.uniform4f(uC,0.22,0.74,0.97,1);gl.drawArrays(gl.LINE_LOOP,0,60);gl.drawArrays(gl.POINTS,0,60);
     gl.uniform4f(uC,0.06,0.73,0.51,1);gl.drawArrays(gl.LINE_LOOP,60,n);gl.drawArrays(gl.POINTS,60,n);
     requestAnimationFrame(frame);
@@ -87,6 +87,8 @@ function pickNode(cx,cy){
   for(const nd of screenNodes){const d=Math.hypot(nd.x-tx,nd.y-ty);if(d<bd){bd=d;best=nd;}}
   return best;
 }
+cv.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinchD>0)zoom=Math.min(2.4,Math.max(0.5,zoom*(d/pinchD)));pinchD=d;}},{passive:true});
+cv.addEventListener('touchend',()=>{pinchD=0;});
 cv.addEventListener('pointerdown',e=>{dragging=true;moved=false;lx=e.clientX;ly=e.clientY;});
 cv.addEventListener('pointermove',e=>{
   if(!dragging){const h=pickNode(e.clientX,e.clientY);if(h)activeNode=h.name;return;}
