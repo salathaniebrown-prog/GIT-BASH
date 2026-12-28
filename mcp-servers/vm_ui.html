@@ -1207,3 +1207,68 @@ openGuardModal = async function(heal){
   ), mb.children[1] || null);
 };
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const iotBtn = document.createElement('button');
+  iotBtn.textContent = 'IOT / WSN';
+  iotBtn.style.cssText = 'background:#14b8a6;color:#022c22;font-size:10px';
+  iotBtn.onclick = openIotWsnModal;
+  hdrBtns.prepend(iotBtn);
+})();
+
+async function openIotWsnModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = '4-LAYER IOT ARCHITECTURE // WSN MESH & CELLULAR BACKHAUL';
+  mb.textContent = 'Querying 4-layer IoT stack, WSN mesh coordinator & 5G/LTE-M cellular modem...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'iot.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'IoT/WSN unavailable'; return; }
+  const iot = res.iot, wsn = iot.wsn_mesh, cb = iot.cellular_backhaul;
+
+  mb.appendChild(mkRow(
+    'CELLULAR BACKHAUL [' + cb.sync_mode + ']',
+    '(' + cb.carrier_primary + ' | RSRP: ' + cb.rsrp_dbm + 'dBm | RTT: ' + cb.rtt_ms + 'ms | Buf: ' + cb.buffered_frames + ')',
+    null,
+    [
+      ['SYNC 5G NOW', '#10b981', '#022c22', () => cellSync(false)],
+      ['FAILOVER LTE-M', '#f59e0b', '#020617', () => cellSync(true)]
+    ]
+  ));
+
+  mb.appendChild(mkRow(
+    'WSN TOPOLOGY: ' + wsn.topology,
+    '(Coord: ' + wsn.coordinator + ' | Hops: ' + wsn.hops_avg + ' | PDR: ' + wsn.packet_delivery_pct + '%)',
+    null,
+    [
+      ['SELF-HEAL MESH', '#14b8a6', '#022c22', () => setWsnTopo('SELF_HEALING_MESH')],
+      ['CLUSTER TREE', '#0284c7', '#fff', () => setWsnTopo('CLUSTER_TREE')],
+      ['STAR', '#334155', '#fff', () => setWsnTopo('STAR')]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='4-LAYER IOT SYSTEMS ARCHITECTURE'; mb.appendChild(h1);
+  iot.layers.forEach(l => {
+    mb.appendChild(mkRow(l.layer + ': ' + l.name, '(' + l.proto + ' | ' + l.status + ')', null, []));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin:8px 0 4px;color:#a855f7'; h2.textContent='WSN MULTI-NODE CLUSTERS (1,420 EDGE SENSORS)'; mb.appendChild(h2);
+  wsn.clusters.forEach(c => {
+    mb.appendChild(mkRow(c.id + ' -> ' + c.parent, '(' + c.sensors + ' nodes | ' + c.rssi_dbm + ' dBm | ' + c.state + ')', null, []));
+  });
+}
+
+async function setWsnTopo(topo){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'iot.wsn_topo',params:{topo}})});
+  openIotWsnModal();
+  pollTelemetry();
+}
+
+async function cellSync(drop){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'iot.cell_sync',params:{drop}})});
+  openIotWsnModal();
+  pollTelemetry();
+}
+</script>
