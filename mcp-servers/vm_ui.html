@@ -377,6 +377,70 @@ initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
   card.appendChild(row);
 })();
 </script>
+<script>
+(function() {
+  if (document.getElementById('mep-rtx-sim2real-card')) return;
+  const host = document.querySelector('.grid, #cards, main, body') || document.body;
+  const card = document.createElement('div');
+  card.id = 'mep-rtx-sim2real-card';
+  card.style.cssText = 'background:linear-gradient(145deg,rgba(13,22,42,0.95),rgba(6,10,20,0.98));border:1px solid rgba(6,182,212,0.4);border-radius:10px;padding:12px;margin:10px 0;color:#f8fafc;font-family:monospace;font-size:12px;';
+
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'color:#22d3ee;font-weight:bold;margin-bottom:8px;letter-spacing:0.6px;';
+  hdr.textContent = 'MEP STUDIO + 4D BIM + RTX DIGITAL TWIN + SIM-TO-REAL TELEOPERATION';
+  card.appendChild(hdr);
+
+  const box = document.createElement('div');
+  box.style.cssText = 'background:rgba(4,8,18,0.88);border:1px solid #1e293b;padding:9px;border-radius:6px;margin-bottom:8px;line-height:1.5;color:#cbd5e1;';
+  box.textContent = 'Loading MEP Studio Equipment Schedule, 4D BIM Phase & Sim-to-Real Policy Telemetry...';
+  card.appendChild(box);
+
+  async function rpc(method, params) {
+    const r = await fetch('http://localhost:8355/rpc', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({jsonrpc: '2.0', id: Date.now(), method: method, params: params || {}})
+    });
+    const j = await r.json();
+    return j.result || j;
+  }
+
+  async function refreshStudio() {
+    try {
+      const st = await rpc('studio.status', {});
+      if (!st || !st.mep_studio) return;
+      const m = st.mep_studio;
+      const s = m.schedule;
+      const f = st.facility_sensors;
+      const t = st.sim2real_teleop;
+      box.textContent =
+        'MEP SCHEDULE: ' + s.gpu_cabinets + ' Racks | ' + s.in_row_cdus_1_5mw + ' CDUs | ' + s.lfp_battery_cabinets_n1 + ' BBU Cabs | ' + s.pad_transformers_2500kva + ' XFMRs (' + m.total_it_mw + 'MW | Est. $' + m.estimated_capex_usd_m + 'M) || ' +
+        '4D BIM: Phase P0' + st.bim_4d.active_phase + ' | Bat SOC ' + f.battery_soc_pct + '% | Leak: ' + (f.leak_alarm ? 'ALARM (' + f.leak_zone + ')' : 'CLEAR') + ' || ' +
+        'SIM2REAL TELEOP: ' + t.human_demos_collected.toLocaleString() + ' Human Demos + ' + (t.sim_rollouts / 1000) + 'k Sim Rollouts (' + t.policy_success_rate_pct + '% Success)';
+    } catch (e) {}
+  }
+
+  if (typeof mkRow === 'function') {
+    card.appendChild(mkRow(
+      '4D BIM STAGING & LEAK / TELEOP CONTROLS',
+      'Synchronize 3D VR Facility (:8321) + MEP Cost & Sim2Real Rollouts',
+      null,
+      Array.of(
+        Array.of('4D: P02 SHELL', '#64748b', '#fff', async () => { await rpc('studio.phase4d', {phase: 2}); refreshStudio(); }),
+        Array.of('4D: P04 BBU/CDU', '#0ea5e9', '#060913', async () => { await rpc('studio.phase4d', {phase: 4}); refreshStudio(); }),
+        Array.of('4D: P06 LIVE', '#10b981', '#060913', async () => { await rpc('studio.phase4d', {phase: 6}); refreshStudio(); }),
+        Array.of('TEST LEAK ALARM', '#ef4444', '#fff', async () => { await rpc('studio.leak', {active: true, zone: 'AISLE_B_CDU_03'}); refreshStudio(); }),
+        Array.of('CLEAR LEAK', '#22c55e', '#060913', async () => { await rpc('studio.leak', {active: false}); refreshStudio(); }),
+        Array.of('+500 TELEOP DEMOS', '#a855f7', '#fff', async () => { await rpc('studio.teleop', {demos: 500}); refreshStudio(); })
+      )
+    ));
+  }
+
+  host.appendChild(card);
+  refreshStudio();
+  setInterval(refreshStudio, 7000);
+})();
+</script>
 </body></html>
 <script>
 (function(){

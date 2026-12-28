@@ -2111,5 +2111,188 @@
   setTimeout(enhanceVisuals3D, 1500);
 })();
 </script>
+<script>
+(function() {
+  let activeCamPreset = 'OVERVIEW';
+  const keys = {};
+  window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+  window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+  function setCamPreset(name) {
+    activeCamPreset = name;
+    if (!window.camera) return;
+    if (name === 'OVERVIEW') { window.camera.position.set(0, 14, 22); window.camera.lookAt(0, 1.5, 0); }
+    if (name === 'AISLE') { window.camera.position.set(0, 1.7, 9.5); window.camera.lookAt(0, 1.5, -8); }
+    if (name === 'BATTERY') { window.camera.position.set(11.5, 2.0, 6); window.camera.lookAt(15.5, 1.4, 0); }
+    if (name === 'LEAK') { window.camera.position.set(-12, 1.4, 11); window.camera.lookAt(-15, 0.2, 0); }
+    if (name === 'TELEOP') { window.camera.position.set(2.5, 2.1, 13.5); window.camera.lookAt(0, 1.2, 10.5); }
+  }
+
+  function injectVrHud() {
+    if (document.getElementById('dc-vr-nav-bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'dc-vr-nav-bar';
+    bar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(4,8,18,0.92);border:1px solid #06b6d4;padding:8px 12px;border-radius:10px;font-family:monospace;font-size:11px;';
+    const presets = Array.of(
+      Array.of('VR HALL OVERVIEW', 'OVERVIEW'),
+      Array.of('1ST-PERSON AISLE', 'AISLE'),
+      Array.of('BATTERY CABINETS', 'BATTERY'),
+      Array.of('LEAK ROPE', 'LEAK'),
+      Array.of('SIM2REAL TELEOP', 'TELEOP')
+    );
+    presets.forEach(pr => {
+      const b = document.createElement('button');
+      b.textContent = pr.at(0);
+      b.style.cssText = 'background:#0f172a;color:#38bdf8;border:1px solid #1e293b;padding:5px 8px;border-radius:6px;cursor:pointer;font-weight:bold;';
+      b.onclick = () => setCamPreset(pr.at(1));
+      bar.appendChild(b);
+    });
+    const readout = document.createElement('div');
+    readout.id = 'dc-vr-readout';
+    readout.style.cssText = 'width:100%;text-align:center;color:#34d399;margin-top:4px;';
+    readout.textContent = 'RTX PBR ACTIVE // WASD Walk | 256 CAD Racks | Battery SOC 99.2% | Leak Rope: NOMINAL';
+    bar.appendChild(readout);
+    document.body.appendChild(bar);
+  }
+
+  function renderFullCadTwin(st) {
+    if (!window.THREE || !window.scene) return;
+    // Hide legacy planetary/orbital meshes so the physical datacenter hall is crystal clear
+    window.scene.children.forEach(obj => {
+      if (obj.name && (obj.name.includes('Planet') || obj.name.includes('Orbit') || obj.name.includes('Globe'))) {
+        obj.visible = false;
+      }
+    });
+
+    let root = window.scene.getObjectByName('HpeOpManagerCadTwin');
+    if (root) window.scene.remove(root);
+    root = new window.THREE.Group();
+    root.name = 'HpeOpManagerCadTwin';
+
+    const phase = (st && st.bim_4d) ? Number(st.bim_4d.active_phase || 6) : 6;
+    const leakAlarm = (st && st.facility_sensors) ? Boolean(st.facility_sensors.leak_alarm) : false;
+
+    // 1. Reflective Raised Epoxy Floor + Ambient/Point RTX Lights (Phase >= 1)
+    const floor = new window.THREE.Mesh(
+      new window.THREE.BoxGeometry(38, 0.25, 34),
+      new window.THREE.MeshStandardMaterial({color: 0x0b1220, metalness: 0.75, roughness: 0.22})
+    );
+    floor.position.y = -0.125;
+    root.add(floor);
+
+    if (!window.scene.getObjectByName('RtxKeyLight')) {
+      const p1 = new window.THREE.PointLight(0x38bdf8, 2.2, 45);
+      p1.name = 'RtxKeyLight';
+      p1.position.set(0, 6.5, 0);
+      window.scene.add(p1);
+      const amb = new window.THREE.AmbientLight(0x94a3b8, 0.9);
+      window.scene.add(amb);
+    }
+
+    // 2. Structural Shell & Glass Cold-Aisle Containment (Phase >= 2)
+    if (phase >= 2) {
+      const wallMat = new window.THREE.MeshPhysicalMaterial({color: 0x0ea5e9, transparent: true, opacity: 0.12, roughness: 0.1, metalness: 0.2});
+      const shell = new window.THREE.Mesh(new window.THREE.BoxGeometry(38, 7.5, 34), wallMat);
+      shell.position.y = 3.75;
+      root.add(shell);
+    }
+
+    // 3. LFP Battery Cabinets & Optical Leak Detection Rope (Phase >= 4)
+    if (phase >= 4) {
+      const batGeo = new window.THREE.BoxGeometry(1.1, 2.3, 1.2);
+      const batMat = new window.THREE.MeshStandardMaterial({color: 0x10b981, emissive: 0x065f46, emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.25});
+      for (let z = -10; z <= 8; z += 2.2) {
+        const bCab = new window.THREE.Mesh(batGeo, batMat);
+        bCab.position.set(16.2, 1.15, z);
+        root.add(bCab);
+      }
+
+      // Optical Leak Rope around perimeter
+      const ropeCol = leakAlarm ? 0xef4444 : 0x06b6d4;
+      const ropeMat = new window.THREE.MeshBasicMaterial({color: ropeCol});
+      const ropeN = new window.THREE.Mesh(new window.THREE.BoxGeometry(34, 0.08, 0.08), ropeMat);
+      ropeN.position.set(0, 0.05, -14.5);
+      const ropeS = new window.THREE.Mesh(new window.THREE.BoxGeometry(34, 0.08, 0.08), ropeMat);
+      ropeS.position.set(0, 0.05, 14.5);
+      const ropeW = new window.THREE.Mesh(new window.THREE.BoxGeometry(0.08, 0.08, 29), ropeMat);
+      ropeW.position.set(-17, 0.05, 0);
+      root.add(ropeN, ropeS, ropeW);
+    }
+
+    // 4. High-Fidelity CAD Server Racks with Emissive Activity Strips (Phase >= 5)
+    if (phase >= 5) {
+      const cabGeo = new window.THREE.BoxGeometry(0.75, 2.25, 1.1);
+      const ledGeo = new window.THREE.BoxGeometry(0.06, 1.85, 0.04);
+      const cabMat = new window.THREE.MeshStandardMaterial({color: 0x1e293b, metalness: 0.85, roughness: 0.25});
+      const ledMat = new window.THREE.MeshBasicMaterial({color: 0x38bdf8});
+      for (let row = -3; row <= 2; row++) {
+        for (let col = -7; col <= 7; col++) {
+          const x = col * 1.35;
+          const z = row * 3.2;
+          const rack = new window.THREE.Mesh(cabGeo, cabMat);
+          rack.position.set(x, 1.125, z);
+          const led = new window.THREE.Mesh(ledGeo, ledMat);
+          led.position.set(x + 0.25, 1.15, z + 0.56);
+          root.add(rack, led);
+        }
+      }
+    }
+
+    // 5. Sim-to-Real Dual-Arm Teleoperation Cell (Front Bay z = +10.5)
+    const ped = new window.THREE.Mesh(
+      new window.THREE.CylinderGeometry(0.55, 0.7, 0.9, 16),
+      new window.THREE.MeshStandardMaterial({color: 0xf59e0b, metalness: 0.8, roughness: 0.2})
+    );
+    ped.position.set(0, 0.45, 10.5);
+    const armL = new window.THREE.Mesh(
+      new window.THREE.BoxGeometry(0.16, 1.1, 0.16),
+      new window.THREE.MeshStandardMaterial({color: 0xe2e8f0, metalness: 0.9, roughness: 0.15})
+    );
+    armL.position.set(-0.45, 1.25, 10.5);
+    armL.rotation.z = 0.35;
+    const armR = armL.clone();
+    armR.position.set(0.45, 1.25, 10.5);
+    armR.rotation.z = -0.35;
+    root.add(ped, armL, armR);
+
+    window.scene.add(root);
+
+    const rd = document.getElementById('dc-vr-readout');
+    if (rd && st && st.facility_sensors && st.mep_studio) {
+      const fs = st.facility_sensors;
+      const ms = st.mep_studio;
+      rd.style.color = fs.leak_alarm ? '#ef4444' : '#34d399';
+      rd.textContent = '4D BIM: P0' + phase + ' | ' + ms.racks + ' Racks (' + ms.total_it_mw + 'MW / $' + ms.estimated_capex_usd_m + 'M) | Util ' + fs.avg_server_util_pct + '% | Bat SOC ' + fs.battery_soc_pct + '% | Leak: ' + (fs.leak_alarm ? 'ALARM ' + fs.leak_zone : 'NOMINAL');
+    }
+  }
+
+  setInterval(() => {
+    if (!window.camera) return;
+    const spd = 0.35;
+    if (keys['w'] || keys['arrowup']) window.camera.position.z -= spd;
+    if (keys['s'] || keys['arrowdown']) window.camera.position.z += spd;
+    if (keys['a'] || keys['arrowleft']) window.camera.position.x -= spd;
+    if (keys['d'] || keys['arrowright']) window.camera.position.x += spd;
+  }, 30);
+
+  setTimeout(() => {
+    injectVrHud();
+    setCamPreset('OVERVIEW');
+    renderFullCadTwin(null);
+  }, 1200);
+
+  setInterval(async () => {
+    try {
+      const r = await fetch('http://localhost:8355/rpc', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jsonrpc: '2.0', id: 88, method: 'studio.status', params: {}})
+      });
+      const j = await r.json();
+      if (j && j.result) renderFullCadTwin(j.result);
+    } catch (e) {}
+  }, 6000);
+})();
+</script>
 </body>
 </html>

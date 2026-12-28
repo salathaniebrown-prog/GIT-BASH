@@ -1,3 +1,5 @@
+from vm_rtx_sim2real import RtxStudioSim2RealEngine
+studio_engine = RtxStudioSim2RealEngine()
 from vm_cfd_neural import CfdNeuralSurrogateEngine
 cfd_engine = CfdNeuralSurrogateEngine()
 from vm_cooling_tiers import CoolingTiersController
@@ -135,6 +137,11 @@ def dispatch_rpc(m, params):
     if m == "cooling.auto": return cooling_ctrl.auto_stage(params.get("kw_per_rack", 90.0), params.get("racks", 240), params.get("ambient_c", 25.0))
     if m == "cfd.status": return cfd_engine.get_state()
     if m == "cfd.run": return cfd_engine.run_pipeline(params.get("mesh", "FINE"), params.get("kw_per_rack", 85.0), params.get("inlet_ms", 3.6), params.get("supply_c", 20.5), bool(params.get("neural", True)))
+    if m == "studio.status": return studio_engine.get_state()
+    if m == "studio.phase4d": return studio_engine.set_4d_phase(params.get("phase", 6))
+    if m == "studio.mep": return studio_engine.calc_mep_schedule(params.get("racks", 256), params.get("kw_per_rack", 90.0))
+    if m == "studio.leak": return studio_engine.toggle_leak_test(bool(params.get("active", False)), params.get("zone", "AISLE_B_CDU_03"))
+    if m == "studio.teleop": return studio_engine.step_teleop(params.get("demos", 250))
     return {"ok": True, "mounted": params.get("target", "")}
 
 class VMHandler(BaseHTTPRequestHandler):
