@@ -5,21 +5,24 @@ body{background:#050811;color:#e2e8f0;font-family:monospace;padding:12px;margin:
 .box{background:#0b1120;border:1px solid #1e293b;border-radius:6px;padding:10px;margin-bottom:10px}
 h1{font-size:14px;color:#38bdf8;margin:0 0 4px}
 h2{font-size:12px;color:#f59e0b;margin:0 0 6px}
-canvas{width:100%;height:190px;display:block;background:#020617;border:1px solid #1e293b;border-radius:6px;margin-bottom:10px}
+.cwrap{position:relative;margin-bottom:10px}
+canvas{width:100%;height:210px;display:block;background:#020617;border:1px solid #1e293b;border-radius:6px;touch-action:none}
+#hud{position:absolute;top:8px;left:10px;font-size:11px;color:#38bdf8;pointer-events:none}
 .gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 .g{background:#0b1120;border:1px solid #1e293b;border-radius:6px;padding:8px}
 .g .t{font-size:10px;color:#94a3b8}
 .g .v{font-size:13px;font-weight:bold;color:#10b981;margin:2px 0}
 .g .s{font-size:10px;color:#38bdf8}
+.warn{border-color:#ef4444!important}.warn .v{color:#ef4444!important}
 .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b;font-size:11px}
 input{width:100%;box-sizing:border-box;background:#020617;border:1px solid #334155;color:#fff;padding:7px;border-radius:4px;margin-bottom:8px;font-family:monospace}
 button{background:#10b981;color:#022c22;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-family:monospace}
 pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color:#34d399;white-space:pre-wrap;max-height:110px;overflow-y:auto;margin:0}
 </style></head><body>
 <div class="box"><h1>ASTRA ALL-PROJECT VM DATACENTER</h1><div id="meta">Loading...</div></div>
-<canvas id="glc"></canvas>
+<div class="cwrap"><canvas id="glc"></canvas><div id="hud">Drag to rotate 3D | Tap orbiting node to mount</div></div>
 <div class="gauges">
-  <div class="g"><div class="t">DEVICE RAM (/proc/meminfo)</div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
+  <div class="g" id="ramCard"><div class="t">DEVICE RAM (/proc/meminfo)</div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
   <div class="g"><div class="t">THERMAL & BATTERY</div><div class="v" id="gTherm">--</div><div class="s" id="gBatt">--</div></div>
   <div class="g"><div class="t">SOLAR MATRIX</div><div class="v" id="gSolar">--</div><div class="s" id="gSolarSub">GREENSBORO-01</div></div>
   <div class="g"><div class="t">SATELLITE & MESH3D</div><div class="v" id="gSat">--</div><div class="s" id="gMeshSub">--</div></div>
@@ -29,31 +32,53 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
 <div class="box"><h2>PROJECT CLUSTERS</h2><div id="pl"></div></div>
 <div class="box"><h2>CORE ENGINES & SNAPSHOTS</h2><div id="ml"></div></div>
 <script>
-let ST={projects:Array.of(),modules:Array.of()}, spinRate=0.015, nodeCount=12;
+let ST={projects:Array.of(),modules:Array.of()}, spinRate=0.012, rotY=0, rotX=0.25, dragging=false, moved=false, lx=0, ly=0, screenNodes=Array.of();
 const cv=document.getElementById('glc'), gl=cv.getContext('webgl');
+function proj3D(x,y,z){
+  const cy=Math.cos(rotY),sy=Math.sin(rotY),rx=x*cy-z*sy,rz=x*sy+z*cy;
+  const cx=Math.cos(rotX),sx=Math.sin(rotX),ry=y*cx-rz*sx,fz=y*sx+rz*cx;
+  const w=1.0+fz*0.4;
+  return {sx:(rx*0.75/w+1)*0.5*cv.width, sy:(1-ry*1.25/w)*0.5*cv.height};
+}
 function initGL(){
   if(!gl)return;
-  const vs='attribute vec3 p;uniform float a;void main(){float c=cos(a),s=sin(a);vec3 r=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c);float b=a*0.6,cb=cos(b),sb=sin(b);vec3 q=vec3(r.x,r.y*cb-r.z*sb,r.y*sb+r.z*cb);gl_Position=vec4(q.x*0.75,q.y*1.25,q.z*0.5,1.0+q.z*0.4);gl_PointSize=4.0;}';
+  const vs='attribute vec3 p;uniform vec2 r;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.75,q.y*1.25,q.z*0.5,1.0+q.z*0.4);gl_PointSize=5.0;}';
   const fs='precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
-  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o;};
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
   const pts=Array.of();
-  for(let i=0;i<72;i++){const th=i*0.35,ph=Math.acos(1-2*(i+0.5)/72);pts.push(0.55*Math.sin(ph)*Math.cos(th),0.55*Math.cos(ph),0.55*Math.sin(ph)*Math.sin(th));}
-  for(let i=0;i<48;i++){const u=i/48*Math.PI*2;pts.push(0.95*Math.cos(u),0.15*Math.sin(u*2),0.95*Math.sin(u));}
-  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STATIC_DRAW);
+  for(let i=0;i<60;i++){const th=i*0.35,ph=Math.acos(1-2*(i+0.5)/60);pts.push(0.5*Math.sin(ph)*Math.cos(th),0.5*Math.cos(ph),0.5*Math.sin(ph)*Math.sin(th));}
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
-  const uA=gl.getUniformLocation(pr,'a'), uC=gl.getUniformLocation(pr,'col');
-  let ang=0;
+  const uR=gl.getUniformLocation(pr,'r'), uC=gl.getUniformLocation(pr,'col');
   function frame(){
     cv.width=cv.clientWidth;cv.height=cv.clientHeight;gl.viewport(0,0,cv.width,cv.height);
     gl.clearColor(0.01,0.02,0.06,1);gl.clear(gl.COLOR_BUFFER_BIT);
-    ang+=spinRate;gl.uniform1f(uA,ang);
-    gl.uniform4f(uC,0.22,0.74,0.97,1);gl.drawArrays(gl.LINE_LOOP,0,72);gl.drawArrays(gl.POINTS,0,72);
-    gl.uniform4f(uC,0.06,0.73,0.51,1);gl.drawArrays(gl.LINE_LOOP,72,48);gl.drawArrays(gl.POINTS,72,48);
+    if(!dragging) rotY+=spinRate;
+    const dyn=pts.slice(); screenNodes=Array.of();
+    const n=Math.max(1,ST.projects.length);
+    for(let i=0;i<n;i++){
+      const u=(i/n)*Math.PI*2, x=0.95*Math.cos(u), y=0.18*Math.sin(u*3), z=0.95*Math.sin(u);
+      dyn.push(x,y,z);
+      const sp=proj3D(x,y,z); screenNodes.push({x:sp.sx,y:sp.sy,name:ST.projects[i].name});
+    }
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);
+    gl.uniform2f(uR,rotX,rotY);
+    gl.uniform4f(uC,0.22,0.74,0.97,1);gl.drawArrays(gl.LINE_LOOP,0,60);gl.drawArrays(gl.POINTS,0,60);
+    gl.uniform4f(uC,0.06,0.73,0.51,1);gl.drawArrays(gl.LINE_LOOP,60,n);gl.drawArrays(gl.POINTS,60,n);
     requestAnimationFrame(frame);
   }
   frame();
 }
+cv.addEventListener('pointerdown',e=>{dragging=true;moved=false;lx=e.clientX;ly=e.clientY;});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;rotY+=dx*0.01;rotX+=dy*0.01;lx=e.clientX;ly=e.clientY;});
+cv.addEventListener('pointerup',e=>{
+  dragging=false; if(moved)return;
+  const r=cv.getBoundingClientRect(), tx=e.clientX-r.left, ty=e.clientY-r.top;
+  let best=null, bd=28;
+  for(const nd of screenNodes){const d=Math.hypot(nd.x-tx,nd.y-ty);if(d<bd){bd=d;best=nd;}}
+  if(best){document.getElementById('hud').textContent='MOUNTED: '+best.name;runRpc('vm.mount',best.name);}
+});
 async function refresh(){
   const r=await fetch('/api/inventory'); ST=await r.json();
   document.getElementById('meta').textContent='PID '+ST.pid+' | PORT :'+ST.port+' | Projects: '+ST.projects.length+' | Modules: '+ST.modules.length;
@@ -61,15 +86,16 @@ async function refresh(){
 }
 async function pollTelemetry(){
   const r=await fetch('/api/telemetry'); const t=await r.json();
-  document.getElementById('gRam').textContent=t.hw.ram_pct+'%';
+  document.getElementById('gRam').textContent=t.hw.ram_pct+'%'+(t.hw.alert?' [HIGH]':'');
   document.getElementById('gRamSub').textContent=t.hw.ram_used_mb+' / '+t.hw.ram_total_mb+' MB';
+  document.getElementById('ramCard').className='g'+(t.hw.alert?' warn':'');
   document.getElementById('gTherm').textContent=t.hw.temp_c+' °C';
   document.getElementById('gBatt').textContent='Battery '+t.hw.batt_pct+'%';
   document.getElementById('gSolar').textContent=t.solar.array_kw+' kW';
   document.getElementById('gSolarSub').textContent=t.solar.efficiency_pct+'% Eff';
   document.getElementById('gSat').textContent=t.satellite.tracked+' LEO LOCKS';
   document.getElementById('gMeshSub').textContent=t.mesh3d.fps+' FPS | Load '+t.mesh3d.load_1m;
-  spinRate=0.008+(t.mesh3d.load_1m*0.006);
+  spinRate=0.008+(t.mesh3d.load_1m*0.005);
   document.getElementById('dbLog').textContent=t.events.map(e=>'#'+e.id+' [:'+e.port+'] '+e.event+' -> '+e.payload).join('\n')||'No events yet';
 }
 function draw(){

@@ -1,9 +1,12 @@
 import os, sqlite3, time
 from pathlib import Path
+from vm_index import WRITE_Q
 
 DB_PATH = Path.home() / "projects/GIT-BASH/telemetry/astra_datalab.db"
+LAST_ALERT_TS = 0.0
 
 def read_hw():
+    global LAST_ALERT_TS
     mem_tot, mem_avail = 0, 0
     try:
         for line in Path("/proc/meminfo").read_text().splitlines():
@@ -15,6 +18,11 @@ def read_hw():
         mem_tot, mem_avail = 8192, 4096
     used_mb = max(0, mem_tot - mem_avail)
     ram_pct = round((used_mb / mem_tot) * 100, 1) if mem_tot else 0.0
+
+    now = time.time()
+    if ram_pct >= 80.0 and (now - LAST_ALERT_TS) >= 60.0:
+        LAST_ALERT_TS = now
+        WRITE_Q.put((now, 8355, "ram_threshold_alert", f"RAM {ram_pct}% ({used_mb}/{mem_tot} MB) >= 80% threshold"))
 
     temp_c = 34.5
     for tz in sorted(Path("/sys/class/thermal").glob("thermal_zone*/temp")):
@@ -35,7 +43,7 @@ def read_hw():
             break
         except Exception:
             pass
-    return {"ram_used_mb": used_mb, "ram_total_mb": mem_tot, "ram_pct": ram_pct, "temp_c": temp_c, "batt_pct": batt_pct}
+    return {"ram_used_mb": used_mb, "ram_total_mb": mem_tot, "ram_pct": ram_pct, "temp_c": temp_c, "batt_pct": batt_pct, "alert": ram_pct >= 80.0}
 
 def get_live_snapshot():
     events = []
@@ -53,7 +61,7 @@ def get_live_snapshot():
     solar_kw = round(14.8 + (time.time() % 60) * 0.03, 2)
     return {
         "hw": hw,
-        "mesh3d": {"ports":, "fps": 60 if hw["ram_pct"] < 85 else 45, "load_1m": round(load1, 2)},
+        "mesh3d": {"ports":, "fps": 60 if not hw["alert"] else 45, "load_1m": round(load1, 2)},
         "solar": {"array_kw": solar_kw, "efficiency_pct": 99.4, "node": "GREENSBORO-01"},
         "satellite": {"tracked": 6, "constellation": "ASTRA-LEO-6", "link_dbm": -68.4},
         "events": events
