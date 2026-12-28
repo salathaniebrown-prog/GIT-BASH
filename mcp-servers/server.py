@@ -5,6 +5,7 @@ from pathlib import Path
 from vm_index import DB_PATH, WRITE_Q, db_worker, index_all
 from vm_exec import run_module
 from vm_telemetry import get_live_snapshot
+from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_mode
 from vm_twin_cx import export_cx_certificate, get_twin_cx_status, optimize_ai_cooling, run_cx_level
 from vm_bim import export_bim_20mw_usda, export_master_package, get_bim_status, run_bim_clash_audit, set_construction_phase
 from vm_dcim import bmc_power_action, generate_ue5_usda, get_dcim_state, simulate_optical_ae
@@ -19,6 +20,7 @@ def auto_frontier_loop():
         try:
             frontier_sync_and_audit(mode="auto_5m")
             run_load_shed_cascade(force_surge=False)
+            get_peering_and_mep()
         except Exception:
             pass
 
@@ -113,6 +115,12 @@ class VMHandler(BaseHTTPRequestHandler):
             res = run_cx_level(params.get("lvl", "L5"))
         elif m == "twin.cx_export":
             res = export_cx_certificate(params.get("fmt", "json"))
+        elif m == "dcim.peering":
+            res = toggle_peering_mode(params.get("mode", "ACTIVE_ACTIVE_SYNC"))
+        elif m == "twin.auto_mep":
+            res = toggle_auto_mep(params.get("enabled", True))
+        elif m == "twin.peering_status":
+            res = get_peering_and_mep()
         elif m == "redfish.power":
             res = bmc_power_action(params.get("node", ""), params.get("action", "PowerCycle"))
         elif m == "substation.status":
@@ -130,7 +138,7 @@ class VMHandler(BaseHTTPRequestHandler):
         else:
             res = {"ok": True, "mounted": params.get("target", "")}
         res.update({"method": m, "port": p, "pid": os.getpid()})
-        if m not in ("vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export"):
+        if m not in ("vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status"):
             WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
         self._json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})
 
