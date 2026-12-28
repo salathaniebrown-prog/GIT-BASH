@@ -2035,3 +2035,40 @@ async function dlExecutiveAudit(){
   a.click();
 }
 </script>
+<script>
+let socTimer = null;
+const _origOpenSoc = openSocModal;
+openSocModal = async function(){
+  await _origOpenSoc();
+  if(socTimer) clearInterval(socTimer);
+  socTimer = setInterval(async () => {
+    const modal = document.getElementById('modal');
+    const title = document.getElementById('mTitle').textContent || '';
+    if(modal.style.display !== 'block' || !title.includes('ISOMETRIC SOC')){
+      clearInterval(socTimer);
+      socTimer = null;
+      return;
+    }
+    const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'soc.status',params:{}})});
+    const res = (await r.json()).result;
+    if(!res || !res.ok) return;
+    const s = res.soc, mb = document.getElementById('mBody');
+    const hdr = mb.querySelector('div');
+    if(hdr) hdr.textContent = s.posture + ' [LIVE 2S] | ' + s.firewall + ' | Flow: ' + s.throughput_gbps + ' Gb/s (' + s.pps_millions + ' Mpps) | Blocked IPs: ' + s.blocked_ips;
+    const chart = mb.querySelector('canvas');
+    if(chart){
+      const ctx = chart.getContext('2d');
+      ctx.clearRect(0, 0, chart.width, chart.height);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, 38); ctx.lineTo(340, 38); ctx.stroke();
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.beginPath();
+      s.traffic_history.forEach((v, i) => {
+        const x = (i / (s.traffic_history.length - 1)) * 330 + 5;
+        const y = 70 - ((v - 350) / 130) * 60;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+  }, 2000);
+};
+</script>
