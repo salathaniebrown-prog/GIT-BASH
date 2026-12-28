@@ -1607,3 +1607,73 @@ async function openEccModal(injectBits){
   renderHDScene();
 })();
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const hbBtn = document.createElement('button');
+  hbBtn.textContent = 'HYPER / BIO';
+  hbBtn.style.cssText = 'background:#f43f5e;color:#fff;font-size:10px';
+  hbBtn.onclick = openHyperBioModal;
+  hdrBtns.prepend(hbBtn);
+})();
+
+async function openHyperBioModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'GLOBAL HYPERSCALE // BIONIC BIOTECH & AGV RFID';
+  mb.textContent = 'Loading global regions, 3D hard-surface assemblies, bionic bio-compute & RFID logistics...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'hyper.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Hyperscale & BioTech unavailable'; return; }
+  const d = res.data, bio = d.bionic_biotech, lg = d.logistics_rfid;
+
+  mb.appendChild(mkRow(
+    'CYBER HUD: ' + d.hud_resolution,
+    '(' + d.cyber_posture + ')',
+    null,
+    [
+      ['4K ISO CAM', '#06b6d4', '#020617', () => { rotX = 0.615; rotY = 0.785; zoom = 1.25; setHudRes('4K_UHD_3840x2160_ISOMETRIC'); }],
+      ['FHD 1080P', '#334155', '#fff', () => setHudRes('FULL_HD_1920x1080_TACTICAL')]
+    ]
+  ));
+
+  const bioBox = document.createElement('div');
+  bioBox.style.cssText = 'background:#020617;border:1px solid #f43f5e;padding:7px;border-radius:4px;margin:8px 0;color:#fda4af';
+  bioBox.textContent = 'BIONIC / BIOTECH: ' + bio.interface + ' | DNA Storage: ' + bio.dna_archive_pb + ' PB (' + bio.dna_density + ') | Bio-Loop: ' + bio.bio_fluid_temp_c + 'C | ' + bio.synaptic_ops_sec;
+  mb.appendChild(bioBox);
+
+  mb.appendChild(mkRow(
+    'AGV FLEET & RFID WAREHOUSE',
+    '(' + lg.agv_fleet_active + ' AGVs | ' + lg.tracked_pallets + ' Pallets | ' + lg.rfid_read_rate_pct + '% RFID)',
+    null,
+    [['DISPATCH AGV + RFID', '#10b981', '#022c22', runAgvScan]]
+  ));
+  const mDiv = document.createElement('div');
+  mDiv.style.cssText = 'font-size:10px;color:#34d399;padding:2px 0 8px 4px';
+  mDiv.textContent = 'LAST RFID GATE SCAN: ' + lg.last_manifest;
+  mb.appendChild(mDiv);
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:6px 0 4px;color:#38bdf8'; h1.textContent='GLOBAL HYPERSCALE DEPLOYMENT REGIONS (2,590 MW)'; mb.appendChild(h1);
+  d.global_regions.forEach(g => {
+    mb.appendChild(mkRow(g.code + ' (' + g.city + ')', '(' + g.mw + ' MW | RTT ' + g.rtt_ms + 'ms | ' + g.status + ')', null, []));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin:8px 0 4px;color:#f59e0b'; h2.textContent='HARD-SURFACE 3D CAD/USD ASSEMBLIES'; mb.appendChild(h2);
+  d.hard_surface_assemblies.forEach(a => {
+    mb.appendChild(mkRow(a.id, '(' + a.polys + ' polys | ' + a.mat + ' | ' + a.lod + ')', null, []));
+  });
+}
+
+async function setHudRes(res){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'hyper.hud',params:{res}})});
+  openHyperBioModal();
+  pollTelemetry();
+}
+
+async function runAgvScan(){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'hyper.agv_scan',params:{}})});
+  openHyperBioModal();
+  pollTelemetry();
+}
+</script>

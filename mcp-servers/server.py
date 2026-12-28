@@ -37,6 +37,7 @@ from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
 from vm_guard import lock_main_baseline, run_host_guard, verify_main_baseline
+from vm_hyperscale_bio import dispatch_agv_rfid_scan, get_hyperscale_bio_status, toggle_hud_mode
 from vm_ecc import get_ecc_status, run_ecc_scrub
 from vm_iot_wsn import get_iot_wsn_status, set_wsn_topology, sync_cellular_backhaul
 
@@ -124,6 +125,9 @@ def dispatch_rpc(m, params):
     if m == "ras.inject": return ras_cxl.inject_hardware_event(params.get("mode", "BUS_CE"), params.get("slot", "CPU0_MC1_CH0_DIMM0"))
     if m == "cxl.resize": return ras_cxl.cxl_resize_pool(params.get("delta_gb", 128))
     if m == "ecc.scrub": return run_ecc_scrub(int(params.get("bits", 0)))
+    if m == "hyper.status": return get_hyperscale_bio_status()
+    if m == "hyper.hud": return toggle_hud_mode(params.get("res", "4K_UHD_3840x2160_ISOMETRIC"))
+    if m == "hyper.agv_scan": return dispatch_agv_rfid_scan()
     if m == "git.commits": return get_four_repo_commits()
     if m == "ras.status": return ras_cxl.get_state()
     if m == "ras.mirror": return ras_cxl.toggle_mirroring(params.get("enable", True))
