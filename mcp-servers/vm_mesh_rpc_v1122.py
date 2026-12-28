@@ -49,6 +49,9 @@ def handle_rpc(req: dict) -> dict:
     if method == "sat.phase_cycle":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": execute_satellite_phases()}
 
+    if method == "dc.global_upgrade":
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": upgrade_global_datacenters()}
+
     if method == "mesh.hypervisor_sync":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": sync_mesh_state()}
 
