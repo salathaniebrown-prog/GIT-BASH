@@ -273,3 +273,78 @@ async function bmcCmd(node, action){
   pollTelemetry();
 }
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const subBtn = document.createElement('button');
+  subBtn.textContent = 'SUBSTATION 1GW';
+  subBtn.style.cssText = 'background:#f59e0b;color:#020617;font-size:10px';
+  subBtn.onclick = openSubstationModal;
+  hdrBtns.prepend(subBtn);
+})();
+
+async function openSubstationModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'FACILITY A // 1 GW SUBSTATION & POWER FAILOVER';
+  mb.textContent = 'Reading 230kV EHV bus, step-down transformers, UPS & 6x diesel bank...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Substation telemetry unavailable'; return; }
+  const st = res.substation;
+
+  mb.appendChild(mkRow(
+    'GRID: ' + st.grid_feed,
+    '(' + st.hv_bus_kv + 'kV -> ' + st.mv_bus_kv + 'kV -> ' + st.lv_bus_v + 'V)',
+    null,
+    [
+      ['TEST GRID LOSS', '#ef4444', '#fff', () => subSim('GRID_LOSS')],
+      ['RESTORE GRID', '#10b981', '#022c22', () => subSim('GRID_RESTORE')]
+    ]
+  ));
+
+  const ups = document.createElement('div');
+  ups.style.cssText = 'background:#020617;border:1px solid #38bdf8;padding:7px;border-radius:4px;margin:8px 0;color:#38bdf8';
+  ups.textContent = 'UPS BATTERY BANK: ' + st.ups_bank.mode + ' | SoC: ' + st.ups_bank.soc_pct + '% | Transfer Drop: ' + st.ups_bank.bridge_ms + ' ms | Cap: ' + st.ups_bank.capacity_mwh + ' MWh';
+  mb.appendChild(ups);
+
+  const h1 = document.createElement('b'); h1.style.color='#f59e0b'; h1.textContent='250 MVA STEP-DOWN TRANSFORMERS (TAP CHANGER)'; mb.appendChild(h1);
+  st.transformers.forEach(t => {
+    mb.appendChild(mkRow(
+      t.id,
+      '(' + t.tap + ' | Load ' + t.load_pct + '% | Oil ' + t.oil_temp_c + 'C)',
+      null,
+      [
+        ['TAP -', '#334155', '#fff', () => subTap(t.id, -0.01)],
+        ['TAP +', '#0284c7', '#fff', () => subTap(t.id, 0.01)]
+      ]
+    ));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin-top:8px;color:#10b981'; h2.textContent='6x STANDBY DIESEL GENERATORS (24 MW N+1)'; mb.appendChild(h2);
+  st.generators.forEach(g => {
+    mb.appendChild(mkRow(
+      g.id + ' [' + g.state + ']',
+      '(' + g.mw_rating + 'MW | ' + g.rpm + ' RPM | ' + g.coolant_c + 'C | Fuel ' + g.fuel_pct + '%)',
+      null,
+      []
+    ));
+  });
+
+  const pre = document.createElement('pre'); pre.style.marginTop='8px'; pre.style.color='#94a3b8';
+  pre.textContent = st.engineering_caveats.join('\n');
+  mb.appendChild(pre);
+}
+
+async function subSim(mode){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.sim',params:{mode}})});
+  openSubstationModal();
+  pollTelemetry();
+}
+
+async function subTap(xfmr, delta){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.tap',params:{xfmr,delta}})});
+  openSubstationModal();
+}
+</script>

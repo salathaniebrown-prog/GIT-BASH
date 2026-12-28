@@ -24,6 +24,18 @@ POWER_STATE = {
     ]
 }
 
+def adjust_transformer_tap(xfmr_id, delta):
+    for t in POWER_STATE["transformers"]:
+        if t["id"] == xfmr_id:
+            cur = float(t["tap"].replace("pu", ""))
+            nxt = round(min(1.05, max(0.95, cur + float(delta))), 2)
+            t["tap"] = f"{nxt:.2f}pu"
+            POWER_STATE["lv_bus_v"] = round(480.0 * nxt, 1)
+            res = {"ok": True, "xfmr": xfmr_id, "tap": t["tap"], "lv_bus_v": POWER_STATE["lv_bus_v"]}
+            WRITE_Q.put((time.time(), 8355, "substation.tap", json.dumps(res)[:256]))
+            return res
+    return {"ok": False, "error": f"Unknown transformer: {xfmr_id}"}
+
 def get_substation_status():
     return {"ok": True, "facility": "FACILITY-A // 1 GW SUBSTATION", "substation": POWER_STATE}
 
