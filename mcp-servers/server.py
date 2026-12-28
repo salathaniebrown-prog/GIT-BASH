@@ -5,7 +5,7 @@ from pathlib import Path
 from vm_index import DB_PATH, WRITE_Q, db_worker, index_all
 from vm_exec import run_module
 from vm_telemetry import get_live_snapshot
-from vm_frontier import archive_wal_logs, frontier_sync_and_audit, inspect_project, list_capsules, rollback_capsule
+from vm_frontier import archive_wal_logs, diff_capsule, frontier_sync_and_audit, inspect_project, list_capsules, rollback_capsule
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
 
@@ -74,6 +74,8 @@ class VMHandler(BaseHTTPRequestHandler):
             res = frontier_sync_and_audit(mode="manual")
         elif m == "frontier.capsules":
             res = list_capsules()
+        elif m == "frontier.diff":
+            res = diff_capsule(params.get("target", ""))
         elif m == "frontier.rollback":
             res = rollback_capsule(params.get("target", ""))
         elif m == "wal.prune":
@@ -81,7 +83,7 @@ class VMHandler(BaseHTTPRequestHandler):
         else:
             res = {"ok": True, "mounted": params.get("target", "")}
         res.update({"method": m, "port": p, "pid": os.getpid()})
-        if m not in ("vm.inspect", "frontier.capsules"):
+        if m not in ("vm.inspect", "frontier.capsules", "frontier.diff"):
             WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
         self._json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})
 

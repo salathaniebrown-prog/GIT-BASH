@@ -1,4 +1,4 @@
-import gc, hashlib, json, shutil, sqlite3, time
+import difflib, gc, hashlib, json, shutil, sqlite3, time
 from pathlib import Path
 from vm_index import DB_PATH, SCAN_ROOTS, WRITE_Q
 
@@ -41,6 +41,24 @@ def list_capsules():
         files = sum(1 for f in d.iterdir() if f.is_file())
         out.append({"name": d.name, "ts": ts, "seal": seal, "files": files})
     return {"ok": True, "capsules": out}
+
+def diff_capsule(target_name):
+    cap = CAPSULE_DIR / target_name
+    live = HOME / "projects/GIT-BASH/mcp-servers"
+    if not cap.is_dir():
+        return {"ok": False, "error": f"Capsule not found: {target_name}"}
+    diffs = []
+    for fn in CORE_FILES:
+        cf, lf = cap / fn, live / fn
+        if not cf.exists() and not lf.exists():
+            continue
+        c_lines = cf.read_text(errors="replace").splitlines() if cf.exists() else []
+        l_lines = lf.read_text(errors="replace").splitlines() if lf.exists() else []
+        if c_lines == l_lines:
+            continue
+        ud = list(difflib.unified_diff(l_lines, c_lines, fromfile=f"LIVE/{fn}", tofile=f"CAPSULE/{fn}", n=1))
+        diffs.append({"file": fn, "lines": ud[:40]})
+    return {"ok": True, "capsule": target_name, "changed_files": len(diffs), "diffs": diffs}
 
 def frontier_sync_and_audit(mode="manual"):
     src = HOME / "projects/GIT-BASH/mcp-servers"
