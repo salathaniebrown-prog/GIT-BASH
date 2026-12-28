@@ -37,6 +37,7 @@ from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
 from vm_guard import lock_main_baseline, run_host_guard, verify_main_baseline
+from vm_gis_media import export_site_geojson, get_gis_media_status, run_footage_workflow, toggle_gis_layer
 from vm_render_uv import get_render_uv_status, set_screening_camera, trigger_ai_data_workflow, verify_uv_udims
 from vm_hyperscale_bio import dispatch_agv_rfid_scan, get_hyperscale_bio_status, toggle_hud_mode
 from vm_ecc import get_ecc_status, run_ecc_scrub
@@ -133,6 +134,10 @@ def dispatch_rpc(m, params):
     if m == "render.uv_verify": return verify_uv_udims()
     if m == "render.camera": return set_screening_camera(params.get("cam", "AERIAL_DRONE_120M"))
     if m == "render.workflow": return trigger_ai_data_workflow(params.get("wf", "WF-AI-177B-CLUSTER"))
+    if m == "gis.status": return get_gis_media_status()
+    if m == "gis.layer": return toggle_gis_layer(params.get("layer", "ALL_GIS_LAYERS"))
+    if m == "gis.footage": return run_footage_workflow(params.get("wf", "WF-4K-DRONE-ORTHO"))
+    if m == "gis.geojson": return export_site_geojson()
     if m == "git.commits": return get_four_repo_commits()
     if m == "ras.status": return ras_cxl.get_state()
     if m == "ras.mirror": return ras_cxl.toggle_mirroring(params.get("enable", True))

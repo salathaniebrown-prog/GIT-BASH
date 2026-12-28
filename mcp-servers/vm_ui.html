@@ -1742,3 +1742,78 @@ async function boostWf(wf){
   pollTelemetry();
 }
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const gisBtn = document.createElement('button');
+  gisBtn.textContent = 'GIS / 4K-HD';
+  gisBtn.style.cssText = 'background:#0ea5e9;color:#020617;font-size:10px';
+  gisBtn.onclick = openGisMediaModal;
+  hdrBtns.prepend(gisBtn);
+})();
+
+async function openGisMediaModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'GIS SPATIAL ENGINE // 4K & HD FOOTAGE WORKFLOWS';
+  mb.textContent = 'Loading NC-68 / PTI-GSO GIS layers, LiDAR elevation & 4K/HD footage pipelines...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'gis.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'GIS & Media unavailable'; return; }
+  const g = res.gis, a = g.site_anchor;
+
+  const top = document.createElement('div');
+  top.style.cssText = 'background:#020617;border:1px solid #0ea5e9;padding:7px;border-radius:4px;margin-bottom:8px;color:#7dd3fc';
+  top.textContent = g.crs + ' | Anchor: ' + a.lat + 'N, ' + a.lon + 'W (' + a.elev_m + 'm ASL) | ' + a.corridor;
+  mb.appendChild(top);
+
+  mb.appendChild(mkRow(
+    'GIS LAYER FILTER: ' + g.active_layer,
+    '(5 Spatial Layers)',
+    null,
+    [
+      ['ALL GIS', '#0ea5e9', '#020617', () => setGisLayer('ALL_GIS_LAYERS')],
+      ['230KV + FIBER', '#10b981', '#022c22', () => setGisLayer('UTILITY_FIBER_CORRIDOR')],
+      ['EXPORT GEOJSON', '#f59e0b', '#020617', dlSiteGeoJson]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='4K DCI / UHD & FULL HD FOOTAGE WORKFLOWS'; mb.appendChild(h1);
+  g.footage_workflows.forEach(w => {
+    mb.appendChild(mkRow(
+      w.id + ' [' + w.status + ']',
+      '(' + w.res + ' | ' + w.codec + ' | ' + w.bitrate + ')',
+      null,
+      [['RUN PIPELINE', '#a855f7', '#fff', () => runFootageWf(w.id)]]
+    ));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin:8px 0 4px;color:#10b981'; h2.textContent='SPATIAL GIS LAYERS (PARCEL, LIDAR, FAA PART 77)'; mb.appendChild(h2);
+  g.layers.forEach(l => {
+    mb.appendChild(mkRow(l.id + ' [' + l.type + ']', '(' + l.desc + ' | ' + l.status + ')', null, []));
+  });
+}
+
+async function setGisLayer(layer){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'gis.layer',params:{layer}})});
+  openGisMediaModal();
+  pollTelemetry();
+}
+
+async function runFootageWf(wf){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'gis.footage',params:{wf}})});
+  openGisMediaModal();
+  pollTelemetry();
+}
+
+async function dlSiteGeoJson(){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'gis.geojson',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('GeoJSON export failed');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(res.geojson, null, 2)], {type: 'application/geo+json'}));
+  a.download = 'nc68_pti_gso_facility_a.geojson';
+  a.click();
+}
+</script>
