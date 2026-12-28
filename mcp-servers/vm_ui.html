@@ -2196,3 +2196,97 @@ openGuardModal = async function(heal){
   ), mb.children[2] || null);
 };
 </script>
+<script>
+let isFull3D = false, walkthrough = false;
+(function(){
+  const cwrap = document.querySelector('.cwrap');
+  const fsBtn = document.createElement('button');
+  fsBtn.textContent = 'FULLSCREEN 3D';
+  fsBtn.style.cssText = 'position:absolute;top:8px;right:10px;z-index:20;background:rgba(14,165,233,0.9);color:#020617;font-size:10px;padding:4px 8px;border:1px solid #7dd3fc';
+  fsBtn.onclick = () => {
+    isFull3D = !isFull3D;
+    walkthrough = isFull3D;
+    if(isFull3D){
+      cwrap.style.cssText = 'position:fixed;inset:0;z-index:90;margin:0;border-radius:0;background:#020617';
+      cv.style.height = '100vh';
+      fsBtn.textContent = 'EXIT 3D WALKTHROUGH';
+      rotX = 0.615; zoom = 1.35;
+    } else {
+      cwrap.style.cssText = 'position:relative;margin-bottom:10px;overflow:hidden;border-radius:6px';
+      cv.style.height = '280px';
+      fsBtn.textContent = 'FULLSCREEN 3D';
+    }
+  };
+  cwrap.appendChild(fsBtn);
+
+  setInterval(() => {
+    if(walkthrough && !dragging){
+      rotX = 0.55 + Math.sin(Date.now() * 0.0008) * 0.18;
+      zoom = 1.25 + Math.cos(Date.now() * 0.0006) * 0.22;
+    }
+  }, 50);
+
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const socBtn = document.createElement('button');
+  socBtn.textContent = 'SOC / NET';
+  socBtn.style.cssText = 'background:#dc2626;color:#fff;font-size:10px;border:1px solid #fca5a5';
+  socBtn.onclick = openSocModal;
+  hdrBtns.prepend(socBtn);
+})();
+
+async function openSocModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'ISOMETRIC SOC // NETWORK FLOW & BRUTE-FORCE IDS';
+  mb.textContent = 'Streaming 400GbE traffic flow & eBPF brute-force telemetry...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'soc.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'SOC telemetry unavailable'; return; }
+  const s = res.soc;
+
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'background:#020617;border:1px solid #dc2626;padding:8px;border-radius:4px;margin-bottom:8px;color:#fca5a5';
+  hdr.textContent = s.posture + ' | ' + s.firewall + ' | Flow: ' + s.throughput_gbps + ' Gb/s (' + s.pps_millions + ' Mpps) | Blocked IPs: ' + s.blocked_ips;
+  mb.appendChild(hdr);
+
+  const chart = document.createElement('canvas');
+  chart.width = 340; chart.height = 75;
+  chart.style.cssText = 'width:100%;height:75px;background:#020617;border:1px solid #1e293b;border-radius:4px;margin-bottom:8px';
+  mb.appendChild(chart);
+  const ctx = chart.getContext('2d');
+  ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.beginPath();
+  s.traffic_history.forEach((v, i) => {
+    const x = (i / (s.traffic_history.length - 1)) * 330 + 5;
+    const y = 70 - ((v - 350) / 130) * 60;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  mb.appendChild(mkRow(
+    'SOC DEFENSE & EXECUTIVE REPORT',
+    '(All 14 Subsystems)',
+    null,
+    [
+      ['SIM IDS BLOCK', '#ef4444', '#fff', async () => { await runRpc('soc.sim_attack','ids'); openSocModal(); }],
+      ['REFRESH FLOW', '#0284c7', '#fff', openSocModal],
+      ['EXEC AUDIT JSON', '#10b981', '#022c22', dlExecutiveAudit]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#f59e0b'; h1.textContent='LIVE BRUTE-FORCE & INTRUSION ALERTS'; mb.appendChild(h1);
+  s.brute_force_alerts.forEach(a => {
+    mb.appendChild(mkRow('[' + a.ts + '] ' + a.src, '(' + a.vector + ' -> ' + a.action + ')', null, []));
+  });
+}
+
+async function dlExecutiveAudit(){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'audit.executive',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('Executive audit failed');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(res, null, 2)], {type: 'application/json'}));
+  a.download = 'astra_unified_14module_executive_audit_' + Date.now() + '.json';
+  a.click();
+}
+</script>
