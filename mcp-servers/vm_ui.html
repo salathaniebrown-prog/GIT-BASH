@@ -695,3 +695,66 @@ async function dlMasterPkg(fmt){
   a.click();
 }
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const cxBtn = document.createElement('button');
+  cxBtn.textContent = 'TWIN & CX';
+  cxBtn.style.cssText = 'background:#ec4899;color:#fff;font-size:10px';
+  cxBtn.onclick = openTwinCxModal;
+  hdrBtns.prepend(cxBtn);
+})();
+
+async function openTwinCxModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'OMNIVERSE / TANDEM TWIN & 5-LEVEL CX (L1-L5)';
+  mb.textContent = 'Querying AI MHE/CFD thermal forecast & L1-L5 commissioning status...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Twin & Cx unavailable'; return; }
+  const tw = res.twin, th = tw.ai_thermal;
+
+  const top = document.createElement('div');
+  top.style.cssText = 'background:#020617;border:1px solid #ec4899;padding:7px;border-radius:4px;margin-bottom:8px;color:#f472b6';
+  top.textContent = tw.platform + ' | Switchgear: ' + th.switchgear_topology + ' | Cooling: ' + th.chw_loop_redundancy;
+  mb.appendChild(top);
+
+  mb.appendChild(mkRow(
+    'AI MHE + CFD (' + th.horizon_min + 'm Horizon)',
+    '(Peak: ' + th.predicted_peak_c + 'C | EC Fans: ' + th.fan_pct + '% @ ' + th.ec_fan_rpm + ' RPM)',
+    null,
+    [
+      ['MHE OPTIMIZE', '#10b981', '#022c22', () => runAiCool(false)],
+      ['SIM HEAT SPIKE', '#ef4444', '#fff', () => runAiCool(true)]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='5 LEVELS OF DATA CENTER COMMISSIONING (L1 FAT -> L5 IST)'; mb.appendChild(h1);
+  tw.cx_levels.forEach(c => {
+    mb.appendChild(mkRow(
+      c.name + ' [' + c.status + ']',
+      '(' + c.score + '%)',
+      null,
+      [['RUN ' + c.lvl, '#0284c7', '#fff', () => runCx(c.lvl)]]
+    ));
+    const d = document.createElement('div');
+    d.style.cssText = 'font-size:10px;color:#94a3b8;padding:2px 0 6px 4px';
+    d.textContent = c.desc;
+    mb.appendChild(d);
+  });
+}
+
+async function runAiCool(spike){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.ai_cooling',params:{spike}})});
+  openTwinCxModal();
+  pollTelemetry();
+}
+
+async function runCx(lvl){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.cx_test',params:{lvl}})});
+  openTwinCxModal();
+  pollTelemetry();
+}
+</script>
