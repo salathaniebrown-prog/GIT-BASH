@@ -9,7 +9,7 @@ MIRRORS = [
     HOME / "alstra-workspace/live-command-center/mcp-servers",
     HOME / "mesh3d_live/live-command-center/mcp-servers",
 ]
-WATCH_FILES = ("server.py", "start.sh", "vm_index.py", "vm_exec.py", "vm_telemetry.py", "vm_frontier.py", "vm_dcim.py", "vm_substation.py", "vm_bim.py", "vm_twin_cx.py", "vm_peering_mep.py", "vm_tandem.py", "vm_infinite.py", "vm_guard.py", "vm_iot_wsn.py", "vm_ecc.py", "vm_ras_cxl.py", "vm_phys_twin.py", "vm_cooling_tiers.py", "vm_cfd_neural.py", "vm_ui.html")
+WATCH_FILES = ("server.py", "start.sh", "vm_index.py", "vm_exec.py", "vm_telemetry.py", "vm_frontier.py", "vm_dcim.py", "vm_substation.py", "vm_bim.py", "vm_twin_cx.py", "vm_peering_mep.py", "vm_tandem.py", "vm_infinite.py", "vm_guard.py", "vm_iot_wsn.py", "vm_ecc.py", "vm_ras_cxl.py", "vm_phys_twin.py", "vm_cooling_tiers.py", "vm_cfd_neural.py", "vm_hyperscale_co_design.py", "vm_ui.html")
 
 def _sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()[:16]

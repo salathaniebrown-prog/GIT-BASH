@@ -2063,5 +2063,53 @@
   }, 7000);
 })();
 </script>
+<script>
+(function() {
+  function enhanceVisuals3D() {
+    if (!window.THREE || !window.scene) return;
+    if (window.renderer) {
+      window.renderer.toneMapping = window.THREE.ACESFilmicToneMapping;
+      window.renderer.toneMappingExposure = 1.25;
+    }
+    window.scene.fog = new window.THREE.FogExp2(0x04070f, 0.014);
+    if (window.scene.getObjectByName('LiquidManifoldSpine')) return;
+
+    const grp = new window.THREE.Group();
+    grp.name = 'LiquidManifoldSpine';
+
+    // Reflective dark epoxy floor grid
+    const grid = new window.THREE.GridHelper(44, 44, 0x06b6d4, 0x0f172a);
+    grid.position.y = 0.01;
+    grp.add(grid);
+
+    // Cold Supply (#00f0ff) & Warm Return (#ff3b5c) Overhead Liquid Cooling Pipes
+    const coldPipeGeo = new window.THREE.CylinderGeometry(0.07, 0.07, 22, 12);
+    coldPipeGeo.rotateZ(Math.PI / 2);
+    const coldMat = new window.THREE.MeshBasicMaterial({color: 0x00f0ff});
+    const hotMat = new window.THREE.MeshBasicMaterial({color: 0xff3b5c});
+
+    for (let row = -3; row <= 3; row += 2) {
+      const z = row * 2.2;
+      const cPipe = new window.THREE.Mesh(coldPipeGeo, coldMat);
+      cPipe.position.set(0, 2.72, z - 0.35);
+      grp.add(cPipe);
+
+      const hPipe = new window.THREE.Mesh(coldPipeGeo, hotMat);
+      hPipe.position.set(0, 2.86, z + 0.35);
+      grp.add(hPipe);
+    }
+
+    // 200K-GPU NVLink / 800G Optical Spine Core (Central Elevated Bridge)
+    const spineGeo = new window.THREE.BoxGeometry(1.6, 0.45, 22);
+    const spineMat = new window.THREE.MeshStandardMaterial({color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.75, metalness: 0.85, roughness: 0.15});
+    const spine = new window.THREE.Mesh(spineGeo, spineMat);
+    spine.position.set(0, 4.1, 0);
+    grp.add(spine);
+
+    window.scene.add(grp);
+  }
+  setTimeout(enhanceVisuals3D, 1500);
+})();
+</script>
 </body>
 </html>
