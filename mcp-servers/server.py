@@ -14,6 +14,7 @@ from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
 from vm_guard import lock_main_baseline, run_host_guard, verify_main_baseline
+from vm_ecc import get_ecc_status, run_ecc_scrub
 from vm_iot_wsn import get_iot_wsn_status, set_wsn_topology, sync_cellular_backhaul
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
@@ -31,6 +32,7 @@ def auto_maintenance_loop():
             run_host_guard(auto_heal=True)
             verify_main_baseline()
             sync_cellular_backhaul(simulate_drop=False)
+            run_ecc_scrub(inject_bits=0)
         except Exception:
             pass
 
@@ -92,6 +94,8 @@ def dispatch_rpc(m, params):
     if m == "iot.status": return get_iot_wsn_status()
     if m == "iot.wsn_topo": return set_wsn_topology(params.get("topo", "SELF_HEALING_MESH"))
     if m == "iot.cell_sync": return sync_cellular_backhaul(bool(params.get("drop", False)))
+    if m == "ecc.status": return get_ecc_status()
+    if m == "ecc.scrub": return run_ecc_scrub(int(params.get("bits", 0)))
     return {"ok": True, "mounted": params.get("target", "")}
 
 class VMHandler(BaseHTTPRequestHandler):

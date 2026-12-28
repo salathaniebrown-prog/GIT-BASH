@@ -1272,3 +1272,48 @@ async function cellSync(drop){
   pollTelemetry();
 }
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const eccBtn = document.createElement('button');
+  eccBtn.textContent = 'ECC RAM';
+  eccBtn.style.cssText = 'background:#3b82f6;color:#fff;font-size:10px';
+  eccBtn.onclick = () => openEccModal(-1);
+  hdrBtns.prepend(eccBtn);
+})();
+
+async function openEccModal(injectBits){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'SYSTEM-LEVEL ECC & SECDED HAMMING CODE SCRUBBER';
+  mb.textContent = 'Running Hamming check-bit syndrome evaluation...';
+  const method = injectBits >= 0 ? 'ecc.scrub' : 'ecc.status';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params:{bits:injectBits}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'ECC telemetry unavailable'; return; }
+  const st = res.ecc || res.stats;
+
+  const box = document.createElement('div');
+  box.style.cssText = 'background:#020617;border:1px solid #3b82f6;padding:8px;border-radius:4px;margin-bottom:8px;color:#93c5fd';
+  box.textContent = st.scheme + ' | Words Scrubbed: ' + st.words_scrubbed.toLocaleString() + ' | 1-Bit Corrected (CE): ' + st.ce_corrected + ' | 2-Bit Detected (UE): ' + st.ue_detected;
+  mb.appendChild(box);
+
+  mb.appendChild(mkRow(
+    'HAMMING FAULT INJECTION & SCRUB',
+    '(Syndrome: ' + st.last_syndrome + ')',
+    null,
+    [
+      ['SCRUB CLEAN', '#10b981', '#022c22', () => openEccModal(0)],
+      ['1-BIT FAULT (CE)', '#f59e0b', '#020617', () => openEccModal(1)],
+      ['2-BIT FAULT (UE)', '#ef4444', '#fff', () => openEccModal(2)]
+    ]
+  ));
+
+  mb.appendChild(mkRow('LAST WORD TRACE', st.last_event, null, []));
+  if(res.status){
+    mb.appendChild(mkRow('LAST TEST RESULT', res.status + ' | Syndrome ' + res.syndrome + ' | Recovered: ' + res.recovered_match, null, []));
+  }
+  pollTelemetry();
+}
+</script>
