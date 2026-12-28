@@ -36,7 +36,7 @@ from vm_twin_cx import export_cx_certificate, get_twin_cx_status, optimize_ai_co
 from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_mode
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
-from vm_guard import lock_main_baseline, run_host_guard, verify_main_baseline
+from vm_guard import lock_main_baseline, restore_sealed_main, run_host_guard, verify_main_baseline
 from vm_gis_media import export_site_geojson, get_gis_media_status, run_footage_workflow, toggle_gis_layer
 from vm_render_uv import get_render_uv_status, set_screening_camera, trigger_ai_data_workflow, verify_uv_udims
 from vm_hyperscale_bio import dispatch_agv_rfid_scan, get_hyperscale_bio_status, toggle_hud_mode
@@ -117,6 +117,7 @@ def dispatch_rpc(m, params):
     if m == "guard.heal": return run_host_guard(auto_heal=True)
     if m == "guard.lock": return lock_main_baseline()
     if m == "guard.verify": return verify_main_baseline()
+    if m == "guard.restore": return restore_sealed_main()
     if m == "iot.status": return get_iot_wsn_status()
     if m == "iot.wsn_topo": return set_wsn_topology(params.get("topo", "SELF_HEALING_MESH"))
     if m == "iot.cell_sync": return sync_cellular_backhaul(bool(params.get("drop", False)))

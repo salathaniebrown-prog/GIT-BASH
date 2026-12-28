@@ -101,3 +101,19 @@ def verify_main_baseline():
     if tampered:
         WRITE_Q.put((time.time(), 8355, "guard.drift_alert", json.dumps(res)[:256]))
     return res
+
+def restore_sealed_main():
+    if not LOCK_FILE.exists():
+        return {"ok": False, "error": "No sealed main baseline found"}
+    locked = json.loads(LOCK_FILE.read_text())
+    expected = locked.get("hashes", {})
+    restored = []
+    for fn, exp_sha in expected.items():
+        src = PRIMARY / fn
+        if not src.exists() or _sha(src) != exp_sha:
+            os.system(f'git -C "{HOME / "projects/GIT-BASH"}" checkout main -- "mcp-servers/{fn}" 2>/dev/null')
+            restored.append(fn)
+    run_host_guard(auto_heal=True)
+    res = {"ok": True, "restored_files": restored, "baseline_seal": locked.get("seal")}
+    WRITE_Q.put((time.time(), 8355, "guard.restore_main", json.dumps(res)[:256]))
+    return res
