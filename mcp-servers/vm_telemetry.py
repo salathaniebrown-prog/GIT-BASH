@@ -61,7 +61,7 @@ def get_live_snapshot():
     solar_kw = round(14.8 + (time.time() % 60) * 0.03, 2)
     return {
         "hw": hw,
-        "mesh3d": {"ports":, "fps": 60 if not hw["alert"] else 45, "load_1m": round(load1, 2)},
+        "mesh3d": {"ports": [8311, 8355, 8088, 8501], "fps": 60 if not hw["alert"] else 45, "load_1m": round(load1, 2)},
         "solar": {"array_kw": solar_kw, "efficiency_pct": 99.4, "node": "GREENSBORO-01"},
         "satellite": {"tracked": 6, "constellation": "ASTRA-LEO-6", "link_dbm": -68.4},
         "events": events
