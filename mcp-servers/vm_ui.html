@@ -220,36 +220,27 @@ async function openInspector(name){
   });
 }
 initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
-</script><style>
-  body { background: radial-gradient(circle at 50% 0%, #0b192c 0%, #04070f 75%) !important; }
-  #phys-ras-git-card, #hyper-codesign-card {
-    background: linear-gradient(145deg, rgba(13,22,42,0.94), rgba(6,10,20,0.98)) !important;
-    border: 1px solid rgba(56,189,248,0.35) !important;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06) !important;
-  }
-</style>
-<script>
+</script><script>
 (function() {
-  if (document.getElementById('hyper-codesign-card')) return;
+  if (document.getElementById('phys-ras-git-card')) return;
   const host = document.querySelector('.grid, #cards, main, body') || document.body;
   const card = document.createElement('div');
-  card.id = 'hyper-codesign-card';
-  card.style.cssText = 'border-radius:10px;padding:12px;margin:10px 0;color:#f8fafc;font-family:monospace;font-size:12px;';
+  card.id = 'phys-ras-git-card';
+  card.style.cssText = 'background:#0b1120;border:1px solid #1e293b;border-radius:8px;padding:12px;margin:10px 0;color:#f8fafc;font-family:monospace;font-size:12px;';
 
   const hdr = document.createElement('div');
-  hdr.style.cssText = 'color:#38bdf8;font-weight:bold;margin-bottom:8px;letter-spacing:0.6px;display:flex;justify-content:space-between;';
-  hdr.textContent = 'HYPERSCALE 200K-GPU CO-DESIGN // CUDA FEM + COLD PLATE CFD + N+1 POWER';
+  hdr.style.cssText = 'color:#06b6d4;font-weight:bold;margin-bottom:8px;letter-spacing:0.5px;';
+  hdr.textContent = 'LIVE 4-REPO COMMIT FEED // RAS-CXL & OPENUSD PHYSICS TWIN (:8321)';
   card.appendChild(hdr);
 
-  const summary = document.createElement('div');
-  summary.style.cssText = 'background:rgba(4,8,18,0.85);border:1px solid #1e293b;padding:9px;border-radius:6px;margin-bottom:8px;line-height:1.5;color:#cbd5e1;';
-  summary.textContent = 'Loading Parallel CPU Graph-Coloring Solver, CUDA Explicit FEM, Cold Plate CFD & Utility-to-Rack Power Path...';
-  card.appendChild(summary);
+  const infoBox = document.createElement('div');
+  infoBox.style.cssText = 'background:#060913;border:1px solid #1e293b;padding:8px;border-radius:6px;margin-bottom:8px;line-height:1.45;';
+  infoBox.textContent = 'Syncing 4-repo commits, DDR5 RAS/CXL pool, and OpenUSD Physics Twin...';
+  card.appendChild(infoBox);
 
-  const pwrBar = document.createElement('div');
-  pwrBar.style.cssText = 'background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);padding:7px 9px;border-radius:6px;margin-bottom:8px;color:#34d399;font-size:11px;';
-  pwrBar.textContent = 'POWER PATH: 230kV Utility -> 4x300MVA XFMR -> 34.5kV Gen Switchgear -> N+1 LFP UPS (0ms) -> 348 RPPs -> 11,112 Branch PDUs (132kW/Rack = 93 Homes/Cab)';
-  card.appendChild(pwrBar);
+  const commitBox = document.createElement('div');
+  commitBox.style.cssText = 'background:#060913;border:1px solid #1e293b;padding:8px;border-radius:6px;margin-bottom:8px;max-height:150px;overflow-y:auto;color:#94a3b8;';
+  card.appendChild(commitBox);
 
   async function rpc(method, params) {
     const r = await fetch('http://localhost:8355/rpc', {
@@ -261,40 +252,1225 @@ initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
     return j.result || j;
   }
 
-  async function refreshHyper() {
+  function syncWebGL8321(twin) {
+    if (!twin) return;
+    localStorage.setItem('astra_phys_twin_usda', JSON.stringify(twin));
     try {
-      const st = await rpc('hyper.status', {});
-      if (!st || !st.hyperscale_200k_gpu) return;
-      const g = st.hyperscale_200k_gpu;
-      const cp = st.cold_plate_cfd;
-      const fem = st.cuda_fem_engine;
-      const cpu = st.cpu_parallel_solver;
-      const pwr = st.utility_to_rack_power;
-      summary.textContent =
-        'CLUSTER: ' + g.total_gpus.toLocaleString() + ' GPUs (' + g.racks_total + ' Liquid Racks @ ' + g.kw_per_rack + 'kW | ' + g.total_facility_mw + 'MW | PUE ' + g.facility_pue + ') || ' +
-        'COLD PLATE: ' + cp.fin_pitch_um + 'um Microfin | ' + cp.flow_rate_lpm + ' LPM | dP ' + cp.pressure_drop_kpa + 'kPa | Tj ' + cp.junction_temp_c + 'C || ' +
-        'SOLVERS: ' + cpu.color_groups + '-Color Lockless CPU (' + cpu.parallel_efficiency_pct + '%) + CUDA AMR FEM (' + (fem.active_tet_elements / 1e6).toFixed(1) + 'M Tets @ ' + fem.step_time_ms + 'ms)';
-      pwrBar.textContent =
-        'UTILITY->RACK: ' + pwr.utility_feed_kv + 'kV -> ' + pwr.substation_xfmr + ' -> ' + pwr.gen_paralleling_switchgear + ' -> ' + pwr.ups_architecture + ' -> ' + pwr.rpp_count + ' RPPs / ' + pwr.branch_pdu_circuits + ' Branch Circuits (' + pwr.homes_equivalent_per_rack + ' Homes/Rack)';
+      fetch('http://localhost:8321/api/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({key: 'phys_twin_hall', data: twin})
+      }).catch(() => {});
     } catch (e) {}
+    if (window.THREE && window.scene) {
+      let grp = window.scene.getObjectByName('PhysTwinUsdaHall');
+      if (grp) window.scene.remove(grp);
+      grp = new window.THREE.Group();
+      grp.name = 'PhysTwinUsdaHall';
+      const count = Math.min(240, Number(twin.racks || 64));
+      const hotRatio = Math.min(1, Math.max(0, (Number(twin.hot_aisle_c || 32) - 24) / 20));
+      const col = new window.THREE.Color().setHSL(0.55 - hotRatio * 0.55, 0.85, 0.5);
+      const geo = new window.THREE.BoxGeometry(0.6, 2.1, 1.0);
+      const mat = new window.THREE.MeshStandardMaterial({color: col, metalness: 0.6, roughness: 0.3});
+      const cols = 16;
+      for (let i = 0; i < count; i++) {
+        const m = new window.THREE.Mesh(geo, mat);
+        const row = Math.floor(i / cols);
+        const c = i % cols;
+        m.position.set((c - cols / 2) * 1.1, 1.05, (row - 6) * 2.2);
+        grp.add(m);
+      }
+      window.scene.add(grp);
+    }
+  }
+
+  async function refreshAll() {
+    try {
+      const [g, ras, pt] = await Promise.all(Array.of(
+        rpc('git.commits', {}),
+        rpc('ras.status', {}),
+        rpc('phys_twin.status', {})
+      ));
+      const t = (pt && pt.coupled_physics_twin) ? pt.coupled_physics_twin : {};
+      const cxl = (ras && ras.cxl_pool) ? ras.cxl_pool : {};
+      const mir = (ras && ras.mirroring) ? ras.mirroring : {};
+      infoBox.textContent = 'TWIN: ' + (t.racks || 240) + ' Racks @ ' + (t.kw_per_rack || 32) + 'kW | IT: ' + (t.it_load_mw || 7.68) + 'MW | PUE: ' + (t.pue || 1.135) + ' | Hot Aisle: ' + (t.hot_aisle_c || 34.8) + 'C || RAS: ' + (mir.mode || 'SIDEBAND') + ' | CXL Pool: ' + (cxl.allocated_to_host_gb || 512) + '/' + (cxl.pool_total_gb || 2048) + 'GB';
+      syncWebGL8321(t);
+
+      if (g && g.repos) {
+        commitBox.textContent = '';
+        g.repos.forEach(item => {
+          const line = document.createElement('div');
+          line.style.marginBottom = '4px';
+          const topCommit = (item.commits && item.commits.length) ? item.commits.at(0) : 'none';
+          line.textContent = '[' + item.repo + '] ' + topCommit;
+          commitBox.appendChild(line);
+        });
+      }
+    } catch (err) {
+      infoBox.textContent = 'RPC Sync Waiting on :8355...';
+    }
   }
 
   if (typeof mkRow === 'function') {
     card.appendChild(mkRow(
-      'CO-DESIGN & COLD PLATE OPTIMIZATION',
-      '200K-GPU GW Scaling + Microfin Cold Plate + HIL Validation',
+      'AI OPENUSD SOLVER & RAS/CXL CONTROLS',
+      '1-Day CFD/Power Sweep -> :8321 3D Hall',
       null,
       Array.of(
-        Array.of('200K GPU (132kW)', '#06b6d4', '#060913', async () => { await rpc('hyper.scale', {gpus: 200000, kw_per_rack: 132}); refreshHyper(); }),
-        Array.of('500K GPU GW-EXA', '#8b5cf6', '#fff', async () => { await rpc('hyper.scale', {gpus: 500000, kw_per_rack: 180}); refreshHyper(); }),
-        Array.of('OPT COLD PLATE 150um', '#10b981', '#060913', async () => { await rpc('hyper.coldplate', {tdp_watts: 1400, flow_lpm: 5.6, fin_pitch_um: 140}); refreshHyper(); })
+        Array.of('SOLVE 45kW/RACK', '#06b6d4', '#060913', async () => {
+          const res = await rpc('phys_twin.solve', {racks: 240, kw_per_rack: 45.0, ambient_c: 26.0, airflow_cfm: 185000});
+          if (res && res.coupled_physics_twin) syncWebGL8321(res.coupled_physics_twin);
+          refreshAll();
+        }),
+        Array.of('SOLVE 90kW AI-POD', '#8b5cf6', '#fff', async () => {
+          const res = await rpc('phys_twin.solve', {racks: 256, kw_per_rack: 90.0, ambient_c: 24.0, airflow_cfm: 340000});
+          if (res && res.coupled_physics_twin) syncWebGL8321(res.coupled_physics_twin);
+          refreshAll();
+        }),
+        Array.of('ADDDC SPARE', '#f59e0b', '#060913', async () => { await rpc('ras.adddc', {slot: 'CPU0_MC1_CH0_DIMM0'}); refreshAll(); }),
+        Array.of('TOGGLE MIRROR', '#10b981', '#060913', async () => { await rpc('ras.mirror', {enable: true}); refreshAll(); }),
+        Array.of('CXL +256GB', '#38bdf8', '#060913', async () => { await rpc('cxl.resize', {delta_gb: 256}); refreshAll(); })
       )
     ));
   }
 
   host.appendChild(card);
-  refreshHyper();
-  setInterval(refreshHyper, 8000);
+  refreshAll();
+  setInterval(refreshAll, 8000);
+})();
+</script>
+<script>
+(function() {
+  const card = document.getElementById('phys-ras-git-card');
+  if (!card || document.getElementById('cooling-tiers-row') || typeof mkRow !== 'function') return;
+  const row = mkRow(
+    'HIGH-DENSITY AI COOLING TIERS (D2C / IMMERSION)',
+    'Auto-stages Air -> RDHx -> D2C -> Immersion by kW/Rack',
+    null,
+    Array.of(
+      Array.of('T1 AIR (25kW)', '#64748b', '#fff', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:11,method:'cooling.set',params:{tier:'TIER1_AIR_CONTAINMENT',kw_per_rack:25}})})),
+      Array.of('T2 RDHx (55kW)', '#0ea5e9', '#060913', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:12,method:'cooling.set',params:{tier:'TIER2_RDHX_HYBRID',kw_per_rack:55}})})),
+      Array.of('T3 D2C (95kW)', '#10b981', '#060913', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:13,method:'cooling.set',params:{tier:'TIER3_DIRECT_TO_CHIP',kw_per_rack:95}})})),
+      Array.of('T4 IMMERSION (160kW)', '#a855f7', '#fff', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:14,method:'cooling.set',params:{tier:'TIER4_IMMERSION_TANK',kw_per_rack:160}})}))
+    )
+  );
+  row.id = 'cooling-tiers-row';
+  card.appendChild(row);
+})();
+</script>
+<script>
+(function() {
+  const card = document.getElementById('phys-ras-git-card');
+  if (!card || document.getElementById('cfd-neural-row') || typeof mkRow !== 'function') return;
+  const row = mkRow(
+    'AUTOMATED CFD & NEURAL SURROGATE SOLVER (GCI / FNO)',
+    'Mesh Convergence + 420x AI Surrogate -> :8321 VR Hall',
+    null,
+    Array.of(
+      Array.of('FINE MESH + FNO AI', '#06b6d4', '#060913', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:31,method:'cfd.run',params:{mesh:'FINE',kw_per_rack:95,inlet_ms:3.8,neural:true}})})),
+      Array.of('140kW HIGH-FLUX CFD', '#f43f5e', '#fff', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:32,method:'cfd.run',params:{mesh:'FINE',kw_per_rack:140,inlet_ms:4.4,neural:true}})})),
+      Array.of('RANS BASELINE CHECK', '#64748b', '#fff', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:33,method:'cfd.run',params:{mesh:'MEDIUM',kw_per_rack:85,inlet_ms:3.4,neural:false}})}))
+    )
+  );
+  row.id = 'cfd-neural-row';
+  card.appendChild(row);
 })();
 </script>
 </body></html>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const dcBtn = document.createElement('button');
+  dcBtn.textContent = 'FACILITY-A 1GW';
+  dcBtn.style.cssText = 'background:#10b981;color:#022c22;font-size:10px';
+  dcBtn.onclick = openDcimModal;
+  hdrBtns.prepend(dcBtn);
+})();
+
+async function openDcimModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'FACILITY A // 1 GW AI DATACENTER DCIM & REDFISH';
+  mb.textContent = 'Querying Proxmox, Redfish BMC & VMware disk latency...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'DCIM unavailable'; return; }
+
+  const sum = document.createElement('div');
+  sum.style.cssText = 'background:#020617;border:1px solid #1e293b;padding:8px;border-radius:4px;margin-bottom:8px;color:#38bdf8';
+  sum.textContent = res.facility.geo + ' | Cap: ' + res.facility.capacity_mw + ' MW | PUE: ' + res.facility.pue + ' | Disk I/O: ' + res.facility.disk_io_ms + ' ms';
+  mb.appendChild(sum);
+
+  const h1 = document.createElement('b'); h1.style.color='#f59e0b'; h1.textContent='PROXMOX NODES, RACK MAP & REDFISH BMC'; mb.appendChild(h1);
+  res.nodes.forEach(n => {
+    const stCol = n.power === 'On' ? '#10b981' : '#ef4444';
+    mb.appendChild(mkRow(
+      n.id + ' [' + n.rack + ']',
+      '(' + n.power + ' | ' + n.spec + ' | ' + n.kw + 'kW | ' + n.temp_c + 'C | ' + n.disk_lat_ms + 'ms)',
+      null,
+      [
+        ['ON', '#10b981', '#022c22', () => bmcCmd(n.id, 'On')],
+        ['CYCLE', '#0284c7', '#fff', () => bmcCmd(n.id, 'PowerCycle')],
+        ['OFF', '#ef4444', '#fff', () => bmcCmd(n.id, 'ForceOff')]
+      ]
+    ));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin-top:10px;color:#a855f7'; h2.textContent='VMWARE / SUPERCLOUD COMPOSER RESOURCE TOPOLOGY'; mb.appendChild(h2);
+  const pre = document.createElement('pre'); pre.style.marginTop='4px';
+  pre.textContent = res.topology.join('\n');
+  mb.appendChild(pre);
+}
+
+async function bmcCmd(node, action){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'redfish.power',params:{node,action}})});
+  openDcimModal();
+  pollTelemetry();
+}
+</script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const subBtn = document.createElement('button');
+  subBtn.textContent = 'SUBSTATION 1GW';
+  subBtn.style.cssText = 'background:#f59e0b;color:#020617;font-size:10px';
+  subBtn.onclick = openSubstationModal;
+  hdrBtns.prepend(subBtn);
+})();
+
+async function openSubstationModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'FACILITY A // 1 GW SUBSTATION & POWER FAILOVER';
+  mb.textContent = 'Reading 230kV EHV bus, step-down transformers, UPS & 6x diesel bank...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Substation telemetry unavailable'; return; }
+  const st = res.substation;
+
+  mb.appendChild(mkRow(
+    'GRID: ' + st.grid_feed,
+    '(' + st.hv_bus_kv + 'kV -> ' + st.mv_bus_kv + 'kV -> ' + st.lv_bus_v + 'V)',
+    null,
+    [
+      ['TEST GRID LOSS', '#ef4444', '#fff', () => subSim('GRID_LOSS')],
+      ['RESTORE GRID', '#10b981', '#022c22', () => subSim('GRID_RESTORE')]
+    ]
+  ));
+
+  const ups = document.createElement('div');
+  ups.style.cssText = 'background:#020617;border:1px solid #38bdf8;padding:7px;border-radius:4px;margin:8px 0;color:#38bdf8';
+  ups.textContent = 'UPS BATTERY BANK: ' + st.ups_bank.mode + ' | SoC: ' + st.ups_bank.soc_pct + '% | Transfer Drop: ' + st.ups_bank.bridge_ms + ' ms | Cap: ' + st.ups_bank.capacity_mwh + ' MWh';
+  mb.appendChild(ups);
+
+  const h1 = document.createElement('b'); h1.style.color='#f59e0b'; h1.textContent='250 MVA STEP-DOWN TRANSFORMERS (TAP CHANGER)'; mb.appendChild(h1);
+  st.transformers.forEach(t => {
+    mb.appendChild(mkRow(
+      t.id,
+      '(' + t.tap + ' | Load ' + t.load_pct + '% | Oil ' + t.oil_temp_c + 'C)',
+      null,
+      [
+        ['TAP -', '#334155', '#fff', () => subTap(t.id, -0.01)],
+        ['TAP +', '#0284c7', '#fff', () => subTap(t.id, 0.01)]
+      ]
+    ));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin-top:8px;color:#10b981'; h2.textContent='6x STANDBY DIESEL GENERATORS (24 MW N+1)'; mb.appendChild(h2);
+  st.generators.forEach(g => {
+    mb.appendChild(mkRow(
+      g.id + ' [' + g.state + ']',
+      '(' + g.mw_rating + 'MW | ' + g.rpm + ' RPM | ' + g.coolant_c + 'C | Fuel ' + g.fuel_pct + '%)',
+      null,
+      []
+    ));
+  });
+
+  const pre = document.createElement('pre'); pre.style.marginTop='8px'; pre.style.color='#94a3b8';
+  pre.textContent = st.engineering_caveats.join('\n');
+  mb.appendChild(pre);
+}
+
+async function subSim(mode){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.sim',params:{mode}})});
+  openSubstationModal();
+  pollTelemetry();
+}
+
+async function subTap(xfmr, delta){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.tap',params:{xfmr,delta}})});
+  openSubstationModal();
+}
+</script>
+<script>
+const _baseOpenSub = openSubstationModal;
+openSubstationModal = async function(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'FACILITY A // 1 GW SUBSTATION & POWER FAILOVER';
+  mb.textContent = 'Reading 230kV EHV bus, step-down transformers, UPS & 6x diesel bank...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Substation telemetry unavailable'; return; }
+  const st = res.substation;
+
+  mb.appendChild(mkRow(
+    'COMPLIANCE AUDIT',
+    '(Substation + DCIM)',
+    null,
+    [
+      ['EXPORT JSON', '#10b981', '#022c22', () => dlFacilityAudit('json')],
+      ['EXPORT CSV', '#f59e0b', '#020617', () => dlFacilityAudit('csv')]
+    ]
+  ));
+
+  mb.appendChild(mkRow(
+    'GRID: ' + st.grid_feed,
+    '(' + st.hv_bus_kv + 'kV -> ' + st.mv_bus_kv + 'kV -> ' + st.lv_bus_v + 'V)',
+    null,
+    [
+      ['TEST GRID LOSS', '#ef4444', '#fff', () => subSim('GRID_LOSS')],
+      ['RESTORE GRID', '#10b981', '#022c22', () => subSim('GRID_RESTORE')]
+    ]
+  ));
+
+  const ups = document.createElement('div');
+  ups.style.cssText = 'background:#020617;border:1px solid #38bdf8;padding:7px;border-radius:4px;margin:8px 0;color:#38bdf8';
+  ups.textContent = 'UPS BATTERY BANK: ' + st.ups_bank.mode + ' | SoC: ' + st.ups_bank.soc_pct + '% | Transfer Drop: ' + st.ups_bank.bridge_ms + ' ms | Cap: ' + st.ups_bank.capacity_mwh + ' MWh';
+  mb.appendChild(ups);
+
+  const h1 = document.createElement('b'); h1.style.color='#f59e0b'; h1.textContent='250 MVA STEP-DOWN TRANSFORMERS (TAP CHANGER)'; mb.appendChild(h1);
+  st.transformers.forEach(t => {
+    mb.appendChild(mkRow(
+      t.id,
+      '(' + t.tap + ' | Load ' + t.load_pct + '% | Oil ' + t.oil_temp_c + 'C)',
+      null,
+      [
+        ['TAP -', '#334155', '#fff', () => subTap(t.id, -0.01)],
+        ['TAP +', '#0284c7', '#fff', () => subTap(t.id, 0.01)]
+      ]
+    ));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin-top:8px;color:#10b981'; h2.textContent='6x STANDBY DIESEL GENERATORS (MANUAL & LOAD-SHED)'; mb.appendChild(h2);
+  st.generators.forEach(g => {
+    mb.appendChild(mkRow(
+      g.id + ' [' + g.state + ']',
+      '(' + g.mw_rating + 'MW | ' + g.rpm + ' RPM | Fuel ' + g.fuel_pct + '%)',
+      null,
+      [
+        ['START', '#10b981', '#022c22', () => subGen(g.id, 'START')],
+        ['SHED', '#f59e0b', '#020617', () => subGen(g.id, 'SHED')],
+        ['STOP', '#ef4444', '#fff', () => subGen(g.id, 'STOP')]
+      ]
+    ));
+  });
+
+  const pre = document.createElement('pre'); pre.style.marginTop='8px'; pre.style.color='#94a3b8';
+  pre.textContent = st.engineering_caveats.join('\n');
+  mb.appendChild(pre);
+};
+
+async function subGen(gen, action){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.gen',params:{gen,action}})});
+  openSubstationModal();
+  pollTelemetry();
+}
+
+async function dlFacilityAudit(fmt){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.export',params:{fmt}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('Export failed');
+  const content = fmt === 'csv' ? res.csv : JSON.stringify(res, null, 2);
+  const mime = fmt === 'csv' ? 'text/csv' : 'application/json';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = 'facility_a_1gw_compliance_' + Date.now() + '.' + fmt;
+  a.click();
+}
+</script>
+<script>
+const _prevDcimOpen = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcimOpen();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok || !res.cooling) return;
+  const c = res.cooling;
+  const mb = document.getElementById('mBody');
+  const cool = document.createElement('div');
+  cool.style.cssText = 'background:#020617;border:1px solid #10b981;padding:7px;border-radius:4px;margin-bottom:8px;color:#34d399';
+  cool.textContent = c.system + ' | Intake: ' + c.intake_ambient_c + 'C -> Supply: ' + c.cold_aisle_supply_c + 'C | Exhaust: ' + c.hot_aisle_exhaust_c + 'C | Delta-T: +' + c.delta_t_c + 'C | Flow: ' + c.water_flow_lpm + ' L/m | WUE: ' + c.wue_l_kwh;
+  mb.insertBefore(cool, mb.children[1] || null);
+};
+
+const _prevSubOpen = openSubstationModal;
+openSubstationModal = async function(){
+  await _prevSubOpen();
+  const mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'LOAD-SHED CASCADE',
+    '(Auto-balance if Load > Tap Limit)',
+    null,
+    [
+      ['CHECK CASCADE', '#0284c7', '#fff', () => subCascade(false)],
+      ['SIM SURGE SHED', '#a855f7', '#fff', () => subCascade(true)]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function subCascade(surge){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.cascade',params:{surge}})});
+  openSubstationModal();
+  pollTelemetry();
+}
+</script>
+<script>
+const _prevDcim2 = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcim2();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok || !res.optical_mpoe || !res.ae_storage) return;
+  const mb = document.getElementById('mBody');
+  const m = res.optical_mpoe, st = res.ae_storage;
+
+  const opt = document.createElement('div');
+  opt.style.cssText = 'background:#020617;border:1px solid #38bdf8;padding:7px;border-radius:4px;margin-bottom:8px;color:#7dd3fc';
+  opt.textContent = m.trunk + ' | ' + m.bandwidth_tbps + ' Tb/s | Loss: ' + m.optical_loss_db + ' dB | ' + m.span;
+  mb.insertBefore(opt, mb.children[2] || null);
+
+  const stor = document.createElement('div');
+  stor.style.cssText = 'background:#020617;border:1px solid #a855f7;padding:7px;border-radius:4px;margin-bottom:8px;color:#d8b4fe';
+  stor.textContent = 'STORAGE: ' + st.active_datasets_pb + '/' + st.raw_capacity_pb + ' PB (' + st.usable_pb + ' PB Usable) | ' + st.codec + ' (' + st.compression_ratio + ')';
+  mb.insertBefore(stor, mb.children[3] || null);
+};
+</script>
+<script>
+const _prevDcim3 = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcim3();
+  const mb = document.getElementById('mBody');
+  const simRes = await (await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.opt_ae',params:{loss_delta:0}})})).json();
+  const st = simRes.result || {};
+
+  mb.insertBefore(mkRow(
+    'UE5 OPENUSD TWIN & OPTIC/AE SIM',
+    '(Loss: ' + (st.optical_loss_db || 1.18) + 'dB [' + (st.link_health || 'NOMINAL') + '] | AE: ' + (st.ae_ratio || '4.8:1') + ' -> ' + (st.usable_pb || 21.6) + 'PB)',
+    null,
+    [
+      ['+0.35dB', '#f59e0b', '#020617', () => simOptAe(0.35, null)],
+      ['RST dB', '#334155', '#fff', () => simOptAe('reset', null)],
+      ['AE 6.4:1', '#a855f7', '#fff', () => simOptAe(0, 6.4)],
+      ['AE 4.8:1', '#0284c7', '#fff', () => simOptAe(0, 4.8)],
+      ['EXPORT .USDA', '#10b981', '#022c22', dlUsdaTwin]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function simOptAe(loss_delta, ratio){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.opt_ae',params:{loss_delta,ratio}})});
+  openDcimModal();
+  pollTelemetry();
+}
+
+async function dlUsdaTwin(){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.export_usda',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('USDA export failed');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([res.usda], {type: 'text/plain'}));
+  a.download = 'facility_a_1gw_twin.usda';
+  a.click();
+  pollTelemetry();
+}
+</script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const bimBtn = document.createElement('button');
+  bimBtn.textContent = 'BIM 20MW';
+  bimBtn.style.cssText = 'background:#06b6d4;color:#020617;font-size:10px';
+  bimBtn.onclick = openBimModal;
+  hdrBtns.prepend(bimBtn);
+})();
+
+async function openBimModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = '20 MW DATA CENTER // BIM 3D & IOT DIGITAL TWIN';
+  mb.textContent = 'Loading BIM LOD-500 MEP corridors, IoT sensors & 6-phase build sequence...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'BIM data unavailable'; return; }
+  const b = res.bim, iot = res.iot_twin;
+
+  mb.appendChild(mkRow(
+    b.lod,
+    '(' + b.clash_status + ')',
+    null,
+    [
+      ['CLASH AUDIT', '#10b981', '#022c22', runBimAudit],
+      ['EXPORT .USDA', '#38bdf8', '#020617', dlBimUsda]
+    ]
+  ));
+
+  const iotBox = document.createElement('div');
+  iotBox.style.cssText = 'background:#020617;border:1px solid #06b6d4;padding:7px;border-radius:4px;margin:8px 0;color:#67e8f9';
+  iotBox.textContent = 'IOT DIGITAL TWIN (' + iot.active_sensors + ' Sensors) | Cold Aisle: ' + iot.cold_aisle_c + 'C | Hot Aisle: ' + iot.hot_aisle_c + 'C | Pressure: ' + iot.differential_pressure_pa + ' Pa | Vib: ' + iot.slab_vibration_mm_s + ' mm/s';
+  mb.appendChild(iotBox);
+
+  const h1 = document.createElement('b'); h1.style.color='#f59e0b'; h1.textContent='20 MW LAND-TO-SERVER CONSTRUCTION SEQUENCE (ACTIVE: PHASE 0' + b.current_phase + ')'; mb.appendChild(h1);
+  b.phases_20mw.forEach(ph => {
+    const done = ph.phase <= b.current_phase;
+    mb.appendChild(mkRow(
+      (done ? '[BUILT] ' : '[PENDING] ') + ph.name,
+      '(' + ph.mw + ' MW | ' + ph.pct + '%)',
+      null,
+      [['STEP TO P0' + ph.phase, done ? '#10b981' : '#334155', done ? '#022c22' : '#fff', () => setBimPhase(ph.phase)]]
+    ));
+    const d = document.createElement('div');
+    d.style.cssText = 'font-size:10px;color:#94a3b8;padding:2px 0 6px 4px';
+    d.textContent = ph.desc;
+    mb.appendChild(d);
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin-top:6px;color:#a855f7'; h2.textContent='3D BIM MEP ROUTING & CLEARANCE VERIFICATION'; mb.appendChild(h2);
+  b.mep_corridors.forEach(c => {
+    mb.appendChild(mkRow(c.id, '(Clearance: ' + c.clearance_mm + 'mm | Clashes: ' + c.clashes + ' | ' + c.status + ')', null, []));
+  });
+}
+
+async function setBimPhase(phase){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.phase',params:{phase}})});
+  openBimModal();
+  pollTelemetry();
+}
+
+async function runBimAudit(){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.clash_audit',params:{}})});
+  openBimModal();
+  pollTelemetry();
+}
+
+async function dlBimUsda(){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.export_usda',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('BIM USDA export failed');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([res.usda], {type: 'text/plain'}));
+  a.download = 'dc_20mw_bim_phase.usda';
+  a.click();
+  pollTelemetry();
+}
+</script>
+<script>
+let bimPhase = 6;
+(function(){
+  const gl2 = cv.getContext('webgl');
+  if(!gl2) return;
+  const vs2 = 'attribute vec3 p;uniform vec2 r;uniform float zoom;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.75*zoom,q.y*1.25*zoom,q.z*0.5,1.0+q.z*0.4);gl_PointSize=4.0;}';
+  const fs2 = 'precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
+  const sh = (t,s)=>{const o=gl2.createShader(t);gl2.shaderSource(o,s);gl2.compileShader(o);return o;};
+  const pr2 = gl2.createProgram();gl2.attachShader(pr2,sh(gl2.VERTEX_SHADER,vs2));gl2.attachShader(pr2,sh(gl2.FRAGMENT_SHADER,fs2));gl2.linkProgram(pr2);
+  const bBuf = gl2.createBuffer(), loc2 = gl2.getAttribLocation(pr2,'p'), uR2 = gl2.getUniformLocation(pr2,'r'), uZ2 = gl2.getUniformLocation(pr2,'zoom'), uC2 = gl2.getUniformLocation(pr2,'col');
+
+  function buildStageVerts(ph){
+    const v = [];
+    for(let i=-4;i<=4;i++){ const k=i*0.14; v.push(k,-0.32,-0.56, k,-0.32,0.56, -0.56,-0.32,k, 0.56,-0.32,k); }
+    if(ph>=2){
+      const y0=-0.32, y1=0.18, x=0.52, z=0.42;
+      v.push(-x,y0,-z, x,y0,-z, x,y0,-z, x,y0,z, x,y0,z, -x,y0,z, -x,y0,z, -x,y0,-z);
+      v.push(-x,y1,-z, x,y1,-z, x,y1,-z, x,y1,z, x,y1,z, -x,y1,z, -x,y1,z, -x,y1,-z);
+      v.push(-x,y0,-z,-x,y1,-z, x,y0,-z,x,y1,-z, x,y0,z,x,y1,z, -x,y0,z,-x,y1,z);
+    }
+    if(ph>=3){
+      for(let s=-1;s<=1;s+=2){ const bx=s*0.64; v.push(bx,-0.32,-0.25, bx,-0.05,-0.25, bx,-0.05,-0.25, bx,-0.05,0.25, bx,-0.05,0.25, bx,-0.32,0.25); }
+    }
+    if(ph>=4){
+      for(let r=-1;r<=1;r++){ const rz=r*0.24; v.push(-0.48,0.12,rz, 0.48,0.12,rz); }
+    }
+    if(ph>=5){
+      for(let r=-1;r<=1;r++){
+        for(let c=-3;c<=3;c++){
+          const rx=c*0.13, rz=r*0.24, h=(ph>=6)?0.06:-0.08;
+          v.push(rx,-0.32,rz, rx,h,rz);
+        }
+      }
+    }
+    return new Float32Array(v);
+  }
+
+  function overlayLoop(){
+    gl2.useProgram(pr2);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, bBuf);
+    gl2.enableVertexAttribArray(loc2);
+    gl2.vertexAttribPointer(loc2,3,gl2.FLOAT,false,0,0);
+    gl2.uniform2f(uR2,rotX,rotY);
+    gl2.uniform1f(uZ2,zoom);
+    const verts = buildStageVerts(bimPhase);
+    gl2.bufferData(gl2.ARRAY_BUFFER, verts, gl2.DYNAMIC_DRAW);
+    gl2.uniform4f(uC2, bimPhase>=6?0.02:0.96, bimPhase>=6?0.71:0.62, bimPhase>=6?0.83:0.04, 0.9);
+    gl2.drawArrays(gl2.LINES, 0, verts.length/3);
+    requestAnimationFrame(overlayLoop);
+  }
+  overlayLoop();
+})();
+
+const _prevBimOpen2 = openBimModal;
+openBimModal = async function(){
+  await _prevBimOpen2();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.status',params:{}})});
+  const res = (await r.json()).result;
+  if(res.ok && res.bim) bimPhase = res.bim.current_phase;
+  const mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'MASTER ENGINEERING PACKAGE',
+    '(BIM + Substation + DCIM)',
+    null,
+    [
+      ['MASTER JSON', '#10b981', '#022c22', () => dlMasterPkg('json')],
+      ['MASTER CSV', '#f59e0b', '#020617', () => dlMasterPkg('csv')]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function dlMasterPkg(fmt){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.master_export',params:{fmt}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('Master export failed');
+  const content = fmt === 'csv' ? res.csv : JSON.stringify(res, null, 2);
+  const mime = fmt === 'csv' ? 'text/csv' : 'application/json';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = 'astra_master_engineering_pkg_' + Date.now() + '.' + fmt;
+  a.click();
+}
+</script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const cxBtn = document.createElement('button');
+  cxBtn.textContent = 'TWIN & CX';
+  cxBtn.style.cssText = 'background:#ec4899;color:#fff;font-size:10px';
+  cxBtn.onclick = openTwinCxModal;
+  hdrBtns.prepend(cxBtn);
+})();
+
+async function openTwinCxModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'OMNIVERSE / TANDEM TWIN & 5-LEVEL CX (L1-L5)';
+  mb.textContent = 'Querying AI MHE/CFD thermal forecast & L1-L5 commissioning status...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Twin & Cx unavailable'; return; }
+  const tw = res.twin, th = tw.ai_thermal;
+
+  const top = document.createElement('div');
+  top.style.cssText = 'background:#020617;border:1px solid #ec4899;padding:7px;border-radius:4px;margin-bottom:8px;color:#f472b6';
+  top.textContent = tw.platform + ' | Switchgear: ' + th.switchgear_topology + ' | Cooling: ' + th.chw_loop_redundancy;
+  mb.appendChild(top);
+
+  mb.appendChild(mkRow(
+    'AI MHE + CFD (' + th.horizon_min + 'm Horizon)',
+    '(Peak: ' + th.predicted_peak_c + 'C | EC Fans: ' + th.fan_pct + '% @ ' + th.ec_fan_rpm + ' RPM)',
+    null,
+    [
+      ['MHE OPTIMIZE', '#10b981', '#022c22', () => runAiCool(false)],
+      ['SIM HEAT SPIKE', '#ef4444', '#fff', () => runAiCool(true)]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='5 LEVELS OF DATA CENTER COMMISSIONING (L1 FAT -> L5 IST)'; mb.appendChild(h1);
+  tw.cx_levels.forEach(c => {
+    mb.appendChild(mkRow(
+      c.name + ' [' + c.status + ']',
+      '(' + c.score + '%)',
+      null,
+      [['RUN ' + c.lvl, '#0284c7', '#fff', () => runCx(c.lvl)]]
+    ));
+    const d = document.createElement('div');
+    d.style.cssText = 'font-size:10px;color:#94a3b8;padding:2px 0 6px 4px';
+    d.textContent = c.desc;
+    mb.appendChild(d);
+  });
+}
+
+async function runAiCool(spike){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.ai_cooling',params:{spike}})});
+  openTwinCxModal();
+  pollTelemetry();
+}
+
+async function runCx(lvl){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.cx_test',params:{lvl}})});
+  openTwinCxModal();
+  pollTelemetry();
+}
+</script>
+<script>
+(function(){
+  const cwrap = document.querySelector('.cwrap');
+  const bar = document.createElement('div');
+  bar.id = 'phaseBar';
+  bar.style.cssText = 'display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px';
+  const labels = ['P01 LAND','P02 SHELL','P03 20MW','P04 MEP','P05 RACKS','P06 LIVE'];
+  labels.forEach((lblTxt, idx) => {
+    const ph = idx + 1;
+    const b = document.createElement('button');
+    b.textContent = lblTxt;
+    b.dataset.ph = ph;
+    b.style.cssText = 'font-size:9px;padding:5px 2px;background:' + (ph <= bimPhase ? '#06b6d4' : '#1e293b') + ';color:' + (ph <= bimPhase ? '#020617' : '#94a3b8');
+    b.onclick = async () => {
+      bimPhase = ph;
+      updatePhasePills();
+      await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.phase',params:{phase:ph}})});
+      pollTelemetry();
+    };
+    bar.appendChild(b);
+  });
+  cwrap.parentNode.insertBefore(bar, cwrap.nextSibling);
+})();
+
+function updatePhasePills(){
+  document.querySelectorAll('#phaseBar button').forEach(b => {
+    const p = Number(b.dataset.ph);
+    b.style.background = p <= bimPhase ? '#06b6d4' : '#1e293b';
+    b.style.color = p <= bimPhase ? '#020617' : '#94a3b8';
+  });
+}
+
+const _prevTwinOpen = openTwinCxModal;
+openTwinCxModal = async function(){
+  await _prevTwinOpen();
+  const mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'L1-L5 IST CERTIFICATE',
+    '(Omniverse / Tandem Signed Audit)',
+    null,
+    [
+      ['CERT JSON', '#10b981', '#022c22', () => dlCxCert('json')],
+      ['CERT CSV', '#f59e0b', '#020617', () => dlCxCert('csv')]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function dlCxCert(fmt){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.cx_export',params:{fmt}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('Certificate export failed');
+  const content = fmt === 'csv' ? res.csv : JSON.stringify(res, null, 2);
+  const mime = fmt === 'csv' ? 'text/csv' : 'application/json';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = 'astra_cx_l1_l5_certificate_' + Date.now() + '.' + fmt;
+  a.click();
+}
+</script>
+<script>
+const _prevDcim4 = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcim4();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.peering_status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return;
+  const pr = res.peering, mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'DC-BETA PEERING (PIEDMONT-EAST)',
+    '(' + pr.mode + ' | RTT: ' + pr.rtt_ms + 'ms | ' + pr.replicated_pb + 'PB Synced)',
+    null,
+    [
+      ['ACTIVE-ACTIVE', '#10b981', '#022c22', () => setPeerMode('ACTIVE_ACTIVE_SYNC')],
+      ['FAILOVER DR', '#f59e0b', '#020617', () => setPeerMode('FAILOVER_DR_BETA')]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function setPeerMode(mode){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.peering',params:{mode}})});
+  openDcimModal();
+  pollTelemetry();
+}
+
+const _prevTwin2 = openTwinCxModal;
+openTwinCxModal = async function(){
+  await _prevTwin2();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.peering_status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return;
+  const ml = res.mep_closed_loop, mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'AUTO THERMAL->MEP LOOP [' + (ml.enabled ? 'ON' : 'OFF') + ']',
+    '(Aisle: ' + ml.iot_aisle_c + 'C -> EC Fans: ' + ml.ec_fan_pct + '% / ' + ml.ec_fan_rpm + ' RPM)',
+    null,
+    [
+      ['AUTO ON', '#10b981', '#022c22', () => setAutoMep(true)],
+      ['MANUAL', '#334155', '#fff', () => setAutoMep(false)]
+    ]
+  ), mb.children[2] || null);
+};
+
+async function setAutoMep(enabled){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.auto_mep',params:{enabled}})});
+  openTwinCxModal();
+  pollTelemetry();
+}
+</script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const tdBtn = document.createElement('button');
+  tdBtn.textContent = 'TANDEM BIM';
+  tdBtn.style.cssText = 'background:#8b5cf6;color:#fff;font-size:10px';
+  tdBtn.onclick = openTandemModal;
+  hdrBtns.prepend(tdBtn);
+})();
+
+async function openTandemModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'AUTODESK TANDEM // WHOLE-BUILDING LIFECYCLE TWIN';
+  mb.textContent = 'Loading Revit/IFC/DWG models, section box & IoT facility metrics...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Tandem unavailable'; return; }
+  const td = res.tandem, ops = td.facility_ops;
+
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'background:#020617;border:1px solid #8b5cf6;padding:7px;border-radius:4px;margin-bottom:8px;color:#c4b5fd';
+  hdr.textContent = td.account + ' | Template: ' + td.template + ' | Energy: ' + ops.energy_mwh_day + ' MWh/d | Occ: ' + ops.occupancy_pct + '% | Operator: ' + ops.shift_lead;
+  mb.appendChild(hdr);
+
+  mb.appendChild(mkRow(
+    'VIEWS & 3D SECTION BOX',
+    '(' + td.active_level + ' | ' + td.active_category + ' | ' + td.section_box + ')',
+    null,
+    [
+      ['L1 WHITE SPACE', '#0284c7', '#fff', () => setTandemFilter('L1_WHITE_SPACE', null, null)],
+      ['MEP ONLY', '#10b981', '#022c22', () => setTandemFilter(null, 'MEP_COOLING_ELEC', null)],
+      ['SLICE BOX', '#f59e0b', '#020617', () => setTandemFilter(null, null, 'SECTION_SLICE_50%')],
+      ['RESET VIEW', '#334155', '#fff', () => setTandemFilter('ALL_LEVELS', 'ALL_MEP_STRUCT', 'FULL_ENVELOPE (100%)')]
+    ]
+  ));
+
+  mb.appendChild(mkRow(
+    'CAD / BIM INGESTION',
+    '(Revit .rvt / IFC / AutoCAD .dwg)',
+    null,
+    [
+      ['+ REVIT .RVT', '#8b5cf6', '#fff', () => importCad('EXPANSION_HALL_B.rvt', 'REVIT_2026')],
+      ['+ IFC4 MEP', '#06b6d4', '#020617', () => importCad('CHILLER_PLANT_B.ifc', 'IFC4_ADD2')]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='BOUND DIGITAL TWIN MODELS & IOT STREAMS (' + ops.rest_streams + ' REST FEEDS)'; mb.appendChild(h1);
+  td.imports.forEach(m => {
+    mb.appendChild(mkRow(m.file, '(' + m.format + ' | ' + m.elements + ' elems | ' + m.status + ')', null, []));
+  });
+}
+
+async function setTandemFilter(level, category, section_box){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.filter',params:{level,category,section_box}})});
+  openTandemModal();
+  pollTelemetry();
+}
+
+async function importCad(file, fmt){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.import',params:{file,fmt}})});
+  openTandemModal();
+  pollTelemetry();
+}
+</script>
+<script>
+let curCampus = 1, curHall = 1;
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const infBtn = document.createElement('button');
+  infBtn.textContent = 'INFINITE 10GW';
+  infBtn.style.cssText = 'background:#22c55e;color:#022c22;font-size:10px';
+  infBtn.onclick = openInfiniteModal;
+  hdrBtns.prepend(infBtn);
+
+  const ramBtn = document.querySelector('#ramCard button');
+  if(ramBtn){
+    const vacBtn = document.createElement('button');
+    vacBtn.textContent = 'VACUUM';
+    vacBtn.style.cssText = 'padding:1px 5px;font-size:9px;margin-left:3px;background:#38bdf8;color:#020617';
+    vacBtn.onclick = () => runRpc('infinite.compact', 'deep');
+    ramBtn.parentNode.appendChild(vacBtn);
+  }
+})();
+
+async function openInfiniteModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'INFINITE PROCEDURAL DATACENTER (ZERO-RAM STREAMING)';
+  mb.textContent = 'Streaming procedural slice...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'infinite.scale',params:{campus:curCampus,hall:curHall}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Infinite engine unavailable'; return; }
+  const vc = res.virtual_capacity;
+
+  const info = document.createElement('div');
+  info.style.cssText = 'background:#020617;border:1px solid #22c55e;padding:7px;border-radius:4px;margin-bottom:8px;color:#4ade80';
+  info.textContent = 'VIR<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const tdBtn = document.createElement('button');
+  tdBtn.textContent = 'TANDEM BIM';
+  tdBtn.style.cssText = 'background:#8b5cf6;color:#fff;font-size:10px';
+  tdBtn.onclick = openTandemModal;
+  hdrBtns.prepend(tdBtn);
+})();
+
+async function openTandemModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'AUTODESK TANDEM // WHOLE-BUILDING LIFECYCLE TWIN';
+  mb.textContent = 'Loading Revit/IFC/DWG models, section box & IoT facility metrics...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Tandem unavailable'; return; }
+  const td = res.tandem, ops = td.facility_ops;
+
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'background:#020617;border:1px solid #8b5cf6;padding:7px;border-radius:4px;margin-bottom:8px;color:#c4b5fd';
+  hdr.textContent = td.account + ' | Template: ' + td.template + ' | Energy: ' + ops.energy_mwh_day + ' MWh/d | Occ: ' + ops.occupancy_pct + '% | Operator: ' + ops.shift_lead;
+  mb.appendChild(hdr);
+
+  mb.appendChild(mkRow(
+    'VIEWS & 3D SECTION BOX',
+    '(' + td.active_level + ' | ' + td.active_category + ' | ' + td.section_box + ')',
+    null,
+    [
+      ['L1 WHITE SPACE', '#0284c7', '#fff', () => setTandemFilter('L1_WHITE_SPACE', null, null)],
+      ['MEP ONLY', '#10b981', '#022c22', () => setTandemFilter(null, 'MEP_COOLING_ELEC', null)],
+      ['SLICE BOX', '#f59e0b', '#020617', () => setTandemFilter(null, null, 'SECTION_SLICE_50%')],
+      ['RESET VIEW', '#334155', '#fff', () => setTandemFilter('ALL_LEVELS', 'ALL_MEP_STRUCT', 'FULL_ENVELOPE (100%)')]
+    ]
+  ));
+
+  mb.appendChild(mkRow(
+    'CAD / BIM INGESTION',
+    '(Revit .rvt / IFC / AutoCAD .dwg)',
+    null,
+    [
+      ['+ REVIT .RVT', '#8b5cf6', '#fff', () => importCad('EXPANSION_HALL_B.rvt', 'REVIT_2026')],
+      ['+ IFC4 MEP', '#06b6d4', '#020617', () => importCad('CHILLER_PLANT_B.ifc', 'IFC4_ADD2')]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='BOUND DIGITAL TWIN MODELS & IOT STREAMS (' + ops.rest_streams + ' REST FEEDS)'; mb.appendChild(h1);
+  td.imports.forEach(m => {
+    mb.appendChild(mkRow(m.file, '(' + m.format + ' | ' + m.elements + ' elems | ' + m.status + ')', null, []));
+  });
+}
+
+async function setTandemFilter(level, category, section_box){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.filter',params:{level,category,section_box}})});
+  openTandemModal();
+  pollTelemetry();
+}
+
+async function importCad(file, fmt){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tandem.import',params:{file,fmt}})});
+  openTandemModal();
+  pollTelemetry();
+}
+</script>
+<script>
+let curCampus = 1, curHall = 1;
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const infBtn = document.createElement('button');
+  infBtn.textContent = 'INFINITE 10GW';
+  infBtn.style.cssText = 'background:#22c55e;color:#022c22;font-size:10px';
+  infBtn.onclick = openInfiniteModal;
+  hdrBtns.prepend(infBtn);
+
+  const ramBtn = document.querySelector('#ramCard button');
+  if(ramBtn){
+    const vacBtn = document.createElement('button');
+    vacBtn.textContent = 'VACUUM';
+    vacBtn.style.cssText = 'padding:1px 5px;font-size:9px;margin-left:3px;background:#38bdf8;color:#020617';
+    vacBtn.onclick = () => runRpc('infinite.compact', 'deep');
+    ramBtn.parentNode.appendChild(vacBtn);
+  }
+})();
+
+async function openInfiniteModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'INFINITE PROCEDURAL DATACENTER (ZERO-RAM STREAMING)';
+  mb.textContent = 'Streaming procedural slice...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'infinite.scale',params:{campus:curCampus,hall:curHall}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Infinite engine unavailable'; return; }
+  const vc = res.virtual_capacity;
+
+  const info = document.createElement('div');
+  info.style.cssText = 'background:#020617;border:1px solid #22c55e;padding:7px;border-radius:4px;margin-bottom:8px;color:#4ade80';
+  info.textContent = 'VIRTUAL SCALE: ' + vc.total_racks.toLocaleString() + ' Racks (' + vc.total_power_gw + ' GW) | Resident RAM Cost: ' + vc.ram_cost_kb + ' KB | Active: Campus ' + curCampus + ' / Hall ' + curHall;
+  mb.appendChild(info);
+
+  mb.appendChild(mkRow(
+    'STREAM SLICE NAVIGATOR',
+    '(64 Campuses x 16 Halls)',
+    null,
+    [
+      ['NEXT CAMPUS', '#10b981', '#022c22', () => { curCampus = (curCampus % 64) + 1; openInfiniteModal(); }],
+      ['NEXT HALL', '#0284c7', '#fff', () => { curHall = (curHall % 16) + 1; openInfiniteModal(); }],
+      ['DEEP VACUUM', '#f59e0b', '#020617', async () => { await runRpc('infinite.compact','deep'); openInfiniteModal(); }]
+    ]
+  ));
+
+  res.active_slice.forEach(rk => {
+    mb.appendChild(mkRow(rk.id, '(' + rk.gpus + ' | ' + rk.kw + 'kW | ' + rk.temp_c + 'C | ' + rk.status + ')', null, []));
+  });
+}
+</script>
+<script>
+const _prevBimOpen3 = openBimModal;
+openBimModal = async function(){
+  await _prevBimOpen3();
+  const mb = document.getElementById('mBody');
+  const ncBox = document.createElement('div');
+  ncBox.style.cssText = 'background:#020617;border:1px solid #f59e0b;padding:7px;border-radius:4px;margin:8px 0;color:#fcd34d;font-size:10px';
+  ncBox.textContent = 'NC-68 / PTI-GSO SITE SPEC (36.1048N, 79.9352W): [OK] FAA Form 7460-1 Height/Plume Cap | [OK] Duke Energy 24.9kV->230kV Interconnect | [OK] NC DEQ Air Permit (6x Diesel) | [OK] Guilford HI Zoning';
+  mb.insertBefore(ncBox, mb.children[2] || null);
+};
+</script>
+<script>
+let sliceActive = false, dualBridgeActive = true;
+const _origTandemFilter = setTandemFilter;
+setTandemFilter = async function(level, category, section_box){
+  if(section_box){
+    sliceActive = section_box.includes('50%');
+    document.getElementById('hud').textContent = sliceActive ? '3D SECTION BOX: 50% MEP CUTAWAY ACTIVE' : '3D SECTION BOX: FULL ENVELOPE (100%)';
+  }
+  await _origTandemFilter(level, category, section_box);
+};
+
+(function(){
+  const gl3 = cv.getContext('webgl');
+  if(!gl3) return;
+  const vs3 = 'attribute vec3 p;uniform vec2 r;uniform float zoom;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.75*zoom,q.y*1.25*zoom,q.z*0.5,1.0+q.z*0.4);gl_PointSize=4.5;}';
+  const fs3 = 'precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
+  const sh = (t,s)=>{const o=gl3.createShader(t);gl3.shaderSource(o,s);gl3.compileShader(o);return o;};
+  const pr3 = gl3.createProgram();gl3.attachShader(pr3,sh(gl3.VERTEX_SHADER,vs3));gl3.attachShader(pr3,sh(gl3.FRAGMENT_SHADER,fs3));gl3.linkProgram(pr3);
+  const fBuf = gl3.createBuffer(), loc3 = gl3.getAttribLocation(pr3,'p'), uR3 = gl3.getUniformLocation(pr3,'r'), uZ3 = gl3.getUniformLocation(pr3,'zoom'), uC3 = gl3.getUniformLocation(pr3,'col');
+
+  function renderFrontierSpine(){
+    gl3.useProgram(pr3);
+    gl3.bindBuffer(gl3.ARRAY_BUFFER, fBuf);
+    gl3.enableVertexAttribArray(loc3);
+    gl3.vertexAttribPointer(loc3,3,gl3.FLOAT,false,0,0);
+    gl3.uniform2f(uR3, rotX, rotY);
+    gl3.uniform1f(uZ3, zoom);
+
+    const pulse = 0.25 + Math.sin(Date.now() * 0.004) * 0.08;
+    const cutX = sliceActive ? 0.0 : 0.52;
+    const verts = new Float32Array([
+      -0.85, 0.22, -0.35,  0.85, 0.22,  0.35,
+      -0.85, 0.24, -0.35,  0.85, 0.24,  0.35,
+      cutX, -0.34, -0.45,  cutX,  0.22, -0.45,
+      cutX,  0.22, -0.45,  cutX,  0.22,  0.45,
+      cutX,  0.22,  0.45,  cutX, -0.34,  0.45,
+      cutX, -0.34,  0.45,  cutX, -0.34, -0.45
+    ]);
+    gl3.bufferData(gl3.ARRAY_BUFFER, verts, gl3.DYNAMIC_DRAW);
+    gl3.uniform4f(uC3, 0.92, 0.28, 0.60, pulse + 0.55);
+    gl3.drawArrays(gl3.LINES, 0, 4);
+    if(sliceActive){
+      gl3.uniform4f(uC3, 0.96, 0.62, 0.04, 0.95);
+      gl3.drawArrays(gl3.LINES, 4, 8);
+    }
+    requestAnimationFrame(renderFrontierSpine);
+  }
+  renderFrontierSpine();
+})();
+</script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const gdBtn = document.createElement('button');
+  gdBtn.textContent = 'HOST GUARD';
+  gdBtn.style.cssText = 'background:#ef4444;color:#fff;font-size:10px';
+  gdBtn.onclick = () => openGuardModal(false);
+  hdrBtns.prepend(gdBtn);
+})();
+
+async function openGuardModal(heal){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'HOST WATCHDOG // LOCALHOST BIND & MIRROR GUARD';
+  mb.textContent = 'Auditing /proc/net/tcp sockets & 4-repo SHA-256 parity...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:heal?'guard.heal':'guard.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Host Guard unavailable'; return; }
+
+  const st = document.createElement('div');
+  st.style.cssText = 'background:#020617;border:1px solid ' + (res.exposed_ports.length ? '#ef4444' : '#10b981') + ';padding:8px;border-radius:4px;margin-bottom:8px;color:' + (res.exposed_ports.length ? '#f87171' : '#34d399');
+  st.textContent = 'STATUS: ' + res.status + ' | Mirror Seal: ' + res.mirror_seal + ' | Drift: ' + res.drift_detected + ' | Healed: ' + res.auto_healed.length;
+  mb.appendChild(st);
+
+  mb.appendChild(mkRow(
+    'PARITY & SOCKET ACTIONS',
+    '(Single PID ' + res.pid + ')',
+    null,
+    [
+      ['RE-SCAN', '#0284c7', '#fff', () => openGuardModal(false)],
+      ['HEAL MIRRORS', '#10b981', '#022c22', () => openGuardModal(true)]
+    ]
+  ));
+
+  mb.appendChild(mkRow('LOOPBACK PORTS (127.0.0.1)', '[' + res.local_ports.join(', ') + ']', null, []));
+  mb.appendChild(mkRow('EXPOSED INTERFACES (0.0.0.0)', res.exposed_ports.length ? '[' + res.exposed_ports.join(', ') + ']' : 'NONE (0 EXPOSED)', null, []));
+}
+</script>
+<script>
+const _prevGuardOpen = openGuardModal;
+openGuardModal = async function(heal){
+  await _prevGuardOpen(heal);
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'guard.verify',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return;
+  const mb = document.getElementById('mBody');
+  const ok = res.status === 'MAIN_LOCKED_INTACT';
+  mb.insertBefore(mkRow(
+    'MAIN BASELINE [' + res.status + ']',
+    '(Seal: ' + res.baseline_seal + ' | Drift: ' + res.tampered_files.length + ')',
+    null,
+    [
+      ['VERIFY MAIN', '#0284c7', '#fff', () => openGuardModal(false)],
+      ['SEAL MAIN LOCK', '#a855f7', '#fff', async () => {
+        await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'guard.lock',params:{}})});
+        openGuardModal(false);
+        pollTelemetry();
+      }]
+    ]
+  ), mb.children[1] || null);
+};
+</script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const iotBtn = document.createElement('button');
+  iotBtn.textContent = 'IOT / WSN';
+  iotBtn.style.cssText = 'background:#14b8a6;color:#022c22;font-size:10px';
+  iotBtn.onclick = openIotWsnModal;
+  hdrBtns.prepend(iotBtn);
+})();
+
+async function openIotWsnModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = '4-LAYER IOT ARCHITECTURE // WSN MESH & CELLULAR BACKHAUL';
+  mb.textContent = 'Querying 4-layer IoT stack, WSN mesh coordinator & 5G/LTE-M cellular modem...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'iot.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'IoT/WSN unavailable'; return; }
+  const iot = res.iot, wsn = iot.wsn_mesh, cb = iot.cellular_backhaul;
+
+  mb.appendChild(mkRow(
+    'CELLULAR BACKHAUL [' + cb.sync_mode + ']',
+    '(' + cb.carrier_primary + ' | RSRP: ' + cb.rsrp_dbm + 'dBm | RTT: ' + cb.rtt_ms + 'ms | Buf: ' + cb.buffered_frames + ')',
+    null,
+    [
+      ['SYNC 5G NOW', '#10b981', '#022c22', () => cellSync(false)],
+      ['FAILOVER LTE-M', '#f59e0b', '#020617', () => cellSync(true)]
+    ]
+  ));
+
+  mb.appendChild(mkRow(
+    'WSN TOPOLOGY: ' + wsn.topology,
+    '(Coord: ' + wsn.coordinator + ' | Hops: ' + wsn.hops_avg + ' | PDR: ' + wsn.packet_delivery_pct + '%)',
+    null,
+    [
+      ['SELF-HEAL MESH', '#14b8a6', '#022c22', () => setWsnTopo('SELF_HEALING_MESH')],
+      ['CLUSTER TREE', '#0284c7', '#fff', () => setWsnTopo('CLUSTER_TREE')],
+      ['STAR', '#334155', '#fff', () => setWsnTopo('STAR')]
+    ]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#38bdf8'; h1.textContent='4-LAYER IOT SYSTEMS ARCHITECTURE'; mb.appendChild(h1);
+  iot.layers.forEach(l => {
+    mb.appendChild(mkRow(l.layer + ': ' + l.name, '(' + l.proto + ' | ' + l.status + ')', null, []));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin:8px 0 4px;color:#a855f7'; h2.textContent='WSN MULTI-NODE CLUSTERS (1,420 EDGE SENSORS)'; mb.appendChild(h2);
+  wsn.clusters.forEach(c => {
+    mb.appendChild(mkRow(c.id + ' -> ' + c.parent, '(' + c.sensors + ' nodes | ' + c.rssi_dbm + ' dBm | ' + c.state + ')', null, []));
+  });
+}
+
+async function setWsnTopo(topo){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'iot.wsn_topo',params:{topo}})});
+  openIotWsnModal();
+  pollTelemetry();
+}
+
+async function cellSync(drop){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'iot.cell_sync',params:{drop}})});
+  openIotWsnModal();
+  pollTelemetry();
+}
+</script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const eccBtn = document.createElement('button');
+  eccBtn.textContent = 'ECC RAM';
+  eccBtn.style.cssText = 'background:#3b82f6;color:#fff;font-size:10px';
+  eccBtn.onclick = () => openEccModal(-1);
+  hdrBtns.prepend(eccBtn);
+})();
+
+async function openEccModal(injectBits){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'SYSTEM-LEVEL ECC & SECDED HAMMING CODE SCRUBBER';
+  mb.textContent = 'Running Hamming check-bit syndrome evaluation...';
+  const method = injectBits >= 0 ? 'ecc.scrub' : 'ecc.status';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params:{bits:injectBits}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'ECC telemetry unavailable'; return; }
+  const st = res.ecc || res.stats;
+
+  const box = document.createElement('div');
+  box.style.cssText = 'background:#020617;border:1px solid #3b82f6;padding:8px;border-radius:4px;margin-bottom:8px;color:#93c5fd';
+  box.textContent = st.scheme + ' | Words Scrubbed: ' + st.words_scrubbed.toLocaleString() + ' | 1-Bit Corrected (CE): ' + st.ce_corrected + ' | 2-Bit Detected (UE): ' + st.ue_detected;
+  mb.appendChild(box);
+
+  mb.appendChild(mkRow(
+    'HAMMING FAULT INJECTION & SCRUB',
+    '(Syndrome: ' + st.last_syndrome + ')',
+    null,
+    [
+      ['SCRUB CLEAN', '#10b981', '#022c22', () => openEccModal(0)],
+      ['1-BIT FAULT (CE)', '#f59e0b', '#020617', () => openEccModal(1)],
+      ['2-BIT FAULT (UE)', '#ef4444', '#fff', () => openEccModal(2)]
+    ]
+  ));
+
+  mb.appendChild(mkRow('LAST WORD TRACE', st.last_event, null, []));
+  if(res.status){
+    mb.appendChild(mkRow('LAST TEST RESULT', res.status + ' | Syndrome ' + res.syndrome + ' | Recovered: ' + res.recovered_match, null, []));
+  }
+  pollTelemetry();
+}
+</script>
