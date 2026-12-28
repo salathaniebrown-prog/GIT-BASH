@@ -182,3 +182,33 @@ document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key
 })();
 
 window.astraGreensboroSatBeam = () => { const sc = window.scene || window.THREE_SCENE; if (!sc || !window.THREE || window._gsoBeam) return; const pts = new Array(new Array(-2.2, 2.8, 3.1), new Array(0, 7.5, 0), new Array(2.2, 2.8, -3.1)).map(p => new window.THREE.Vector3(...p)); window._gsoBeam = new window.THREE.Mesh(new window.THREE.TubeGeometry(new window.THREE.CatmullRomCurve3(pts), 40, 0.09, 8, false), new window.THREE.MeshBasicMaterial({ color: 0x22d3ee })); sc.add(window._gsoBeam); }; setInterval(window.astraGreensboroSatBeam, 2000);
+
+(() => {
+  const DCS = new Array(
+    { name: "DC-ALPHA-GSO", hex: 0x22d3ee, pos: new Array(-2.2, 2.8, 3.1) },
+    { name: "DC-BETA-PIE", hex: 0x38bdf8, pos: new Array(-1.8, 2.9, 3.3) },
+    { name: "DC-GAMMA-EU", hex: 0xa855f7, pos: new Array(0.6, 3.6, 2.6) },
+    { name: "DC-DELTA-AP", hex: 0x4ade80, pos: new Array(3.4, 2.7, -1.8) },
+    { name: "DC-EPSILON-SA-AF", hex: 0xfacc15, pos: new Array(-0.8, -2.4, 3.5) }
+  );
+  window.astraRenderGlobal5DC = () => {
+    const sc = window.scene || window.THREE_SCENE;
+    if (!sc || !window.THREE || window._astra5DcGroup) return;
+    window._astra5DcGroup = new window.THREE.Group();
+    const gso = new window.THREE.Vector3(...DCS.at(0).pos);
+    DCS.forEach((d, idx) => {
+      const v = new window.THREE.Vector3(...d.pos);
+      const pod = new window.THREE.Mesh(new window.THREE.SphereGeometry(0.22, 16, 16), new window.THREE.MeshBasicMaterial({ color: d.hex }));
+      pod.position.copy(v);
+      window._astra5DcGroup.add(pod);
+      if (idx > 0) {
+        const mid = gso.clone().add(v).multiplyScalar(0.68);
+        const curve = new window.THREE.CatmullRomCurve3(new Array(gso, mid, v));
+        const arc = new window.THREE.Mesh(new window.THREE.TubeGeometry(curve, 36, 0.06, 8, false), new window.THREE.MeshBasicMaterial({ color: d.hex }));
+        window._astra5DcGroup.add(arc);
+      }
+    });
+    sc.add(window._astra5DcGroup);
+  };
+  setInterval(window.astraRenderGlobal5DC, 2000);
+})();
