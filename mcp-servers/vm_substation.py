@@ -1,0 +1,50 @@
+import json, time
+from vm_index import WRITE_Q
+
+POWER_STATE = {
+    "grid_feed": "LOCKED",
+    "hv_bus_kv": 230.0,
+    "mv_bus_kv": 34.5,
+    "lv_bus_v": 480.0,
+    "transformers": [
+        {"id": "XFMR-T1-250MVA", "tap": "1.00pu", "load_pct": 68.4, "oil_temp_c": 51.2, "status": "ONLINE"},
+        {"id": "XFMR-T2-250MVA", "tap": "1.00pu", "load_pct": 67.9, "oil_temp_c": 50.8, "status": "ONLINE"},
+        {"id": "XFMR-T3-250MVA", "tap": "1.00pu", "load_pct": 69.1, "oil_temp_c": 52.0, "status": "ONLINE"},
+        {"id": "XFMR-T4-250MVA", "tap": "1.00pu", "load_pct": 66.5, "oil_temp_c": 49.9, "status": "ONLINE"},
+    ],
+    "ups_bank": {"mode": "FLOAT_READY", "soc_pct": 99.8, "bridge_ms": 0.0, "capacity_mwh": 120.0},
+    "generators": [
+        {"id": f"GEN-D0{i}", "mw_rating": 4.0, "rpm": 0, "coolant_c": 38.0, "fuel_pct": 98.5, "state": "STANDBY_PREHEATED"}
+        for i in range(1, 7)
+    ],
+    "engineering_caveats": [
+        "SCALE VS GRAPHIC: 1 GW (1,000 MW) requires ~160-250 acres & 4x 250 MVA EHV transformers vs compact visual twin.",
+        "GRID BOTTLENECK: 230kV/500kV utility interconnect queues & SF6 breaker lead times (24-48 mo) govern real ramp.",
+        "ZERO-DROP BRIDGE: Static transfer switches + double-conversion UPS hold 0.0 ms IT bus continuity during 12-90s diesel spin-up."
+    ]
+}
+
+def get_substation_status():
+    return {"ok": True, "facility": "FACILITY-A // 1 GW SUBSTATION", "substation": POWER_STATE}
+
+def simulate_power_event(mode):
+    if mode == "GRID_LOSS":
+        POWER_STATE["grid_feed"] = "ISLANDED_FAULT"
+        POWER_STATE["hv_bus_kv"] = 0.0
+        POWER_STATE["ups_bank"]["mode"] = "ACTIVE_0MS_DISCHARGE"
+        POWER_STATE["ups_bank"]["bridge_ms"] = 0.0
+        for g in POWER_STATE["generators"]:
+            g["rpm"] = 1800
+            g["coolant_c"] = 82.4
+            g["state"] = "ONLINE_SYNCHRONIZED"
+    elif mode == "GRID_RESTORE":
+        POWER_STATE["grid_feed"] = "LOCKED"
+        POWER_STATE["hv_bus_kv"] = 230.0
+        POWER_STATE["ups_bank"]["mode"] = "FLOAT_READY"
+        for g in POWER_STATE["generators"]:
+            g["rpm"] = 0
+            g["coolant_c"] = 38.0
+            g["state"] = "STANDBY_PREHEATED"
+    res = {"ok": True, "event": mode, "grid_feed": POWER_STATE["grid_feed"], "ups_mode": POWER_STATE["ups_bank"]["mode"], "active_gens": sum(1 for g in POWER_STATE["generators"] if g["rpm"] > 0)}
+    WRITE_Q.put((time.time(), 8355, "substation.sim", json.dumps(res)[:256]))
+    return res
