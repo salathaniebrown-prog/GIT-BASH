@@ -74,3 +74,33 @@ def export_bim_20mw_usda():
     out.write_text(txt)
     WRITE_Q.put((time.time(), 8355, "bim.export_usda", str(out)))
     return {"ok": True, "path": str(out), "usda": txt}
+
+def export_master_package(fmt="json"):
+    from vm_dcim import get_dcim_state
+    from vm_substation import get_substation_status
+    bim = get_bim_status()
+    dc = get_dcim_state()
+    sub = get_substation_status().get("substation", {})
+    ts = round(time.time(), 2)
+    if fmt == "csv":
+        rows = ["timestamp,domain,asset_id,status,detail_1,detail_2"]
+        for ph in BIM_STATE["phases_20mw"]:
+            rows.append(f'{ts},BIM_20MW,{ph["name"]},PCT_{ph["pct"]},{ph["mw"]}MW,phase_{ph["phase"]}')
+        for c in BIM_STATE["mep_corridors"]:
+            rows.append(f'{ts},BIM_MEP,{c["id"]},{c["status"]},clearance={c["clearance_mm"]}mm,clashes={c["clashes"]}')
+        for t in sub.get("transformers", []):
+            rows.append(f'{ts},SUBSTATION_1GW,{t["id"]},{t["status"]},{t["tap"]},load={t["load_pct"]}%')
+        for g in sub.get("generators", []):
+            rows.append(f'{ts},GENERATOR_24MW,{g["id"]},{g["state"]},rpm={g["rpm"]},fuel={g["fuel_pct"]}%')
+        for n in dc.get("nodes", []):
+            rows.append(f'{ts},DCIM_FACILITY_A,{n["id"]},{n["power"]},{n["rack"]},lat={n["disk_lat_ms"]}ms')
+        return {"ok": True, "csv": "\n".join(rows) + "\n"}
+    return {
+        "ok": True,
+        "schema": "ASTRA_MASTER_ENGINEERING_PACKAGE_V1",
+        "issued_ts": ts,
+        "geo": "36.0726 N, 79.7920 W (GREENSBORO-WEST)",
+        "bim_20mw": bim,
+        "substation_1gw": sub,
+        "dcim_facility_a": dc
+    }
