@@ -1,3 +1,4 @@
+from vm_ras_cxl import RasCxlController
 #!/usr/bin/env python3
 import argparse, gc, json, os, signal, sqlite3, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -95,6 +96,11 @@ def dispatch_rpc(m, params):
     if m == "iot.wsn_topo": return set_wsn_topology(params.get("topo", "SELF_HEALING_MESH"))
     if m == "iot.cell_sync": return sync_cellular_backhaul(bool(params.get("drop", False)))
     if m == "ecc.status": return get_ecc_status()
+    if m == "ras.status": return ras_cxl.get_state()
+    if m == "ras.mirror": return ras_cxl.toggle_mirroring(params.get("enable", True))
+    if m == "ras.adddc": return ras_cxl.trigger_adddc_spare(params.get("slot", "CPU0_MC1_CH0_DIMM0"))
+    if m == "ras.inject": return ras_cxl.inject_hardware_event(params.get("mode", "BUS_CE"), params.get("slot", "CPU0_MC1_CH0_DIMM0"))
+    if m == "cxl.resize": return ras_cxl.cxl_resize_pool(params.get("delta_gb", 128))
     if m == "ecc.scrub": return run_ecc_scrub(int(params.get("bits", 0)))
     return {"ok": True, "mounted": params.get("target", "")}
 
