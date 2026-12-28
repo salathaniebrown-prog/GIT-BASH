@@ -1,3 +1,5 @@
+from vm_cooling_tiers import CoolingTiersController
+cooling_ctrl = CoolingTiersController()
 import subprocess, os
 def get_four_repo_commits():
     repos = [
@@ -118,6 +120,17 @@ def dispatch_rpc(m, params):
     if m == "ras.inject": return ras_cxl.inject_hardware_event(params.get("mode", "BUS_CE"), params.get("slot", "CPU0_MC1_CH0_DIMM0"))
     if m == "cxl.resize": return ras_cxl.cxl_resize_pool(params.get("delta_gb", 128))
     if m == "ecc.scrub": return run_ecc_scrub(int(params.get("bits", 0)))
+    if m == "git.commits": return get_four_repo_commits()
+    if m == "ras.status": return ras_cxl.get_state()
+    if m == "ras.mirror": return ras_cxl.toggle_mirroring(params.get("enable", True))
+    if m == "ras.adddc": return ras_cxl.trigger_adddc_spare(params.get("slot", "CPU0_MC1_CH0_DIMM0"))
+    if m == "ras.inject": return ras_cxl.inject_hardware_event(params.get("mode", "BUS_CE"), params.get("slot", "CPU0_MC1_CH0_DIMM0"))
+    if m == "cxl.resize": return ras_cxl.cxl_resize_pool(params.get("delta_gb", 128))
+    if m == "phys_twin.status": return phys_twin.get_state()
+    if m == "phys_twin.solve": return phys_twin.run_ai_design_solver(params.get("racks", 240), params.get("kw_per_rack", 45.0), params.get("ambient_c", 26.0), params.get("airflow_cfm", 185000))
+    if m == "cooling.status": return cooling_ctrl.get_state()
+    if m == "cooling.set": return cooling_ctrl.set_tier(params.get("tier", "TIER3_DIRECT_TO_CHIP"), params.get("racks"), params.get("kw_per_rack"), params.get("ambient_c"))
+    if m == "cooling.auto": return cooling_ctrl.auto_stage(params.get("kw_per_rack", 90.0), params.get("racks", 240), params.get("ambient_c", 25.0))
     return {"ok": True, "mounted": params.get("target", "")}
 
 class VMHandler(BaseHTTPRequestHandler):
