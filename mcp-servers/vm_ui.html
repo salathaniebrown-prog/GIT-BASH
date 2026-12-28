@@ -2147,3 +2147,52 @@ async function dlSiteGeoJson(){
   a.click();
 }
 </script>
+<script>
+(function(){
+  const hdrRow = document.querySelector('h1').parentElement;
+  hdrRow.style.flexWrap = 'wrap';
+  hdrRow.style.gap = '6px';
+  const btnBar = hdrRow.querySelector('div');
+  btnBar.style.flexWrap = 'wrap';
+  btnBar.style.gap = '4px';
+
+  const gl5 = cv.getContext('webgl');
+  if(!gl5) return;
+  const vs5 = 'attribute vec3 p;uniform vec2 r;uniform float zoom;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.78*zoom,q.y*1.28*zoom,q.z*0.5,1.0+q.z*0.38);}';
+  const fs5 = 'precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
+  const sh = (t,s)=>{const o=gl5.createShader(t);gl5.shaderSource(o,s);gl5.compileShader(o);return o;};
+  const pr5 = gl5.createProgram();gl5.attachShader(pr5,sh(gl5.VERTEX_SHADER,vs5));gl5.attachShader(pr5,sh(gl5.FRAGMENT_SHADER,fs5));gl5.linkProgram(pr5);
+  const gBuf = gl5.createBuffer(), loc5 = gl5.getAttribLocation(pr5,'p'), uR5 = gl5.getUniformLocation(pr5,'r'), uZ5 = gl5.getUniformLocation(pr5,'zoom'), uC5 = gl5.getUniformLocation(pr5,'col');
+  const parcel = new Float32Array([-0.72,-0.33,-0.62, 0.78,-0.33,-0.58, 0.82,-0.33,0.64, -0.68,-0.33,0.60]);
+
+  function drawGisParcel(){
+    gl5.useProgram(pr5);
+    gl5.bindBuffer(gl5.ARRAY_BUFFER, gBuf);
+    gl5.enableVertexAttribArray(loc5);
+    gl5.vertexAttribPointer(loc5,3,gl5.FLOAT,false,0,0);
+    gl5.uniform2f(uR5, rotX, rotY);
+    gl5.uniform1f(uZ5, zoom);
+    gl5.bufferData(gl5.ARRAY_BUFFER, parcel, gl5.STATIC_DRAW);
+    gl5.uniform4f(uC5, 0.96, 0.62, 0.04, 0.75);
+    gl5.drawArrays(gl5.LINE_LOOP, 0, 4);
+    requestAnimationFrame(drawGisParcel);
+  }
+  drawGisParcel();
+})();
+
+const _prevGuard2 = openGuardModal;
+openGuardModal = async function(heal){
+  await _prevGuard2(heal);
+  const mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'EMERGENCY BASELINE RECOVERY',
+    '(Rollback drifted files to sealed main)',
+    null,
+    [['RESTORE SEALED MAIN', '#ef4444', '#fff', async () => {
+      await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'guard.restore',params:{}})});
+      openGuardModal(false);
+      pollTelemetry();
+    }]]
+  ), mb.children[2] || null);
+};
+</script>
