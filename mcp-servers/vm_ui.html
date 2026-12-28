@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA VM DATACENTER</title>
+<style>
+body{background:#050811;color:#e2e8f0;font-family:monospace;padding:12px;margin:0}
+.box{background:#0b1120;border:1px solid #1e293b;border-radius:6px;padding:10px;margin-bottom:10px}
+h1{font-size:14px;color:#38bdf8;margin:0 0 6px}
+h2{font-size:12px;color:#f59e0b;margin:0 0 6px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b;font-size:11px}
+input{width:100%;box-sizing:border-box;background:#020617;border:1px solid #334155;color:#fff;padding:7px;border-radius:4px;margin-bottom:8px;font-family:monospace}
+button{background:#10b981;color:#022c22;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-family:monospace}
+pre{background:#020617;border:1px solid #334155;padding:8px;font-size:11px;color:#34d399;white-space:pre-wrap;max-height:110px;overflow-y:auto}
+</style></head><body>
+<div class="box"><h1>ASTRA ALL-PROJECT VM DATACENTER</h1><div id="meta">Loading...</div></div>
+<input id="q" placeholder="Filter projects & modules..." oninput="draw()">
+<div class="box"><h2>PROJECT CLUSTERS</h2><div id="pl"></div></div>
+<div class="box"><h2>CORE ENGINES & SNAPSHOTS</h2><div id="ml"></div></div>
+<pre id="log">[VM READY] Connected to localhost</pre>
+<script>
+let ST={projects:Array.of(),modules:Array.of()};
+async function refresh(){
+  const r=await fetch('/api/inventory'); ST=await r.json();
+  document.getElementById('meta').textContent='PID '+ST.pid+' | PORT :'+ST.port+' | Projects: '+ST.projects.length+' | Modules: '+ST.modules.length;
+  draw();
+}
+function draw(){
+  const f=document.getElementById('q').value.toLowerCase();
+  document.getElementById('pl').innerHTML=ST.projects.filter(x=>x.name.toLowerCase().includes(f)).map(x=>
+    '<div class="row"><span><b>'+x.name+'</b> ('+x.files+')</span><button onclick="runRpc(\'vm.mount\',\''+x.name+'\')">MOUNT</button></div>'
+  ).join('');
+  document.getElementById('ml').innerHTML=ST.modules.filter(x=>x.name.toLowerCase().includes(f)).map(x=>
+    '<div class="row"><span>'+x.name+'</span><button onclick="runRpc(\'vm.exec\',\''+x.name+'\')">RUN</button></div>'
+  ).join('');
+}
+async function runRpc(m,t){
+  const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:{target:t}})});
+  const j=await r.json();
+  document.getElementById('log').textContent=m+'('+t+') -> '+JSON.stringify(j.result)+'\n'+document.getElementById('log').textContent;
+}
+refresh();
+</script></body></html>

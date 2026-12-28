@@ -1,80 +1,63 @@
 #!/usr/bin/env python3
-import argparse, json, os, signal, sqlite3, sys, time
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from socketserver import ThreadingMixIn
+import argparse, json, os, signal, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from vm_index import WRITE_Q, db_worker, index_all
+from vm_exec import run_module
 
-BASE_DIR = Path(__file__).resolve().parent
-if str(BASE_DIR) not in sys.path:
-    sys.path.insert(0, str(BASE_DIR))
+UI_FILE = Path(__file__).parent / "vm_ui.html"
 
-from rpc_cors_bridge_v1143 import CORS_HEADERS, dispatch_http_rpc
-from prom_metrics_v1140 import render_prometheus_metrics
-from rpc_http_probe_v1144 import CONSOLE_HTML
-
-DB_PATH = BASE_DIR.parent / "astra_datalab.db"
-
-class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
-    allow_reuse_address = True
-    daemon_threads = True
-
-class DatacenterBackendHandler(BaseHTTPRequestHandler):
-    def _send_cors(self):
-        for k, v in CORS_HEADERS.items():
-            self.send_header(k, v)
-
-    def do_OPTIONS(self):
-        self.send_response(204)
-        self._send_cors()
+class VMHandler(BaseHTTPRequestHandler):
+    def _json(self, code, data):
+        b = json.dumps(data).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
         self.end_headers()
+        self.wfile.write(b)
 
     def do_GET(self):
-        if self.path.startswith("/healthz"):
-            body = json.dumps({"status": "OK", "pid": os.getpid(), "ts": int(time.time()), "db": DB_PATH.exists()})
-            ctype = "application/json"
-        elif self.path.startswith("/metrics"):
-            body = render_prometheus_metrics()
-            ctype = "text/plain; charset=utf-8"
+        p = self.server.server_address[1]
+        projs, mods = index_all()
+        if self.path == "/healthz":
+            self._json(200, {"status": "ok", "pid": os.getpid(), "port": p, "projects": len(projs), "modules": len(mods)})
+        elif self.path == "/api/inventory":
+            self._json(200, {"pid": os.getpid(), "port": p, "projects": projs, "modules": mods})
         else:
-            body = CONSOLE_HTML
-            ctype = "text/html; charset=utf-8"
-        self.send_response(200)
-        self._send_cors()
-        self.send_header("Content-Type", ctype)
-        self.end_headers()
-        self.wfile.write(body.encode("utf-8"))
+            WRITE_Q.put((time.time(), p, "view", self.path))
+            html = UI_FILE.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length", 0))
-        raw = self.rfile.read(length).decode("utf-8")
-        code, hdrs, out = dispatch_http_rpc(raw)
-        self.send_response(code)
-        for k, v in hdrs.items():
-            self.send_header(k, v)
-        self.send_header("Content-Type", "application/json")
-        self.end_headers()
-        self.wfile.write(out.encode("utf-8"))
+        p = self.server.server_address[1]
+        n = int(self.headers.get("Content-Length", 0))
+        req = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+        m = req.get("method", "unknown")
+        params = req.get("params", {})
+        res = run_module(params.get("target", "")) if m == "vm.exec" else {"ok": True, "mounted": params.get("target", "")}
+        res.update({"method": m, "port": p, "pid": os.getpid()})
+        WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
+        self._json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})
 
     def log_message(self, *_):
         pass
 
 def main():
-    parser = argparse.ArgumentParser(description="ASTRA Datacenter Backend Server")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=int(os.environ.get("ASTRA_PORT", 8355)))
-    args = parser.parse_args()
-
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="localhost")
+    ap.add_argument("--ports", default="8311,8355,8088,8501")
+    args = ap.parse_args()
     if hasattr(signal, "SIGHUP"):
         signal.signal(signal.SIGHUP, lambda *_: None)
-
-    if DB_PATH.exists():
-        with sqlite3.connect(str(DB_PATH), timeout=15.0) as conn:
-            conn.execute("PRAGMA busy_timeout=15000;")
-            conn.execute("PRAGMA journal_mode=WAL;")
-
-    srv = ThreadedHTTPServer((args.host, args.port), DatacenterBackendHandler)
-    print(f"ASTRA_DC_BACKEND_READY | HOST={args.host} | PORT={args.port} | PID={os.getpid()}", flush=True)
-    srv.serve_forever()
+    threading.Thread(target=db_worker, daemon=True).start()
+    ports = [int(x) for x in args.ports.split(",") if x.strip()]
+    for pt in ports[1:]:
+        threading.Thread(target=lambda port=pt: ThreadingHTTPServer((args.host, port), VMHandler).serve_forever(), daemon=True).start()
+    ThreadingHTTPServer((args.host, ports[0]), VMHandler).serve_forever()
 
 if __name__ == "__main__":
     main()
