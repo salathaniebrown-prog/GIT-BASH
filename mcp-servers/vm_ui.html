@@ -2327,3 +2327,74 @@ openSocModal = async function(){
   }, 2000);
 };
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const govBtn = document.createElement('button');
+  govBtn.textContent = 'AI GOV / THREATS';
+  govBtn.style.cssText = 'background:#7c3aed;color:#fff;font-size:10px;border:1px solid #c4b5fd';
+  govBtn.onclick = openGovModal;
+  hdrBtns.prepend(govBtn);
+})();
+
+function injectDashboardCard(w){
+  const grid = document.querySelector('.gauges');
+  if(!grid || document.getElementById(w.id)) return;
+  const card = document.createElement('div');
+  card.id = w.id;
+  card.className = 'g';
+  card.style.borderColor = '#7c3aed';
+  const t = document.createElement('div'); t.className = 't'; t.textContent = w.title;
+  const v = document.createElement('div'); v.className = 'v'; v.style.color = '#c4b5fd'; v.textContent = w.val;
+  const s = document.createElement('div'); s.className = 's'; s.textContent = w.sub;
+  card.appendChild(t); card.appendChild(v); card.appendChild(s);
+  grid.appendChild(card);
+}
+
+async function openGovModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = '4K ENTERPRISE AI GOVERNANCE // COMPLIANCE & THREATS';
+  mb.textContent = 'Auditing NIST-AI-RMF compliance, RBAC policies & AI threat streams...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'gov.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Governance engine unavailable'; return; }
+  const g = res.gov;
+
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'background:#020617;border:1px solid #7c3aed;padding:8px;border-radius:4px;margin-bottom:8px;color:#ddd6fe';
+  hdr.textContent = g.framework + ' | Data Quality: ' + g.data_quality_pct + '% | Hallucination Rate: ' + g.hallucination_rate_pct + '% | RBAC: ' + g.rbac_mode + ' | Threats Blocked: ' + g.threats_mitigated;
+  mb.appendChild(hdr);
+
+  mb.appendChild(mkRow(
+    'NO-CODE DASHBOARD GENERATOR',
+    '(Inject 4K Governance Widgets to Main HUD)',
+    null,
+    [
+      ['+ HALLUCINATION CARD', '#7c3aed', '#fff', () => addNoCodeWidget('HALLUCINATION_SHIELD')],
+      ['+ RBAC DLP CARD', '#0284c7', '#fff', () => addNoCodeWidget('RBAC_ZERO_TRUST')],
+      ['+ NC-68 SLA CARD', '#10b981', '#022c22', () => addNoCodeWidget('NC68_COMPUTE_SLA')]
+    ]
+  ));
+
+  mb.appendChild(mkRow(
+    'ACTIVE AI & DATA THREAT SHIELD',
+    '(' + g.pii_redaction + ' | ' + g.grounding_policy + ')',
+    null,
+    [['SIM AI THREAT BLOCK', '#ef4444', '#fff', async () => { await runRpc('gov.sim_threat','ai'); openGovModal(); }]]
+  ));
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:8px 0 4px;color:#f87171'; h1.textContent='MITIGATED AI & DATA BREACH THREATS (LIVE)'; mb.appendChild(h1);
+  g.threats.forEach(t => {
+    mb.appendChild(mkRow('[' + t.ts + '] ' + t.type + ' [' + t.severity + ']', '(' + t.source + ' -> ' + t.mitigation + ')', null, []));
+  });
+}
+
+async function addNoCodeWidget(preset){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'gov.gen_widget',params:{preset}})});
+  const res = (await r.json()).result;
+  if(res.ok && res.widget) injectDashboardCard(res.widget);
+  pollTelemetry();
+}
+</script>
