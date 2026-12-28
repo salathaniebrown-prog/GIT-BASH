@@ -340,6 +340,25 @@ initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
   setInterval(refreshAll, 8000);
 })();
 </script>
+<script>
+(function() {
+  const card = document.getElementById('phys-ras-git-card');
+  if (!card || document.getElementById('cooling-tiers-row') || typeof mkRow !== 'function') return;
+  const row = mkRow(
+    'HIGH-DENSITY AI COOLING TIERS (D2C / IMMERSION)',
+    'Auto-stages Air -> RDHx -> D2C -> Immersion by kW/Rack',
+    null,
+    Array.of(
+      Array.of('T1 AIR (25kW)', '#64748b', '#fff', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:11,method:'cooling.set',params:{tier:'TIER1_AIR_CONTAINMENT',kw_per_rack:25}})})),
+      Array.of('T2 RDHx (55kW)', '#0ea5e9', '#060913', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:12,method:'cooling.set',params:{tier:'TIER2_RDHX_HYBRID',kw_per_rack:55}})})),
+      Array.of('T3 D2C (95kW)', '#10b981', '#060913', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:13,method:'cooling.set',params:{tier:'TIER3_DIRECT_TO_CHIP',kw_per_rack:95}})})),
+      Array.of('T4 IMMERSION (160kW)', '#a855f7', '#fff', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:14,method:'cooling.set',params:{tier:'TIER4_IMMERSION_TANK',kw_per_rack:160}})}))
+    )
+  );
+  row.id = 'cooling-tiers-row';
+  card.appendChild(row);
+})();
+</script>
 </body></html>
 <script>
 (function(){
