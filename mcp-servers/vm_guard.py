@@ -65,3 +65,39 @@ def run_host_guard(auto_heal=True):
     }
     WRITE_Q.put((time.time(), 8355, "guard.audit", json.dumps(res)[:256]))
     return res
+
+LOCK_FILE = HOME / ".astra_backups/main_baseline_lock.json"
+
+def lock_main_baseline():
+    LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    hashes = {}
+    for fn in WATCH_FILES:
+        src = PRIMARY / fn
+        if src.exists():
+            hashes[fn] = _sha(src)
+    seal = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:16]
+    payload = {"branch": "main", "sealed_ts": round(time.time(), 2), "seal": seal, "hashes": hashes}
+    LOCK_FILE.write_text(json.dumps(payload, indent=2))
+    try:
+        os.chmod(LOCK_FILE, 0o600)
+    except Exception:
+        pass
+    res = {"ok": True, "locked_branch": "main", "baseline_seal": seal, "files_locked": len(hashes)}
+    WRITE_Q.put((time.time(), 8355, "guard.lock_main", json.dumps(res)[:256]))
+    return res
+
+def verify_main_baseline():
+    if not LOCK_FILE.exists():
+        return lock_main_baseline()
+    locked = json.loads(LOCK_FILE.read_text())
+    expected = locked.get("hashes", {})
+    tampered = []
+    for fn, exp_sha in expected.items():
+        src = PRIMARY / fn
+        if not src.exists() or _sha(src) != exp_sha:
+            tampered.append(fn)
+    status = "MAIN_LOCKED_INTACT" if not tampered else "ALERT_BASELINE_DRIFT"
+    res = {"ok": True, "status": status, "baseline_seal": locked.get("seal"), "tampered_files": tampered}
+    if tampered:
+        WRITE_Q.put((time.time(), 8355, "guard.drift_alert", json.dumps(res)[:256]))
+    return res
