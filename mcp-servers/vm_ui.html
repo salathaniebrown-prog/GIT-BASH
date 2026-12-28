@@ -758,3 +758,62 @@ async function runCx(lvl){
   pollTelemetry();
 }
 </script>
+<script>
+(function(){
+  const cwrap = document.querySelector('.cwrap');
+  const bar = document.createElement('div');
+  bar.id = 'phaseBar';
+  bar.style.cssText = 'display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px';
+  const labels = ['P01 LAND','P02 SHELL','P03 20MW','P04 MEP','P05 RACKS','P06 LIVE'];
+  labels.forEach((lblTxt, idx) => {
+    const ph = idx + 1;
+    const b = document.createElement('button');
+    b.textContent = lblTxt;
+    b.dataset.ph = ph;
+    b.style.cssText = 'font-size:9px;padding:5px 2px;background:' + (ph <= bimPhase ? '#06b6d4' : '#1e293b') + ';color:' + (ph <= bimPhase ? '#020617' : '#94a3b8');
+    b.onclick = async () => {
+      bimPhase = ph;
+      updatePhasePills();
+      await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.phase',params:{phase:ph}})});
+      pollTelemetry();
+    };
+    bar.appendChild(b);
+  });
+  cwrap.parentNode.insertBefore(bar, cwrap.nextSibling);
+})();
+
+function updatePhasePills(){
+  document.querySelectorAll('#phaseBar button').forEach(b => {
+    const p = Number(b.dataset.ph);
+    b.style.background = p <= bimPhase ? '#06b6d4' : '#1e293b';
+    b.style.color = p <= bimPhase ? '#020617' : '#94a3b8';
+  });
+}
+
+const _prevTwinOpen = openTwinCxModal;
+openTwinCxModal = async function(){
+  await _prevTwinOpen();
+  const mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'L1-L5 IST CERTIFICATE',
+    '(Omniverse / Tandem Signed Audit)',
+    null,
+    [
+      ['CERT JSON', '#10b981', '#022c22', () => dlCxCert('json')],
+      ['CERT CSV', '#f59e0b', '#020617', () => dlCxCert('csv')]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function dlCxCert(fmt){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.cx_export',params:{fmt}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('Certificate export failed');
+  const content = fmt === 'csv' ? res.csv : JSON.stringify(res, null, 2);
+  const mime = fmt === 'csv' ? 'text/csv' : 'application/json';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = 'astra_cx_l1_l5_certificate_' + Date.now() + '.' + fmt;
+  a.click();
+}
+</script>
