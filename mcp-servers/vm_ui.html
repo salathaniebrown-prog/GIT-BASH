@@ -221,3 +221,55 @@ async function openInspector(name){
 }
 initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
 </script></body></html>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const dcBtn = document.createElement('button');
+  dcBtn.textContent = 'FACILITY-A 1GW';
+  dcBtn.style.cssText = 'background:#10b981;color:#022c22;font-size:10px';
+  dcBtn.onclick = openDcimModal;
+  hdrBtns.prepend(dcBtn);
+})();
+
+async function openDcimModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'FACILITY A // 1 GW AI DATACENTER DCIM & REDFISH';
+  mb.textContent = 'Querying Proxmox, Redfish BMC & VMware disk latency...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'DCIM unavailable'; return; }
+
+  const sum = document.createElement('div');
+  sum.style.cssText = 'background:#020617;border:1px solid #1e293b;padding:8px;border-radius:4px;margin-bottom:8px;color:#38bdf8';
+  sum.textContent = res.facility.geo + ' | Cap: ' + res.facility.capacity_mw + ' MW | PUE: ' + res.facility.pue + ' | Disk I/O: ' + res.facility.disk_io_ms + ' ms';
+  mb.appendChild(sum);
+
+  const h1 = document.createElement('b'); h1.style.color='#f59e0b'; h1.textContent='PROXMOX NODES, RACK MAP & REDFISH BMC'; mb.appendChild(h1);
+  res.nodes.forEach(n => {
+    const stCol = n.power === 'On' ? '#10b981' : '#ef4444';
+    mb.appendChild(mkRow(
+      n.id + ' [' + n.rack + ']',
+      '(' + n.power + ' | ' + n.spec + ' | ' + n.kw + 'kW | ' + n.temp_c + 'C | ' + n.disk_lat_ms + 'ms)',
+      null,
+      [
+        ['ON', '#10b981', '#022c22', () => bmcCmd(n.id, 'On')],
+        ['CYCLE', '#0284c7', '#fff', () => bmcCmd(n.id, 'PowerCycle')],
+        ['OFF', '#ef4444', '#fff', () => bmcCmd(n.id, 'ForceOff')]
+      ]
+    ));
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin-top:10px;color:#a855f7'; h2.textContent='VMWARE / SUPERCLOUD COMPOSER RESOURCE TOPOLOGY'; mb.appendChild(h2);
+  const pre = document.createElement('pre'); pre.style.marginTop='4px';
+  pre.textContent = res.topology.join('\n');
+  mb.appendChild(pre);
+}
+
+async function bmcCmd(node, action){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'redfish.power',params:{node,action}})});
+  openDcimModal();
+  pollTelemetry();
+}
+</script>
