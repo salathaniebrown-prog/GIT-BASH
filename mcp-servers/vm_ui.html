@@ -1677,3 +1677,68 @@ async function runAgvScan(){
   pollTelemetry();
 }
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const uvBtn = document.createElement('button');
+  uvBtn.textContent = 'UV / AERIAL';
+  uvBtn.style.cssText = 'background:#eab308;color:#020617;font-size:10px';
+  uvBtn.onclick = openRenderUvModal;
+  hdrBtns.prepend(uvBtn);
+})();
+
+async function openRenderUvModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'RENDEROGRAPHY UV/UDIM // 4K STAGE & AERIAL TABLET AI';
+  mb.textContent = 'Auditing UDIM 1001-1008 texel density, metric pivots & aerial AI workflows...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'render.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Renderography UV unavailable'; return; }
+  const uv = res.render.uv_pipeline, stg = res.render.rig_and_stage, wfs = res.render.tablet_ai_workflows;
+
+  const uvBox = document.createElement('div');
+  uvBox.style.cssText = 'background:#020617;border:1px solid #eab308;padding:7px;border-radius:4px;margin-bottom:8px;color:#fef08a';
+  uvBox.textContent = uv.scheme + ' | ' + uv.channel + ' | Overlap: ' + uv.overlap_pct + '% | Flips: ' + uv.flipped_shells + ' | Texel: ' + uv.texel_density;
+  mb.appendChild(uvBox);
+
+  mb.appendChild(mkRow(
+    '4K SCREENING ROOM & AERIAL CAM',
+    '(' + stg.metric_scale + ' | Cam: ' + stg.active_cam + ')',
+    null,
+    [
+      ['AERIAL 120M', '#06b6d4', '#020617', () => { rotX = 1.08; rotY = 0.52; zoom = 1.15; setStageCam('AERIAL_DRONE_120M'); }],
+      ['AISLE MACRO', '#10b981', '#022c22', () => { rotX = 0.14; rotY = 0.05; zoom = 1.85; setStageCam('AISLE_MACRO_50MM'); }],
+      ['VERIFY UV0', '#eab308', '#020617', async () => { await runRpc('render.uv_verify','udim'); openRenderUvModal(); }]
+    ]
+  ));
+
+  const land = document.createElement('div');
+  land.style.cssText = 'font-size:10px;color:#38bdf8;padding:2px 0 8px 4px';
+  land.textContent = 'AERIAL LANDMARK: ' + stg.aerial_landmark + ' | Pivot: ' + stg.pivot_standard;
+  mb.appendChild(land);
+
+  const h1 = document.createElement('b'); h1.style.cssText='display:block;margin:6px 0 4px;color:#a855f7'; h1.textContent='TABLET AI COMPUTING & DATA ANALYSIS WORKFLOWS'; mb.appendChild(h1);
+  wfs.forEach(w => {
+    mb.appendChild(mkRow(
+      w.id + ' [' + w.status + ']',
+      '(' + w.task + ' | ' + w.gpus + ' | ' + w.util_pct + '%)',
+      null,
+      [['ACTIVATE', '#a855f7', '#fff', () => boostWf(w.id)]]
+    ));
+  });
+}
+
+async function setStageCam(cam){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'render.camera',params:{cam}})});
+  openRenderUvModal();
+  pollTelemetry();
+}
+
+async function boostWf(wf){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'render.workflow',params:{wf}})});
+  openRenderUvModal();
+  pollTelemetry();
+}
+</script>

@@ -37,6 +37,7 @@ from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
 from vm_guard import lock_main_baseline, run_host_guard, verify_main_baseline
+from vm_render_uv import get_render_uv_status, set_screening_camera, trigger_ai_data_workflow, verify_uv_udims
 from vm_hyperscale_bio import dispatch_agv_rfid_scan, get_hyperscale_bio_status, toggle_hud_mode
 from vm_ecc import get_ecc_status, run_ecc_scrub
 from vm_iot_wsn import get_iot_wsn_status, set_wsn_topology, sync_cellular_backhaul
@@ -128,6 +129,10 @@ def dispatch_rpc(m, params):
     if m == "hyper.status": return get_hyperscale_bio_status()
     if m == "hyper.hud": return toggle_hud_mode(params.get("res", "4K_UHD_3840x2160_ISOMETRIC"))
     if m == "hyper.agv_scan": return dispatch_agv_rfid_scan()
+    if m == "render.status": return get_render_uv_status()
+    if m == "render.uv_verify": return verify_uv_udims()
+    if m == "render.camera": return set_screening_camera(params.get("cam", "AERIAL_DRONE_120M"))
+    if m == "render.workflow": return trigger_ai_data_workflow(params.get("wf", "WF-AI-177B-CLUSTER"))
     if m == "git.commits": return get_four_repo_commits()
     if m == "ras.status": return ras_cxl.get_state()
     if m == "ras.mirror": return ras_cxl.toggle_mirroring(params.get("enable", True))
