@@ -436,3 +436,39 @@ async function dlFacilityAudit(fmt){
   a.click();
 }
 </script>
+<script>
+const _prevDcimOpen = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcimOpen();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok || !res.cooling) return;
+  const c = res.cooling;
+  const mb = document.getElementById('mBody');
+  const cool = document.createElement('div');
+  cool.style.cssText = 'background:#020617;border:1px solid #10b981;padding:7px;border-radius:4px;margin-bottom:8px;color:#34d399';
+  cool.textContent = c.system + ' | Intake: ' + c.intake_ambient_c + 'C -> Supply: ' + c.cold_aisle_supply_c + 'C | Exhaust: ' + c.hot_aisle_exhaust_c + 'C | Delta-T: +' + c.delta_t_c + 'C | Flow: ' + c.water_flow_lpm + ' L/m | WUE: ' + c.wue_l_kwh;
+  mb.insertBefore(cool, mb.children[1] || null);
+};
+
+const _prevSubOpen = openSubstationModal;
+openSubstationModal = async function(){
+  await _prevSubOpen();
+  const mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'LOAD-SHED CASCADE',
+    '(Auto-balance if Load > Tap Limit)',
+    null,
+    [
+      ['CHECK CASCADE', '#0284c7', '#fff', () => subCascade(false)],
+      ['SIM SURGE SHED', '#a855f7', '#fff', () => subCascade(true)]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function subCascade(surge){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'substation.cascade',params:{surge}})});
+  openSubstationModal();
+  pollTelemetry();
+}
+</script>

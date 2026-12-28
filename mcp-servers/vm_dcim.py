@@ -44,6 +44,15 @@ def get_dcim_state():
             "pue": 1.08,
             "disk_io_ms": disk_ms
         },
+                "cooling": {
+            "system": "HONEYCOMB_EVAPORATIVE_AIR_LOOP",
+            "intake_ambient_c": 18.4,
+            "cold_aisle_supply_c": 13.8,
+            "hot_aisle_exhaust_c": 34.6,
+            "delta_t_c": 20.8,
+            "water_flow_lpm": 4820,
+            "wue_l_kwh": 0.14
+        },
         "nodes": nodes,
         "topology": [
             "PROX-A01-H100 -> STOR-A03-NVME (400GbE RoCEv2)",

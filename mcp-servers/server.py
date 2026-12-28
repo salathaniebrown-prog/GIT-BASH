@@ -6,7 +6,7 @@ from vm_index import DB_PATH, WRITE_Q, db_worker, index_all
 from vm_exec import run_module
 from vm_telemetry import get_live_snapshot
 from vm_dcim import bmc_power_action, get_dcim_state
-from vm_substation import adjust_transformer_tap, control_generator, export_compliance, get_substation_status, simulate_power_event
+from vm_substation import adjust_transformer_tap, control_generator, export_compliance, get_substation_status, run_load_shed_cascade, simulate_power_event
 from vm_frontier import archive_wal_logs, build_forensic_csv, build_forensic_receipt, diff_capsule, frontier_sync_and_audit, inspect_project, list_capsules, rollback_capsule
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
@@ -100,6 +100,8 @@ class VMHandler(BaseHTTPRequestHandler):
             res = control_generator(params.get("gen", ""), params.get("action", "START"))
         elif m == "substation.export":
             res = export_compliance(params.get("fmt", "json"))
+        elif m == "substation.cascade":
+            res = run_load_shed_cascade(bool(params.get("surge", False)))
         else:
             res = {"ok": True, "mounted": params.get("target", "")}
         res.update({"method": m, "port": p, "pid": os.getpid()})
