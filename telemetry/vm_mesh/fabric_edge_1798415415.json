@@ -1,0 +1,50 @@
+{
+  "ts": 1798415415,
+  "version": "v1123",
+  "fabric": {
+    "virtualization_pool": {
+      "hypervisor": "KVM/QEMU-Type1 + Termux-MCP-Edge",
+      "vcpu_total": 512,
+      "vcpu_allocated": 384,
+      "ram_gb_total": 2048,
+      "ram_gb_allocated": 1536,
+      "provisioning_sla_sec": 4.2
+    },
+    "physical_fabric": {
+      "architecture": "2-Tier Clos Spine-Leaf",
+      "spines": [
+        {
+          "id": "SPINE-01",
+          "ports": "32x400GbE QSFP-DD"
+        },
+        {
+          "id": "SPINE-02",
+          "ports": "32x400GbE QSFP-DD"
+        }
+      ],
+      "vteps": [
+        "10.255.1.11",
+        "10.255.1.12",
+        "10.255.1.99"
+      ],
+      "encapsulation": "VXLAN-UDP-4789"
+    },
+    "edge_cabling": [
+      {
+        "row": "ROW-A",
+        "topology": "ToR (Top-of-Rack)",
+        "uplink": "4x100GbE DAC/AOC",
+        "port_density": "48x25GbE SFP28",
+        "airflow": "Front-to-Rear Cold-Aisle (21.4C)"
+      },
+      {
+        "row": "ROW-B",
+        "topology": "EoR (End-of-Row)",
+        "uplink": "8x400GbE SMF-MPO",
+        "port_density": "288x25GbE Modular",
+        "airflow": "Hot-Aisle Containment (34.8C Exhaust)"
+      }
+    ]
+  },
+  "sha256": "de9247229b59ba9209b15f473c4242e0ea1230948dc732ef9aac1ecebf13635f"
+}
