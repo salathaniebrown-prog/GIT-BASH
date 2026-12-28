@@ -493,3 +493,42 @@ openDcimModal = async function(){
   mb.insertBefore(stor, mb.children[3] || null);
 };
 </script>
+<script>
+const _prevDcim3 = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcim3();
+  const mb = document.getElementById('mBody');
+  const simRes = await (await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.opt_ae',params:{loss_delta:0}})})).json();
+  const st = simRes.result || {};
+
+  mb.insertBefore(mkRow(
+    'UE5 OPENUSD TWIN & OPTIC/AE SIM',
+    '(Loss: ' + (st.optical_loss_db || 1.18) + 'dB [' + (st.link_health || 'NOMINAL') + '] | AE: ' + (st.ae_ratio || '4.8:1') + ' -> ' + (st.usable_pb || 21.6) + 'PB)',
+    null,
+    [
+      ['+0.35dB', '#f59e0b', '#020617', () => simOptAe(0.35, null)],
+      ['RST dB', '#334155', '#fff', () => simOptAe('reset', null)],
+      ['AE 6.4:1', '#a855f7', '#fff', () => simOptAe(0, 6.4)],
+      ['AE 4.8:1', '#0284c7', '#fff', () => simOptAe(0, 4.8)],
+      ['EXPORT .USDA', '#10b981', '#022c22', dlUsdaTwin]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function simOptAe(loss_delta, ratio){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.opt_ae',params:{loss_delta,ratio}})});
+  openDcimModal();
+  pollTelemetry();
+}
+
+async function dlUsdaTwin(){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.export_usda',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('USDA export failed');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([res.usda], {type: 'text/plain'}));
+  a.download = 'facility_a_1gw_twin.usda';
+  a.click();
+  pollTelemetry();
+}
+</script>

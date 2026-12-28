@@ -5,7 +5,7 @@ from pathlib import Path
 from vm_index import DB_PATH, WRITE_Q, db_worker, index_all
 from vm_exec import run_module
 from vm_telemetry import get_live_snapshot
-from vm_dcim import bmc_power_action, get_dcim_state
+from vm_dcim import bmc_power_action, generate_ue5_usda, get_dcim_state, simulate_optical_ae
 from vm_substation import adjust_transformer_tap, control_generator, export_compliance, get_substation_status, run_load_shed_cascade, simulate_power_event
 from vm_frontier import archive_wal_logs, build_forensic_csv, build_forensic_receipt, diff_capsule, frontier_sync_and_audit, inspect_project, list_capsules, rollback_capsule
 
@@ -89,6 +89,10 @@ class VMHandler(BaseHTTPRequestHandler):
             res = archive_wal_logs()
         elif m == "dcim.status":
             res = get_dcim_state()
+        elif m == "dcim.opt_ae":
+            res = simulate_optical_ae(params.get("loss_delta", 0.0), params.get("ratio"))
+        elif m == "dcim.export_usda":
+            res = generate_ue5_usda()
         elif m == "redfish.power":
             res = bmc_power_action(params.get("node", ""), params.get("action", "PowerCycle"))
         elif m == "substation.status":
@@ -106,7 +110,7 @@ class VMHandler(BaseHTTPRequestHandler):
         else:
             res = {"ok": True, "mounted": params.get("target", "")}
         res.update({"method": m, "port": p, "pid": os.getpid()})
-        if m not in ("vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export"):
+        if m not in ("vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda"):
             WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
         self._json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})
 
