@@ -31,6 +31,17 @@ def inspect_project(name):
             return {"ok": True, "project": name, "root": str(target), "count": len(items), "files": items}
     return {"ok": False, "error": f"Project not found: {name}"}
 
+def list_capsules():
+    caps = sorted([d for d in CAPSULE_DIR.iterdir() if d.is_dir()], key=lambda d: d.stat().st_mtime, reverse=True)
+    out = []
+    for d in caps[:30]:
+        parts = d.name.split("_")
+        ts = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else int(d.stat().st_mtime)
+        seal = parts[2] if len(parts) > 2 else "unknown"
+        files = sum(1 for f in d.iterdir() if f.is_file())
+        out.append({"name": d.name, "ts": ts, "seal": seal, "files": files})
+    return {"ok": True, "capsules": out}
+
 def frontier_sync_and_audit(mode="manual"):
     src = HOME / "projects/GIT-BASH/mcp-servers"
     hashes = {fn: sha256_file(src / fn) for fn in CORE_FILES if (src / fn).exists()}
@@ -54,11 +65,13 @@ def frontier_sync_and_audit(mode="manual"):
     WRITE_Q.put((time.time(), 8355, f"frontier.{mode}", json.dumps(res)[:256]))
     return res
 
-def rollback_latest_capsule():
+def rollback_capsule(target_name=""):
     caps = sorted([d for d in CAPSULE_DIR.iterdir() if d.is_dir()], key=lambda d: d.stat().st_mtime, reverse=True)
     if not caps:
         return {"ok": False, "error": "No time-travel capsules found"}
-    target_cap = caps[1] if len(caps) > 1 else caps[0]
+    target_cap = CAPSULE_DIR / target_name if target_name else (caps[1] if len(caps) > 1 else caps[0])
+    if not target_cap.is_dir():
+        return {"ok": False, "error": f"Capsule not found: {target_name}"}
     restored = []
     for repo in REPOS:
         dst = repo / "mcp-servers"

@@ -20,7 +20,7 @@ input{width:100%;box-sizing:border-box;background:#020617;border:1px solid #3341
 button{background:#10b981;color:#022c22;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-family:monospace}
 pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color:#34d399;white-space:pre-wrap;max-height:110px;overflow-y:auto;margin:0}
 </style></head><body>
-<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h1>ASTRA FRONTIER VM DATACENTER</h1><div style="display:flex;gap:5px"><button style="background:#a855f7;color:#fff;font-size:10px" onclick="runRpc('frontier.rollback','prev')">ROLLBACK</button><button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button></div></div><div id="meta">Loading...</div></div>
+<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h1>ASTRA FRONTIER VM DATACENTER</h1><div style="display:flex;gap:5px"><button style="background:#a855f7;color:#fff;font-size:10px" onclick="openCapsules()">CAPSULES</button><button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button></div></div><div id="meta">Loading...</div></div>
 <div class="cwrap"><canvas id="glc"></canvas><div id="hud">Drag to rotate 3D | Tap orbiting node to mount</div><div id="nlabel"></div></div>
 <div class="gauges">
   <div class="g" id="ramCard"><div class="t" style="display:flex;justify-content:space-between"><span>DEVICE RAM</span><button style="padding:1px 5px;font-size:9px" onclick="runRpc('vm.reclaim','ram')">RECLAIM</button></div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
@@ -137,6 +137,23 @@ initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
 <div class="box" style="border-color:#38bdf8"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 id="mTitle" style="margin:0">INSPECTOR</h2><button style="background:#ef4444;color:#fff" onclick="document.getElementById('modal').style.display='none'">CLOSE</button></div>
 <div id="mBody" style="font-size:11px">Loading...</div></div></div>
 <script>
+async function openCapsules(){
+  document.getElementById('modal').style.display='block';
+  document.getElementById('mTitle').textContent='TIME-TRAVEL SHA-256 CAPSULES';
+  document.getElementById('mBody').textContent='Loading historical snapshots...';
+  const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.capsules',params:{}})});
+  const j=await r.json(), res=j.result;
+  if(!res.ok||!res.capsules.length){document.getElementById('mBody').textContent='No capsules saved yet. Tap SYNC 5M first.';return;}
+  document.getElementById('mBody').innerHTML=res.capsules.map(c=>{
+    const dt=new Date(c.ts*1000).toLocaleString();
+    return '<div class="row"><span><b style="color:#a855f7">'+c.seal+'</b> <i style="color:#94a3b8">('+dt+' | '+c.files+'f)</i></span><button style="background:#a855f7;color:#fff" onclick="restoreCap(''+c.name+'')">RESTORE</button></div>';
+  }).join('');
+}
+async function restoreCap(name){
+  await runRpc('frontier.rollback',name);
+  document.getElementById('modal').style.display='none';
+  refresh();
+}
 async function openInspector(name){
   document.getElementById('modal').style.display='block';
   document.getElementById('mTitle').textContent='PROJECT: '+name;
