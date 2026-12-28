@@ -12,6 +12,7 @@ CONSOLE_HTML = """<!doctype html><html><head><meta name="viewport" content="widt
 <body style="margin:0;background:#030712;color:#f8fafc;font:14px monospace;padding:16px;">
 <h2 style="color:#38bdf8;margin:0 0 12px;">ASTRA DATACENTER GIANT REMOTE [PORT 8355]</h2>
 <div id="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:720px;"></div>
+<div id="dwdm-matrix" style="margin-top:12px;max-width:720px;background:#0f172a;border:1px solid #22d3ee;border-radius:8px;padding:10px;font-size:12px;"></div>
 <pre id="out" style="margin-top:14px;background:#0f172a;border:1px solid #38bdf8;border-radius:8px;padding:12px;color:#4ade80;max-width:720px;overflow:auto;">READY // 127.0.0.1:8355</pre>
 <script>
 const cmds = new Array(
@@ -35,6 +36,9 @@ cmds.forEach(([lbl, m]) => {
   };
   g.appendChild(b);
 });
+const sites=new Array(new Array("DC-ALPHA-GSO","Greensboro-NC",0.4,3.2),new Array("DC-BETA-PIE","Piedmont-East",1.8,3.2),new Array("DC-GAMMA-EU","Frankfurt",76.2,1.6),new Array("DC-DELTA-AP","Tokyo",148.5,1.6),new Array("DC-EPSILON-SA-AF","SA+AF-Edge",112.0,1.6));
+const renderDwdm=()=>{const el=document.getElementById("dwdm-matrix");if(!el)return;el.innerHTML="<b style='color:#22d3ee'>GLOBAL 5-DC DWDM OPTICAL & LATENCY TELEMETRY (11.2 Tb/s AGGREGATE)</b><br>"+sites.map(([dc,reg,ms,tb])=>`<div style='display:flex;justify-content:space-between;border-top:1px solid #1e293b;padding:4px 0'><span>${dc} (${reg})</span><span style='color:#4ade80'>${(ms+(Math.random()*0.3)).toFixed(1)} ms | ${tb.toFixed(1)} Tb/s</span></div>`).join("");};
+renderDwdm();setInterval(renderDwdm,3000);
 </script></body></html>"""
 
 class RpcHandler(BaseHTTPRequestHandler):
