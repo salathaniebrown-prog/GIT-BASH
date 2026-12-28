@@ -5,6 +5,7 @@ from pathlib import Path
 from vm_index import DB_PATH, WRITE_Q, db_worker, index_all
 from vm_exec import run_module
 from vm_telemetry import get_live_snapshot
+from vm_frontier import archive_wal_logs, frontier_sync_and_audit
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
 
@@ -59,6 +60,10 @@ class VMHandler(BaseHTTPRequestHandler):
             res = run_module(params.get("target", ""))
         elif m == "vm.reclaim":
             res = reclaim_memory()
+        elif m == "frontier.sync":
+            res = frontier_sync_and_audit()
+        elif m == "wal.prune":
+            res = archive_wal_logs()
         else:
             res = {"ok": True, "mounted": params.get("target", "")}
         res.update({"method": m, "port": p, "pid": os.getpid()})

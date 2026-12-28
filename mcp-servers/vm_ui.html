@@ -20,7 +20,7 @@ input{width:100%;box-sizing:border-box;background:#020617;border:1px solid #3341
 button{background:#10b981;color:#022c22;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-family:monospace}
 pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color:#34d399;white-space:pre-wrap;max-height:110px;overflow-y:auto;margin:0}
 </style></head><body>
-<div class="box"><h1>ASTRA ALL-PROJECT VM DATACENTER</h1><div id="meta">Loading...</div></div>
+<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h1>ASTRA FRONTIER VM DATACENTER</h1><button style="background:#38bdf8;color:#020617" onclick="runRpc('frontier.sync','all')">FRONTIER SYNC</button></div><div id="meta">Loading...</div></div>
 <div class="cwrap"><canvas id="glc"></canvas><div id="hud">Drag to rotate 3D | Tap orbiting node to mount</div><div id="nlabel"></div></div>
 <div class="gauges">
   <div class="g" id="ramCard"><div class="t" style="display:flex;justify-content:space-between"><span>DEVICE RAM</span><button style="padding:1px 5px;font-size:9px" onclick="runRpc('vm.reclaim','ram')">RECLAIM</button></div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
@@ -28,7 +28,7 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
   <div class="g"><div class="t">SOLAR MATRIX</div><div class="v" id="gSolar">--</div><div class="s" id="gSolarSub">GREENSBORO-01</div></div>
   <div class="g"><div class="t">SATELLITE & MESH3D</div><div class="v" id="gSat">--</div><div class="s" id="gMeshSub">--</div></div>
 </div>
-<div class="box"><h2>LIVE SQLITE WAL STREAM (astra_datalab.db)</h2><pre id="dbLog">Streaming...</pre></div>
+<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">LIVE SQLITE WAL STREAM (astra_datalab.db)</h2><button style="background:#f59e0b;color:#020617;font-size:10px" onclick="runRpc('wal.prune','25')">PRUNE WAL</button></div><pre id="dbLog">Streaming...</pre></div>
 <input id="q" placeholder="Filter projects & modules..." oninput="draw()">
 <div class="box"><h2>PROJECT CLUSTERS</h2><div id="pl"></div></div>
 <div class="box"><h2>CORE ENGINES & SNAPSHOTS</h2><div id="ml"></div></div>
