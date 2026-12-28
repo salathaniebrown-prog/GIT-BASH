@@ -1982,5 +1982,86 @@
   }, 6000);
 })();
 </script>
+<script>
+(function() {
+  function buildFullPhysicalDC(cfd) {
+    if (!window.THREE || !window.scene) return;
+    let dc = window.scene.getObjectByName('PhysicalDataCenterVR');
+    if (dc) window.scene.remove(dc);
+    dc = new window.THREE.Group();
+    dc.name = 'PhysicalDataCenterVR';
+
+    // 1. Building Floor Slab & Translucent Structural Shell
+    const floor = new window.THREE.Mesh(
+      new window.THREE.BoxGeometry(36, 0.2, 32),
+      new window.THREE.MeshStandardMaterial({color: 0x0f172a, metalness: 0.4, roughness: 0.7})
+    );
+    floor.position.set(0, -0.1, 0);
+    dc.add(floor);
+
+    const shell = new window.THREE.Mesh(
+      new window.THREE.BoxGeometry(36, 7.5, 32),
+      new window.THREE.MeshBasicMaterial({color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.14})
+    );
+    shell.position.set(0, 3.75, 0);
+    dc.add(shell);
+
+    // 2. Perimeter CRAH & Liquid CDU Cooling Units
+    const cduGeo = new window.THREE.BoxGeometry(1.4, 2.6, 2.2);
+    const cduMat = new window.THREE.MeshStandardMaterial({color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.4});
+    for (let z = -10; z <= 10; z += 5) {
+      const leftCdu = new window.THREE.Mesh(cduGeo, cduMat);
+      leftCdu.position.set(-15.5, 1.3, z);
+      dc.add(leftCdu);
+      const rightCdu = new window.THREE.Mesh(cduGeo, cduMat);
+      rightCdu.position.set(15.5, 1.3, z);
+      dc.add(rightCdu);
+    }
+
+    // 3. Hot/Cold Aisle Containment Roofs & Overhead 480V Busways
+    const aisleGeo = new window.THREE.BoxGeometry(18, 0.08, 1.8);
+    const aisleMat = new window.THREE.MeshBasicMaterial({color: 0x38bdf8, transparent: true, opacity: 0.22});
+    const busGeo = new window.THREE.BoxGeometry(18, 0.18, 0.25);
+    const busMat = new window.THREE.MeshStandardMaterial({color: 0xf59e0b, metalness: 0.8, roughness: 0.2});
+    for (let row = -3; row <= 3; row += 2) {
+      const roof = new window.THREE.Mesh(aisleGeo, aisleMat);
+      roof.position.set(0, 2.45, row * 2.2);
+      dc.add(roof);
+      const bus = new window.THREE.Mesh(busGeo, busMat);
+      bus.position.set(0, 3.1, row * 2.2);
+      dc.add(bus);
+    }
+
+    // 4. CFD Thermal Airflow Streamlines (Cold Blue -> Hot Amber/Red)
+    const maxT = (cfd && cfd.max_rack_inlet_c) ? Number(cfd.max_rack_inlet_c) : 24.5;
+    const hotCol = maxT > 27.0 ? 0xef4444 : (maxT > 24.0 ? 0xf59e0b : 0x10b981);
+    const streamGeo = new window.THREE.CylinderGeometry(0.04, 0.04, 16, 8);
+    streamGeo.rotateZ(Math.PI / 2);
+    const streamMat = new window.THREE.MeshBasicMaterial({color: hotCol, transparent: true, opacity: 0.55});
+    for (let y = 0.6; y <= 2.0; y += 0.7) {
+      for (let z = -6; z <= 6; z += 4) {
+        const s = new window.THREE.Mesh(streamGeo, streamMat);
+        s.position.set(0, y, z);
+        dc.add(s);
+      }
+    }
+
+    window.scene.add(dc);
+  }
+
+  setTimeout(() => buildFullPhysicalDC(null), 1200);
+  setInterval(async () => {
+    try {
+      const r = await fetch('http://localhost:8355/rpc', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jsonrpc: '2.0', id: 77, method: 'cfd.status', params: {}})
+      });
+      const j = await r.json();
+      if (j && j.result && j.result.cfd_neural) buildFullPhysicalDC(j.result.cfd_neural);
+    } catch (e) {}
+  }, 7000);
+})();
+</script>
 </body>
 </html>

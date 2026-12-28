@@ -1,3 +1,5 @@
+from vm_cfd_neural import CfdNeuralSurrogateEngine
+cfd_engine = CfdNeuralSurrogateEngine()
 from vm_cooling_tiers import CoolingTiersController
 cooling_ctrl = CoolingTiersController()
 import subprocess, os
@@ -131,6 +133,8 @@ def dispatch_rpc(m, params):
     if m == "cooling.status": return cooling_ctrl.get_state()
     if m == "cooling.set": return cooling_ctrl.set_tier(params.get("tier", "TIER3_DIRECT_TO_CHIP"), params.get("racks"), params.get("kw_per_rack"), params.get("ambient_c"))
     if m == "cooling.auto": return cooling_ctrl.auto_stage(params.get("kw_per_rack", 90.0), params.get("racks", 240), params.get("ambient_c", 25.0))
+    if m == "cfd.status": return cfd_engine.get_state()
+    if m == "cfd.run": return cfd_engine.run_pipeline(params.get("mesh", "FINE"), params.get("kw_per_rack", 85.0), params.get("inlet_ms", 3.6), params.get("supply_c", 20.5), bool(params.get("neural", True)))
     return {"ok": True, "mounted": params.get("target", "")}
 
 class VMHandler(BaseHTTPRequestHandler):

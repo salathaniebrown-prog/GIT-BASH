@@ -359,6 +359,24 @@ initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
   card.appendChild(row);
 })();
 </script>
+<script>
+(function() {
+  const card = document.getElementById('phys-ras-git-card');
+  if (!card || document.getElementById('cfd-neural-row') || typeof mkRow !== 'function') return;
+  const row = mkRow(
+    'AUTOMATED CFD & NEURAL SURROGATE SOLVER (GCI / FNO)',
+    'Mesh Convergence + 420x AI Surrogate -> :8321 VR Hall',
+    null,
+    Array.of(
+      Array.of('FINE MESH + FNO AI', '#06b6d4', '#060913', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:31,method:'cfd.run',params:{mesh:'FINE',kw_per_rack:95,inlet_ms:3.8,neural:true}})})),
+      Array.of('140kW HIGH-FLUX CFD', '#f43f5e', '#fff', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:32,method:'cfd.run',params:{mesh:'FINE',kw_per_rack:140,inlet_ms:4.4,neural:true}})})),
+      Array.of('RANS BASELINE CHECK', '#64748b', '#fff', () => fetch('http://localhost:8355/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:33,method:'cfd.run',params:{mesh:'MEDIUM',kw_per_rack:85,inlet_ms:3.4,neural:false}})}))
+    )
+  );
+  row.id = 'cfd-neural-row';
+  card.appendChild(row);
+})();
+</script>
 </body></html>
 <script>
 (function(){
