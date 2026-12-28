@@ -37,6 +37,7 @@ from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
 from vm_guard import lock_main_baseline, restore_sealed_main, run_host_guard, verify_main_baseline
+from vm_soc import export_unified_executive_audit, get_soc_status, simulate_brute_force_defense
 from vm_gis_media import export_site_geojson, get_gis_media_status, run_footage_workflow, toggle_gis_layer
 from vm_render_uv import get_render_uv_status, set_screening_camera, trigger_ai_data_workflow, verify_uv_udims
 from vm_hyperscale_bio import dispatch_agv_rfid_scan, get_hyperscale_bio_status, toggle_hud_mode
@@ -139,6 +140,9 @@ def dispatch_rpc(m, params):
     if m == "gis.layer": return toggle_gis_layer(params.get("layer", "ALL_GIS_LAYERS"))
     if m == "gis.footage": return run_footage_workflow(params.get("wf", "WF-4K-DRONE-ORTHO"))
     if m == "gis.geojson": return export_site_geojson()
+    if m == "soc.status": return get_soc_status()
+    if m == "soc.sim_attack": return simulate_brute_force_defense()
+    if m == "audit.executive": return export_unified_executive_audit()
     if m == "git.commits": return get_four_repo_commits()
     if m == "ras.status": return ras_cxl.get_state()
     if m == "ras.mirror": return ras_cxl.toggle_mirroring(params.get("enable", True))
