@@ -5,9 +5,17 @@ from pathlib import Path
 from vm_index import DB_PATH, WRITE_Q, db_worker, index_all
 from vm_exec import run_module
 from vm_telemetry import get_live_snapshot
-from vm_frontier import archive_wal_logs, frontier_sync_and_audit
+from vm_frontier import archive_wal_logs, frontier_sync_and_audit, inspect_project, rollback_latest_capsule
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
+
+def auto_frontier_loop():
+    while True:
+        time.sleep(300)
+        try:
+            frontier_sync_and_audit(mode="auto_5m")
+        except Exception:
+            pass
 
 def reclaim_memory():
     collected = gc.collect()
@@ -58,16 +66,21 @@ class VMHandler(BaseHTTPRequestHandler):
         params = req.get("params", {})
         if m == "vm.exec":
             res = run_module(params.get("target", ""))
+        elif m == "vm.inspect":
+            res = inspect_project(params.get("target", ""))
         elif m == "vm.reclaim":
             res = reclaim_memory()
         elif m == "frontier.sync":
-            res = frontier_sync_and_audit()
+            res = frontier_sync_and_audit(mode="manual")
+        elif m == "frontier.rollback":
+            res = rollback_latest_capsule()
         elif m == "wal.prune":
             res = archive_wal_logs()
         else:
             res = {"ok": True, "mounted": params.get("target", "")}
         res.update({"method": m, "port": p, "pid": os.getpid()})
-        WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
+        if m != "vm.inspect":
+            WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
         self._json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})
 
     def log_message(self, *_):
@@ -81,6 +94,7 @@ def main():
     if hasattr(signal, "SIGHUP"):
         signal.signal(signal.SIGHUP, lambda *_: None)
     threading.Thread(target=db_worker, daemon=True).start()
+    threading.Thread(target=auto_frontier_loop, daemon=True).start()
     ports = [int(x) for x in args.ports.split(",") if x.strip()]
     for pt in ports[1:]:
         threading.Thread(target=lambda port=pt: ThreadingHTTPServer((args.host, port), VMHandler).serve_forever(), daemon=True).start()

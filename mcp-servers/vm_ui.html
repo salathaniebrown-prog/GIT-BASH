@@ -20,7 +20,7 @@ input{width:100%;box-sizing:border-box;background:#020617;border:1px solid #3341
 button{background:#10b981;color:#022c22;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-family:monospace}
 pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color:#34d399;white-space:pre-wrap;max-height:110px;overflow-y:auto;margin:0}
 </style></head><body>
-<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h1>ASTRA FRONTIER VM DATACENTER</h1><button style="background:#38bdf8;color:#020617" onclick="runRpc('frontier.sync','all')">FRONTIER SYNC</button></div><div id="meta">Loading...</div></div>
+<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h1>ASTRA FRONTIER VM DATACENTER</h1><div style="display:flex;gap:5px"><button style="background:#a855f7;color:#fff;font-size:10px" onclick="runRpc('frontier.rollback','prev')">ROLLBACK</button><button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button></div></div><div id="meta">Loading...</div></div>
 <div class="cwrap"><canvas id="glc"></canvas><div id="hud">Drag to rotate 3D | Tap orbiting node to mount</div><div id="nlabel"></div></div>
 <div class="gauges">
   <div class="g" id="ramCard"><div class="t" style="display:flex;justify-content:space-between"><span>DEVICE RAM</span><button style="padding:1px 5px;font-size:9px" onclick="runRpc('vm.reclaim','ram')">RECLAIM</button></div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
@@ -122,7 +122,7 @@ async function pollTelemetry(){
 function draw(){
   const f=document.getElementById('q').value.toLowerCase();
   document.getElementById('pl').innerHTML=ST.projects.filter(x=>x.name.toLowerCase().includes(f)).map(x=>
-    '<div class="row"><span><b>'+x.name+'</b> ('+x.files+')</span><button onclick="activeNode=\''+x.name+'\';runRpc(\'vm.mount\',\''+x.name+'\')">MOUNT</button></div>'
+    '<div class="row"><span style="color:#38bdf8;text-decoration:underline;cursor:pointer" onclick="openInspector(''+x.name+'')"><b>'+x.name+'</b> ('+x.files+')</span><button onclick="activeNode=\''+x.name+'\';runRpc(\'vm.mount\',\''+x.name+'\')">MOUNT</button></div>'
   ).join('');
   document.getElementById('ml').innerHTML=ST.modules.filter(x=>x.name.toLowerCase().includes(f)).map(x=>
     '<div class="row"><span>'+x.name+'</span><button onclick="runRpc(\'vm.exec\',\''+x.name+'\')">RUN</button></div>'
@@ -133,4 +133,19 @@ async function runRpc(m,t){
   pollTelemetry();
 }
 initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
+</script><div id="modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.92);z-index:99;padding:16px;overflow-y:auto">
+<div class="box" style="border-color:#38bdf8"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 id="mTitle" style="margin:0">INSPECTOR</h2><button style="background:#ef4444;color:#fff" onclick="document.getElementById('modal').style.display='none'">CLOSE</button></div>
+<div id="mBody" style="font-size:11px">Loading...</div></div></div>
+<script>
+async function openInspector(name){
+  document.getElementById('modal').style.display='block';
+  document.getElementById('mTitle').textContent='PROJECT: '+name;
+  document.getElementById('mBody').textContent='Scanning SHA-256 hashes...';
+  const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'vm.inspect',params:{target:name}})});
+  const j=await r.json(), res=j.result;
+  if(!res.ok){document.getElementById('mBody').textContent=res.error;return;}
+  document.getElementById('mBody').innerHTML='<div style="color:#94a3b8;margin-bottom:6px">'+res.root+'</div>'+res.files.map(f=>
+    '<div class="row"><span>'+f.rel+' <i style="color:#64748b">('+f.bytes+'B | '+f.sha+')</i></span>'+(f.rel.endsWith('.py')?'<button onclick="runRpc('vm.exec',''+name+'/'+f.rel+'')">RUN</button>':'')+'</div>'
+  ).join('');
+}
 </script></body></html>

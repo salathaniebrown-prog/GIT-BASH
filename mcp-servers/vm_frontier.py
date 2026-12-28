@@ -1,8 +1,10 @@
-import gc, hashlib, json, os, shutil, sqlite3, time
+import gc, hashlib, json, shutil, sqlite3, time
 from pathlib import Path
-from vm_index import DB_PATH, WRITE_Q
+from vm_index import DB_PATH, SCAN_ROOTS, WRITE_Q
 
 HOME = Path.home()
+CAPSULE_DIR = HOME / ".astra_backups/vm_time_capsules"
+CAPSULE_DIR.mkdir(parents=True, exist_ok=True)
 REPOS = [
     HOME / "projects/GIT-BASH",
     HOME / "astra-enterprise-core",
@@ -18,9 +20,21 @@ def sha256_file(path):
             h.update(chunk)
     return h.hexdigest()[:16]
 
-def frontier_sync_and_audit():
+def inspect_project(name):
+    for root in SCAN_ROOTS:
+        target = root / name
+        if target.is_dir():
+            items = []
+            for f in sorted(target.rglob("*"))[:60]:
+                if f.is_file():
+                    items.append({"rel": str(f.relative_to(target)), "bytes": f.stat().st_size, "sha": sha256_file(f)})
+            return {"ok": True, "project": name, "root": str(target), "count": len(items), "files": items}
+    return {"ok": False, "error": f"Project not found: {name}"}
+
+def frontier_sync_and_audit(mode="manual"):
     src = HOME / "projects/GIT-BASH/mcp-servers"
     hashes = {fn: sha256_file(src / fn) for fn in CORE_FILES if (src / fn).exists()}
+    seal = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:16]
     synced = []
     for repo in REPOS[1:]:
         dst = repo / "mcp-servers"
@@ -29,15 +43,33 @@ def frontier_sync_and_audit():
             shutil.copy2(src / fn, dst / fn)
         synced.append(repo.name)
 
+    cap = CAPSULE_DIR / f"capsule_{int(time.time())}_{seal}"
+    if not any(CAPSULE_DIR.glob(f"*_{seal}")):
+        cap.mkdir(parents=True, exist_ok=True)
+        for fn in hashes:
+            shutil.copy2(src / fn, cap / fn)
+
     gc.collect()
-    res = {
-        "ok": True,
-        "frontier_seal": hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:16],
-        "repos_synced": synced,
-        "files_verified": len(hashes),
-        "ts": round(time.time(), 2)
-    }
-    WRITE_Q.put((time.time(), 8355, "frontier.sync", json.dumps(res)[:256]))
+    res = {"ok": True, "mode": mode, "frontier_seal": seal, "repos_synced": synced, "files_verified": len(hashes)}
+    WRITE_Q.put((time.time(), 8355, f"frontier.{mode}", json.dumps(res)[:256]))
+    return res
+
+def rollback_latest_capsule():
+    caps = sorted([d for d in CAPSULE_DIR.iterdir() if d.is_dir()], key=lambda d: d.stat().st_mtime, reverse=True)
+    if not caps:
+        return {"ok": False, "error": "No time-travel capsules found"}
+    target_cap = caps[1] if len(caps) > 1 else caps[0]
+    restored = []
+    for repo in REPOS:
+        dst = repo / "mcp-servers"
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in target_cap.iterdir():
+            if f.is_file():
+                shutil.copy2(f, dst / f.name)
+                if f.name not in restored:
+                    restored.append(f.name)
+    res = {"ok": True, "restored_capsule": target_cap.name, "files": len(restored)}
+    WRITE_Q.put((time.time(), 8355, "frontier.rollback", json.dumps(res)[:256]))
     return res
 
 def archive_wal_logs():
