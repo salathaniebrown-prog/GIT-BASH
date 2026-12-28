@@ -1,0 +1,47 @@
+{
+  "ts": 1798417348,
+  "version": "v1124",
+  "storage": {
+    "critical_threshold_pct": 85.0,
+    "pools": [
+      {
+        "pool": "NVMe-Tier0-AI",
+        "hypervisor": "KVM/AHV",
+        "allocated_tb": 88.0,
+        "total_tb": 100.0,
+        "vg": "vg_ai_data",
+        "lv": "/dev/vg_ai_data/lv_models",
+        "fs": "xfs",
+        "util_pct": 88.0
+      },
+      {
+        "pool": "NVMe-Tier1-DB",
+        "hypervisor": "ESXi/vSAN",
+        "allocated_tb": 41.0,
+        "total_tb": 64.0,
+        "vg": "vg_wal_db",
+        "lv": "/dev/vg_wal_db/lv_sqlite",
+        "fs": "ext4",
+        "util_pct": 64.1
+      }
+    ],
+    "lvm_execution_pipeline": [
+      "1. Hypervisor VMDK/QCOW2 resize & guest SCSI rescan: echo 1 > /sys/class/block/sdb/device/rescan",
+      "2. Inspect unallocated space: lsblk -o NAME,SIZE,TYPE,MOUNTPOINT && parted -l",
+      "3. Initialize physical volume: pvcreate /dev/sdb1",
+      "4. Extend volume group: vgextend vg_ai_data /dev/sdb1",
+      "5. Extend logical volume (+100%FREE): lvextend -l +100%FREE /dev/vg_ai_data/lv_models",
+      "6. Online filesystem grow: xfs_growfs /mnt/models  # or resize2fs /dev/vg_wal_db/lv_sqlite"
+    ]
+  },
+  "prism_triggers": [
+    {
+      "playbook": "PC-AUTO-EXPAND-LUN-V3",
+      "pool": "NVMe-Tier0-AI",
+      "util_pct": 88.0,
+      "action": "Expand /dev/vg_ai_data/lv_models (+20TB) via xfs online grow",
+      "status": "TRIGGERED"
+    }
+  ],
+  "sha256": "fa34775011c2d69066c18898059bbca8770a9f2ef322ff136af20ec1a0ab6d1f"
+}

@@ -180,3 +180,5 @@ document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.key
     });
   }, 50);
 })();
+
+window.astraGreensboroSatBeam = () => { const sc = window.scene || window.THREE_SCENE; if (!sc || !window.THREE || window._gsoBeam) return; const pts = new Array(new Array(-2.2, 2.8, 3.1), new Array(0, 7.5, 0), new Array(2.2, 2.8, -3.1)).map(p => new window.THREE.Vector3(...p)); window._gsoBeam = new window.THREE.Mesh(new window.THREE.TubeGeometry(new window.THREE.CatmullRomCurve3(pts), 40, 0.09, 8, false), new window.THREE.MeshBasicMaterial({ color: 0x22d3ee })); sc.add(window._gsoBeam); }; setInterval(window.astraGreensboroSatBeam, 2000);

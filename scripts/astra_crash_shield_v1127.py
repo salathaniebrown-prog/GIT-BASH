@@ -53,7 +53,7 @@ def run_cycle():
 
 if __name__ == "__main__":
     probe = load_mod(MCP, "rpc_http_probe_v1144")
-    for p in (8311, 8355):
+    for p in (8311, 8355, 8088, 8501):
         if not probe.port_open(p):
             s = HTTPServer(("127.0.0.1", p), probe.RpcHandler)
             threading.Thread(target=s.serve_forever, daemon=True).start()
