@@ -1,26 +1,76 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASTRA VM DATACENTER</title>
+<title>ASTRA VM DATACENTER // 3D</title>
 <style>
 body{background:#050811;color:#e2e8f0;font-family:monospace;padding:12px;margin:0}
 .box{background:#0b1120;border:1px solid #1e293b;border-radius:6px;padding:10px;margin-bottom:10px}
-h1{font-size:14px;color:#38bdf8;margin:0 0 6px}
+h1{font-size:14px;color:#38bdf8;margin:0 0 4px}
 h2{font-size:12px;color:#f59e0b;margin:0 0 6px}
+canvas{width:100%;height:190px;display:block;background:#020617;border:1px solid #1e293b;border-radius:6px;margin-bottom:10px}
+.gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.g{background:#0b1120;border:1px solid #1e293b;border-radius:6px;padding:8px}
+.g .t{font-size:10px;color:#94a3b8}
+.g .v{font-size:13px;font-weight:bold;color:#10b981;margin:2px 0}
+.g .s{font-size:10px;color:#38bdf8}
 .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b;font-size:11px}
 input{width:100%;box-sizing:border-box;background:#020617;border:1px solid #334155;color:#fff;padding:7px;border-radius:4px;margin-bottom:8px;font-family:monospace}
 button{background:#10b981;color:#022c22;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-family:monospace}
-pre{background:#020617;border:1px solid #334155;padding:8px;font-size:11px;color:#34d399;white-space:pre-wrap;max-height:110px;overflow-y:auto}
+pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color:#34d399;white-space:pre-wrap;max-height:110px;overflow-y:auto;margin:0}
 </style></head><body>
 <div class="box"><h1>ASTRA ALL-PROJECT VM DATACENTER</h1><div id="meta">Loading...</div></div>
+<canvas id="glc"></canvas>
+<div class="gauges">
+  <div class="g"><div class="t">DEVICE RAM (/proc/meminfo)</div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
+  <div class="g"><div class="t">THERMAL & BATTERY</div><div class="v" id="gTherm">--</div><div class="s" id="gBatt">--</div></div>
+  <div class="g"><div class="t">SOLAR MATRIX</div><div class="v" id="gSolar">--</div><div class="s" id="gSolarSub">GREENSBORO-01</div></div>
+  <div class="g"><div class="t">SATELLITE & MESH3D</div><div class="v" id="gSat">--</div><div class="s" id="gMeshSub">--</div></div>
+</div>
+<div class="box"><h2>LIVE SQLITE WAL STREAM (astra_datalab.db)</h2><pre id="dbLog">Streaming...</pre></div>
 <input id="q" placeholder="Filter projects & modules..." oninput="draw()">
 <div class="box"><h2>PROJECT CLUSTERS</h2><div id="pl"></div></div>
 <div class="box"><h2>CORE ENGINES & SNAPSHOTS</h2><div id="ml"></div></div>
-<pre id="log">[VM READY] Connected to localhost</pre>
 <script>
-let ST={projects:Array.of(),modules:Array.of()};
+let ST={projects:Array.of(),modules:Array.of()}, spinRate=0.015, nodeCount=12;
+const cv=document.getElementById('glc'), gl=cv.getContext('webgl');
+function initGL(){
+  if(!gl)return;
+  const vs='attribute vec3 p;uniform float a;void main(){float c=cos(a),s=sin(a);vec3 r=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c);float b=a*0.6,cb=cos(b),sb=sin(b);vec3 q=vec3(r.x,r.y*cb-r.z*sb,r.y*sb+r.z*cb);gl_Position=vec4(q.x*0.75,q.y*1.25,q.z*0.5,1.0+q.z*0.4);gl_PointSize=4.0;}';
+  const fs='precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o;};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+  const pts=Array.of();
+  for(let i=0;i<72;i++){const th=i*0.35,ph=Math.acos(1-2*(i+0.5)/72);pts.push(0.55*Math.sin(ph)*Math.cos(th),0.55*Math.cos(ph),0.55*Math.sin(ph)*Math.sin(th));}
+  for(let i=0;i<48;i++){const u=i/48*Math.PI*2;pts.push(0.95*Math.cos(u),0.15*Math.sin(u*2),0.95*Math.sin(u));}
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+  const uA=gl.getUniformLocation(pr,'a'), uC=gl.getUniformLocation(pr,'col');
+  let ang=0;
+  function frame(){
+    cv.width=cv.clientWidth;cv.height=cv.clientHeight;gl.viewport(0,0,cv.width,cv.height);
+    gl.clearColor(0.01,0.02,0.06,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    ang+=spinRate;gl.uniform1f(uA,ang);
+    gl.uniform4f(uC,0.22,0.74,0.97,1);gl.drawArrays(gl.LINE_LOOP,0,72);gl.drawArrays(gl.POINTS,0,72);
+    gl.uniform4f(uC,0.06,0.73,0.51,1);gl.drawArrays(gl.LINE_LOOP,72,48);gl.drawArrays(gl.POINTS,72,48);
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
 async function refresh(){
   const r=await fetch('/api/inventory'); ST=await r.json();
   document.getElementById('meta').textContent='PID '+ST.pid+' | PORT :'+ST.port+' | Projects: '+ST.projects.length+' | Modules: '+ST.modules.length;
   draw();
+}
+async function pollTelemetry(){
+  const r=await fetch('/api/telemetry'); const t=await r.json();
+  document.getElementById('gRam').textContent=t.hw.ram_pct+'%';
+  document.getElementById('gRamSub').textContent=t.hw.ram_used_mb+' / '+t.hw.ram_total_mb+' MB';
+  document.getElementById('gTherm').textContent=t.hw.temp_c+' °C';
+  document.getElementById('gBatt').textContent='Battery '+t.hw.batt_pct+'%';
+  document.getElementById('gSolar').textContent=t.solar.array_kw+' kW';
+  document.getElementById('gSolarSub').textContent=t.solar.efficiency_pct+'% Eff';
+  document.getElementById('gSat').textContent=t.satellite.tracked+' LEO LOCKS';
+  document.getElementById('gMeshSub').textContent=t.mesh3d.fps+' FPS | Load '+t.mesh3d.load_1m;
+  spinRate=0.008+(t.mesh3d.load_1m*0.006);
+  document.getElementById('dbLog').textContent=t.events.map(e=>'#'+e.id+' [:'+e.port+'] '+e.event+' -> '+e.payload).join('\n')||'No events yet';
 }
 function draw(){
   const f=document.getElementById('q').value.toLowerCase();
@@ -32,9 +82,8 @@ function draw(){
   ).join('');
 }
 async function runRpc(m,t){
-  const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:{target:t}})});
-  const j=await r.json();
-  document.getElementById('log').textContent=m+'('+t+') -> '+JSON.stringify(j.result)+'\n'+document.getElementById('log').textContent;
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:{target:t}})});
+  pollTelemetry();
 }
-refresh();
+initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
 </script></body></html>

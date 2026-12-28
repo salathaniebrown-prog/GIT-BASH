@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from vm_index import WRITE_Q, db_worker, index_all
 from vm_exec import run_module
+from vm_telemetry import get_live_snapshot
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
 
@@ -18,11 +19,14 @@ class VMHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = self.server.server_address[1]
-        projs, mods = index_all()
         if self.path == "/healthz":
+            projs, mods = index_all()
             self._json(200, {"status": "ok", "pid": os.getpid(), "port": p, "projects": len(projs), "modules": len(mods)})
         elif self.path == "/api/inventory":
+            projs, mods = index_all()
             self._json(200, {"pid": os.getpid(), "port": p, "projects": projs, "modules": mods})
+        elif self.path == "/api/telemetry":
+            self._json(200, get_live_snapshot())
         else:
             WRITE_Q.put((time.time(), p, "view", self.path))
             html = UI_FILE.read_bytes()
