@@ -1,5 +1,5 @@
 {
-  "ts": 1798418194,
+  "ts": 1798420190,
   "version": "v1131",
   "identity_fabric": {
     "migration_stage": "Entra-Connect -> Entra-Cloud-Sync (Lightweight Provisioning Agent)",
@@ -36,5 +36,5 @@
       "playbooks/unifi_sdwan_policy_push.yml"
     ]
   },
-  "sha256": "ca6fb129f89b0a0ad62474a422a275db66d99a962144f5603b43b053bf882d0f"
+  "sha256": "585e9d0b68b2aff734e598895d7812dbd90f9166eec1f1e36bae098a11a1d8b3"
 }
