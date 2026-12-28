@@ -1,46 +1,72 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASTRA VM DATACENTER // 3D</title>
+<title>ASTRA FRONTIER VM // 3D</title>
 <style>
 body{background:#050811;color:#e2e8f0;font-family:monospace;padding:12px;margin:0}
 .box{background:#0b1120;border:1px solid #1e293b;border-radius:6px;padding:10px;margin-bottom:10px}
-h1{font-size:14px;color:#38bdf8;margin:0 0 4px}
-h2{font-size:12px;color:#f59e0b;margin:0 0 6px}
+h1{font-size:14px;color:#38bdf8;margin:0}
+h2{font-size:12px;color:#f59e0b;margin:0}
 .cwrap{position:relative;margin-bottom:10px;overflow:hidden;border-radius:6px}
 canvas{width:100%;height:210px;display:block;background:#020617;border:1px solid #1e293b;border-radius:6px;touch-action:none}
 #hud{position:absolute;top:8px;left:10px;font-size:11px;color:#38bdf8;pointer-events:none}
-#nlabel{position:absolute;display:none;transform:translate(-50%,-135%);background:rgba(2,6,23,0.9);border:1px solid #10b981;color:#34d399;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:bold;white-space:nowrap;pointer-events:none;box-shadow:0 0 8px rgba(16,185,129,0.4)}
+#nlabel{position:absolute;display:none;transform:translate(-50%,-135%);background:rgba(2,6,23,0.92);border:1px solid #10b981;color:#34d399;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:bold;white-space:nowrap;pointer-events:none}
 .gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 .g{background:#0b1120;border:1px solid #1e293b;border-radius:6px;padding:8px}
 .g .t{font-size:10px;color:#94a3b8}
 .g .v{font-size:13px;font-weight:bold;color:#10b981;margin:2px 0}
 .g .s{font-size:10px;color:#38bdf8}
 .warn{border-color:#ef4444!important}.warn .v{color:#ef4444!important}
-.row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b;font-size:11px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b;font-size:11px;gap:6px}
 input{width:100%;box-sizing:border-box;background:#020617;border:1px solid #334155;color:#fff;padding:7px;border-radius:4px;margin-bottom:8px;font-family:monospace}
-button{background:#10b981;color:#022c22;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-family:monospace}
-pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color:#34d399;white-space:pre-wrap;max-height:110px;overflow-y:auto;margin:0}
+button{background:#10b981;color:#022c22;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-family:monospace;cursor:pointer}
+pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color:#34d399;white-space:pre-wrap;max-height:120px;overflow-y:auto;margin:0}
 </style></head><body>
-<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h1>ASTRA FRONTIER VM DATACENTER</h1><div style="display:flex;gap:5px"><button style="background:#a855f7;color:#fff;font-size:10px" onclick="openCapsules()">CAPSULES</button><button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button></div></div><div id="meta">Loading...</div></div>
-<div class="cwrap"><canvas id="glc"></canvas><div id="hud">Drag to rotate 3D | Tap orbiting node to mount</div><div id="nlabel"></div></div>
+<div class="box">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+    <h1>ASTRA FRONTIER VM DATACENTER</h1>
+    <div style="display:flex;gap:5px">
+      <button style="background:#a855f7;color:#fff;font-size:10px" onclick="openCapsules()">CAPSULES</button>
+      <button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button>
+    </div>
+  </div>
+  <div id="meta">Loading...</div>
+</div>
+<div class="cwrap"><canvas id="glc"></canvas><div id="hud">Drag 3D | Pinch zoom | Tap node to mount</div><div id="nlabel"></div></div>
 <div class="gauges">
   <div class="g" id="ramCard"><div class="t" style="display:flex;justify-content:space-between"><span>DEVICE RAM</span><button style="padding:1px 5px;font-size:9px" onclick="runRpc('vm.reclaim','ram')">RECLAIM</button></div><div class="v" id="gRam">--</div><div class="s" id="gRamSub">--</div></div>
   <div class="g"><div class="t">THERMAL & BATTERY</div><div class="v" id="gTherm">--</div><div class="s" id="gBatt">--</div></div>
   <div class="g"><div class="t">SOLAR MATRIX</div><div class="v" id="gSolar">--</div><div class="s" id="gSolarSub">GREENSBORO-01</div></div>
   <div class="g"><div class="t">SATELLITE & MESH3D</div><div class="v" id="gSat">--</div><div class="s" id="gMeshSub">--</div></div>
 </div>
-<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">LIVE SQLITE WAL STREAM (astra_datalab.db)</h2><button style="background:#f59e0b;color:#020617;font-size:10px" onclick="runRpc('wal.prune','25')">PRUNE WAL</button></div><pre id="dbLog">Streaming...</pre></div>
+<div class="box">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <h2>LIVE SQLITE WAL STREAM (astra_datalab.db)</h2>
+    <button style="background:#f59e0b;color:#020617;font-size:10px" onclick="runRpc('wal.prune','25')">PRUNE WAL</button>
+  </div>
+  <pre id="dbLog">Streaming...</pre>
+</div>
 <input id="q" placeholder="Filter projects & modules..." oninput="draw()">
-<div class="box"><h2>PROJECT CLUSTERS</h2><div id="pl"></div></div>
-<div class="box"><h2>CORE ENGINES & SNAPSHOTS</h2><div id="ml"></div></div>
+<div class="box"><h2 style="margin-bottom:6px">PROJECT CLUSTERS</h2><div id="pl"></div></div>
+<div class="box"><h2 style="margin-bottom:6px">CORE ENGINES & SNAPSHOTS</h2><div id="ml"></div></div>
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.94);z-index:99;padding:14px;overflow-y:auto">
+  <div class="box" style="border-color:#38bdf8">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 id="mTitle">INSPECTOR</h2>
+      <button style="background:#ef4444;color:#fff" onclick="document.getElementById('modal').style.display='none'">CLOSE</button>
+    </div>
+    <div id="mBody" style="font-size:11px">Loading...</div>
+  </div>
+</div>
 <script>
 let ST={projects:Array.of(),modules:Array.of()}, spinRate=0.012, rotY=0, rotX=0.25, zoom=1.0, pinchD=0, dragging=false, moved=false, lx=0, ly=0, screenNodes=Array.of(), activeNode=null;
 const cv=document.getElementById('glc'), gl=cv.getContext('webgl'), lbl=document.getElementById('nlabel');
+
 function proj3D(x,y,z){
   const cy=Math.cos(rotY),sy=Math.sin(rotY),rx=x*cy-z*sy,rz=x*sy+z*cy;
   const cx=Math.cos(rotX),sx=Math.sin(rotX),ry=y*cx-rz*sx,fz=y*sx+rz*cx;
   const w=1.0+fz*0.4;
   return {sx:(rx*0.75*zoom/w+1)*0.5*cv.clientWidth, sy:(1-ry*1.25*zoom/w)*0.5*cv.clientHeight, z:fz};
 }
+
 function initGL(){
   if(!gl)return;
   const vs='attribute vec3 p;uniform vec2 r;uniform float zoom;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.75*zoom,q.y*1.25*zoom,q.z*0.5,1.0+q.z*0.4);gl_PointSize=5.5;}';
@@ -51,7 +77,7 @@ function initGL(){
   for(let i=0;i<60;i++){const th=i*0.35,ph=Math.acos(1-2*(i+0.5)/60);pts.push(0.5*Math.sin(ph)*Math.cos(th),0.5*Math.cos(ph),0.5*Math.sin(ph)*Math.sin(th));}
   const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
-  const uR=gl.getUniformLocation(pr,'r'),uZ=gl.getUniformLocation(pr,'zoom'), uC=gl.getUniformLocation(pr,'col');
+  const uR=gl.getUniformLocation(pr,'r'), uZ=gl.getUniformLocation(pr,'zoom'), uC=gl.getUniformLocation(pr,'col');
   function frame(){
     cv.width=cv.clientWidth;cv.height=cv.clientHeight;gl.viewport(0,0,cv.width,cv.height);
     gl.clearColor(0.01,0.02,0.06,1);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -65,14 +91,9 @@ function initGL(){
       const sp=proj3D(x,y,z);
       screenNodes.push({x:sp.sx,y:sp.sy,z:sp.z,name:prj.name,files:prj.files});
     }
-    const tracked=screenNodes.find(nd=>nd.name===activeNode);
-    if(tracked){
-      lbl.style.display='block';
-      lbl.style.left=tracked.x+'px';
-      lbl.style.top=tracked.y+'px';
-      lbl.style.opacity=tracked.z>0.35?'0.45':'1';
-      lbl.textContent=tracked.name+' ('+tracked.files+'f)';
-    }else{lbl.style.display='none';}
+    const tr=screenNodes.find(nd=>nd.name===activeNode);
+    if(tr){lbl.style.display='block';lbl.style.left=tr.x+'px';lbl.style.top=tr.y+'px';lbl.style.opacity=tr.z>0.35?'0.45':'1';lbl.textContent=tr.name+' ('+tr.files+'f)';}
+    else{lbl.style.display='none';}
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);
     gl.uniform2f(uR,rotX,rotY);gl.uniform1f(uZ,zoom);
     gl.uniform4f(uC,0.22,0.74,0.97,1);gl.drawArrays(gl.LINE_LOOP,0,60);gl.drawArrays(gl.POINTS,0,60);
@@ -95,7 +116,7 @@ cv.addEventListener('pointermove',e=>{
   const dx=e.clientX-lx,dy=e.clientY-ly;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;rotY+=dx*0.01;rotX+=dy*0.01;lx=e.clientX;ly=e.clientY;
 });
 cv.addEventListener('pointerup',e=>{
-  dragging=false; if(moved)return;
+  dragging=false;if(moved)return;
   const best=pickNode(e.clientX,e.clientY);
   if(best){activeNode=best.name;document.getElementById('hud').textContent='MOUNTED: '+best.name;runRpc('vm.mount',best.name);}
 });
@@ -110,7 +131,7 @@ async function pollTelemetry(){
   document.getElementById('gRam').textContent=t.hw.ram_pct+'%'+(t.hw.alert?' [HIGH]':'');
   document.getElementById('gRamSub').textContent=t.hw.ram_used_mb+' / '+t.hw.ram_total_mb+' MB';
   document.getElementById('ramCard').className='g'+(t.hw.alert?' warn':'');
-  document.getElementById('gTherm').textContent=t.hw.temp_c+' °C';
+  document.getElementById('gTherm').textContent=t.hw.temp_c+' C';
   document.getElementById('gBatt').textContent='Battery '+t.hw.batt_pct+'%';
   document.getElementById('gSolar').textContent=t.solar.array_kw+' kW';
   document.getElementById('gSolarSub').textContent=t.solar.efficiency_pct+'% Eff';
@@ -119,91 +140,84 @@ async function pollTelemetry(){
   spinRate=0.008+(t.mesh3d.load_1m*0.005);
   document.getElementById('dbLog').textContent=t.events.map(e=>'#'+e.id+' [:'+e.port+'] '+e.event+' -> '+e.payload).join('\n')||'No events yet';
 }
+function mkRow(label,sub,onLabel,btns){
+  const d=document.createElement('div');d.className='row';
+  const s=document.createElement('span');
+  const b=document.createElement('b');b.textContent=label;
+  if(onLabel){b.style.cssText='color:#38bdf8;text-decoration:underline;cursor:pointer';b.onclick=onLabel;}
+  s.appendChild(b);
+  if(sub){const i=document.createElement('i');i.style.color='#94a3b8';i.textContent=' '+sub;s.appendChild(i);}
+  d.appendChild(s);
+  const g=document.createElement('div');g.style.cssText='display:flex;gap:4px';
+  for(const [txt,bg,fg,fn] of btns){const bt=document.createElement('button');bt.textContent=txt;bt.style.cssText='background:'+bg+';color:'+fg;bt.onclick=fn;g.appendChild(bt);}
+  d.appendChild(g);return d;
+}
 function draw(){
   const f=document.getElementById('q').value.toLowerCase();
-  document.getElementById('pl').innerHTML=ST.projects.filter(x=>x.name.toLowerCase().includes(f)).map(x=>
-    '<div class="row"><span style="color:#38bdf8;text-decoration:underline;cursor:pointer" onclick="openInspector(''+x.name+'')"><b>'+x.name+'</b> ('+x.files+')</span><button onclick="activeNode=\''+x.name+'\';runRpc(\'vm.mount\',\''+x.name+'\')">MOUNT</button></div>'
-  ).join('');
-  document.getElementById('ml').innerHTML=ST.modules.filter(x=>x.name.toLowerCase().includes(f)).map(x=>
-    '<div class="row"><span>'+x.name+'</span><button onclick="runRpc(\'vm.exec\',\''+x.name+'\')">RUN</button></div>'
-  ).join('');
+  const pl=document.getElementById('pl');pl.innerHTML='';
+  ST.projects.filter(x=>x.name.toLowerCase().includes(f)).forEach(x=>{
+    pl.appendChild(mkRow(x.name,'('+x.files+')',()=>openInspector(x.name),[['MOUNT','#10b981','#022c22',()=>{activeNode=x.name;runRpc('vm.mount',x.name);}]]));
+  });
+  const ml=document.getElementById('ml');ml.innerHTML='';
+  ST.modules.filter(x=>x.name.toLowerCase().includes(f)).forEach(x=>{
+    ml.appendChild(mkRow(x.name,'',null,[['RUN','#10b981','#022c22',()=>runRpc('vm.exec',x.name)]]));
+  });
 }
 async function runRpc(m,t){
   await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:{target:t}})});
   pollTelemetry();
 }
-initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
-</script><div id="modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.92);z-index:99;padding:16px;overflow-y:auto">
-<div class="box" style="border-color:#38bdf8"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 id="mTitle" style="margin:0">INSPECTOR</h2><button style="background:#ef4444;color:#fff" onclick="document.getElementById('modal').style.display='none'">CLOSE</button></div>
-<div id="mBody" style="font-size:11px">Loading...</div></div></div>
-<script>
 async function openCapsules(){
-  document.getElementById('modal').style.display='block';
-  document.getElementById('mTitle').textContent='TIME-TRAVEL SHA-256 CAPSULES';
-  document.getElementById('mBody').textContent='Loading historical snapshots...';
+  const mb=document.getElementById('mBody');document.getElementById('modal').style.display='block';
+  document.getElementById('mTitle').textContent='TIME-TRAVEL SHA-256 CAPSULES';mb.textContent='Loading...';
   const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.capsules',params:{}})});
-  const j=await r.json(), res=j.result;
-  if(!res.ok||!res.capsules.length){document.getElementById('mBody').textContent='No capsules saved yet. Tap SYNC 5M first.';return;}
-  document.getElementById('mBody').innerHTML=res.capsules.map(c=>{
-    const dt=new Date(c.ts*1000).toLocaleString();
-    return '<div class="row"><span><b style="color:#a855f7">'+c.seal+'</b> <i style="color:#94a3b8">('+dt+' | '+c.files+'f)</i></span><button style="background:#a855f7;color:#fff" onclick="restoreCap(''+c.name+'')">RESTORE</button></div>';
-  }).join('');
+  const res=(await r.json()).result;mb.innerHTML='';
+  if(!res.ok||!res.capsules.length){mb.textContent='No capsules yet. Tap SYNC 5M first.';return;}
+  res.capsules.forEach(c=>{
+    const dt=new Date(c.ts*1000).toLocaleTimeString();
+    mb.appendChild(mkRow(c.seal,'('+dt+' | '+c.files+'f)',null,[
+      ['JSON','#10b981','#022c22',()=>dlReceipt(c.name)],
+      ['CSV','#f59e0b','#020617',()=>dlCsv(c.name)],
+      ['DIFF','#0284c7','#fff',()=>previewDiff(c.name)],
+      ['RESTORE','#a855f7','#fff',()=>{runRpc('frontier.rollback',c.name);document.getElementById('modal').style.display='none';refresh();}]
+    ]));
+  });
 }
 async function dlReceipt(name){
   const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.receipt',params:{target:name}})});
-  const j=await r.json(), res=j.result;
-  if(!res.ok){alert(res.error);return;}
-  const blob=new Blob([JSON.stringify(res,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+'_forensic_receipt.json'; a.click();
-  URL.revokeObjectURL(a.href);
+  const res=(await r.json()).result;if(!res.ok)return alert(res.error);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(res,null,2)],{type:'application/json'}));a.download=name+'_receipt.json';a.click();
 }
 async function dlCsv(name){
   const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.csv',params:{target:name}})});
-  const j=await r.json(), res=j.result;
-  if(!res.ok){alert(res.error);return;}
-  const blob=new Blob([res.csv],{type:'text/csv'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+'_forensic_audit.csv'; a.click();
-  URL.revokeObjectURL(a.href);
-}
-async function dlCsv(name){
-  const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.csv',params:{target:name}})});
-  const j=await r.json(), res=j.result;
-  if(!res.ok){alert(res.error);return;}
-  const blob=new Blob([res.csv],{type:'text/csv'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+'_forensic_audit.csv'; a.click();
-  URL.revokeObjectURL(a.href);
+  const res=(await r.json()).result;if(!res.ok)return alert(res.error);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([res.csv],{type:'text/csv'}));a.download=name+'_audit.csv';a.click();
 }
 async function previewDiff(name){
-  const box=document.getElementById('diffBox')||(()=>{const d=document.createElement('div');d.id='diffBox';d.style.cssText='margin-top:10px;border-top:1px solid #334155;padding-top:8px';document.getElementById('mBody').appendChild(d);return d;})();
-  box.innerHTML='<i style="color:#38bdf8">Computing LIVE vs CAPSULE diff...</i>';
+  const mb=document.getElementById('mBody');let box=document.getElementById('diffBox');
+  if(!box){box=document.createElement('div');box.id='diffBox';box.style.cssText='margin-top:8px;border-top:1px solid #334155;padding-top:8px';mb.appendChild(box);}
+  box.textContent='Computing diff...';
   const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.diff',params:{target:name}})});
-  const j=await r.json(), res=j.result;
+  const res=(await r.json()).result;box.innerHTML='';
   if(!res.ok){box.textContent=res.error;return;}
-  if(!res.diffs.length){box.innerHTML='<b style="color:#10b981">0 differences — Capsule matches LIVE state identically.</b>';return;}
-  box.innerHTML=res.diffs.map(df=>{
-    const html=df.lines.map(l=>{
-      const esc=l.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-      if(l.startsWith('+'))return '<div style="color:#34d399">'+esc+'</div>';
-      if(l.startsWith('-'))return '<div style="color:#f87171">'+esc+'</div>';
-      return '<div style="color:#94a3b8">'+esc+'</div>';
-    }).join('');
-    return '<div style="margin-bottom:8px"><b style="color:#f59e0b">'+df.file+'</b><pre style="max-height:140px;margin-top:4px">'+html+'</pre></div>';
-  }).join('');
-}
-async function restoreCap(name){
-  await runRpc('frontier.rollback',name);
-  document.getElementById('modal').style.display='none';
-  refresh();
+  if(!res.diffs.length){box.textContent='0 differences — Capsule matches LIVE state.';return;}
+  res.diffs.forEach(df=>{
+    const h=document.createElement('b');h.style.color='#f59e0b';h.textContent=df.file;box.appendChild(h);
+    const pre=document.createElement('pre');pre.style.margin='4px 0 8px';
+    df.lines.forEach(l=>{const ln=document.createElement('div');ln.textContent=l;ln.style.color=l.startsWith('+')?'#34d399':l.startsWith('-')?'#f87171':'#94a3b8';pre.appendChild(ln);});
+    box.appendChild(pre);
+  });
 }
 async function openInspector(name){
-  document.getElementById('modal').style.display='block';
-  document.getElementById('mTitle').textContent='PROJECT: '+name;
-  document.getElementById('mBody').textContent='Scanning SHA-256 hashes...';
+  const mb=document.getElementById('mBody');document.getElementById('modal').style.display='block';
+  document.getElementById('mTitle').textContent='PROJECT: '+name;mb.textContent='Scanning SHA-256...';
   const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'vm.inspect',params:{target:name}})});
-  const j=await r.json(), res=j.result;
-  if(!res.ok){document.getElementById('mBody').textContent=res.error;return;}
-  document.getElementById('mBody').innerHTML='<div style="color:#94a3b8;margin-bottom:6px">'+res.root+'</div>'+res.files.map(f=>
-    '<div class="row"><span>'+f.rel+' <i style="color:#64748b">('+f.bytes+'B | '+f.sha+')</i></span>'+(f.rel.endsWith('.py')?'<button onclick="runRpc('vm.exec',''+name+'/'+f.rel+'')">RUN</button>':'')+'</div>'
-  ).join('');
+  const res=(await r.json()).result;mb.innerHTML='';
+  if(!res.ok){mb.textContent=res.error;return;}
+  res.files.forEach(f=>{
+    const btns=f.rel.endsWith('.py')?[['RUN','#10b981','#022c22',()=>runRpc('vm.exec',name+'/'+f.rel)]]:[];
+    mb.appendChild(mkRow(f.rel,'('+f.bytes+'B | '+f.sha+')',null,btns));
+  });
 }
+initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
 </script></body></html>
