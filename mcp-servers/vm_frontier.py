@@ -64,6 +64,15 @@ def build_forensic_receipt(target_name):
         "manifest": manifest
     }
 
+def build_forensic_csv(target_name):
+    rec = build_forensic_receipt(target_name)
+    if not rec.get("ok"):
+        return rec
+    rows = ["capsule,issued_ts,node,file,bytes,sha256,receipt_sha256"]
+    for fn, meta in rec["manifest"].items():
+        rows.append(f'{rec["capsule"]},{rec["issued_ts"]},{rec["node"]},{fn},{meta["bytes"]},{meta["sha256"]},{rec["receipt_sha256"]}')
+    return {"ok": True, "capsule": target_name, "csv": "\n".join(rows) + "\n"}
+
 def diff_capsule(target_name):
     cap = CAPSULE_DIR / target_name
     live = HOME / "projects/GIT-BASH/mcp-servers"

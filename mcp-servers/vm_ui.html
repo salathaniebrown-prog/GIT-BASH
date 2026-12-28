@@ -157,6 +157,22 @@ async function dlReceipt(name){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+'_forensic_receipt.json'; a.click();
   URL.revokeObjectURL(a.href);
 }
+async function dlCsv(name){
+  const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.csv',params:{target:name}})});
+  const j=await r.json(), res=j.result;
+  if(!res.ok){alert(res.error);return;}
+  const blob=new Blob([res.csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+'_forensic_audit.csv'; a.click();
+  URL.revokeObjectURL(a.href);
+}
+async function dlCsv(name){
+  const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'frontier.csv',params:{target:name}})});
+  const j=await r.json(), res=j.result;
+  if(!res.ok){alert(res.error);return;}
+  const blob=new Blob([res.csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+'_forensic_audit.csv'; a.click();
+  URL.revokeObjectURL(a.href);
+}
 async function previewDiff(name){
   const box=document.getElementById('diffBox')||(()=>{const d=document.createElement('div');d.id='diffBox';d.style.cssText='margin-top:10px;border-top:1px solid #334155;padding-top:8px';document.getElementById('mBody').appendChild(d);return d;})();
   box.innerHTML='<i style="color:#38bdf8">Computing LIVE vs CAPSULE diff...</i>';
