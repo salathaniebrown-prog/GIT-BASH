@@ -1083,3 +1083,14 @@ async function openInfiniteModal(){
   });
 }
 </script>
+<script>
+const _prevBimOpen3 = openBimModal;
+openBimModal = async function(){
+  await _prevBimOpen3();
+  const mb = document.getElementById('mBody');
+  const ncBox = document.createElement('div');
+  ncBox.style.cssText = 'background:#020617;border:1px solid #f59e0b;padding:7px;border-radius:4px;margin:8px 0;color:#fcd34d;font-size:10px';
+  ncBox.textContent = 'NC-68 / PTI-GSO SITE SPEC (36.1048N, 79.9352W): [OK] FAA Form 7460-1 Height/Plume Cap | [OK] Duke Energy 24.9kV->230kV Interconnect | [OK] NC DEQ Air Permit (6x Diesel) | [OK] Guilford HI Zoning';
+  mb.insertBefore(ncBox, mb.children[2] || null);
+};
+</script>
