@@ -1943,5 +1943,44 @@
 <script src="/static/v1125_rtsa_ribbon_ad_graph.js"></script>
 <script src="/static/v1142_storage_hud.js"></script>
   <script src="/static/vm_mesh_hud_v1121.js"></script>
+<script>
+(function() {
+  function renderUsdaHall3D(twin) {
+    if (!twin || !window.THREE || !window.scene) return;
+    let grp = window.scene.getObjectByName('PhysTwinUsdaHall');
+    if (grp) window.scene.remove(grp);
+    grp = new window.THREE.Group();
+    grp.name = 'PhysTwinUsdaHall';
+    const count = Math.min(256, Number(twin.racks || 64));
+    const hotRatio = Math.min(1, Math.max(0, (Number(twin.hot_aisle_c || 32) - 24) / 20));
+    const col = new window.THREE.Color().setHSL(0.55 - hotRatio * 0.55, 0.85, 0.5);
+    const geo = new window.THREE.BoxGeometry(0.6, 2.2, 1.0);
+    const mat = new window.THREE.MeshStandardMaterial({color: col, metalness: 0.65, roughness: 0.25});
+    const cols = 16;
+    for (let i = 0; i < count; i++) {
+      const m = new window.THREE.Mesh(geo, mat);
+      m.position.set(((i % cols) - cols / 2) * 1.15, 1.1, (Math.floor(i / cols) - 7) * 2.2);
+      grp.add(m);
+    }
+    window.scene.add(grp);
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'astra_phys_twin_usda' && e.newValue) {
+      try { renderUsdaHall3D(JSON.parse(e.newValue)); } catch (err) {}
+    }
+  });
+  setInterval(async () => {
+    try {
+      const r = await fetch('http://localhost:8355/rpc', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jsonrpc: '2.0', id: 99, method: 'phys_twin.status', params: {}})
+      });
+      const j = await r.json();
+      if (j && j.result && j.result.coupled_physics_twin) renderUsdaHall3D(j.result.coupled_physics_twin);
+    } catch (e) {}
+  }, 6000);
+})();
+</script>
 </body>
 </html>

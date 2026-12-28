@@ -220,7 +220,127 @@ async function openInspector(name){
   });
 }
 initGL(); refresh(); pollTelemetry(); setInterval(pollTelemetry, 3000);
-</script></body></html>
+</script><script>
+(function() {
+  if (document.getElementById('phys-ras-git-card')) return;
+  const host = document.querySelector('.grid, #cards, main, body') || document.body;
+  const card = document.createElement('div');
+  card.id = 'phys-ras-git-card';
+  card.style.cssText = 'background:#0b1120;border:1px solid #1e293b;border-radius:8px;padding:12px;margin:10px 0;color:#f8fafc;font-family:monospace;font-size:12px;';
+
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'color:#06b6d4;font-weight:bold;margin-bottom:8px;letter-spacing:0.5px;';
+  hdr.textContent = 'LIVE 4-REPO COMMIT FEED // RAS-CXL & OPENUSD PHYSICS TWIN (:8321)';
+  card.appendChild(hdr);
+
+  const infoBox = document.createElement('div');
+  infoBox.style.cssText = 'background:#060913;border:1px solid #1e293b;padding:8px;border-radius:6px;margin-bottom:8px;line-height:1.45;';
+  infoBox.textContent = 'Syncing 4-repo commits, DDR5 RAS/CXL pool, and OpenUSD Physics Twin...';
+  card.appendChild(infoBox);
+
+  const commitBox = document.createElement('div');
+  commitBox.style.cssText = 'background:#060913;border:1px solid #1e293b;padding:8px;border-radius:6px;margin-bottom:8px;max-height:150px;overflow-y:auto;color:#94a3b8;';
+  card.appendChild(commitBox);
+
+  async function rpc(method, params) {
+    const r = await fetch('http://localhost:8355/rpc', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({jsonrpc: '2.0', id: Date.now(), method: method, params: params || {}})
+    });
+    const j = await r.json();
+    return j.result || j;
+  }
+
+  function syncWebGL8321(twin) {
+    if (!twin) return;
+    localStorage.setItem('astra_phys_twin_usda', JSON.stringify(twin));
+    try {
+      fetch('http://localhost:8321/api/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({key: 'phys_twin_hall', data: twin})
+      }).catch(() => {});
+    } catch (e) {}
+    if (window.THREE && window.scene) {
+      let grp = window.scene.getObjectByName('PhysTwinUsdaHall');
+      if (grp) window.scene.remove(grp);
+      grp = new window.THREE.Group();
+      grp.name = 'PhysTwinUsdaHall';
+      const count = Math.min(240, Number(twin.racks || 64));
+      const hotRatio = Math.min(1, Math.max(0, (Number(twin.hot_aisle_c || 32) - 24) / 20));
+      const col = new window.THREE.Color().setHSL(0.55 - hotRatio * 0.55, 0.85, 0.5);
+      const geo = new window.THREE.BoxGeometry(0.6, 2.1, 1.0);
+      const mat = new window.THREE.MeshStandardMaterial({color: col, metalness: 0.6, roughness: 0.3});
+      const cols = 16;
+      for (let i = 0; i < count; i++) {
+        const m = new window.THREE.Mesh(geo, mat);
+        const row = Math.floor(i / cols);
+        const c = i % cols;
+        m.position.set((c - cols / 2) * 1.1, 1.05, (row - 6) * 2.2);
+        grp.add(m);
+      }
+      window.scene.add(grp);
+    }
+  }
+
+  async function refreshAll() {
+    try {
+      const [g, ras, pt] = await Promise.all(Array.of(
+        rpc('git.commits', {}),
+        rpc('ras.status', {}),
+        rpc('phys_twin.status', {})
+      ));
+      const t = (pt && pt.coupled_physics_twin) ? pt.coupled_physics_twin : {};
+      const cxl = (ras && ras.cxl_pool) ? ras.cxl_pool : {};
+      const mir = (ras && ras.mirroring) ? ras.mirroring : {};
+      infoBox.textContent = 'TWIN: ' + (t.racks || 240) + ' Racks @ ' + (t.kw_per_rack || 32) + 'kW | IT: ' + (t.it_load_mw || 7.68) + 'MW | PUE: ' + (t.pue || 1.135) + ' | Hot Aisle: ' + (t.hot_aisle_c || 34.8) + 'C || RAS: ' + (mir.mode || 'SIDEBAND') + ' | CXL Pool: ' + (cxl.allocated_to_host_gb || 512) + '/' + (cxl.pool_total_gb || 2048) + 'GB';
+      syncWebGL8321(t);
+
+      if (g && g.repos) {
+        commitBox.textContent = '';
+        g.repos.forEach(item => {
+          const line = document.createElement('div');
+          line.style.marginBottom = '4px';
+          const topCommit = (item.commits && item.commits.length) ? item.commits.at(0) : 'none';
+          line.textContent = '[' + item.repo + '] ' + topCommit;
+          commitBox.appendChild(line);
+        });
+      }
+    } catch (err) {
+      infoBox.textContent = 'RPC Sync Waiting on :8355...';
+    }
+  }
+
+  if (typeof mkRow === 'function') {
+    card.appendChild(mkRow(
+      'AI OPENUSD SOLVER & RAS/CXL CONTROLS',
+      '1-Day CFD/Power Sweep -> :8321 3D Hall',
+      null,
+      Array.of(
+        Array.of('SOLVE 45kW/RACK', '#06b6d4', '#060913', async () => {
+          const res = await rpc('phys_twin.solve', {racks: 240, kw_per_rack: 45.0, ambient_c: 26.0, airflow_cfm: 185000});
+          if (res && res.coupled_physics_twin) syncWebGL8321(res.coupled_physics_twin);
+          refreshAll();
+        }),
+        Array.of('SOLVE 90kW AI-POD', '#8b5cf6', '#fff', async () => {
+          const res = await rpc('phys_twin.solve', {racks: 256, kw_per_rack: 90.0, ambient_c: 24.0, airflow_cfm: 340000});
+          if (res && res.coupled_physics_twin) syncWebGL8321(res.coupled_physics_twin);
+          refreshAll();
+        }),
+        Array.of('ADDDC SPARE', '#f59e0b', '#060913', async () => { await rpc('ras.adddc', {slot: 'CPU0_MC1_CH0_DIMM0'}); refreshAll(); }),
+        Array.of('TOGGLE MIRROR', '#10b981', '#060913', async () => { await rpc('ras.mirror', {enable: true}); refreshAll(); }),
+        Array.of('CXL +256GB', '#38bdf8', '#060913', async () => { await rpc('cxl.resize', {delta_gb: 256}); refreshAll(); })
+      )
+    ));
+  }
+
+  host.appendChild(card);
+  refreshAll();
+  setInterval(refreshAll, 8000);
+})();
+</script>
+</body></html>
 <script>
 (function(){
   const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
