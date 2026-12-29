@@ -159,7 +159,7 @@ def dispatch_rpc(m, params):
     if m == "gov.status": return get_governance_status()
     if m == "gov.sim_threat": return simulate_ai_threat_mitigation()
     if m == "gov.gen_widget": return generate_nocode_widget(params.get("preset", "HALLUCINATION_SHIELD"))
-    if m.startswith("chronicles."):
+    if m.startswith("chronicles.") or m.startswith("pilot."):
         _chres = handle_chronicles_rpc(m, params)
         if _chres is not None:
             return _chres
