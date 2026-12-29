@@ -28,6 +28,7 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
       <button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button>
     <button class="pill" onclick="openVsanModal()" style="border-color:#00e5ff;color:#00e5ff;">VSAN / TRUENAS</button>
     <button id="vrStreamBtn" class="pill" onclick="toggleVrStream()" style="border-color:#00ff88;color:#00ff88;">STREAM VR VIEW</button>
+    <button id="sbsStereoBtn" class="pill" onclick="toggleSbsStereo()" style="border-color:#00e5ff;color:#00e5ff;">SBS STEREO: OFF</button>
     </div>
   </div>
   <div id="meta">Loading...</div>
@@ -585,11 +586,12 @@ function spawnVsan3D(coolState) {
 async function openVsanModal() {
   document.getElementById('vsanModal').style.display = 'block';
   const d = await vsanRpc('vsan.status');
-  const v = d.vsan, c = d.cooling, f = d.finops_thermal;
+  const v = d.vsan, c = d.cooling, f = d.finops_thermal, fo = d.failover || {enabled:true,triggered:false,last_reason:'NOMINAL'};
   const pct = ((v.cpu_used_ghz / v.cpu_capacity_ghz) * 100).toFixed(1);
   const btn = (lbl, fn, act) => `<button onclick="${fn}" style="background:${act?'#00e5ff':'#132a42'};color:${act?'#041018':'#d8f3ff'};border:1px solid #00e5ff;padding:2px 6px;margin-left:4px;border-radius:3px;font-size:10px;cursor:pointer;">${lbl}</button>`;
 
-  let out = `<div style="background:#0d2137;border:1px solid #00ff88;padding:6px 10px;border-radius:5px;margin-bottom:8px;color:#a7ffeb;"><b>LIVE FINOPS THERMAL COUPLING:</b> Effective PUE <b>${f.effective_pue}</b> | Cooling Load <b>${f.cooling_watts} W</b> (140mm Fans: ${f.fan_watts} W) | Net Solar Surplus <b>${f.solar_offset_kw} kW</b></div>`;
+  let out = `<div style="background:${fo.triggered?'#3b0d18':'#0b1d2e'};border:1px solid ${fo.triggered?'#ff3b5c':'#00e5ff'};padding:6px 10px;border-radius:5px;margin-bottom:6px;"><b>THERMAL FAILOVER GUARD:</b> ${fo.last_reason}${btn(fo.enabled ? 'AUTO-GUARD: ON' : 'AUTO-GUARD: OFF', `setCool({auto_failover:${!fo.enabled}})`, fo.enabled)}</div>`;
+  out += `<div style="background:#0d2137;border:1px solid #00ff88;padding:6px 10px;border-radius:5px;margin-bottom:8px;color:#a7ffeb;"><b>LIVE FINOPS THERMAL COUPLING:</b> Effective PUE <b>${f.effective_pue}</b> | Cooling Load <b>${f.cooling_watts} W</b> (140mm Fans: ${f.fan_watts} W) | Net Solar Surplus <b>${f.solar_offset_kw} kW</b></div>`;
   out += `<div style="margin-bottom:8px;"><b>20-NODE vSAN CLUSTER:</b> ${v.online_nodes}/${v.nodes} Online | ${v.iops.toLocaleString()} IOPS (${v.latency_ms} ms) | ${v.policy}</div>`;
   out += `<div style="margin-bottom:10px;"><b>CPU CAPACITY (1000 GHz):</b> ${v.cpu_used_ghz}/${v.cpu_capacity_ghz} GHz (${pct}% Used, ${v.cpu_free_ghz} GHz Free)<div style="background:#12263a;height:8px;border-radius:4px;margin-top:3px;"><div style="width:${pct}%;background:#00e5ff;height:8px;border-radius:4px;"></div></div></div>`;
 
@@ -642,9 +644,61 @@ window.addEventListener("load", () => {
 </script>
 
 <script>
-// ASTRA_VR_VIEW_STREAMER: Streams live 3D WebGL canvas to /api/vr_stream & enters WebXR if headset present
+// ASTRA_VR_VIEW_STREAMER: Streams Mono or Side-by-Side (SBS) Dual-Eye Stereo VR to /api/vr_stream
 window.__VR_STREAMING = false;
+window.__VR_SBS = false;
 let __vrTimer = null;
+let __sbsCanvas = null;
+
+function toggleSbsStereo() {
+  window.__VR_SBS = !window.__VR_SBS;
+  const b = document.getElementById("sbsStereoBtn");
+  if (b) {
+    b.style.background = window.__VR_SBS ? "#00e5ff" : "transparent";
+    b.style.color = window.__VR_SBS ? "#041018" : "#00e5ff";
+    b.textContent = window.__VR_SBS ? "SBS STEREO: ON" : "SBS STEREO: OFF";
+  }
+}
+
+function captureVrFrame(cvs) {
+  if (!window.__VR_SBS) return cvs.toDataURL("image/jpeg", 0.65);
+  const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
+  const camObj = window.camera || Object.values(window).find(v => v && v.isPerspectiveCamera);
+  const renObj = window.renderer || Object.values(window).find(v => v && v.isWebGLRenderer);
+
+  if (!__sbsCanvas) {
+    __sbsCanvas = document.createElement("canvas");
+  }
+  const w = cvs.width || 640;
+  const h = cvs.height || 360;
+  __sbsCanvas.width = w;
+  __sbsCanvas.height = h;
+  const ctx = __sbsCanvas.getContext("2d");
+
+  if (sceneObj && camObj && renObj) {
+    const origX = camObj.position.x;
+    const ipdOffset = 0.032;
+    // Left eye render
+    camObj.position.x = origX - ipdOffset;
+    renObj.render(sceneObj, camObj);
+    ctx.drawImage(cvs, 0, 0, w, h, 0, 0, w / 2, h);
+    // Right eye render
+    camObj.position.x = origX + ipdOffset;
+    renObj.render(sceneObj, camObj);
+    ctx.drawImage(cvs, 0, 0, w, h, w / 2, 0, w / 2, h);
+    // Restore mono camera
+    camObj.position.x = origX;
+    renObj.render(sceneObj, camObj);
+  } else {
+    ctx.drawImage(cvs, 0, 0, w, h, 0, 0, w / 2, h);
+    ctx.drawImage(cvs, 0, 0, w, h, w / 2, 0, w / 2, h);
+  }
+  ctx.fillStyle = "#00ff88";
+  ctx.font = "bold 11px monospace";
+  ctx.fillText("L-EYE // SBS VR", 8, 16);
+  ctx.fillText("R-EYE // SBS VR", (w / 2) + 8, 16);
+  return __sbsCanvas.toDataURL("image/jpeg", 0.65);
+}
 
 async function toggleVrStream() {
   const btn = document.getElementById("vrStreamBtn");
@@ -653,7 +707,7 @@ async function toggleVrStream() {
     btn.style.background = "#00ff88";
     btn.style.color = "#041018";
     btn.textContent = "VR STREAM LIVE (:8355)";
-    if (navigator.xr) {
+    if (navigator.xr && !window.__VR_SBS) {
       try {
         const ok = await navigator.xr.isSessionSupported("immersive-vr");
         if (ok) {
@@ -668,10 +722,10 @@ async function toggleVrStream() {
       const cvs = document.querySelector("canvas");
       if (!cvs) return;
       try {
-        const dataUrl = cvs.toDataURL("image/jpeg", 0.65);
+        const dataUrl = captureVrFrame(cvs);
         fetch("/api/vr_push", {method: "POST", body: dataUrl}).catch(() => {});
       } catch (e) {}
-    }, 100); // 10 FPS low-RAM JPEG relay
+    }, 100);
   } else {
     btn.style.background = "transparent";
     btn.style.color = "#00ff88";

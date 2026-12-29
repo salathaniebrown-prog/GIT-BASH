@@ -49,6 +49,13 @@ STATE = {
             "switch_temp_c": 31.2,
             "target": "Core 100GbE / Management Switches"
         }
+    },
+    "failover": {
+        "enabled": True,
+        "temp_threshold_c": 45.0,
+        "pue_threshold": 1.050,
+        "triggered": False,
+        "last_reason": "NOMINAL"
     }
 }
 
@@ -68,11 +75,45 @@ def get_thermal_finops_delta():
         "solar_offset_kw": round(16.24 - (cooling_watts / 1000.0), 2)
     }
 
+def evaluate_thermal_failover():
+    f = STATE["failover"]
+    if not f["enabled"]:
+        f["triggered"] = False
+        f["last_reason"] = "AUTO-FAILOVER PAUSED"
+        return
+    tf = get_thermal_finops_delta()
+    max_edge_temp = max(n["temp_c"] for n in STATE["edge_nodes"])
+    switch_temp = STATE["cooling"]["diy_switch_cooling"]["switch_temp_c"]
+    peak_temp = max(max_edge_temp, switch_temp)
+
+    reasons = []
+    if peak_temp >= f["temp_threshold_c"]:
+        reasons.append(f"TEMP {peak_temp}C >= {f['temp_threshold_c']}C")
+    if tf["effective_pue"] >= f["pue_threshold"]:
+        reasons.append(f"PUE {tf['effective_pue']} >= {f['pue_threshold']}")
+
+    if reasons:
+        STATE["cooling"]["aisle_containment"]["sealed"] = True
+        STATE["cooling"]["aisle_containment"]["recirculation_leak_pct"] = 0.4
+        STATE["cooling"]["aisle_containment"]["cold_supply_c"] = 18.4
+        STATE["cooling"]["immersion_tanks"]["phase_mode"] = "two-phase"
+        STATE["cooling"]["immersion_tanks"]["bath_temp_c"] = 49.2
+        STATE["cooling"]["immersion_tanks"]["fanless_pue"] = 1.028
+        STATE["cooling"]["diy_switch_cooling"]["pwm_pct"] = 100
+        STATE["cooling"]["diy_switch_cooling"]["rpm"] = 1800
+        STATE["cooling"]["diy_switch_cooling"]["switch_temp_c"] = 28.0
+        f["triggered"] = True
+        f["last_reason"] = "FAILOVER ENGAGED (" + " & ".join(reasons) + ")"
+    else:
+        f["triggered"] = False
+        f["last_reason"] = f"NOMINAL (Peak {peak_temp}C / PUE {tf['effective_pue']})"
+
 def handle_vsan_rpc(method: str, params: dict):
     if method == "vsan.status":
         jitter = round(random.uniform(-3.5, 3.5), 1)
         used_ghz = round(min(980.0, max(120.0, STATE["vsan"]["cpu_used_ghz"] + jitter)), 1)
         STATE["vsan"]["cpu_used_ghz"] = used_ghz
+        evaluate_thermal_failover()
         return {
             "ok": True,
             "ts": int(time.time()),
@@ -81,7 +122,8 @@ def handle_vsan_rpc(method: str, params: dict):
             "edge_nodes": STATE["edge_nodes"],
             "truenas_arrays": STATE["truenas_arrays"],
             "cooling": STATE["cooling"],
-            "finops_thermal": get_thermal_finops_delta()
+            "finops_thermal": get_thermal_finops_delta(),
+            "failover": STATE["failover"]
         }
     if method == "vsan.edge_config":
         node_id = params.get("node_id", "EDGE-GSO-01")
@@ -91,7 +133,8 @@ def handle_vsan_rpc(method: str, params: dict):
             if node["id"] == node_id:
                 node["profile"] = profile
                 node["temp_c"] = temp_map.get(profile, 41)
-                return {"ok": True, "updated": node}
+                evaluate_thermal_failover()
+                return {"ok": True, "updated": node, "failover": STATE["failover"]}
         return {"ok": False, "error": f"Unknown edge node: {node_id}"}
     if method == "vsan.truenas_scrub":
         pool = params.get("pool", "TN-SCALE-NVME-01")
@@ -101,6 +144,8 @@ def handle_vsan_rpc(method: str, params: dict):
                 return {"ok": True, "array": arr}
         return {"ok": False, "error": f"Unknown TrueNAS pool: {pool}"}
     if method == "vsan.cooling_control":
+        if "auto_failover" in params:
+            STATE["failover"]["enabled"] = bool(params["auto_failover"])
         if "phase_mode" in params:
             pm = params["phase_mode"]
             STATE["cooling"]["immersion_tanks"]["phase_mode"] = pm
@@ -116,5 +161,6 @@ def handle_vsan_rpc(method: str, params: dict):
             STATE["cooling"]["aisle_containment"]["sealed"] = sealed
             STATE["cooling"]["aisle_containment"]["recirculation_leak_pct"] = 0.4 if sealed else 6.8
             STATE["cooling"]["aisle_containment"]["cold_supply_c"] = 18.4 if sealed else 22.9
-        return {"ok": True, "cooling": STATE["cooling"], "finops_thermal": get_thermal_finops_delta()}
+        evaluate_thermal_failover()
+        return {"ok": True, "cooling": STATE["cooling"], "finops_thermal": get_thermal_finops_delta(), "failover": STATE["failover"]}
     return None
