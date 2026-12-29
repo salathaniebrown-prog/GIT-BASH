@@ -33,6 +33,7 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
     <button class="pill" onclick="openSunstoneModal()" style="border-color:#a855f7;color:#d8b4fe;">SUNSTONE / ONE</button>
     <button class="pill" onclick="openPveModal()" style="border-color:#f97316;color:#fdba74;">PVE / CEPH</button>
     <button class="pill" onclick="openCryptoGitbashModal()" style="border-color:#00ff88;color:#00ff88;font-weight:bold;">CRYPTO / GIT-BASH</button>
+    <button class="pill" onclick="openChroniclesModal()" style="border-color:#38bdf8;color:#7dd3fc;font-weight:bold;">CHRONICLES &amp; CLAIM</button>
     </div>
   </div>
   <div id="meta">Loading...</div>
@@ -1075,7 +1076,7 @@ async function openCryptoGitbashModal() {
          navBtn('RACKS / AISLES / COOLING', 'openVsanModal', '#00e5ff') +
          navBtn('SPINE-LEAF / VXC', 'openFabricModal', '#ffb300') +
          navBtn('OPENNEBULA / GPU', 'openSunstoneModal', '#a855f7') +
-         navBtn('PROXMOX / CEPH', 'openPveModal', '#f97316') + `<button onclick="exportSnapshotFromUi()" style="background:#00ff88;color:#041018;border:none;padding:4px 8px;margin:4px 6px 0 0;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">EXPORT SNAPSHOT</button>` + navBtn('CRYPTO LAB WORKFLOWS', 'openCryptoLabModal', '#00e5ff') +
+         navBtn('PROXMOX / CEPH', 'openPveModal', '#f97316') + `<button onclick="exportSnapshotFromUi()" style="background:#00ff88;color:#041018;border:none;padding:4px 8px;margin:4px 6px 0 0;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">EXPORT SNAPSHOT</button>` + navBtn('CRYPTO LAB WORKFLOWS', 'openCryptoLabModal', '#00e5ff') + navBtn('CHRONICLES & CLAIM', 'openChroniclesModal', '#38bdf8') +
          `</div></div>`;
   document.getElementById('cryptoGitbashBody').innerHTML = out;
 }
@@ -1191,6 +1192,73 @@ async function openCryptoLabModal() {
            `<li style="margin-bottom:6px;"><b>[${w.id}] ${w.name}</b> — <span style="color:#00ff88;">${w.status}</span> (Runs: ${w.runs} | Hash: <code>${w.last_hash}</code>)${runBtn(w.id)}<br/><span style="color:#93c5fd;">Stack: ${w.stack}</span></li>`
          ).join('') + `</ul>`;
   document.getElementById('cryptoLabBody').innerHTML = out;
+}
+</script>
+
+<div id="chroniclesModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#e0f2fe;">
+  <div style="max-width:780px;margin:12px auto;background:#061422;border:1px solid #38bdf8;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #163a4f;padding-bottom:8px;">
+      <strong>CHRONICLES STREAM // MULTI-CURRENCY &amp; UNCLAIMED COIN CLAIM BUILDER</strong>
+      <button onclick="document.getElementById('chroniclesModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+    </div>
+    <div id="chroniclesBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Chronicles &amp; Multi-Currency Telemetry...</div>
+  </div>
+</div>
+<script>
+window.__LAST_UNSIGNED_TX = null;
+
+async function scanUnclaimedCoins() {
+  const wallet = (document.getElementById('claimWalletInput')?.value || '').trim();
+  const d = await cryptoRpc('chronicles.scan_unclaimed', {wallet});
+  renderChroniclesUi(d);
+}
+
+async function prepareClaimTx(id) {
+  const wallet = (document.getElementById('claimWalletInput')?.value || '').trim();
+  const res = await cryptoRpc('chronicles.build_claim_tx', {id, wallet});
+  window.__LAST_UNSIGNED_TX = res;
+  const st = await cryptoRpc('chronicles.status');
+  renderChroniclesUi(st);
+}
+
+function renderChroniclesUi(d) {
+  let out = `<div style="background:#0b2436;border:1px solid #38bdf8;padding:6px 10px;border-radius:5px;margin-bottom:8px;">` +
+            `<b>BASE SEPOLIA (84532) BLOCK:</b> <span style="color:#00ff88;">${d.base_sepolia_block}</span> | <b>SIGNING POLICY:</b> Read-Only Unsigned EIP-1559 Calldata (Keys Never Stored)</div>`;
+
+  out += `<b>MULTI-CURRENCY TREASURY &amp; WATCH MATRIX:</b><ul style="margin:4px 0 10px 16px;">` +
+         d.currencies.map(c =>
+           `<li><b>${c.symbol}</b> (${c.network}) — Balance: <b>${c.vault_balance.toLocaleString()}</b> @ $${c.usd_price.toLocaleString()} <span style="color:#00ff88;">[${c.status}]</span></li>`
+         ).join('') + `</ul>`;
+
+  out += `<div style="border-top:1px solid #163a4f;padding-top:8px;margin-bottom:10px;"><b>CLAIM UNCLAIMED CRYPTO COINS (UNSIGNED EIP-1559 CALLDATA):</b><br/>` +
+         `<div style="margin:6px 0;">Target Wallet (0x...): <input id="claimWalletInput" placeholder="0xYourPublicAddress..." style="background:#040d17;color:#7dd3fc;border:1px solid #0284c7;padding:3px 6px;width:250px;font-family:monospace;font-size:11px;"/> ` +
+         `<button onclick="scanUnclaimedCoins()" style="background:#38bdf8;color:#041018;border:none;padding:3px 8px;border-radius:3px;font-size:10.5px;font-weight:bold;cursor:pointer;">SCAN UNCLAIMED</button></div>` +
+         `<ul style="margin:4px 0 6px 16px;">` +
+         d.unclaimed_candidates.map(u =>
+           `<li style="margin-bottom:4px;"><b>[${u.id}] ${u.asset}</b> — <b>${u.amount}</b> (Chain ${u.chain_id}) | Status: <span style="color:#00ff88;">${u.status}</span> ` +
+           `<button onclick="prepareClaimTx('${u.id}')" style="background:#00ff88;color:#041018;border:none;padding:2px 7px;margin-left:4px;border-radius:3px;font-size:10px;font-weight:bold;cursor:pointer;">PREPARE CLAIM TX</button></li>`
+         ).join('') + `</ul>`;
+
+  if (window.__LAST_UNSIGNED_TX && window.__LAST_UNSIGNED_TX.unsigned_tx) {
+    const tx = window.__LAST_UNSIGNED_TX.unsigned_tx;
+    out += `<div style="background:#052e16;border:1px solid #00ff88;padding:6px 8px;border-radius:4px;margin-top:6px;word-break:break-all;font-size:10.5px;">` +
+           `<b>UNSIGNED EIP-1559 CLAIM PAYLOAD (Receipt ${window.__LAST_UNSIGNED_TX.receipt_hash}):</b><br/>` +
+           `To: <code>${tx.to}</code> | ChainId: <code>${tx.chainId}</code><br/>Data: <code>${tx.data}</code></div>`;
+  }
+  out += `</div>`;
+
+  out += `<div style="border-top:1px solid #163a4f;padding-top:8px;"><b>LIVE CHRONICLES EVENT STREAM:</b><ul style="margin:4px 0 0 16px;">` +
+         d.chronicles.map(ev =>
+           `<li><code>#${ev.seq} [${ev.event}]</code> ${ev.detail}</li>`
+         ).join('') + `</ul></div>`;
+
+  document.getElementById('chroniclesBody').innerHTML = out;
+}
+
+async function openChroniclesModal() {
+  document.getElementById('chroniclesModal').style.display = 'block';
+  const d = await cryptoRpc('chronicles.status');
+  renderChroniclesUi(d);
 }
 </script>
 </body></html>

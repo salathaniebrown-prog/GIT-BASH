@@ -1,3 +1,4 @@
+from crypto_chronicles_claim import handle_chronicles_rpc
 from crypto_lab_workflows import handle_cryptolab_rpc
 from export_sovereign_snapshot import handle_snapshot_rpc
 from crypto_gitbash_platform import handle_crypto_rpc
@@ -158,6 +159,10 @@ def dispatch_rpc(m, params):
     if m == "gov.status": return get_governance_status()
     if m == "gov.sim_threat": return simulate_ai_threat_mitigation()
     if m == "gov.gen_widget": return generate_nocode_widget(params.get("preset", "HALLUCINATION_SHIELD"))
+    if m.startswith("chronicles."):
+        _chres = handle_chronicles_rpc(m, params)
+        if _chres is not None:
+            return _chres
     if m.startswith("cryptolab."):
         _clres = handle_cryptolab_rpc(m, params)
         if _clres is not None:
