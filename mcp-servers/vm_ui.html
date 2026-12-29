@@ -30,6 +30,8 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
     <button id="vrStreamBtn" class="pill" onclick="toggleVrStream()" style="border-color:#00ff88;color:#00ff88;">STREAM VR VIEW</button>
     <button id="sbsStereoBtn" class="pill" onclick="toggleSbsStereo()" style="border-color:#00e5ff;color:#00e5ff;">SBS STEREO: OFF</button>
     <button class="pill" onclick="openFabricModal()" style="border-color:#ffb300;color:#ffb300;">SPINE-LEAF / VXC</button>
+    <button class="pill" onclick="openSunstoneModal()" style="border-color:#a855f7;color:#d8b4fe;">SUNSTONE / ONE</button>
+    <button class="pill" onclick="openPveModal()" style="border-color:#f97316;color:#fdba74;">PVE / CEPH</button>
     </div>
   </div>
   <div id="meta">Loading...</div>
@@ -813,6 +815,79 @@ async function openFabricModal() {
   ).join('') + `</ul>`;
   document.getElementById('fabricBody').innerHTML = out;
   spawnSpineLeaf3D();
+}
+</script>
+
+<div id="sunstoneModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.9);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#f3e8ff;">
+  <div style="max-width:740px;margin:12px auto;background:#110b22;border:1px solid #a855f7;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2e1a47;padding-bottom:8px;">
+      <strong>OPENNEBULA 6.10 SUNSTONE // ONEFLOW & GPU VFIO ORCHESTRATOR</strong>
+      <button onclick="document.getElementById('sunstoneModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+    </div>
+    <div id="sunstoneBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading OpenNebula telemetry...</div>
+  </div>
+</div>
+
+<div id="pveModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.9);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#ffedd5;">
+  <div style="max-width:740px;margin:12px auto;background:#1c1108;border:1px solid #f97316;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #431407;padding-bottom:8px;">
+      <strong>PROXMOX VE // KVM & LXC, ZFS/CEPH HCI & MULTI-TENANT POOLS</strong>
+      <button onclick="document.getElementById('pveModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+    </div>
+    <div id="pveBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Proxmox VE telemetry...</div>
+  </div>
+</div>
+
+<script>
+async function cloudRpc(method, params={}) {
+  const r = await fetch('/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+  return (await r.json()).result;
+}
+async function scaleOneFlow(id, delta) { await cloudRpc('one.flow_scale', {id, delta}); openSunstoneModal(); }
+async function toggleOneGpu(host) { await cloudRpc('one.gpu_assign', {host, vm_assigned:'toggle'}); openSunstoneModal(); }
+async function saveOneEndpoint() {
+  const url = document.getElementById('oneRpcInput').value;
+  await cloudRpc('one.set_endpoint', {rpc_endpoint: url});
+  openSunstoneModal();
+}
+async function spawnPve(node, type) { await cloudRpc('pve.spawn_workload', {node, type}); openPveModal(); }
+async function scaleTenant(pool_id, vcpu_delta) { await cloudRpc('pve.tenant_scale', {pool_id, vcpu_delta}); openPveModal(); }
+
+async function openSunstoneModal() {
+  document.getElementById('sunstoneModal').style.display = 'block';
+  const d = await cloudRpc('one.status');
+  const btn = (lbl, fn, col='#a855f7') => `<button onclick="${fn}" style="background:#241242;color:#f3e8ff;border:1px solid ${col};padding:2px 6px;margin-left:4px;border-radius:3px;font-size:10px;cursor:pointer;">${lbl}</button>`;
+
+  let out = `<div style="background:#1e1038;border:1px solid #a855f7;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>XML-RPC BRIDGE:</b> ${d.bridge_mode}<br/>Endpoint: <input id="oneRpcInput" value="${d.rpc_endpoint}" style="background:#0d071a;color:#e9d5ff;border:1px solid #6b21a8;padding:2px 6px;width:230px;font-family:monospace;font-size:11px;"/> ${btn('CONNECT :2633', 'saveOneEndpoint()')}</div>`;
+  out += `<b>ONEFLOW ELASTIC SERVICES (:2474):</b><ul style="margin:4px 0 10px 16px;">` + d.oneflow_services.map(s =>
+    `<li><b>${s.name}</b> (ID ${s.id}) — ${s.roles} Tiers | <b>${s.vms_running} Active VMs</b> [${s.state}] ` +
+    btn('+1 VM', `scaleOneFlow(${s.id}, 1)`, '#00ff88') + btn('-1 VM', `scaleOneFlow(${s.id}, -1)`, '#ff3b5c') + `</li>`
+  ).join('') + `</ul>`;
+  out += `<b>GPU VFIO PCI PASSTHROUGH POOL:</b><ul style="margin:4px 0 0 16px;">` + d.gpu_passthrough_pool.map(g =>
+    `<li><b>${g.host}</b> — ${g.gpu} | VFIO: <b>${g.vfio}</b> | VM: <b>${g.vm_assigned}</b> ` +
+    btn(g.vm_assigned === 'unassigned' ? 'BIND VM' : 'RELEASE GPU', `toggleOneGpu('${g.host}')`, '#00e5ff') + `</li>`
+  ).join('') + `</ul>`;
+  document.getElementById('sunstoneBody').innerHTML = out;
+}
+
+async function openPveModal() {
+  document.getElementById('pveModal').style.display = 'block';
+  const d = await cloudRpc('pve.status');
+  const btn = (lbl, fn) => `<button onclick="${fn}" style="background:#381a08;color:#ffedd5;border:1px solid #f97316;padding:2px 6px;margin-left:4px;border-radius:3px;font-size:10px;cursor:pointer;">${lbl}</button>`;
+
+  let out = `<div style="background:#2b1406;border:1px solid #f97316;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>${d.controller}</b></div>`;
+  out += `<b>NODE-CENTRIC CLUSTER (HQ + DISTRIBUTED EDGE ZONES):</b><ul style="margin:4px 0 10px 16px;">` + d.cluster_nodes.map(n =>
+    `<li><b>${n.node}</b> [${n.zone}] — <b>${n.kvm_vms} KVM</b> / <b>${n.lxc_ct} LXC</b> | CPU ${n.cpu_pct}% | RAM ${n.ram_gb} GB ` +
+    btn('+KVM', `spawnPve('${n.node}','kvm')`) + btn('+LXC', `spawnPve('${n.node}','lxc')`) + `</li>`
+  ).join('') + `</ul>`;
+  out += `<b>HYPERCONVERGED STORAGE (NATIVE ZFS & CEPH):</b><ul style="margin:4px 0 10px 16px;">` + d.hyperconverged_storage.map(s =>
+    `<li><b>${s.pool}</b> (${s.engine}) — ${s.used_tb}/${s.total_tb} TB | ${s.iops.toLocaleString()} IOPS | <b>${s.health}</b></li>`
+  ).join('') + `</ul>`;
+  out += `<b>ISOLATED MULTI-TENANT RESOURCE POOLS:</b><ul style="margin:4px 0 0 16px;">` + d.tenant_pools.map(p =>
+    `<li><b>${p.pool_id}</b> [${p.isolation}] — Quota: <b>${p.vcpu_quota} vCPU</b> / ${p.ram_quota_gb} GB | ${p.workloads} ` +
+    btn('+32 vCPU', `scaleTenant('${p.pool_id}', 32)`) + `</li>`
+  ).join('') + `</ul>`;
+  document.getElementById('pveBody').innerHTML = out;
 }
 </script>
 </body></html>

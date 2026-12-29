@@ -1,3 +1,4 @@
+from proxmox_ve_fabric import handle_pve_rpc
 from opennebula_orchestrator import handle_one_rpc
 from spine_leaf_vxc import handle_fabric_rpc
 import base64, threading
@@ -154,6 +155,10 @@ def dispatch_rpc(m, params):
     if m == "gov.status": return get_governance_status()
     if m == "gov.sim_threat": return simulate_ai_threat_mitigation()
     if m == "gov.gen_widget": return generate_nocode_widget(params.get("preset", "HALLUCINATION_SHIELD"))
+    if m.startswith("pve."):
+        _pres = handle_pve_rpc(m, params)
+        if _pres is not None:
+            return _pres
     if m.startswith("one."):
         _ores = handle_one_rpc(m, params)
         if _ores is not None:
