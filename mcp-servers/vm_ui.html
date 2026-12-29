@@ -821,8 +821,8 @@ async function openFabricModal() {
 <div id="sunstoneModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.9);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#f3e8ff;">
   <div style="max-width:740px;margin:12px auto;background:#110b22;border:1px solid #a855f7;border-radius:8px;padding:14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2e1a47;padding-bottom:8px;">
-      <strong>OPENNEBULA 6.10 SUNSTONE // ONEFLOW & GPU VFIO ORCHESTRATOR</strong>
-      <button onclick="document.getElementById('sunstoneModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+      <strong>OPENNEBULA 6.10 SUNSTONE // ONEFLOW & GPU VFIO ORCHESTRATOR</strong><div><button onclick="spawnCloud3DNodes()" style="background:#a855f7;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;margin-right:6px;">SYNC 3D GPU PODS</button>
+      <button onclick="document.getElementById('sunstoneModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button></div>
     </div>
     <div id="sunstoneBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading OpenNebula telemetry...</div>
   </div>
@@ -831,8 +831,8 @@ async function openFabricModal() {
 <div id="pveModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.9);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#ffedd5;">
   <div style="max-width:740px;margin:12px auto;background:#1c1108;border:1px solid #f97316;border-radius:8px;padding:14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #431407;padding-bottom:8px;">
-      <strong>PROXMOX VE // KVM & LXC, ZFS/CEPH HCI & MULTI-TENANT POOLS</strong>
-      <button onclick="document.getElementById('pveModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+      <strong>PROXMOX VE // KVM & LXC, ZFS/CEPH HCI & MULTI-TENANT POOLS</strong><div><button onclick="spawnCloud3DNodes()" style="background:#f97316;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;margin-right:6px;">SYNC 3D EDGE ZONES</button>
+      <button onclick="document.getElementById('pveModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button></div>
     </div>
     <div id="pveBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Proxmox VE telemetry...</div>
   </div>
@@ -889,6 +889,91 @@ async function openPveModal() {
   ).join('') + `</ul>`;
   document.getElementById('pveBody').innerHTML = out;
 }
+</script>
+
+<script>
+// ASTRA_CLOUD_3D_PODS: Renders Proxmox HQ/Edge Nodes & OpenNebula H100 GPU Passthrough Pods
+async function spawnCloud3DNodes() {
+  if (!window.THREE) return;
+  const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
+  if (!sceneObj) return;
+
+  const old = sceneObj.getObjectByName("PROXMOX_ONE_CLOUD_GROUP");
+  if (old) sceneObj.remove(old);
+  const grp = new THREE.Group();
+  grp.name = "PROXMOX_ONE_CLOUD_GROUP";
+
+  let pveNodes = [
+    {node: "pve-core-gso-01", zone: "HQ"},
+    {node: "pve-core-pti-02", zone: "HQ"},
+    {node: "pve-edge-03", zone: "EDGE"},
+    {node: "pve-edge-04", zone: "EDGE"}
+  ];
+  let gpuPool = [
+    {host: "ubuntu-gpu-01", vfio: "BOUND"},
+    {host: "ubuntu-gpu-02", vfio: "READY"}
+  ];
+  try {
+    const pveRes = await cloudRpc("pve.status");
+    if (pveRes && pveRes.cluster_nodes) pveNodes = pveRes.cluster_nodes;
+    const oneRes = await cloudRpc("one.status");
+    if (oneRes && oneRes.gpu_passthrough_pool) gpuPool = oneRes.gpu_passthrough_pool;
+  } catch (e) {}
+
+  // Central Cloud Controller Core
+  const ctrl = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.45, 0),
+    new THREE.MeshBasicMaterial({color: 0xf97316, wireframe: true})
+  );
+  ctrl.position.set(0, 4.4, 2.2);
+  grp.add(ctrl);
+
+  // Proxmox HQ & Distributed Edge Nodes
+  pveNodes.forEach((n, idx) => {
+    const isEdge = (n.zone || "").includes("EDGE");
+    const x = (idx - 1.5) * 2.4;
+    const z = isEdge ? 5.6 : 2.8;
+    const y = isEdge ? 0.85 : 1.25;
+    const pod = new THREE.Mesh(
+      new THREE.BoxGeometry(0.75, isEdge ? 1.1 : 1.7, 0.75),
+      new THREE.MeshBasicMaterial({color: isEdge ? 0xfdba74 : 0xf97316, wireframe: true})
+    );
+    pod.position.set(x, y, z);
+    grp.add(pod);
+
+    const linkGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 4.4, 2.2),
+      new THREE.Vector3(x, y + 0.6, z)
+    ]);
+    grp.add(new THREE.Line(linkGeo, new THREE.LineBasicMaterial({color: 0xf97316, transparent: true, opacity: 0.45})));
+  });
+
+  // OpenNebula NVIDIA H100 GPU VFIO Passthrough Pods
+  gpuPool.forEach((g, idx) => {
+    const isBound = g.vfio === "BOUND";
+    const x = idx === 0 ? -4.8 : 4.8;
+    const z = -2.4;
+    const gpuPod = new THREE.Mesh(
+      new THREE.BoxGeometry(1.05, 1.45, 1.05),
+      new THREE.MeshBasicMaterial({color: isBound ? 0xa855f7 : 0x00e5ff, wireframe: true})
+    );
+    gpuPod.position.set(x, 0.8, z);
+    grp.add(gpuPod);
+
+    const coreGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.85, 0.45),
+      new THREE.MeshBasicMaterial({color: isBound ? 0xd8b4fe : 0x00ff88, transparent: true, opacity: 0.55})
+    );
+    coreGlow.position.set(x, 0.8, z);
+    grp.add(coreGlow);
+  });
+
+  sceneObj.add(grp);
+}
+
+window.addEventListener("load", () => {
+  setTimeout(spawnCloud3DNodes, 2200);
+});
 </script>
 </body></html>
 <script>
