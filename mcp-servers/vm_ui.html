@@ -525,12 +525,14 @@ function spawnVsan3D(coolState) {
       new THREE.MeshBasicMaterial({color: isCold ? 0x00e5ff : 0xff5722, wireframe: true})
     );
     mesh.position.set(col * 0.85, 0.7, row * 2.2);
+    mesh.userData = { inspectType: 'vSAN Node', title: `vSAN-NODE-${String(i+1).padStart(2,'0')}`, detail: `${isCold ? 'Cold Aisle Intake' : 'Hot Aisle Exhaust'} | 50 GHz Slice | RAID-6 FTT=2`, modal: 'openVsanModal' };
     grp.add(mesh);
   }
   // TrueNAS SCALE Arrays + Dielectric Immersion Tanks
   [-2.6, 2.6].forEach((xPos) => {
     const tn = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 0.9), new THREE.MeshBasicMaterial({color: 0x00ff88, wireframe: true}));
     tn.position.set(xPos, 0.55, 4.1);
+    tn.userData = { inspectType: 'TrueNAS SCALE Array', title: xPos < 0 ? 'TN-SCALE-NVME-01' : 'TN-SCALE-HYBRID-02', detail: xPos < 0 ? '240 TB All-Flash NVMe RAIDZ2' : '720 TB ZFS Bulk + L2ARC RAIDZ3', modal: 'openVsanModal' };
     grp.add(tn);
     const imm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 1.0), new THREE.MeshBasicMaterial({color: 0x38bdf8, transparent: true, opacity: 0.45}));
     imm.position.set(xPos, 0.35, -4.1);
@@ -939,6 +941,7 @@ async function spawnCloud3DNodes() {
       new THREE.MeshBasicMaterial({color: isEdge ? 0xfdba74 : 0xf97316, wireframe: true})
     );
     pod.position.set(x, y, z);
+    pod.userData = { inspectType: 'Proxmox VE Node', title: n.node || `pve-node-${idx+1}`, detail: `Zone: ${n.zone || 'HQ'} | ${n.kvm_vms || 4} KVM / ${n.lxc_ct || 16} LXC | Ceph/ZFS HCI`, modal: 'openPveModal' };
     grp.add(pod);
 
     const linkGeo = new THREE.BufferGeometry().setFromPoints([
@@ -958,6 +961,7 @@ async function spawnCloud3DNodes() {
       new THREE.MeshBasicMaterial({color: isBound ? 0xa855f7 : 0x00e5ff, wireframe: true})
     );
     gpuPod.position.set(x, 0.8, z);
+    gpuPod.userData = { inspectType: 'OpenNebula GPU Pod', title: g.host || `ubuntu-gpu-0${idx+1}`, detail: `${g.gpu || 'NVIDIA H100 80GB PCIe'} | VFIO: ${g.vfio} | VM: ${g.vm_assigned || 'unassigned'}`, modal: 'openSunstoneModal' };
     grp.add(gpuPod);
 
     const coreGlow = new THREE.Mesh(
@@ -973,6 +977,58 @@ async function spawnCloud3DNodes() {
 
 window.addEventListener("load", () => {
   setTimeout(spawnCloud3DNodes, 2200);
+});
+</script>
+
+<div id="raycastCard" style="display:none;position:fixed;bottom:16px;right:16px;max-width:320px;background:rgba(6,16,28,0.95);border:1px solid #00e5ff;border-radius:8px;padding:12px;z-index:9998;font-family:monospace;color:#d8f3ff;box-shadow:0 4px 20px rgba(0,229,255,0.25);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    <span id="rcType" style="font-size:10px;color:#00ff88;font-weight:bold;">3D NODE</span>
+    <button onclick="document.getElementById('raycastCard').style.display='none'" style="background:transparent;color:#ff3b5c;border:none;font-weight:bold;cursor:pointer;">X</button>
+  </div>
+  <div id="rcTitle" style="font-size:13px;font-weight:bold;color:#fff;margin-bottom:4px;"></div>
+  <div id="rcDetail" style="font-size:11px;color:#93c5fd;margin-bottom:8px;line-height:1.35;"></div>
+  <button id="rcActionBtn" style="background:#00e5ff;color:#041018;border:none;padding:4px 8px;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">OPEN CONTROL MODAL</button>
+</div>
+<script>
+// ASTRA_3D_RAYCAST_INSPECT: Tap/click any 3D Proxmox, OpenNebula GPU, TrueNAS, or vSAN pod
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const cvs = document.querySelector("canvas");
+    if (!cvs || !window.THREE) return;
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    cvs.addEventListener("pointerdown", (ev) => {
+      const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
+      const camObj = window.camera || Object.values(window).find(v => v && v.isPerspectiveCamera);
+      if (!sceneObj || !camObj) return;
+
+      const rect = cvs.getBoundingClientRect();
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camObj);
+
+      const targets = [];
+      ["PROXMOX_ONE_CLOUD_GROUP", "VSAN_CONTAINMENT_GROUP"].forEach(gName => {
+        const g = sceneObj.getObjectByName(gName);
+        if (g) g.traverse(obj => { if (obj.isMesh && obj.userData && obj.userData.inspectType) targets.push(obj); });
+      });
+
+      const hits = raycaster.intersectObjects(targets, false);
+      if (hits.length > 0) {
+        const meta = hits[0].object.userData;
+        document.getElementById("rcType").textContent = meta.inspectType.toUpperCase();
+        document.getElementById("rcTitle").textContent = meta.title;
+        document.getElementById("rcDetail").textContent = meta.detail;
+        const actBtn = document.getElementById("rcActionBtn");
+        actBtn.onclick = () => {
+          document.getElementById("raycastCard").style.display = "none";
+          if (meta.modal && typeof window[meta.modal] === "function") window[meta.modal]();
+        };
+        document.getElementById("raycastCard").style.display = "block";
+      }
+    });
+  }, 1500);
 });
 </script>
 </body></html>
