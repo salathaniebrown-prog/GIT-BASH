@@ -870,6 +870,59 @@ async function openSubFeedsModal() {
   spawnSubBeams3D();
 }
 </script>
+
+<div id="pivotModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#fce7f3;">
+  <div style="max-width:780px;margin:12px auto;background:#190915;border:1px solid #ec4899;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #4a153b;padding-bottom:8px;">
+      <strong>THE GREAT PIVOT // MINING SHEDS -&gt; AI DATA CENTERS &amp; GRID QUEUE BYPASS</strong>
+      <div>
+        <button onclick="spawnPivot3D()" style="background:#ec4899;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;margin-right:6px;">SYNC 3D PIVOT</button>
+        <button onclick="document.getElementById('pivotModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+      </div>
+    </div>
+    <div id="pivotBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Crypto-to-AI Transformation Telemetry...</div>
+  </div>
+</div>
+<script>
+async function pivotAction(m, params={}) { await cryptoRpc(m, params); openPivotModal(); }
+function spawnPivot3D() {
+  if (!window.THREE) return;
+  const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
+  if (!sceneObj) return;
+  const old = sceneObj.getObjectByName("CRYPTO_TO_AI_PIVOT_3D");
+  if (old) sceneObj.remove(old);
+  const grp = new THREE.Group();
+  grp.name = "CRYPTO_TO_AI_PIVOT_3D";
+  // Legacy ASIC Shed Zone (Amber) -> Repurposed AI Data Hall Zone (Magenta/Cyan) + Grid Queue Bypass Bridge
+  const legacyShed = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 2.4), new THREE.MeshBasicMaterial({color: 0xf59e0b, wireframe: true}));
+  legacyShed.position.set(-5.8, 0.7, -4.5);
+  grp.add(legacyShed);
+  const aiHall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.2, 3.0), new THREE.MeshBasicMaterial({color: 0xec4899, wireframe: true}));
+  aiHall.position.set(5.6, 1.1, -4.5);
+  grp.add(aiHall);
+  const bridgeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4.2, 1.2, -4.5), new THREE.Vector3(3.5, 1.5, -4.5)]);
+  grp.add(new THREE.Line(bridgeGeo, new THREE.LineBasicMaterial({color: 0x00ff88})));
+  sceneObj.add(grp);
+}
+window.addEventListener("load", () => { setTimeout(spawnPivot3D, 2800); });
+async function openPivotModal() {
+  document.getElementById('pivotModal').style.display = 'block';
+  const d = await cryptoRpc('pivot.status');
+  const g = d.grid_interconnection_pivot, p = d.power_and_breakers, a = d.airflow_and_fleet, s = d.structural_and_fiber, t = d.treasury_and_hyperscalers;
+  const btn = (lbl, fn) => `<button onclick="${fn}" style="background:#3b0d2e;color:#f9a8d4;border:1px solid #ec4899;padding:2px 7px;margin-left:5px;border-radius:3px;font-size:10px;cursor:pointer;">${lbl}</button>`;
+
+  let out = `<div style="background:#2d0a23;border:1px solid #ec4899;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>GRID INTERCONNECTION QUEUE BYPASS:</b> ${g.substation_status} | Saved <b>${g.queue_bottleneck_saved_months} Months</b><br/>Permitted <b>${g.permitted_capacity_mw} MW</b>: <b style="color:#00ff88;">${g.repurposed_ai_mw} MW AI Hall (${d.ai_conversion_pct}%)</b> / ${g.legacy_mining_mw} MW Legacy ASIC ${btn('CONVERT +20MW TO AI', "pivotAction('pivot.convert_mw',{mw:20})")}</div>`;
+  out += `<b>POWER ARCHITECTURE &amp; NEGATIVE-PRESSURE AIRFLOW:</b><ul style="margin:4px 0 8px 16px;">` +
+         `<li><b>Electrical &amp; Breakers:</b> ${p.continuous_load_mw} MW (${p.duty_cycle}) | ${p.breaker_topology} | ${p.thermal_density_kw_rack} kW/rack</li>` +
+         `<li><b>Airflow &amp; Fleet:</b> Mode: <b>${a.pressure_mode}</b> | ${a.evacuation_fans} | Temp ${a.asic_operating_temp_c}&deg;C | ${a.hashrate_ehs} EH/s ${btn('TOGGLE AIRFLOW', "pivotAction('pivot.toggle_airflow')")}</li>` +
+         `<li><b>Building Envelope &amp; Fiber:</b> ${s.envelope_upgrade} | ${s.fiber_routes} | ${s.transformer_overhaul}</li></ul>`;
+  out += `<b>TREASURY LIQUIDATION &amp; HYPERSCALER AI LEASES:</b><ul style="margin:4px 0 0 16px;">` +
+         `<li><b>BTC Reserve -&gt; CapEx:</b> Held <b>${t.btc_reserve_held} BTC</b> | Liquidated <b>${t.btc_liquidated_for_capex} BTC</b> -&gt; Funded <b style="color:#00ff88;">$${t.capex_funded_usd_m}M CapEx</b> ${btn('LIQUIDATE 50 BTC -> CAPEX', "pivotAction('pivot.liquidate_btc',{btc:50})")}</li>` +
+         t.hyperscaler_leases.map(l => `<li><b>${l.tenant}:</b> <b>${l.capacity_mw} MW</b> (${l.term_yr}-Yr Lease) — <b style="color:#00ff88;">$${l.arr_usd_m}M ARR</b> [${l.status}]</li>`).join('') + `</ul>`;
+  document.getElementById('pivotBody').innerHTML = out;
+  spawnPivot3D();
+}
+</script>
 </body></html>
 <script>
 (function(){
