@@ -466,6 +466,14 @@ async function shedNonCritical(){
   pollTelemetry();
 }
 </script>
+
+<script>
+// ASTRA_LOW_RAM_THROTTLE: Pause 3D loop when tab hidden & cap frame rate under high RAM
+window.__ASTRA_FPS_CAP = 30;
+document.addEventListener("visibilitychange", () => {
+  window.__ASTRA_PAUSED = document.hidden;
+});
+</script>
 </body></html>
 <script>
 (function(){
@@ -1846,7 +1854,7 @@ async function dlSiteGeoJson(){
 (function(){
   const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
   const gisBtn = document.createElement('button');
-  gisBtn.textContent = 'GIS / 4K-HD';
+  gisBtn.textContent = '';
   gisBtn.style.cssText = 'background:#0ea5e9;color:#020617;font-size:10px';
   gisBtn.onclick = openGisMediaModal;
   hdrBtns.prepend(gisBtn);
@@ -2101,7 +2109,7 @@ openSocModal = async function(){
 (function(){
   const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
   const gisBtn = document.createElement('button');
-  gisBtn.textContent = 'GIS / 4K-HD';
+  gisBtn.textContent = '';
   gisBtn.style.cssText = 'background:#0ea5e9;color:#020617;font-size:10px';
   gisBtn.onclick = openGisMediaModal;
   hdrBtns.prepend(gisBtn);
