@@ -22,7 +22,7 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
 </style></head><body>
 <div class="box">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-    <h1>ASTRA FRONTIER VM DATACENTER</div><div style="background:linear-gradient(90deg,#071926,#102a3c,#071926);border:1px solid #00ff88;border-radius:6px;padding:6px 12px;margin:6px 0 8px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-family:monospace;font-size:11.5px;"><span style="color:#00ff88;font-weight:bold;">CRYPTO // GIT-BASH SOVEREIGN PLATFORM</span><span style="color:#e0f2fe;">OPERATOR: <b style="color:#00e5ff;">SALATHANIEL S A BROWN SR</b> // 64 RACKS • SERVERS • AISLES • COOLING</span></div></h1>
+    <h1>ASTRA FRONTIER VM DATACENTER</h1>
     <div style="display:flex;gap:5px">
       <button style="background:#a855f7;color:#fff;font-size:10px" onclick="openCapsules()">CAPSULES</button>
       <button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button>
@@ -30,10 +30,6 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
     <button id="vrStreamBtn" class="pill" onclick="toggleVrStream()" style="border-color:#00ff88;color:#00ff88;">STREAM VR VIEW</button>
     <button id="sbsStereoBtn" class="pill" onclick="toggleSbsStereo()" style="border-color:#00e5ff;color:#00e5ff;">SBS STEREO: OFF</button>
     <button class="pill" onclick="openFabricModal()" style="border-color:#ffb300;color:#ffb300;">SPINE-LEAF / VXC</button>
-    <button class="pill" onclick="openSunstoneModal()" style="border-color:#a855f7;color:#d8b4fe;">SUNSTONE / ONE</button>
-    <button class="pill" onclick="openPveModal()" style="border-color:#f97316;color:#fdba74;">PVE / CEPH</button>
-    <button class="pill" onclick="openCryptoGitbashModal()" style="border-color:#00ff88;color:#00ff88;font-weight:bold;">CRYPTO / GIT-BASH</button>
-    <button class="pill" onclick="openChroniclesModal()" style="border-color:#38bdf8;color:#7dd3fc;font-weight:bold;">CHRONICLES &amp; CLAIM</button>
     </div>
   </div>
   <div id="meta">Loading...</div>
@@ -527,14 +523,12 @@ function spawnVsan3D(coolState) {
       new THREE.MeshBasicMaterial({color: isCold ? 0x00e5ff : 0xff5722, wireframe: true})
     );
     mesh.position.set(col * 0.85, 0.7, row * 2.2);
-    mesh.userData = { inspectType: 'vSAN Node', title: `vSAN-NODE-${String(i+1).padStart(2,'0')}`, detail: `${isCold ? 'Cold Aisle Intake' : 'Hot Aisle Exhaust'} | 50 GHz Slice | RAID-6 FTT=2`, modal: 'openVsanModal' };
     grp.add(mesh);
   }
   // TrueNAS SCALE Arrays + Dielectric Immersion Tanks
   [-2.6, 2.6].forEach((xPos) => {
     const tn = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 0.9), new THREE.MeshBasicMaterial({color: 0x00ff88, wireframe: true}));
     tn.position.set(xPos, 0.55, 4.1);
-    tn.userData = { inspectType: 'TrueNAS SCALE Array', title: xPos < 0 ? 'TN-SCALE-NVME-01' : 'TN-SCALE-HYBRID-02', detail: xPos < 0 ? '240 TB All-Flash NVMe RAIDZ2' : '720 TB ZFS Bulk + L2ARC RAIDZ3', modal: 'openVsanModal' };
     grp.add(tn);
     const imm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 1.0), new THREE.MeshBasicMaterial({color: 0x38bdf8, transparent: true, opacity: 0.45}));
     imm.position.set(xPos, 0.35, -4.1);
@@ -822,430 +816,58 @@ async function openFabricModal() {
 }
 </script>
 
-<div id="sunstoneModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.9);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#f3e8ff;">
-  <div style="max-width:740px;margin:12px auto;background:#110b22;border:1px solid #a855f7;border-radius:8px;padding:14px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2e1a47;padding-bottom:8px;">
-      <strong>OPENNEBULA 6.10 SUNSTONE // ONEFLOW & GPU VFIO ORCHESTRATOR</strong><div><button onclick="spawnCloud3DNodes()" style="background:#a855f7;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;margin-right:6px;">SYNC 3D GPU PODS</button>
-      <button onclick="document.getElementById('sunstoneModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button></div>
+<div id="subFeedsModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#fef9c3;">
+  <div style="max-width:760px;margin:12px auto;background:#171305;border:1px solid #facc15;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #423508;padding-bottom:8px;">
+      <strong>230kV SUBSTATION // SATELLITE, RADAR/DOPPLER, SUBMARINE, GAS/OIL &amp; SOLAR FEEDS</strong>
+      <div>
+        <button onclick="spawnSubBeams3D()" style="background:#facc15;color:#041018;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;margin-right:6px;">SYNC 3D FEEDS</button>
+        <button onclick="document.getElementById('subFeedsModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+      </div>
     </div>
-    <div id="sunstoneBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading OpenNebula telemetry...</div>
+    <div id="subFeedsBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Substation Multi-Source Telemetry...</div>
   </div>
 </div>
-
-<div id="pveModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.9);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#ffedd5;">
-  <div style="max-width:740px;margin:12px auto;background:#1c1108;border:1px solid #f97316;border-radius:8px;padding:14px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #431407;padding-bottom:8px;">
-      <strong>PROXMOX VE // KVM & LXC, ZFS/CEPH HCI & MULTI-TENANT POOLS</strong><div><button onclick="spawnCloud3DNodes()" style="background:#f97316;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;margin-right:6px;">SYNC 3D EDGE ZONES</button>
-      <button onclick="document.getElementById('pveModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button></div>
-    </div>
-    <div id="pveBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Proxmox VE telemetry...</div>
-  </div>
-</div>
-
 <script>
-async function cloudRpc(method, params={}) {
-  const r = await fetch('/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
-  return (await r.json()).result;
+async function boostSubFeed(id, delta_mw) {
+  await cryptoRpc('substation.boost_feed', {id, delta_mw});
+  openSubFeedsModal();
 }
-async function scaleOneFlow(id, delta) { await cloudRpc('one.flow_scale', {id, delta}); openSunstoneModal(); }
-async function toggleOneGpu(host) { await cloudRpc('one.gpu_assign', {host, vm_assigned:'toggle'}); openSunstoneModal(); }
-async function saveOneEndpoint() {
-  const url = document.getElementById('oneRpcInput').value;
-  await cloudRpc('one.set_endpoint', {rpc_endpoint: url});
-  openSunstoneModal();
-}
-async function spawnPve(node, type) { await cloudRpc('pve.spawn_workload', {node, type}); openPveModal(); }
-async function scaleTenant(pool_id, vcpu_delta) { await cloudRpc('pve.tenant_scale', {pool_id, vcpu_delta}); openPveModal(); }
-
-async function openSunstoneModal() {
-  document.getElementById('sunstoneModal').style.display = 'block';
-  const d = await cloudRpc('one.status');
-  const btn = (lbl, fn, col='#a855f7') => `<button onclick="${fn}" style="background:#241242;color:#f3e8ff;border:1px solid ${col};padding:2px 6px;margin-left:4px;border-radius:3px;font-size:10px;cursor:pointer;">${lbl}</button>`;
-
-  let out = `<div style="background:#1e1038;border:1px solid #a855f7;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>XML-RPC BRIDGE:</b> ${d.bridge_mode}<br/>Endpoint: <input id="oneRpcInput" value="${d.rpc_endpoint}" style="background:#0d071a;color:#e9d5ff;border:1px solid #6b21a8;padding:2px 6px;width:230px;font-family:monospace;font-size:11px;"/> ${btn('CONNECT :2633', 'saveOneEndpoint()')}</div>`;
-  out += `<b>ONEFLOW ELASTIC SERVICES (:2474):</b><ul style="margin:4px 0 10px 16px;">` + d.oneflow_services.map(s =>
-    `<li><b>${s.name}</b> (ID ${s.id}) — ${s.roles} Tiers | <b>${s.vms_running} Active VMs</b> [${s.state}] ` +
-    btn('+1 VM', `scaleOneFlow(${s.id}, 1)`, '#00ff88') + btn('-1 VM', `scaleOneFlow(${s.id}, -1)`, '#ff3b5c') + `</li>`
-  ).join('') + `</ul>`;
-  out += `<b>GPU VFIO PCI PASSTHROUGH POOL:</b><ul style="margin:4px 0 0 16px;">` + d.gpu_passthrough_pool.map(g =>
-    `<li><b>${g.host}</b> — ${g.gpu} | VFIO: <b>${g.vfio}</b> | VM: <b>${g.vm_assigned}</b> ` +
-    btn(g.vm_assigned === 'unassigned' ? 'BIND VM' : 'RELEASE GPU', `toggleOneGpu('${g.host}')`, '#00e5ff') + `</li>`
-  ).join('') + `</ul>`;
-  document.getElementById('sunstoneBody').innerHTML = out;
-}
-
-async function openPveModal() {
-  document.getElementById('pveModal').style.display = 'block';
-  const d = await cloudRpc('pve.status');
-  const btn = (lbl, fn) => `<button onclick="${fn}" style="background:#381a08;color:#ffedd5;border:1px solid #f97316;padding:2px 6px;margin-left:4px;border-radius:3px;font-size:10px;cursor:pointer;">${lbl}</button>`;
-
-  let out = `<div style="background:#2b1406;border:1px solid #f97316;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>${d.controller}</b></div>`;
-  out += `<b>NODE-CENTRIC CLUSTER (HQ + DISTRIBUTED EDGE ZONES):</b><ul style="margin:4px 0 10px 16px;">` + d.cluster_nodes.map(n =>
-    `<li><b>${n.node}</b> [${n.zone}] — <b>${n.kvm_vms} KVM</b> / <b>${n.lxc_ct} LXC</b> | CPU ${n.cpu_pct}% | RAM ${n.ram_gb} GB ` +
-    btn('+KVM', `spawnPve('${n.node}','kvm')`) + btn('+LXC', `spawnPve('${n.node}','lxc')`) + `</li>`
-  ).join('') + `</ul>`;
-  out += `<b>HYPERCONVERGED STORAGE (NATIVE ZFS & CEPH):</b><ul style="margin:4px 0 10px 16px;">` + d.hyperconverged_storage.map(s =>
-    `<li><b>${s.pool}</b> (${s.engine}) — ${s.used_tb}/${s.total_tb} TB | ${s.iops.toLocaleString()} IOPS | <b>${s.health}</b></li>`
-  ).join('') + `</ul>`;
-  out += `<b>ISOLATED MULTI-TENANT RESOURCE POOLS:</b><ul style="margin:4px 0 0 16px;">` + d.tenant_pools.map(p =>
-    `<li><b>${p.pool_id}</b> [${p.isolation}] — Quota: <b>${p.vcpu_quota} vCPU</b> / ${p.ram_quota_gb} GB | ${p.workloads} ` +
-    btn('+32 vCPU', `scaleTenant('${p.pool_id}', 32)`) + `</li>`
-  ).join('') + `</ul>`;
-  document.getElementById('pveBody').innerHTML = out;
-}
-</script>
-
-<script>
-// ASTRA_CLOUD_3D_PODS: Renders Proxmox HQ/Edge Nodes & OpenNebula H100 GPU Passthrough Pods
-async function spawnCloud3DNodes() {
+function spawnSubBeams3D() {
   if (!window.THREE) return;
   const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
   if (!sceneObj) return;
-
-  const old = sceneObj.getObjectByName("PROXMOX_ONE_CLOUD_GROUP");
+  const old = sceneObj.getObjectByName("SUBSTATION_MULTIFEED_BEAMS");
   if (old) sceneObj.remove(old);
   const grp = new THREE.Group();
-  grp.name = "PROXMOX_ONE_CLOUD_GROUP";
-
-  let pveNodes = [
-    {node: "pve-core-gso-01", zone: "HQ"},
-    {node: "pve-core-pti-02", zone: "HQ"},
-    {node: "pve-edge-03", zone: "EDGE"},
-    {node: "pve-edge-04", zone: "EDGE"}
+  grp.name = "SUBSTATION_MULTIFEED_BEAMS";
+  const subPos = new THREE.Vector3(-4.5, 1.4, -3.5);
+  const sources = [
+    {pos: new THREE.Vector3(-2.0, 6.2, -5.5), col: 0x00e5ff}, // Satellites
+    {pos: new THREE.Vector3(2.5, 5.4, -5.0), col: 0x38bdf8},  // Radar & Doppler
+    {pos: new THREE.Vector3(-6.2, -0.8, 2.5), col: 0x00ff88}, // Submarine HVDC
+    {pos: new THREE.Vector3(4.8, 1.8, 3.8), col: 0xff5722},   // Gas & Oil Turbines
+    {pos: new THREE.Vector3(0.0, 5.6, 0.5), col: 0xfacc15}    // Solar Matrix
   ];
-  let gpuPool = [
-    {host: "ubuntu-gpu-01", vfio: "BOUND"},
-    {host: "ubuntu-gpu-02", vfio: "READY"}
-  ];
-  try {
-    const pveRes = await cloudRpc("pve.status");
-    if (pveRes && pveRes.cluster_nodes) pveNodes = pveRes.cluster_nodes;
-    const oneRes = await cloudRpc("one.status");
-    if (oneRes && oneRes.gpu_passthrough_pool) gpuPool = oneRes.gpu_passthrough_pool;
-  } catch (e) {}
-
-  // Central Cloud Controller Core
-  const ctrl = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.45, 0),
-    new THREE.MeshBasicMaterial({color: 0xf97316, wireframe: true})
-  );
-  ctrl.position.set(0, 4.4, 2.2);
-  grp.add(ctrl);
-
-  // Proxmox HQ & Distributed Edge Nodes
-  pveNodes.forEach((n, idx) => {
-    const isEdge = (n.zone || "").includes("EDGE");
-    const x = (idx - 1.5) * 2.4;
-    const z = isEdge ? 5.6 : 2.8;
-    const y = isEdge ? 0.85 : 1.25;
-    const pod = new THREE.Mesh(
-      new THREE.BoxGeometry(0.75, isEdge ? 1.1 : 1.7, 0.75),
-      new THREE.MeshBasicMaterial({color: isEdge ? 0xfdba74 : 0xf97316, wireframe: true})
-    );
-    pod.position.set(x, y, z);
-    pod.userData = { inspectType: 'Proxmox VE Node', title: n.node || `pve-node-${idx+1}`, detail: `Zone: ${n.zone || 'HQ'} | ${n.kvm_vms || 4} KVM / ${n.lxc_ct || 16} LXC | Ceph/ZFS HCI`, modal: 'openPveModal' };
-    grp.add(pod);
-
-    const linkGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 4.4, 2.2),
-      new THREE.Vector3(x, y + 0.6, z)
-    ]);
-    grp.add(new THREE.Line(linkGeo, new THREE.LineBasicMaterial({color: 0xf97316, transparent: true, opacity: 0.45})));
+  sources.forEach(s => {
+    const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({color: s.col, wireframe: true}));
+    node.position.copy(s.pos);
+    grp.add(node);
+    const geo = new THREE.BufferGeometry().setFromPoints([s.pos, subPos]);
+    grp.add(new THREE.Line(geo, new THREE.LineBasicMaterial({color: s.col, transparent: true, opacity: 0.7})));
   });
-
-  // OpenNebula NVIDIA H100 GPU VFIO Passthrough Pods
-  gpuPool.forEach((g, idx) => {
-    const isBound = g.vfio === "BOUND";
-    const x = idx === 0 ? -4.8 : 4.8;
-    const z = -2.4;
-    const gpuPod = new THREE.Mesh(
-      new THREE.BoxGeometry(1.05, 1.45, 1.05),
-      new THREE.MeshBasicMaterial({color: isBound ? 0xa855f7 : 0x00e5ff, wireframe: true})
-    );
-    gpuPod.position.set(x, 0.8, z);
-    gpuPod.userData = { inspectType: 'OpenNebula GPU Pod', title: g.host || `ubuntu-gpu-0${idx+1}`, detail: `${g.gpu || 'NVIDIA H100 80GB PCIe'} | VFIO: ${g.vfio} | VM: ${g.vm_assigned || 'unassigned'}`, modal: 'openSunstoneModal' };
-    grp.add(gpuPod);
-
-    const coreGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(0.45, 0.85, 0.45),
-      new THREE.MeshBasicMaterial({color: isBound ? 0xd8b4fe : 0x00ff88, transparent: true, opacity: 0.55})
-    );
-    coreGlow.position.set(x, 0.8, z);
-    grp.add(coreGlow);
-  });
-
   sceneObj.add(grp);
 }
-
-window.addEventListener("load", () => {
-  setTimeout(spawnCloud3DNodes, 2200);
-});
-</script>
-
-<div id="raycastCard" style="display:none;position:fixed;bottom:16px;right:16px;max-width:320px;background:rgba(6,16,28,0.95);border:1px solid #00e5ff;border-radius:8px;padding:12px;z-index:9998;font-family:monospace;color:#d8f3ff;box-shadow:0 4px 20px rgba(0,229,255,0.25);">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-    <span id="rcType" style="font-size:10px;color:#00ff88;font-weight:bold;">3D NODE</span>
-    <button onclick="document.getElementById('raycastCard').style.display='none'" style="background:transparent;color:#ff3b5c;border:none;font-weight:bold;cursor:pointer;">X</button>
-  </div>
-  <div id="rcTitle" style="font-size:13px;font-weight:bold;color:#fff;margin-bottom:4px;"></div>
-  <div id="rcDetail" style="font-size:11px;color:#93c5fd;margin-bottom:8px;line-height:1.35;"></div>
-  <button id="rcActionBtn" style="background:#00e5ff;color:#041018;border:none;padding:4px 8px;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">OPEN CONTROL MODAL</button>
-</div>
-<script>
-// ASTRA_3D_RAYCAST_INSPECT: Tap/click any 3D Proxmox, OpenNebula GPU, TrueNAS, or vSAN pod
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    const cvs = document.querySelector("canvas");
-    if (!cvs || !window.THREE) return;
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-
-    cvs.addEventListener("pointerdown", (ev) => {
-      const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
-      const camObj = window.camera || Object.values(window).find(v => v && v.isPerspectiveCamera);
-      if (!sceneObj || !camObj) return;
-
-      const rect = cvs.getBoundingClientRect();
-      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camObj);
-
-      const targets = [];
-      ["PROXMOX_ONE_CLOUD_GROUP", "VSAN_CONTAINMENT_GROUP"].forEach(gName => {
-        const g = sceneObj.getObjectByName(gName);
-        if (g) g.traverse(obj => { if (obj.isMesh && obj.userData && obj.userData.inspectType) targets.push(obj); });
-      });
-
-      const hits = raycaster.intersectObjects(targets, false);
-      if (hits.length > 0) {
-        const meta = hits[0].object.userData;
-        document.getElementById("rcType").textContent = meta.inspectType.toUpperCase();
-        document.getElementById("rcTitle").textContent = meta.title;
-        document.getElementById("rcDetail").textContent = meta.detail;
-        const actBtn = document.getElementById("rcActionBtn");
-        actBtn.onclick = () => {
-          document.getElementById("raycastCard").style.display = "none";
-          if (meta.modal && typeof window[meta.modal] === "function") window[meta.modal]();
-        };
-        document.getElementById("raycastCard").style.display = "block";
-      }
-    });
-  }, 1500);
-});
-</script>
-
-<div id="cryptoGitbashModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#e0f2fe;">
-  <div style="max-width:760px;margin:12px auto;background:#071522;border:1px solid #00ff88;border-radius:8px;padding:14px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #163a4f;padding-bottom:8px;">
-      <strong>CRYPTO // GIT-BASH PLATFORM — SALATHANIEL S A BROWN SR</strong>
-      <button onclick="document.getElementById('cryptoGitbashModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
-    </div>
-    <div id="cryptoGitbashBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Crypto GitBash & Building Telemetry...</div>
-  </div>
-</div>
-<script>
-async function cryptoRpc(method, params={}) {
-  const r = await fetch('/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
-  return (await r.json()).result;
-}
-async function sealMerkleBatch() { await cryptoRpc('crypto.mint_batch'); openCryptoGitbashModal(); }
-
-async function openCryptoGitbashModal() {
-  document.getElementById('cryptoGitbashModal').style.display = 'block';
-  const d = await cryptoRpc('crypto.status');
-  const l = d.ledger, b = d.building_infrastructure;
-  const navBtn = (lbl, fn, col) => `<button onclick="document.getElementById('cryptoGitbashModal').style.display='none';${fn}();" style="background:#0d2235;color:${col};border:1px solid ${col};padding:4px 8px;margin:4px 6px 0 0;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">${lbl}</button>`;
-
-  let out = `<div style="background:#0b2436;border:1px solid #00ff88;padding:8px 10px;border-radius:5px;margin-bottom:10px;">` +
-            `<b>SOVEREIGN OPERATOR:</b> <span style="color:#00ff88;">${d.operator}</span> | <b>PLATFORM:</b> ${d.platform_label}</div>`;
-
-  out += `<b>CRYPTO LEDGER & PROOF-OF-PHYSICAL-COMPUTE (PoPC):</b><ul style="margin:4px 0 10px 16px;">` +
-         `<li><b>Network:</b> ${l.chain} | Block <b>#${l.block_height.toLocaleString()}</b> (${l.tps.toLocaleString()} TPS)</li>` +
-         `<li><b>Consensus & Signing:</b> ${l.consensus} | ${l.signing}</li>` +
-         `<li><b>AMM Pool & Yield:</b> ${l.amm_pool} | Yield: <b>${l.daily_popc_yield_astra} ASTRA/day</b> (Thermal Burn: ${l.burned_thermal_astra} ASTRA)</li>` +
-         `<li><b>SHA-256 Merkle Batch Root:</b> <code style="color:#00e5ff;">${l.merkle_root}</code> ` +
-         `<button onclick="sealMerkleBatch()" style="background:#00ff88;color:#041018;border:none;padding:2px 7px;margin-left:6px;border-radius:3px;font-size:10px;font-weight:bold;cursor:pointer;">SEAL MERKLE BATCH</button></li></ul>`;
-
-  out += `<div style="border-top:1px solid #163a4f;padding-top:8px;"><b>BUILDING RACKS, SERVERS, AISLES & COOLING INFRASTRUCTURE:</b><ul style="margin:4px 0 8px 16px;">` +
-         `<li><b>Building & Facility:</b> ${b.facility}</li>` +
-         `<li><b>Racks:</b> ${b.racks}</li>` +
-         `<li><b>Servers & Compute:</b> ${b.servers}</li>` +
-         `<li><b>Hot/Cold Aisles:</b> ${b.aisles}</li>` +
-         `<li><b>Cooling Systems:</b> ${b.cooling}</li></ul>` +
-         `<div>` +
-         navBtn('RACKS / AISLES / COOLING', 'openVsanModal', '#00e5ff') +
-         navBtn('SPINE-LEAF / VXC', 'openFabricModal', '#ffb300') +
-         navBtn('OPENNEBULA / GPU', 'openSunstoneModal', '#a855f7') +
-         navBtn('PROXMOX / CEPH', 'openPveModal', '#f97316') + `<button onclick="exportSnapshotFromUi()" style="background:#00ff88;color:#041018;border:none;padding:4px 8px;margin:4px 6px 0 0;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">EXPORT SNAPSHOT</button>` + navBtn('CRYPTO LAB WORKFLOWS', 'openCryptoLabModal', '#00e5ff') + navBtn('CHRONICLES & CLAIM', 'openChroniclesModal', '#38bdf8') +
-         `</div></div>`;
-  document.getElementById('cryptoGitbashBody').innerHTML = out;
-}
-</script>
-
-<script>
-// ASTRA_BUILDING_64_RACKS: Low-RAM InstancedMesh 64-rack layout + DC building shell & overhead chiller ducts
-function spawnBuilding64Racks() {
-  if (!window.THREE) return;
-  const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
-  if (!sceneObj) return;
-
-  const old = sceneObj.getObjectByName("BUILDING_64_RACK_SHELL");
-  if (old) sceneObj.remove(old);
-  const grp = new THREE.Group();
-  grp.name = "BUILDING_64_RACK_SHELL";
-
-  // 1. DC-Alpha / DC-Beta Building Perimeter Shell & Roof Trusses
-  const shell = new THREE.Mesh(
-    new THREE.BoxGeometry(15.6, 5.4, 14.2),
-    new THREE.MeshBasicMaterial({color: 0x1e3a5f, wireframe: true, transparent: true, opacity: 0.35})
-  );
-  shell.position.set(0, 2.7, 0.5);
-  grp.add(shell);
-
-  // 2. Overhead Chiller Supply (Cyan) & Hot Exhaust Return (Orange-Red) Ducts
-  [-3.2, 3.2].forEach((xPos) => {
-    const coldDuct = new THREE.Mesh(
-      new THREE.BoxGeometry(0.45, 0.32, 13.4),
-      new THREE.MeshBasicMaterial({color: 0x00e5ff, wireframe: true, transparent: true, opacity: 0.55})
-    );
-    coldDuct.position.set(xPos, 4.85, 0.5);
-    grp.add(coldDuct);
-
-    const hotDuct = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.36, 13.4),
-      new THREE.MeshBasicMaterial({color: 0xff5722, wireframe: true, transparent: true, opacity: 0.55})
-    );
-    hotDuct.position.set(xPos * 1.65, 5.05, 0.5);
-    grp.add(hotDuct);
-  });
-
-  // 3. Full 64-Rack Enterprise Layout (4 Rows x 16 Racks via single-draw-call InstancedMesh)
-  const rackGeo = new THREE.BoxGeometry(0.52, 1.85, 0.72);
-  const rackMat = new THREE.MeshBasicMaterial({color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.5});
-  const inst = new THREE.InstancedMesh(rackGeo, rackMat, 64);
-  const dummy = new THREE.Object3D();
-  const rowZ = [-5.4, -3.2, 3.2, 5.4];
-  let idx = 0;
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 16; c++) {
-      dummy.position.set((c - 7.5) * 0.88, 0.925, rowZ[r]);
-      dummy.updateMatrix();
-      inst.setMatrixAt(idx++, dummy.matrix);
-    }
-  }
-  inst.instanceMatrix.needsUpdate = true;
-  inst.userData = {
-    inspectType: "64-Rack Building Hall",
-    title: "DC-ALPHA / DC-BETA // 64 ENTERPRISE RACKS",
-    detail: "4x16 Hot/Cold Aisle Rows | Overhead Chiller Ducts | 1,024 H100 GPUs + 20-Node vSAN",
-    modal: "openCryptoGitbashModal"
-  };
-  grp.add(inst);
-  sceneObj.add(grp);
-}
-
-async function exportSnapshotFromUi() {
-  const res = await cryptoRpc("snapshot.export");
-  const body = document.getElementById("cryptoGitbashBody");
-  if (body && res && res.ok) {
-    body.insertAdjacentHTML(
-      "afterbegin",
-      `<div style="background:#052e16;border:1px solid #00ff88;padding:6px 10px;border-radius:5px;margin-bottom:8px;color:#bbf7d0;"><b>SNAPSHOT EXPORTED:</b> ${res.json_path} &amp; ${res.md_path}</div>`
-    );
-  }
-}
-
-window.addEventListener("load", () => {
-  setTimeout(spawnBuilding64Racks, 2400);
-});
-</script>
-
-<div id="cryptoLabModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#e0f2fe;">
-  <div style="max-width:760px;margin:12px auto;background:#071522;border:1px solid #00e5ff;border-radius:8px;padding:14px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #163a4f;padding-bottom:8px;">
-      <strong>PUBLISHED CRYPTO LAB // 64-RACK ALLOCATION & CLOUD/WEB3 WORKFLOWS</strong>
-      <button onclick="document.getElementById('cryptoLabModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
-    </div>
-    <div id="cryptoLabBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Crypto Lab Workflows...</div>
-  </div>
-</div>
-<script>
-async function triggerCryptoWf(id) {
-  await cryptoRpc('cryptolab.run_workflow', {id});
-  openCryptoLabModal();
-}
-async function openCryptoLabModal() {
-  document.getElementById('cryptoLabModal').style.display = 'block';
-  const d = await cryptoRpc('cryptolab.status');
-  const r = d.rack_allocation;
-  const runBtn = (id) => `<button onclick="triggerCryptoWf('${id}')" style="background:#00e5ff;color:#041018;border:none;padding:2px 7px;margin-left:6px;border-radius:3px;font-size:10px;font-weight:bold;cursor:pointer;">RUN &amp; HASH</button>`;
-
-  let out = `<div style="background:#0b2436;border:1px solid #00e5ff;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>${d.lab_name}</b> — Operator: <span style="color:#00ff88;">${d.operator}</span></div>`;
-  out += `<b>64-RACK PHYSICAL CRYPTO PARTITIONING:</b><ul style="margin:4px 0 10px 16px;">` +
-         `<li><b>Racks 01–16:</b> ${r.racks_01_to_16}</li>` +
-         `<li><b>Racks 17–32:</b> ${r.racks_17_to_32}</li>` +
-         `<li><b>Racks 33–48:</b> ${r.racks_33_to_48}</li>` +
-         `<li><b>Racks 49–64:</b> ${r.racks_49_to_64}</li></ul>`;
-
-  out += `<b>PUBLISHED GOOGLE CLOUD &amp; WEB3 WORKFLOW PIPELINES:</b><ul style="margin:4px 0 0 16px;">` +
-         d.workflows.map(w =>
-           `<li style="margin-bottom:6px;"><b>[${w.id}] ${w.name}</b> — <span style="color:#00ff88;">${w.status}</span> (Runs: ${w.runs} | Hash: <code>${w.last_hash}</code>)${runBtn(w.id)}<br/><span style="color:#93c5fd;">Stack: ${w.stack}</span></li>`
-         ).join('') + `</ul>`;
-  document.getElementById('cryptoLabBody').innerHTML = out;
-}
-</script>
-
-<div id="chroniclesModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#e0f2fe;">
-  <div style="max-width:780px;margin:12px auto;background:#061422;border:1px solid #38bdf8;border-radius:8px;padding:14px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #163a4f;padding-bottom:8px;">
-      <strong>CHRONICLES STREAM // MULTI-CURRENCY &amp; UNCLAIMED COIN CLAIM BUILDER</strong>
-      <button onclick="document.getElementById('chroniclesModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
-    </div>
-    <div id="chroniclesBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Chronicles &amp; Multi-Currency Telemetry...</div>
-  </div>
-</div>
-<script>
-window.__LAST_UNSIGNED_TX = null;
-
-async function scanUnclaimedCoins() {
-  const wallet = (document.getElementById('claimWalletInput')?.value || '').trim();
-  const d = await cryptoRpc('chronicles.scan_unclaimed', {wallet});
-  renderChroniclesUi(d);
-}
-
-async function prepareClaimTx(id) {
-  const wallet = (document.getElementById('claimWalletInput')?.value || '').trim();
-  const res = await cryptoRpc('chronicles.build_claim_tx', {id, wallet});
-  window.__LAST_UNSIGNED_TX = res;
-  const st = await cryptoRpc('chronicles.status');
-  renderChroniclesUi(st);
-}
-
-async function runPilotCycle() { await cryptoRpc('pilot.cycle'); renderChroniclesUi(await cryptoRpc('chronicles.status')); }
-async function togglePilotMode() { await cryptoRpc('pilot.toggle_mode'); renderChroniclesUi(await cryptoRpc('chronicles.status')); }
-
-function renderChroniclesUi(d) {
-  const chains = d.live_onchain_balances || {};
-  const tp = d.trading_pilot || {};
-  const dec = tp.last_decision || {};
-
-  let out = `<div style="background:#0b2436;border:1px solid #38bdf8;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>SNAPSHOT MERKLE ANCHOR:</b> <code style="color:#00ff88;">${d.snapshot_merkle_root}</code></div>`;
-  out += `<b>LIVE MULTI-CHAIN RPC BALANCES:</b><ul style="margin:4px 0 8px 16px;">` + Object.entries(chains).map(([k, v]) => `<li><b>${k.toUpperCase()}</b> (${v.chain_id}) — Blk <code>${v.block}</code> | ETH: <b>${v.native_eth}</b> | USDC: <b>${v.erc20_usdc}</b></li>`).join('') + `</ul>`;
-  out += `<div style="background:#10192e;border:1px solid #a855f7;padding:8px 10px;border-radius:5px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;"><b style="color:#d8b4fe;">${tp.name}</b><div><button onclick="togglePilotMode()" style="background:#2e1065;color:#e9d5ff;border:1px solid #a855f7;padding:2px 6px;border-radius:3px;font-size:10px;margin-right:4px;">MODE: ${tp.mode}</button><button onclick="runPilotCycle()" style="background:#00ff88;color:#041018;border:none;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:bold;">RUN 5-STEP CYCLE</button></div></div><div style="margin-top:4px;font-size:11px;">Pair: <b>${tp.pair}</b> | Cycles: <b>${tp.cycles_completed}</b> | Paper PnL: <b style="color:#00ff88;">+$${tp.paper_pnl_usdc}</b></div><div style="margin-top:2px;font-size:11px;color:#93c5fd;"><b>${dec.action}</b> (${dec.confidence}) — ${dec.rationale}</div></div>`;
-  out += `<b>MULTI-CURRENCY MATRIX:</b><ul style="margin:4px 0 8px 16px;">` + d.currencies.map(c => `<li><b>${c.symbol}</b> — <b>${c.vault_balance.toLocaleString()}</b> @ $${c.usd_price.toLocaleString()} [${c.status}]</li>`).join('') + `</ul>`;
-  out += `<div style="border-top:1px solid #163a4f;padding-top:8px;margin-bottom:8px;"><b>CLAIM UNCLAIMED COINS:</b><div style="margin:5px 0;"><input id="claimWalletInput" placeholder="0xYourPublicAddress..." style="background:#040d17;color:#7dd3fc;border:1px solid #0284c7;padding:3px 6px;width:230px;font-family:monospace;font-size:11px;"/> <button onclick="scanUnclaimedCoins()" style="background:#38bdf8;color:#041018;border:none;padding:3px 8px;border-radius:3px;font-size:10.5px;font-weight:bold;">SCAN UNCLAIMED</button></div><ul style="margin:4px 0 6px 16px;">` + d.unclaimed_candidates.map(u => `<li><b>[${u.id}] ${u.asset}</b> — <b>${u.amount}</b> (${u.status}) <button onclick="prepareClaimTx('${u.id}')" style="background:#00ff88;color:#041018;border:none;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:bold;">PREPARE TX</button></li>`).join('') + `</ul>`;
-  if (window.__LAST_UNSIGNED_TX && window.__LAST_UNSIGNED_TX.unsigned_tx) {
-    const tx = window.__LAST_UNSIGNED_TX.unsigned_tx;
-    out += `<div style="background:#052e16;border:1px solid #00ff88;padding:6px;border-radius:4px;word-break:break-all;font-size:10px;"><b>UNSIGNED TX (${window.__LAST_UNSIGNED_TX.receipt_hash}):</b> To <code>${tx.to}</code> | Data <code>${tx.data}</code></div>`;
-  }
-  out += `</div><div style="border-top:1px solid #163a4f;padding-top:8px;"><b>CHRONICLES STREAM:</b><ul style="margin:4px 0 0 16px;">` + d.chronicles.map(ev => `<li><code>#${ev.seq} [${ev.event}]</code> ${ev.detail}</li>`).join('') + `</ul></div>`;
-  document.getElementById('chroniclesBody').innerHTML = out;
-}
-
-async function openChroniclesModal() {
-  document.getElementById('chroniclesModal').style.display = 'block';
-  const d = await cryptoRpc('chronicles.status');
-  renderChroniclesUi(d);
+window.addEventListener("load", () => { setTimeout(spawnSubBeams3D, 2600); });
+async function openSubFeedsModal() {
+  document.getElementById('subFeedsModal').style.display = 'block';
+  const d = await cryptoRpc('substation.multisource');
+  const btn = (id, mw) => `<button onclick="boostSubFeed('${id}',${mw})" style="background:#2b2307;color:#fde047;border:1px solid #facc15;padding:2px 6px;margin-left:4px;border-radius:3px;font-size:10px;cursor:pointer;">+${mw}MW</button>`;
+  let out = `<div style="background:#261e06;border:1px solid #facc15;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>${d.substation}</b><br/>Total Aggregate Input: <b style="color:#00ff88;">${d.total_output_mw} MW</b> | Grid Sync: <b>${d.grid_frequency_hz.toFixed(2)} Hz</b></div>`;
+  out += `<b>ACTIVE SUBSTATION INPUT FEEDS (SAT • RADAR • DOPPLER • SUBMARINE • GAS/OIL • SOLAR):</b><ul style="margin:6px 0 0 16px;">` +
+         d.sources.map(s => `<li style="margin-bottom:6px;"><b>${s.name}</b> — <b style="color:#00ff88;">${s.mw} MW</b> [${s.status}] ${btn(s.id, 25)}<br/><span style="color:#cbd5e1;">${s.telemetry}</span></li>`).join('') + `</ul>`;
+  document.getElementById('subFeedsBody').innerHTML = out;
+  spawnSubBeams3D();
 }
 </script>
 </body></html>
