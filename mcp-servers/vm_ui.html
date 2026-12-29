@@ -26,6 +26,8 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
     <div style="display:flex;gap:5px">
       <button style="background:#a855f7;color:#fff;font-size:10px" onclick="openCapsules()">CAPSULES</button>
       <button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button>
+    <button class="pill" onclick="openVsanModal()" style="border-color:#00e5ff;color:#00e5ff;">VSAN / TRUENAS</button>
+    <button id="vrStreamBtn" class="pill" onclick="toggleVrStream()" style="border-color:#00ff88;color:#00ff88;">STREAM VR VIEW</button>
     </div>
   </div>
   <div id="meta">Loading...</div>
@@ -473,6 +475,210 @@ window.__ASTRA_FPS_CAP = 30;
 document.addEventListener("visibilitychange", () => {
   window.__ASTRA_PAUSED = document.hidden;
 });
+</script>
+
+
+
+
+
+<div id="vsanModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.9);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#d8f3ff;">
+  <div style="max-width:740px;margin:12px auto;background:#091524;border:1px solid #00e5ff;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16324f;padding-bottom:8px;">
+      <strong>VIRTUAL BYTES HOME DC // vSAN, TRUENAS & CFD THERMAL MESH</strong>
+      <div>
+        <button onclick="spawnVsan3D()" style="background:#00e5ff;color:#041018;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;margin-right:6px;">SYNC 3D + CFD</button>
+        <button onclick="document.getElementById('vsanModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+      </div>
+    </div>
+    <div id="vsanBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading cluster & CFD telemetry...</div>
+  </div>
+</div>
+<script>
+async function vsanRpc(method, params={}) {
+  const r = await fetch('/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+  return (await r.json()).result;
+}
+async function setEdge(node_id, profile) { await vsanRpc('vsan.edge_config', {node_id, profile}); openVsanModal(); }
+async function runScrub(pool) { await vsanRpc('vsan.truenas_scrub', {pool}); openVsanModal(); }
+async function setCool(params) { await vsanRpc('vsan.cooling_control', params); openVsanModal(); }
+
+function spawnVsan3D(coolState) {
+  if (!window.THREE) return;
+  const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
+  if (!sceneObj) return;
+  const old = sceneObj.getObjectByName('VSAN_CONTAINMENT_GROUP');
+  if (old) sceneObj.remove(old);
+  const grp = new THREE.Group();
+  grp.name = 'VSAN_CONTAINMENT_GROUP';
+
+  // 20-Node vSAN Alternating Hot/Cold Aisle Racks
+  for (let i = 0; i < 20; i++) {
+    const row = i < 10 ? -1 : 1;
+    const col = (i % 10) - 4.5;
+    const isCold = (i % 2 === 0);
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 1.35, 0.7),
+      new THREE.MeshBasicMaterial({color: isCold ? 0x00e5ff : 0xff5722, wireframe: true})
+    );
+    mesh.position.set(col * 0.85, 0.7, row * 2.2);
+    grp.add(mesh);
+  }
+  // TrueNAS SCALE Arrays + Dielectric Immersion Tanks
+  [-2.6, 2.6].forEach((xPos) => {
+    const tn = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 0.9), new THREE.MeshBasicMaterial({color: 0x00ff88, wireframe: true}));
+    tn.position.set(xPos, 0.55, 4.1);
+    grp.add(tn);
+    const imm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 1.0), new THREE.MeshBasicMaterial({color: 0x38bdf8, transparent: true, opacity: 0.45}));
+    imm.position.set(xPos, 0.35, -4.1);
+    grp.add(imm);
+  });
+
+  // Automated CFD Hot/Cold Aisle Airflow Vector Particles
+  const count = 240;
+  const pos = new Float32Array(count * 3);
+  const colArr = new Float32Array(count * 3);
+  const meta = [];
+  for (let i = 0; i < count; i++) {
+    const isHot = i >= count / 2;
+    const x = ((i % 10) - 4.5) * 0.85 + (Math.random() - 0.5) * 0.35;
+    const y = isHot ? (1.1 + Math.random() * 1.4) : (0.15 + Math.random() * 0.8);
+    const z = (Math.random() - 0.5) * 5.2;
+    pos[i*3] = x; pos[i*3+1] = y; pos[i*3+2] = z;
+    colArr[i*3] = isHot ? 1.0 : 0.0;
+    colArr[i*3+1] = isHot ? 0.34 : 0.9;
+    colArr[i*3+2] = isHot ? 0.13 : 1.0;
+    meta.push({isHot, speed: (isHot ? 0.035 : 0.025) + Math.random() * 0.015});
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+  const cfdPoints = new THREE.Points(geo, new THREE.PointsMaterial({size: 0.11, vertexColors: true, transparent: true, opacity: 0.88}));
+  cfdPoints.name = 'CFD_AIRFLOW_STREAM';
+  grp.add(cfdPoints);
+  sceneObj.add(grp);
+
+  if (!window.__CFD_ANIM_BOUND) {
+    window.__CFD_ANIM_BOUND = true;
+    const stepCfd = () => {
+      if (!window.__ASTRA_PAUSED) {
+        const pts = sceneObj.getObjectByName('CFD_AIRFLOW_STREAM');
+        if (pts) {
+          const p = pts.geometry.attributes.position.array;
+          for (let i = 0; i < count; i++) {
+            if (meta[i].isHot) {
+              p[i*3+1] += meta[i].speed;
+              if (p[i*3+1] > 2.7) p[i*3+1] = 1.05;
+            } else {
+              p[i*3+2] += meta[i].speed;
+              if (p[i*3+2] > 2.6) p[i*3+2] = -2.6;
+            }
+          }
+          pts.geometry.attributes.position.needsUpdate = true;
+        }
+      }
+      requestAnimationFrame(stepCfd);
+    };
+    requestAnimationFrame(stepCfd);
+  }
+}
+
+async function openVsanModal() {
+  document.getElementById('vsanModal').style.display = 'block';
+  const d = await vsanRpc('vsan.status');
+  const v = d.vsan, c = d.cooling, f = d.finops_thermal;
+  const pct = ((v.cpu_used_ghz / v.cpu_capacity_ghz) * 100).toFixed(1);
+  const btn = (lbl, fn, act) => `<button onclick="${fn}" style="background:${act?'#00e5ff':'#132a42'};color:${act?'#041018':'#d8f3ff'};border:1px solid #00e5ff;padding:2px 6px;margin-left:4px;border-radius:3px;font-size:10px;cursor:pointer;">${lbl}</button>`;
+
+  let out = `<div style="background:#0d2137;border:1px solid #00ff88;padding:6px 10px;border-radius:5px;margin-bottom:8px;color:#a7ffeb;"><b>LIVE FINOPS THERMAL COUPLING:</b> Effective PUE <b>${f.effective_pue}</b> | Cooling Load <b>${f.cooling_watts} W</b> (140mm Fans: ${f.fan_watts} W) | Net Solar Surplus <b>${f.solar_offset_kw} kW</b></div>`;
+  out += `<div style="margin-bottom:8px;"><b>20-NODE vSAN CLUSTER:</b> ${v.online_nodes}/${v.nodes} Online | ${v.iops.toLocaleString()} IOPS (${v.latency_ms} ms) | ${v.policy}</div>`;
+  out += `<div style="margin-bottom:10px;"><b>CPU CAPACITY (1000 GHz):</b> ${v.cpu_used_ghz}/${v.cpu_capacity_ghz} GHz (${pct}% Used, ${v.cpu_free_ghz} GHz Free)<div style="background:#12263a;height:8px;border-radius:4px;margin-top:3px;"><div style="width:${pct}%;background:#00e5ff;height:8px;border-radius:4px;"></div></div></div>`;
+
+  out += `<b>EDGE HARDWARE NODES (1-Tap Profile):</b><ul style="margin:4px 0 10px 16px;">` + d.edge_nodes.map(e =>
+    `<li>${e.id} [${e.role}] — ${e.cpu_ghz}GHz | ${e.temp_c}°C` +
+    ['eco','balanced','turbo'].map(p => btn(p.toUpperCase(), `setEdge('${e.id}','${p}')`, e.profile===p)).join('') + `</li>`
+  ).join('') + `</ul>`;
+
+  out += `<b>TRUENAS SCALE STORAGE ARRAYS:</b><ul style="margin:4px 0 10px 16px;">` + d.truenas_arrays.map(t =>
+    `<li>${t.pool} (${t.tier}/${t.raidz}) — ${t.used_tb}/${t.total_tb}TB | Dedup ${t.dedup} | <b>${t.scrub}</b>` +
+    btn('SCRUB POOL', `runScrub('${t.pool}')`, t.scrub==='SCRUB_VERIFIED') + `</li>`
+  ).join('') + `</ul>`;
+
+  out += `<div style="border-top:1px solid #16324f;padding-top:8px;"><b>RACK CONTAINMENT & UNIFIED HOME/BUILDING COOLING:</b><ul style="margin:4px 0 0 16px;">`;
+  out += `<li><b>Hot/Cold Aisle Containment:</b> Cold ${c.aisle_containment.cold_supply_c}°C / Hot ${c.aisle_containment.hot_exhaust_c}°C | Leak ${c.aisle_containment.recirculation_leak_pct}%` +
+         btn(c.aisle_containment.sealed ? 'AISLES SEALED' : 'SEAL AISLES', `setCool({sealed:${!c.aisle_containment.sealed}})`, c.aisle_containment.sealed) + `</li>`;
+  out += `<li><b>Dielectric Immersion Cooling:</b> ${c.immersion_tanks.submerged_boards} Boards | Bath ${c.immersion_tanks.bath_temp_c}°C | PUE ${c.immersion_tanks.fanless_pue}` +
+         btn('1-PHASE', `setCool({phase_mode:'single-phase'})`, c.immersion_tanks.phase_mode==='single-phase') +
+         btn('2-PHASE', `setCool({phase_mode:'two-phase'})`, c.immersion_tanks.phase_mode==='two-phase') + `</li>`;
+  out += `<li><b>DIY 140mm PC Fans (12V Switch Rack):</b> ${c.diy_switch_cooling.fans_mounted}x 140mm (${c.diy_switch_cooling.rail_voltage}) | ${c.diy_switch_cooling.rpm} RPM | Switch ${c.diy_switch_cooling.switch_temp_c}°C` +
+         btn('50% PWM', `setCool({pwm_pct:50})`, c.diy_switch_cooling.pwm_pct===50) +
+         btn('75% PWM', `setCool({pwm_pct:75})`, c.diy_switch_cooling.pwm_pct===75) +
+         btn('100% BOOST', `setCool({pwm_pct:100})`, c.diy_switch_cooling.pwm_pct===100) + `</li>`;
+  out += `</ul></div>`;
+  document.getElementById('vsanBody').innerHTML = out;
+  spawnVsan3D(c);
+}
+</script>
+
+<script>
+// ASTRA_AUTO_SPAWN_VSAN_3D: Auto-render 20 vSAN racks, TrueNAS arrays & CFD streams on page load
+window.addEventListener("load", () => {
+  let tries = 0;
+  const bootTimer = setInterval(async () => {
+    tries++;
+    const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
+    if (window.THREE && sceneObj && typeof spawnVsan3D === "function") {
+      clearInterval(bootTimer);
+      try {
+        const d = await vsanRpc("vsan.status");
+        spawnVsan3D(d ? d.cooling : null);
+      } catch (e) {
+        spawnVsan3D();
+      }
+    } else if (tries > 25) {
+      clearInterval(bootTimer);
+    }
+  }, 400);
+});
+</script>
+
+<script>
+// ASTRA_VR_VIEW_STREAMER: Streams live 3D WebGL canvas to /api/vr_stream & enters WebXR if headset present
+window.__VR_STREAMING = false;
+let __vrTimer = null;
+
+async function toggleVrStream() {
+  const btn = document.getElementById("vrStreamBtn");
+  window.__VR_STREAMING = !window.__VR_STREAMING;
+  if (window.__VR_STREAMING) {
+    btn.style.background = "#00ff88";
+    btn.style.color = "#041018";
+    btn.textContent = "VR STREAM LIVE (:8355)";
+    if (navigator.xr) {
+      try {
+        const ok = await navigator.xr.isSessionSupported("immersive-vr");
+        if (ok) {
+          const session = await navigator.xr.requestSession("immersive-vr");
+          const r = window.renderer || Object.values(window).find(v => v && v.xr);
+          if (r && r.xr) { r.xr.enabled = true; await r.xr.setSession(session); }
+        }
+      } catch (e) {}
+    }
+    __vrTimer = setInterval(() => {
+      if (window.__ASTRA_PAUSED) return;
+      const cvs = document.querySelector("canvas");
+      if (!cvs) return;
+      try {
+        const dataUrl = cvs.toDataURL("image/jpeg", 0.65);
+        fetch("/api/vr_push", {method: "POST", body: dataUrl}).catch(() => {});
+      } catch (e) {}
+    }, 100); // 10 FPS low-RAM JPEG relay
+  } else {
+    btn.style.background = "transparent";
+    btn.style.color = "#00ff88";
+    btn.textContent = "STREAM VR VIEW";
+    if (__vrTimer) clearInterval(__vrTimer);
+  }
+}
 </script>
 </body></html>
 <script>

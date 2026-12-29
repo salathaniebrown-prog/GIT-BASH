@@ -1,3 +1,7 @@
+import base64, threading
+VR_LATEST_FRAME = b""
+VR_FRAME_COND = threading.Condition()
+from vm_vsan_truenas import handle_vsan_rpc
 from vm_rtx_sim2real import RtxStudioSim2RealEngine
 studio_engine = RtxStudioSim2RealEngine()
 from vm_cfd_neural import CfdNeuralSurrogateEngine
@@ -148,6 +152,10 @@ def dispatch_rpc(m, params):
     if m == "gov.status": return get_governance_status()
     if m == "gov.sim_threat": return simulate_ai_threat_mitigation()
     if m == "gov.gen_widget": return generate_nocode_widget(params.get("preset", "HALLUCINATION_SHIELD"))
+    if m.startswith("vsan."):
+        res = handle_vsan_rpc(m, params)
+        if res is not None:
+            return res
     if m == "finops.status": return get_finops_status()
     if m == "finops.shed_noncritical": return shed_noncritical_batch()
     if m == "git.commits": return get_four_repo_commits()
@@ -180,6 +188,22 @@ class VMHandler(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if self.path.startswith("/api/vr_stream"):
+            self.send_response(200)
+            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            try:
+                while True:
+                    with VR_FRAME_COND:
+                        VR_FRAME_COND.wait(timeout=0.5)
+                        frame = VR_LATEST_FRAME
+                    if frame:
+                        self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(frame)).encode() + b"\r\n\r\n" + frame + b"\r\n")
+                        self.wfile.flush()
+            except Exception:
+                pass
+            return
         p = self.server.server_address[1]
         if self.path == "/healthz":
             projs, mods = index_all()
@@ -199,6 +223,20 @@ class VMHandler(BaseHTTPRequestHandler):
             self.wfile.write(html)
 
     def do_POST(self):
+        if self.path == "/api/vr_push":
+            length = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(length)
+            global VR_LATEST_FRAME
+            if raw.startswith(b"data:image"):
+                raw = base64.b64decode(raw.split(b",", 1)[1])
+            with VR_FRAME_COND:
+                VR_LATEST_FRAME = raw
+                VR_FRAME_COND.notify_all()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"ok":true}')
+            return
         p = self.server.server_address[1]
         n = int(self.headers.get("Content-Length", 0))
         req = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
