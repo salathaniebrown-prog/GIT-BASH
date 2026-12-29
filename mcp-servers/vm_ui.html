@@ -923,6 +923,73 @@ async function openPivotModal() {
   spawnPivot3D();
 }
 </script>
+
+<div id="smrModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#cffafe;">
+  <div style="max-width:780px;margin:12px auto;background:#061722;border:1px solid #22d3ee;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #164e63;padding-bottom:8px;">
+      <strong>NUCLEAR SMR FLEET // 1,920MW TALEN FTM (2042) &amp; 1.2GW META-OKLO AURORA (16x SMRs)</strong>
+      <div>
+        <button onclick="spawnSmrVr3D()" style="background:#22d3ee;color:#041018;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;margin-right:6px;">SYNC 3D/VR SMRs</button>
+        <button onclick="document.getElementById('smrModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+      </div>
+    </div>
+    <div id="smrBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Nuclear SMR &amp; FTM Telemetry...</div>
+  </div>
+</div>
+<script>
+async function smrAction(m, params={}) { await cryptoRpc(m, params); openSmrModal(); }
+function spawnSmrVr3D() {
+  if (!window.THREE) return;
+  const sceneObj = window.scene || Object.values(window).find(v => v && v.isScene);
+  if (!sceneObj) return;
+  const old = sceneObj.getObjectByName("NUCLEAR_SMR_VR_GROUP");
+  if (old) sceneObj.remove(old);
+  const grp = new THREE.Group();
+  grp.name = "NUCLEAR_SMR_VR_GROUP";
+
+  // 16x Oklo Aurora Powerhouse SMRs (Single InstancedMesh draw call for low RAM)
+  const geo = new THREE.CylinderGeometry(0.28, 0.34, 1.1, 8);
+  const mat = new THREE.MeshBasicMaterial({color: 0x22d3ee, wireframe: true});
+  const inst = new THREE.InstancedMesh(geo, mat, 16);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 16; i++) {
+    const r = i < 8 ? -6.8 : 6.8;
+    const c = ((i % 8) - 3.5) * 1.15;
+    dummy.position.set(r, 0.6, c);
+    dummy.updateMatrix();
+    inst.setMatrixAt(i, dummy.matrix);
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  grp.add(inst);
+
+  // Amazon-Talen 1,920MW FTM & Amazon 300MW SMR Core Torus Ring
+  const ftmRing = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.08, 6, 24), new THREE.MeshBasicMaterial({color: 0x00ff88}));
+  ftmRing.rotation.x = Math.PI / 2;
+  ftmRing.position.set(-4.5, 2.8, -3.5);
+  grp.add(ftmRing);
+  sceneObj.add(grp);
+}
+window.addEventListener("load", () => { setTimeout(spawnSmrVr3D, 3000); });
+async function openSmrModal() {
+  document.getElementById('smrModal').style.display = 'block';
+  const d = await cryptoRpc('smr.status');
+  const t = d.talen_amazon_susquehanna, a = d.amazon_smr_core, m = d.meta_oklo_aurora;
+  const btn = (lbl, fn) => `<button onclick="${fn}" style="background:#0e3347;color:#67e8f9;border:1px solid #22d3ee;padding:2px 7px;margin-left:5px;border-radius:3px;font-size:10px;cursor:pointer;">${lbl}</button>`;
+
+  let out = `<div style="background:#0a2738;border:1px solid #22d3ee;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>GRID INTERCONNECTION:</b> <span style="color:#00ff88;">${d.interconnection_model}</span> ${btn('SWITCH BTM / FTM', "smrAction('smr.toggle_ftm')")}<br/>Total Zero-Carbon Nuclear Baseload: <b style="color:#00ff88;">${d.total_nuclear_pipeline_mw.toLocaleString()} MW (3.42 GW)</b> | VR Twin: <b>ACTIVE (:8355/api/vr_stream)</b></div>`;
+  out += `<b>1. AMAZON &amp; TALEN ENERGY SUSQUEHANNA (FRONT-OF-THE-METER):</b><ul style="margin:4px 0 8px 16px;">` +
+         `<li><b>Commitment:</b> <b style="color:#00ff88;">${t.committed_mw.toLocaleString()} MW</b> (${t.contract_horizon})</li>` +
+         `<li><b>Architecture:</b> ${t.topology}</li></ul>`;
+  out += `<b>2. AMAZON ENERGY SMR CORE (50 MW – 300 MW MODULAR RANGE):</b><ul style="margin:4px 0 8px 16px;">` +
+         `<li><b>Active SMR Core Output:</b> <b style="color:#00ff88;">${a.active_core_mw} MW</b> (${a.unit_range_mw}) ${[50,150,300].map(w => btn(w+'MW', `smrAction('smr.scale_core',{mw:${w}})`)).join('')}</li>` +
+         `<li><b>Fuel &amp; Cooling:</b> ${a.fuel_cycle} | ${a.cooling_loop}</li></ul>`;
+  out += `<b>3. META &amp; OKLO ADVANCED POWER (1.2 GW / 16x AURORA POWERHOUSE SMRs):</b><ul style="margin:4px 0 0 16px;">` +
+         `<li><b>Fleet Deployment:</b> <b style="color:#00ff88;">${m.reactor_count}x Aurora SMRs @ ${m.unit_rating_mw} MW = ${m.pipeline_mw.toLocaleString()} MW (${m.pipeline_gw} GW)</b></li>` +
+         `<li><b>Advanced Cooling Integration:</b> ${m.advanced_cooling}</li></ul>`;
+  document.getElementById('smrBody').innerHTML = out;
+  spawnSmrVr3D();
+}
+</script>
 </body></html>
 <script>
 (function(){
