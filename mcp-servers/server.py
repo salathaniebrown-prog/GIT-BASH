@@ -1,3 +1,4 @@
+from spine_leaf_vxc import handle_fabric_rpc
 import base64, threading
 VR_LATEST_FRAME = b""
 VR_FRAME_COND = threading.Condition()
@@ -152,6 +153,10 @@ def dispatch_rpc(m, params):
     if m == "gov.status": return get_governance_status()
     if m == "gov.sim_threat": return simulate_ai_threat_mitigation()
     if m == "gov.gen_widget": return generate_nocode_widget(params.get("preset", "HALLUCINATION_SHIELD"))
+    if m.startswith("fabric."):
+        _fres = handle_fabric_rpc(m, params)
+        if _fres is not None:
+            return _fres
     if m.startswith("vsan."):
         res = handle_vsan_rpc(m, params)
         if res is not None:
