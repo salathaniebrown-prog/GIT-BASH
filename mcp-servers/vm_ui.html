@@ -22,7 +22,7 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
 </style></head><body>
 <div class="box">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-    <h1>ASTRA FRONTIER VM DATACENTER</h1>
+    <h1>ASTRA FRONTIER VM DATACENTER</div><div style="background:linear-gradient(90deg,#071926,#102a3c,#071926);border:1px solid #00ff88;border-radius:6px;padding:6px 12px;margin:6px 0 8px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-family:monospace;font-size:11.5px;"><span style="color:#00ff88;font-weight:bold;">CRYPTO // GIT-BASH SOVEREIGN PLATFORM</span><span style="color:#e0f2fe;">OPERATOR: <b style="color:#00e5ff;">SALATHANIEL S A BROWN SR</b> // 64 RACKS • SERVERS • AISLES • COOLING</span></div><div style='display:none'></h1>
     <div style="display:flex;gap:5px">
       <button style="background:#a855f7;color:#fff;font-size:10px" onclick="openCapsules()">CAPSULES</button>
       <button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button>
@@ -32,6 +32,7 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
     <button class="pill" onclick="openFabricModal()" style="border-color:#ffb300;color:#ffb300;">SPINE-LEAF / VXC</button>
     <button class="pill" onclick="openSunstoneModal()" style="border-color:#a855f7;color:#d8b4fe;">SUNSTONE / ONE</button>
     <button class="pill" onclick="openPveModal()" style="border-color:#f97316;color:#fdba74;">PVE / CEPH</button>
+    <button class="pill" onclick="openCryptoGitbashModal()" style="border-color:#00ff88;color:#00ff88;font-weight:bold;">CRYPTO / GIT-BASH</button>
     </div>
   </div>
   <div id="meta">Loading...</div>
@@ -1030,6 +1031,54 @@ window.addEventListener("load", () => {
     });
   }, 1500);
 });
+</script>
+
+<div id="cryptoGitbashModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#e0f2fe;">
+  <div style="max-width:760px;margin:12px auto;background:#071522;border:1px solid #00ff88;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #163a4f;padding-bottom:8px;">
+      <strong>CRYPTO // GIT-BASH PLATFORM — SALATHANIEL S A BROWN SR</strong>
+      <button onclick="document.getElementById('cryptoGitbashModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+    </div>
+    <div id="cryptoGitbashBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Crypto GitBash & Building Telemetry...</div>
+  </div>
+</div>
+<script>
+async function cryptoRpc(method, params={}) {
+  const r = await fetch('/rpc', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+  return (await r.json()).result;
+}
+async function sealMerkleBatch() { await cryptoRpc('crypto.mint_batch'); openCryptoGitbashModal(); }
+
+async function openCryptoGitbashModal() {
+  document.getElementById('cryptoGitbashModal').style.display = 'block';
+  const d = await cryptoRpc('crypto.status');
+  const l = d.ledger, b = d.building_infrastructure;
+  const navBtn = (lbl, fn, col) => `<button onclick="document.getElementById('cryptoGitbashModal').style.display='none';${fn}();" style="background:#0d2235;color:${col};border:1px solid ${col};padding:4px 8px;margin:4px 6px 0 0;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">${lbl}</button>`;
+
+  let out = `<div style="background:#0b2436;border:1px solid #00ff88;padding:8px 10px;border-radius:5px;margin-bottom:10px;">` +
+            `<b>SOVEREIGN OPERATOR:</b> <span style="color:#00ff88;">${d.operator}</span> | <b>PLATFORM:</b> ${d.platform_label}</div>`;
+
+  out += `<b>CRYPTO LEDGER & PROOF-OF-PHYSICAL-COMPUTE (PoPC):</b><ul style="margin:4px 0 10px 16px;">` +
+         `<li><b>Network:</b> ${l.chain} | Block <b>#${l.block_height.toLocaleString()}</b> (${l.tps.toLocaleString()} TPS)</li>` +
+         `<li><b>Consensus & Signing:</b> ${l.consensus} | ${l.signing}</li>` +
+         `<li><b>AMM Pool & Yield:</b> ${l.amm_pool} | Yield: <b>${l.daily_popc_yield_astra} ASTRA/day</b> (Thermal Burn: ${l.burned_thermal_astra} ASTRA)</li>` +
+         `<li><b>SHA-256 Merkle Batch Root:</b> <code style="color:#00e5ff;">${l.merkle_root}</code> ` +
+         `<button onclick="sealMerkleBatch()" style="background:#00ff88;color:#041018;border:none;padding:2px 7px;margin-left:6px;border-radius:3px;font-size:10px;font-weight:bold;cursor:pointer;">SEAL MERKLE BATCH</button></li></ul>`;
+
+  out += `<div style="border-top:1px solid #163a4f;padding-top:8px;"><b>BUILDING RACKS, SERVERS, AISLES & COOLING INFRASTRUCTURE:</b><ul style="margin:4px 0 8px 16px;">` +
+         `<li><b>Building & Facility:</b> ${b.facility}</li>` +
+         `<li><b>Racks:</b> ${b.racks}</li>` +
+         `<li><b>Servers & Compute:</b> ${b.servers}</li>` +
+         `<li><b>Hot/Cold Aisles:</b> ${b.aisles}</li>` +
+         `<li><b>Cooling Systems:</b> ${b.cooling}</li></ul>` +
+         `<div>` +
+         navBtn('RACKS / AISLES / COOLING', 'openVsanModal', '#00e5ff') +
+         navBtn('SPINE-LEAF / VXC', 'openFabricModal', '#ffb300') +
+         navBtn('OPENNEBULA / GPU', 'openSunstoneModal', '#a855f7') +
+         navBtn('PROXMOX / CEPH', 'openPveModal', '#f97316') +
+         `</div></div>`;
+  document.getElementById('cryptoGitbashBody').innerHTML = out;
+}
 </script>
 </body></html>
 <script>
