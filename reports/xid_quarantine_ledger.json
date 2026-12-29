@@ -1,0 +1,12 @@
+{
+  "v": "v962-xid-runai-quarantine",
+  "xid_errors_24h": 0,
+  "quarantined_nodes": [],
+  "runai_migration_status": "NOMINAL_BALANCED",
+  "active_triad_targets": [
+    "COLOSSUS-H100-DC1",
+    "WINBOT-TR96-DC2",
+    "EAGLE-EYES-FLY-DC3"
+  ],
+  "checked_at": "2026-12-28 18:51:00"
+}
