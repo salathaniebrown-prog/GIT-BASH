@@ -1,3 +1,4 @@
+from crypto_lab_workflows import handle_cryptolab_rpc
 from export_sovereign_snapshot import handle_snapshot_rpc
 from crypto_gitbash_platform import handle_crypto_rpc
 from proxmox_ve_fabric import handle_pve_rpc
@@ -157,6 +158,10 @@ def dispatch_rpc(m, params):
     if m == "gov.status": return get_governance_status()
     if m == "gov.sim_threat": return simulate_ai_threat_mitigation()
     if m == "gov.gen_widget": return generate_nocode_widget(params.get("preset", "HALLUCINATION_SHIELD"))
+    if m.startswith("cryptolab."):
+        _clres = handle_cryptolab_rpc(m, params)
+        if _clres is not None:
+            return _clres
     if m.startswith("snapshot."):
         _sres = handle_snapshot_rpc(m, params)
         if _sres is not None:

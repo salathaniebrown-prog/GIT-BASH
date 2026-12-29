@@ -22,7 +22,7 @@ pre{background:#020617;border:1px solid #334155;padding:8px;font-size:10px;color
 </style></head><body>
 <div class="box">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-    <h1>ASTRA FRONTIER VM DATACENTER</div><div style="background:linear-gradient(90deg,#071926,#102a3c,#071926);border:1px solid #00ff88;border-radius:6px;padding:6px 12px;margin:6px 0 8px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-family:monospace;font-size:11.5px;"><span style="color:#00ff88;font-weight:bold;">CRYPTO // GIT-BASH SOVEREIGN PLATFORM</span><span style="color:#e0f2fe;">OPERATOR: <b style="color:#00e5ff;">SALATHANIEL S A BROWN SR</b> // 64 RACKS • SERVERS • AISLES • COOLING</span></div><div style='display:none'></h1>
+    <h1>ASTRA FRONTIER VM DATACENTER</div><div style="background:linear-gradient(90deg,#071926,#102a3c,#071926);border:1px solid #00ff88;border-radius:6px;padding:6px 12px;margin:6px 0 8px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-family:monospace;font-size:11.5px;"><span style="color:#00ff88;font-weight:bold;">CRYPTO // GIT-BASH SOVEREIGN PLATFORM</span><span style="color:#e0f2fe;">OPERATOR: <b style="color:#00e5ff;">SALATHANIEL S A BROWN SR</b> // 64 RACKS • SERVERS • AISLES • COOLING</span></div></h1>
     <div style="display:flex;gap:5px">
       <button style="background:#a855f7;color:#fff;font-size:10px" onclick="openCapsules()">CAPSULES</button>
       <button style="background:#38bdf8;color:#020617;font-size:10px" onclick="runRpc('frontier.sync','all')">SYNC 5M</button>
@@ -1075,7 +1075,7 @@ async function openCryptoGitbashModal() {
          navBtn('RACKS / AISLES / COOLING', 'openVsanModal', '#00e5ff') +
          navBtn('SPINE-LEAF / VXC', 'openFabricModal', '#ffb300') +
          navBtn('OPENNEBULA / GPU', 'openSunstoneModal', '#a855f7') +
-         navBtn('PROXMOX / CEPH', 'openPveModal', '#f97316') + `<button onclick="exportSnapshotFromUi()" style="background:#00ff88;color:#041018;border:none;padding:4px 8px;margin:4px 6px 0 0;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">EXPORT SNAPSHOT</button>` +
+         navBtn('PROXMOX / CEPH', 'openPveModal', '#f97316') + `<button onclick="exportSnapshotFromUi()" style="background:#00ff88;color:#041018;border:none;padding:4px 8px;margin:4px 6px 0 0;border-radius:4px;font-size:10.5px;font-weight:bold;cursor:pointer;">EXPORT SNAPSHOT</button>` + navBtn('CRYPTO LAB WORKFLOWS', 'openCryptoLabModal', '#00e5ff') +
          `</div></div>`;
   document.getElementById('cryptoGitbashBody').innerHTML = out;
 }
@@ -1157,6 +1157,41 @@ async function exportSnapshotFromUi() {
 window.addEventListener("load", () => {
   setTimeout(spawnBuilding64Racks, 2400);
 });
+</script>
+
+<div id="cryptoLabModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,0.92);z-index:9999;padding:12px;overflow:auto;font-family:monospace;color:#e0f2fe;">
+  <div style="max-width:760px;margin:12px auto;background:#071522;border:1px solid #00e5ff;border-radius:8px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #163a4f;padding-bottom:8px;">
+      <strong>PUBLISHED CRYPTO LAB // 64-RACK ALLOCATION & CLOUD/WEB3 WORKFLOWS</strong>
+      <button onclick="document.getElementById('cryptoLabModal').style.display='none'" style="background:#ff3b5c;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+    </div>
+    <div id="cryptoLabBody" style="margin-top:10px;font-size:11.5px;line-height:1.45;">Loading Crypto Lab Workflows...</div>
+  </div>
+</div>
+<script>
+async function triggerCryptoWf(id) {
+  await cryptoRpc('cryptolab.run_workflow', {id});
+  openCryptoLabModal();
+}
+async function openCryptoLabModal() {
+  document.getElementById('cryptoLabModal').style.display = 'block';
+  const d = await cryptoRpc('cryptolab.status');
+  const r = d.rack_allocation;
+  const runBtn = (id) => `<button onclick="triggerCryptoWf('${id}')" style="background:#00e5ff;color:#041018;border:none;padding:2px 7px;margin-left:6px;border-radius:3px;font-size:10px;font-weight:bold;cursor:pointer;">RUN &amp; HASH</button>`;
+
+  let out = `<div style="background:#0b2436;border:1px solid #00e5ff;padding:6px 10px;border-radius:5px;margin-bottom:8px;"><b>${d.lab_name}</b> — Operator: <span style="color:#00ff88;">${d.operator}</span></div>`;
+  out += `<b>64-RACK PHYSICAL CRYPTO PARTITIONING:</b><ul style="margin:4px 0 10px 16px;">` +
+         `<li><b>Racks 01–16:</b> ${r.racks_01_to_16}</li>` +
+         `<li><b>Racks 17–32:</b> ${r.racks_17_to_32}</li>` +
+         `<li><b>Racks 33–48:</b> ${r.racks_33_to_48}</li>` +
+         `<li><b>Racks 49–64:</b> ${r.racks_49_to_64}</li></ul>`;
+
+  out += `<b>PUBLISHED GOOGLE CLOUD &amp; WEB3 WORKFLOW PIPELINES:</b><ul style="margin:4px 0 0 16px;">` +
+         d.workflows.map(w =>
+           `<li style="margin-bottom:6px;"><b>[${w.id}] ${w.name}</b> — <span style="color:#00ff88;">${w.status}</span> (Runs: ${w.runs} | Hash: <code>${w.last_hash}</code>)${runBtn(w.id)}<br/><span style="color:#93c5fd;">Stack: ${w.stack}</span></li>`
+         ).join('') + `</ul>`;
+  document.getElementById('cryptoLabBody').innerHTML = out;
+}
 </script>
 </body></html>
 <script>
