@@ -1,3 +1,5 @@
+from termux_no_crash_guard import apply_termux_stability
+apply_termux_stability()
 from vm_fedramp_il5_hybrid import handle_fedramp_rpc, build_oscal_package
 from vm_hyperscale_co_design import HyperscaleCoDesignEngine
 hyper_engine = HyperscaleCoDesignEngine()

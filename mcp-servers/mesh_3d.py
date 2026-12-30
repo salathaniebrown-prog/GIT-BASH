@@ -1,3 +1,5 @@
+from termux_no_crash_guard import apply_termux_stability
+apply_termux_stability()
 #!/usr/bin/env python3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json, pathlib, socket

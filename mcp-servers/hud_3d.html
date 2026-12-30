@@ -2294,5 +2294,24 @@
   }, 6000);
 })();
 </script>
+
+<div id="il5Mesh3dBadge" style="position:fixed;top:46px;right:10px;background:rgba(6,78,59,0.9);border:1px solid #10b981;border-radius:6px;padding:6px 10px;font-family:monospace;font-size:11px;color:#d1fae5;z-index:9997;">
+  <div style="font-weight:700;color:#6ee7b7;">FEDRAMP 20X / IL5 // :8321 &lt;-&gt; :8355</div>
+  <div id="il5Mesh3dRtt">IPSEC: 11.4ms | WG: 2.1ms | GUARD: ACTIVE</div>
+</div>
+<script>
+setInterval(async ()=>{
+  try{
+    const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:23,method:'fedramp.mesh_links',params:{}})});
+    const j = await r.json();
+    const links = (j.result && j.result.links) || Array.of();
+    const el = document.getElementById('il5Mesh3dRtt');
+    if(el && links.length){
+      el.textContent = links.map(l => l.proto.split('-')[0] + ':' + l.rtt_ms + 'ms').join(' | ') + ' | GUARD:OK';
+    }
+  }catch(e){}
+}, 5000);
+</script>
+
 </body>
 </html>

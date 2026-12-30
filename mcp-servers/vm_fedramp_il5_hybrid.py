@@ -101,7 +101,7 @@ def live_hybrid_mesh_links():
     jitter = lambda base: round(max(1.2, base + _rnd.uniform(-0.7, 0.9)), 2)
     return {
         "ok": True,
-        "ports":,
+        "ports": [8321, 8355],
         "nodes": [
             {"id": "EDGE-TERMUX-8355", "role": "Sovereign Control Plane", "status": "ONLINE"},
             {"id": "MESH3D-CORE-8321", "role": "3D Spatial Telemetry", "status": "ONLINE"},
