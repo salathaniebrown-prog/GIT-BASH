@@ -1237,8 +1237,37 @@ setTimeout(pollHybridMesh, 800);
   <button onclick="runMorpheusProvision()" style="background:#059669;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-weight:700;cursor:pointer;">+ PROVISION HPE/MORPHEUS VM</button>
   <button onclick="runVsphereRebalance()" style="background:#2563eb;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-weight:700;cursor:pointer;">vSPHERE DRS / vMOTION REBALANCE</button>
 </div>
+<div id="walTailBadge" style="margin-top:10px;background:#040b18;border:1px solid #0284c7;border-radius:6px;padding:8px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    <span style="color:#38bdf8;font-weight:700;">LIVE SQLITE WAL STREAM (astra_datalab.db // LAST 5 JOBS)</span>
+    <span id="walSizeBadge" style="background:#0c4a6e;color:#7dd3fc;padding:2px 6px;border-radius:4px;font-size:10px;">WAL: 0.0 KB</span>
+  </div>
+  <div id="walTailRows" style="font-size:10px;color:#bae6fd;line-height:1.45;">Syncing WAL stream...</div>
+</div>
 <script>
-async function runMorpheusProvision(){
+async function refreshWalTail(){
+  const modal = document.getElementById('entCloudModal');
+  if(!modal || modal.style.display === 'none') return;
+  try{
+    const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:35,method:'cloud.wal_tail',params:{limit:5}})});
+    const j = await r.json();
+    const res = j.result || {};
+    const sz = document.getElementById('walSizeBadge');
+    if(sz) sz.textContent = 'WAL: ' + (res.wal_kb ?? 0) + ' KB';
+    const box = document.getElementById('walTailRows');
+    const rows = res.rows || Array.of();
+    if(box){
+      box.innerHTML = rows.length
+        ? rows.map(x => `<div><span style="color:#34d399;">#${x.seq}</span> [<b>${x.job_id}</b>] ${x.action} — <span style="color:#93c5fd;">${x.detail.name || ('DRS ' + x.detail.drs_balance_pct + '%')}</span></div>`).join('')
+        : 'No persisted jobs yet — click Provision or Rebalance above.';
+    }
+  }catch(e){}
+}
+setInterval(refreshWalTail, 3000);
+</script>
+
+<script>
+async function runMorpheusProvision(){ setTimeout(refreshWalTail, 400);
   const out = document.getElementById('entCloudOut');
   try{
     const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:31,method:'cloud.provision',params:{vcpu:32,ram_gb:256,nvme_tb:2.0}})});
@@ -1246,7 +1275,7 @@ async function runMorpheusProvision(){
     out.textContent = 'PROVISIONED -> ' + JSON.stringify(j.result || j, null, 2) + '\n\n' + out.textContent;
   }catch(e){ out.textContent = 'RPC Error: ' + e; }
 }
-async function runVsphereRebalance(){
+async function runVsphereRebalance(){ setTimeout(refreshWalTail, 400);
   const out = document.getElementById('entCloudOut');
   try{
     const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:32,method:'cloud.rebalance',params:{}})});
@@ -1258,7 +1287,7 @@ async function runVsphereRebalance(){
 
 </div>
 <script>
-async function openEnterpriseModal(){
+async function openEnterpriseModal(){ setTimeout(refreshWalTail, 150);
   document.getElementById('entCloudModal').style.display='block';
   try{
     const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:30,method:'cloud.enterprise',params:{}})});

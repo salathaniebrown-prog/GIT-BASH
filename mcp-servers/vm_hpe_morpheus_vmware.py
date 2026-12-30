@@ -190,3 +190,32 @@ def handle_enterprise_cloud_rpc(method, params=None):
     elif method == "cloud.rebalance" and res and res.get("ok"):
         _save_db_state(res.get("rebalance"))
     return res
+
+def get_sqlite_wal_tail(limit=5):
+    try:
+        con = _db_conn()
+        rows = con.execute(
+            "SELECT seq, job_id, action, payload_json FROM enterprise_cloud_jobs ORDER BY seq DESC LIMIT ?",
+            (int(limit),),
+        ).fetchall()
+        wal_path = _pl.Path(str(_DB_PATH) + "-wal")
+        wal_kb = round(wal_path.stat().st_size / 1024.0, 1) if wal_path.exists() else 0.0
+        con.close()
+        return {
+            "ok": True,
+            "db": "astra_datalab.db",
+            "wal_kb": wal_kb,
+            "rows": [
+                {"seq": r[0], "job_id": r[1], "action": r[2], "detail": _js.loads(r[3])}
+                for r in rows
+            ],
+        }
+    except Exception as e:
+        return {"ok": False, "error": str(e), "rows": []}
+
+_prev_wal_rpc = handle_enterprise_cloud_rpc
+def handle_enterprise_cloud_rpc(method, params=None):
+    params = params or {}
+    if method == "cloud.wal_tail":
+        return get_sqlite_wal_tail(limit=int(params.get("limit", 5)))
+    return _prev_wal_rpc(method, params)
