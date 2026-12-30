@@ -3938,3 +3938,42 @@ async function openInfiniteModal(){
   });
 }
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const gdBtn = document.createElement('button');
+  gdBtn.textContent = 'HOST GUARD';
+  gdBtn.style.cssText = 'background:#ef4444;color:#fff;font-size:10px';
+  gdBtn.onclick = () => openGuardModal(false);
+  hdrBtns.prepend(gdBtn);
+})();
+
+async function openGuardModal(heal){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = 'HOST WATCHDOG // LOCALHOST BIND & MIRROR GUARD';
+  mb.textContent = 'Auditing /proc/net/tcp sockets & 4-repo SHA-256 parity...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:heal?'guard.heal':'guard.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'Host Guard unavailable'; return; }
+
+  const st = document.createElement('div');
+  st.style.cssText = 'background:#020617;border:1px solid ' + (res.exposed_ports.length ? '#ef4444' : '#10b981') + ';padding:8px;border-radius:4px;margin-bottom:8px;color:' + (res.exposed_ports.length ? '#f87171' : '#34d399');
+  st.textContent = 'STATUS: ' + res.status + ' | Mirror Seal: ' + res.mirror_seal + ' | Drift: ' + res.drift_detected + ' | Healed: ' + res.auto_healed.length;
+  mb.appendChild(st);
+
+  mb.appendChild(mkRow(
+    'PARITY & SOCKET ACTIONS',
+    '(Single PID ' + res.pid + ')',
+    null,
+    [
+      ['RE-SCAN', '#0284c7', '#fff', () => openGuardModal(false)],
+      ['HEAL MIRRORS', '#10b981', '#022c22', () => openGuardModal(true)]
+    ]
+  ));
+
+  mb.appendChild(mkRow('LOOPBACK PORTS (127.0.0.1)', '[' + res.local_ports.join(', ') + ']', null, []));
+  mb.appendChild(mkRow('EXPOSED INTERFACES (0.0.0.0)', res.exposed_ports.length ? '[' + res.exposed_ports.join(', ') + ']' : 'NONE (0 EXPOSED)', null, []));
+}
+</script>
