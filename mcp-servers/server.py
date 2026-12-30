@@ -1,3 +1,19 @@
+import subprocess, os
+def get_four_repo_commits():
+    repos = [
+        ("GIT-BASH", os.path.expanduser("~/projects/GIT-BASH")),
+        ("ASTRA-CORE", os.path.expanduser("~/astra-enterprise-core")),
+        ("ALSTRA-CC", os.path.expanduser("~/alstra-workspace/live-command-center")),
+        ("MESH3D-LIVE", os.path.expanduser("~/mesh3d_live/live-command-center"))
+    ]
+    out = []
+    for label, path in repos:
+        try:
+            res = subprocess.check_output(["git", "-C", path, "log", "-n", "4", "--oneline"], stderr=subprocess.DEVNULL).decode("utf-8").strip().splitlines()
+        except Exception:
+            res = ["unavailable"]
+        out.append({"repo": label, "commits": res})
+    return {"ok": True, "repos": out}
 from vm_ras_cxl import RasCxlController
 from vm_phys_twin import PhysicsOpenUsdTwin
 ras_cxl = RasCxlController()
