@@ -1,11 +1,11 @@
 {
-  "ts": 1798659650,
+  "ts": 1798661592,
   "node": "GREENSBORO-EARTH-CLONE-01",
   "posture": "ZERO_TRUST_WATCHDOG_30S_ACTIVE",
   "key_fingerprint": "399d23d6792f402c",
-  "merkle_root": "f2990776cfa4c0de1d90d1ed66ccaa8a6ae9397fbbabc2e116d5a95df0cb1236",
-  "hmac_sig": "2da459c0b405af690fce134a507b45be8c81ab3c167990ca0924b42a44aabd30",
-  "ledger_retained_rows": 16,
+  "merkle_root": "be37728b558d1072db15a7147ae85521bb7b34b277bcebd3126af99273d772bf",
+  "hmac_sig": "a8ffbcd4757b9f7788beb1c603063a0c157d9d51f34307acc888ce7ea47b9a31",
+  "ledger_retained_rows": 79,
   "ledger_max_rows": 1000,
   "quarantined_events": [],
   "earth_clone_mesh": {
@@ -32,8 +32,8 @@
   "databases": [
     {
       "name": "astra_datalab.db",
-      "sha256": "b939ec5c757f683bd2ccb5f9b9c95ad8062b634b3e66d675badf792a6b857930",
-      "bytes": 26030080,
+      "sha256": "b16f5317fc57e080cfe794a0d8e6f0f0f924c160a3a0c0b59afa252020cb9bf2",
+      "bytes": 26050560,
       "integrity": "OK"
     },
     {
@@ -44,13 +44,13 @@
     },
     {
       "name": "astra_v343_worlds.db",
-      "sha256": "909a55a5a8f09ca83a48909cf90e6ea816323408554f3118f759cf903b8c5f32",
-      "bytes": 22470656,
+      "sha256": "5f57888d026fab19c3e69adb32b4c8f63fc4ebd8dd5943bdf8ff9591d7e3e678",
+      "bytes": 22495232,
       "integrity": "OK"
     },
     {
       "name": "astra_vdc_floor.db",
-      "sha256": "42fb29ca13702c56fe98f62650f1b5a816b292231cb83dc8fc5205046aba6cf5",
+      "sha256": "41fb9d76ecdddf679129dae21aa45f87b6435d6afd999dfc0c88ec38517415f8",
       "bytes": 98304,
       "integrity": "OK"
     },
