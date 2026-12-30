@@ -128,7 +128,7 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _vpath = self.path.split('?')[0]
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
@@ -142,6 +142,10 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
                     _rows = [dict(zip(['id','ts','merkle_root','hmac_sig','db_count','status'], r)) for r in _c.execute('SELECT id, ts, merkle_root, hmac_sig, db_count, status FROM vault_sync_ledger ORDER BY id DESC LIMIT 15').fetchall()]
                     _c.close()
                 _payload = {'ok': True, 'ledger': _rows}
+            elif _vpath == '/api/vault/alerts/clear':
+                if ALERT_LOG.exists():
+                    ALERT_LOG.write_text('', encoding='utf-8')
+                _payload = {'ok': True, 'alert_count': 0, 'alerts': [], 'status': 'ACKNOWLEDGED_CLEARED'}
             elif _vpath == '/api/vault/alerts':
                 _alerts = []
                 if ALERT_LOG.exists():
