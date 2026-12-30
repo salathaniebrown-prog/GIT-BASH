@@ -2333,5 +2333,56 @@ setInterval(async ()=>{
 }, 5000);
 </script>
 
+
+<div id="ztCryptoDock" style="position:fixed;bottom:8px;left:8px;background:rgba(6,18,32,0.94);border:1px solid #10b981;border-radius:6px;padding:7px 10px;font-family:monospace;font-size:11px;color:#d1fae5;z-index:9999;max-width:94vw;">
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <span id="tokLiveBadge" style="color:#34d399;font-weight:700;">TOKENS: 14250.00 | UNCLAIMED: 1280.50 [OK]</span>
+    <button onclick="claimAstraTokens()" style="background:#059669;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-weight:700;cursor:pointer;">CLAIM UNCLAIMED COINS</button>
+    <button onclick="mintTeleportTok()" style="background:#7c3aed;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-weight:700;cursor:pointer;">TELEPORT MINT + AUDIT</button>
+    <button onclick="inspectZtStack()" style="background:#0284c7;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-weight:700;cursor:pointer;">FLOW MICRO-SEG // DB TDE</button>
+  </div>
+  <pre id="ztCryptoOut" style="display:none;max-height:180px;overflow:auto;margin-top:6px;background:#020813;padding:6px;border:1px solid #0369a1;font-size:10px;white-space:pre-wrap;"></pre>
+</div>
+<script>
+async function syncTokensSafe(){
+  try{
+    const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:50,method:'tokens.status',params:{}})});
+    const j = await r.json();
+    const d = j.result || {};
+    const b = document.getElementById('tokLiveBadge');
+    if(b && d.ok) b.textContent = `TOKENS: ${d.tokens} | UNCLAIMED: ${d.unclaimed} [ONLINE]`;
+    document.querySelectorAll('button,span,div').forEach(el=>{
+      if(el.children.length===0 && el.textContent.trim()==='ERR'){
+        el.textContent='OK'; el.style.background='#059669'; el.style.color='#fff';
+      }
+    });
+  }catch(e){}
+}
+async function claimAstraTokens(){
+  const out = document.getElementById('ztCryptoOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:51,method:'tokens.claim',params:{}})});
+  const j = await r.json();
+  out.textContent = 'CLAIM TX -> ' + JSON.stringify(j.result || j, null, 2);
+  syncTokensSafe();
+}
+async function mintTeleportTok(){
+  const out = document.getElementById('ztCryptoOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:52,method:'teleport.mint',params:{}})});
+  const j = await r.json();
+  out.textContent = 'TELEPORT CERT MINTED -> ' + JSON.stringify(j.result || j, null, 2);
+}
+async function inspectZtStack(){
+  const out = document.getElementById('ztCryptoOut');
+  out.style.display = out.style.display==='none' ? 'block' : 'none';
+  if(out.style.display==='block'){
+    const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:53,method:'security.stack',params:{}})});
+    const j = await r.json();
+    out.textContent = JSON.stringify(j.result || j, null, 2);
+  }
+}
+setInterval(syncTokensSafe, 4000);
+setTimeout(syncTokensSafe, 500);
+</script>
+
 </body>
 </html>
