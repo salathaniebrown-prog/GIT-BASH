@@ -1,33 +1,3 @@
-from vm_ws_otel_bridge import handle_bridge_rpc, start_ws_feed
-from opennebula_orchestrator import handle_one_rpc
-from spine_leaf_vxc import handle_fabric_rpc
-import base64, threading
-VR_LATEST_FRAME = b""
-VR_FRAME_COND = threading.Condition()
-from vm_vsan_truenas import handle_vsan_rpc
-from vm_rtx_sim2real import RtxStudioSim2RealEngine
-studio_engine = RtxStudioSim2RealEngine()
-from vm_cfd_neural import CfdNeuralSurrogateEngine
-cfd_engine = CfdNeuralSurrogateEngine()
-from vm_cooling_tiers import CoolingTiersController
-cooling_ctrl = CoolingTiersController()
-import subprocess, os
-def get_four_repo_commits():
-    repos = [
-        ("GIT-BASH", os.path.expanduser("~/projects/GIT-BASH")),
-        ("ASTRA-CORE", os.path.expanduser("~/astra-enterprise-core")),
-        ("ALSTRA-CC", os.path.expanduser("~/alstra-workspace/live-command-center")),
-        ("MESH3D-LIVE", os.path.expanduser("~/mesh3d_live/live-command-center"))
-    ]
-    out = []
-    for label, path in repos:
-        try:
-            res = subprocess.check_output(["git", "-C", path, "log", "-n", "4", "--oneline"], stderr=subprocess.DEVNULL).decode("utf-8").strip().splitlines()
-        except Exception:
-            res = ["unavailable"]
-        out.append({"repo": label, "commits": res})
-    return {"ok": True, "repos": out}
-from vm_ras_cxl import RasCxlController
 #!/usr/bin/env python3
 import argparse, gc, json, os, signal, sqlite3, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -43,18 +13,9 @@ from vm_twin_cx import export_cx_certificate, get_twin_cx_status, optimize_ai_co
 from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_mode
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
-from vm_guard import lock_main_baseline, restore_sealed_main, run_host_guard, verify_main_baseline
-from vm_governance import generate_nocode_widget, get_governance_status, simulate_ai_threat_mitigation
-from vm_finops_energy import get_finops_status, shed_noncritical_batch
-from vm_soc import export_unified_executive_audit, get_soc_status, simulate_brute_force_defense
-from vm_gis_media import export_site_geojson, get_gis_media_status, run_footage_workflow, toggle_gis_layer
-from vm_render_uv import get_render_uv_status, set_screening_camera, trigger_ai_data_workflow, verify_uv_udims
-from vm_hyperscale_bio import dispatch_agv_rfid_scan, get_hyperscale_bio_status, toggle_hud_mode
-from vm_ecc import get_ecc_status, run_ecc_scrub
-from vm_iot_wsn import get_iot_wsn_status, set_wsn_topology, sync_cellular_backhaul
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
-READ_ONLY_METHODS = {"vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status", "tandem.status", "infinite.scale", "guard.status", "guard.verify", "iot.status"}
+READ_ONLY_METHODS = {"vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status", "tandem.status", "infinite.scale"}
 
 def auto_maintenance_loop():
     while True:
@@ -65,10 +26,6 @@ def auto_maintenance_loop():
             get_peering_and_mep()
             archive_wal_logs()
             deep_compact_memory_and_disk()
-            run_host_guard(auto_heal=True)
-            verify_main_baseline()
-            sync_cellular_backhaul(simulate_drop=False)
-            run_ecc_scrub(inject_bits=0)
         except Exception:
             pass
 
@@ -123,157 +80,4 @@ def dispatch_rpc(m, params):
     if m == "tandem.import": return import_tandem_cad(params.get("file", "POD_B.rvt"), params.get("fmt", "REVIT_2026"))
     if m == "infinite.scale": return get_infinite_scale(params.get("campus", 1), params.get("hall", 1))
     if m == "infinite.compact": return deep_compact_memory_and_disk()
-    if m == "guard.status": return run_host_guard(auto_heal=False)
-    if m == "guard.heal": return run_host_guard(auto_heal=True)
-    if m == "guard.lock": return lock_main_baseline()
-    if m == "guard.verify": return verify_main_baseline()
-    if m == "guard.restore": return restore_sealed_main()
-    if m == "iot.status": return get_iot_wsn_status()
-    if m == "iot.wsn_topo": return set_wsn_topology(params.get("topo", "SELF_HEALING_MESH"))
-    if m == "iot.cell_sync": return sync_cellular_backhaul(bool(params.get("drop", False)))
-    if m == "ecc.status": return get_ecc_status()
-    if m == "ras.status": return ras_cxl.get_state()
-    if m == "ras.mirror": return ras_cxl.toggle_mirroring(params.get("enable", True))
-    if m == "ras.adddc": return ras_cxl.trigger_adddc_spare(params.get("slot", "CPU0_MC1_CH0_DIMM0"))
-    if m == "ras.inject": return ras_cxl.inject_hardware_event(params.get("mode", "BUS_CE"), params.get("slot", "CPU0_MC1_CH0_DIMM0"))
-    if m == "cxl.resize": return ras_cxl.cxl_resize_pool(params.get("delta_gb", 128))
-    if m == "ecc.scrub": return run_ecc_scrub(int(params.get("bits", 0)))
-    if m == "hyper.status": return get_hyperscale_bio_status()
-    if m == "hyper.hud": return toggle_hud_mode(params.get("res", "4K_UHD_3840x2160_ISOMETRIC"))
-    if m == "hyper.agv_scan": return dispatch_agv_rfid_scan()
-    if m == "render.status": return get_render_uv_status()
-    if m == "render.uv_verify": return verify_uv_udims()
-    if m == "render.camera": return set_screening_camera(params.get("cam", "AERIAL_DRONE_120M"))
-    if m == "render.workflow": return trigger_ai_data_workflow(params.get("wf", "WF-AI-177B-CLUSTER"))
-    if m == "gis.status": return get_gis_media_status()
-    if m == "gis.layer": return toggle_gis_layer(params.get("layer", "ALL_GIS_LAYERS"))
-    if m == "gis.footage": return run_footage_workflow(params.get("wf", "WF-4K-DRONE-ORTHO"))
-    if m == "gis.geojson": return export_site_geojson()
-    if m == "soc.status": return get_soc_status()
-    if m == "soc.sim_attack": return simulate_brute_force_defense()
-    if m == "audit.executive": return export_unified_executive_audit()
-    if m == "gov.status": return get_governance_status()
-    if m == "gov.sim_threat": return simulate_ai_threat_mitigation()
-    if m == "gov.gen_widget": return generate_nocode_widget(params.get("preset", "HALLUCINATION_SHIELD"))
-    if m.startswith("one."):
-        _ores = handle_one_rpc(m, params)
-        if _ores is not None:
-            return _ores
-    if m.startswith("fabric."):
-        _fres = handle_fabric_rpc(m, params)
-        if _fres is not None:
-            return _fres
-    if m.startswith("vsan."):
-        res = handle_vsan_rpc(m, params)
-        if res is not None:
-            return res
-    if m == "finops.status": return get_finops_status()
-    if m == "finops.shed_noncritical": return shed_noncritical_batch()
-    if m == "git.commits": return get_four_repo_commits()
-    if m == "ras.status": return ras_cxl.get_state()
-    if m == "ras.mirror": return ras_cxl.toggle_mirroring(params.get("enable", True))
-    if m == "ras.adddc": return ras_cxl.trigger_adddc_spare(params.get("slot", "CPU0_MC1_CH0_DIMM0"))
-    if m == "ras.inject": return ras_cxl.inject_hardware_event(params.get("mode", "BUS_CE"), params.get("slot", "CPU0_MC1_CH0_DIMM0"))
-    if m == "cxl.resize": return ras_cxl.cxl_resize_pool(params.get("delta_gb", 128))
-    if m == "phys_twin.status": return phys_twin.get_state()
-    if m == "phys_twin.solve": return phys_twin.run_ai_design_solver(params.get("racks", 240), params.get("kw_per_rack", 45.0), params.get("ambient_c", 26.0), params.get("airflow_cfm", 185000))
-    if m == "cooling.status": return cooling_ctrl.get_state()
-    if m == "cooling.set": return cooling_ctrl.set_tier(params.get("tier", "TIER3_DIRECT_TO_CHIP"), params.get("racks"), params.get("kw_per_rack"), params.get("ambient_c"))
-    if m == "cooling.auto": return cooling_ctrl.auto_stage(params.get("kw_per_rack", 90.0), params.get("racks", 240), params.get("ambient_c", 25.0))
-    if m == "cfd.status": return cfd_engine.get_state()
-    if m == "cfd.run": return cfd_engine.run_pipeline(params.get("mesh", "FINE"), params.get("kw_per_rack", 85.0), params.get("inlet_ms", 3.6), params.get("supply_c", 20.5), bool(params.get("neural", True)))
-    if m == "studio.status": return studio_engine.get_state()
-    if m == "studio.phase4d": return studio_engine.set_4d_phase(params.get("phase", 6))
-    if m == "studio.mep": return studio_engine.calc_mep_schedule(params.get("racks", 256), params.get("kw_per_rack", 90.0))
-    if m == "studio.leak": return studio_engine.toggle_leak_test(bool(params.get("active", False)), params.get("zone", "AISLE_B_CDU_03"))
-    if m == "studio.teleop": return studio_engine.step_teleop(params.get("demos", 250))
     return {"ok": True, "mounted": params.get("target", "")}
-
-class VMHandler(BaseHTTPRequestHandler):
-    def _json(self, code, data):
-        b = json.dumps(data).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(b)))
-        self.end_headers()
-        self.wfile.write(b)
-
-    def do_GET(self):
-        if self.path.startswith("/api/vr_stream"):
-            self.send_response(200)
-            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
-            self.send_header("Cache-Control", "no-cache")
-            self.end_headers()
-            try:
-                while True:
-                    with VR_FRAME_COND:
-                        VR_FRAME_COND.wait(timeout=0.5)
-                        frame = VR_LATEST_FRAME
-                    if frame:
-                        self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(frame)).encode() + b"\r\n\r\n" + frame + b"\r\n")
-                        self.wfile.flush()
-            except Exception:
-                pass
-            return
-        p = self.server.server_address[1]
-        if self.path == "/healthz":
-            projs, mods = index_all()
-            self._json(200, {"status": "ok", "pid": os.getpid(), "port": p, "projects": len(projs), "modules": len(mods)})
-        elif self.path == "/api/inventory":
-            projs, mods = index_all()
-            self._json(200, {"pid": os.getpid(), "port": p, "projects": projs, "modules": mods})
-        elif self.path == "/api/telemetry":
-            self._json(200, get_live_snapshot())
-        else:
-            WRITE_Q.put((time.time(), p, "view", self.path))
-            html = UI_FILE.read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(html)))
-            self.end_headers()
-            self.wfile.write(html)
-
-    def do_POST(self):
-        if self.path == "/api/vr_push":
-            length = int(self.headers.get("Content-Length", 0))
-            raw = self.rfile.read(length)
-            global VR_LATEST_FRAME
-            if raw.startswith(b"data:image"):
-                raw = base64.b64decode(raw.split(b",", 1)[1])
-            with VR_FRAME_COND:
-                VR_LATEST_FRAME = raw
-                VR_FRAME_COND.notify_all()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(b'{"ok":true}')
-            return
-        p = self.server.server_address[1]
-        n = int(self.headers.get("Content-Length", 0))
-        req = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
-        m = req.get("method", "unknown")
-        res = dispatch_rpc(m, req.get("params", {}))
-        res.update({"method": m, "port": p, "pid": os.getpid()})
-        if m not in READ_ONLY_METHODS:
-            WRITE_Q.put((time.time(), p, m, json.dumps(res)[:256]))
-        self._json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})
-
-    def log_message(self, *_):
-        pass
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="localhost")
-    ap.add_argument("--ports", default="8311,8355,8088,8501")
-    args = ap.parse_args()
-    if hasattr(signal, "SIGHUP"):
-        signal.signal(signal.SIGHUP, lambda *_: None)
-    threading.Thread(target=db_worker, daemon=True).start()
-    threading.Thread(target=auto_maintenance_loop, daemon=True).start()
-    ports = [int(x) for x in args.ports.split(",") if x.strip()]
-    for pt in ports[1:]:
-        threading.Thread(target=lambda port=pt: ThreadingHTTPServer((args.host, port), VMHandler).serve_forever(), daemon=True).start()
-    ThreadingHTTPServer((args.host, ports[0]), VMHandler).serve_forever()
-
-if __name__ == "__main__":
-    main()
