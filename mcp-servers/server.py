@@ -128,11 +128,14 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _vpath = self.path.split('?')[0]
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
-            if _vpath == '/api/vault/rotate':
+            if _vpath == '/api/coinbase/sync':
+                from vm_coinbase_bridge import sync_coinbase_vm
+                _payload = sync_coinbase_vm()
+            elif _vpath == '/api/vault/rotate':
                 _payload = rotate_hmac_key()
             elif _vpath == '/api/vault/ledger':
                 _db = _P.home() / 'projects' / 'GIT-BASH' / 'astra_datalab.db'
