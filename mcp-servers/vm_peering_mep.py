@@ -18,29 +18,14 @@ def get_peering_and_mep():
     th = TWIN_CX["ai_thermal"]
     aisle_c = round(21.4 + (hw["temp_c"] - 30.0) * 0.35, 1)
     auto_triggered = False
-
     if PEER_STATE["auto_mep_loop"]:
         if aisle_c >= 24.5 or hw["temp_c"] >= 39.0:
-            th["fan_pct"] = 94
-            th["ec_fan_rpm"] = 3420
-            th["predicted_peak_c"] = round(aisle_c + 11.2, 1)
-            auto_triggered = True
+            th["fan_pct"], th["ec_fan_rpm"], auto_triggered = 94, 3420, True
         else:
             th["fan_pct"] = max(62, min(88, int(55 + (aisle_c - 20.0) * 5)))
             th["ec_fan_rpm"] = int(3600 * (th["fan_pct"] / 100.0))
-            th["predicted_peak_c"] = round(aisle_c + 11.8, 1)
-
-    return {
-        "ok": True,
-        "peering": PEER_STATE,
-        "mep_closed_loop": {
-            "enabled": PEER_STATE["auto_mep_loop"],
-            "iot_aisle_c": aisle_c,
-            "ec_fan_pct": th["fan_pct"],
-            "ec_fan_rpm": th["ec_fan_rpm"],
-            "boost_active": auto_triggered
-        }
-    }
+        th["predicted_peak_c"] = round(aisle_c + 11.5, 1)
+    return {"ok": True, "peering": PEER_STATE, "mep_closed_loop": {"enabled": PEER_STATE["auto_mep_loop"], "iot_aisle_c": aisle_c, "ec_fan_pct": th["fan_pct"], "ec_fan_rpm": th["ec_fan_rpm"], "boost_active": auto_triggered}}
 
 def toggle_peering_mode(mode="ACTIVE_ACTIVE_SYNC"):
     PEER_STATE["mode"] = mode
