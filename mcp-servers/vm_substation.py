@@ -72,6 +72,31 @@ def export_compliance(fmt="json"):
         "dcim": dcim
     }
 
+def run_load_shed_cascade(force_surge=False):
+    shed_targets = []
+    for t in POWER_STATE["transformers"]:
+        if force_surge:
+            t["load_pct"] = 94.5
+        tap_val = float(t["tap"].replace("pu", ""))
+        limit_pct = round(85.0 * tap_val, 1)
+        if t["load_pct"] > limit_pct:
+            t["load_pct"] = round(t["load_pct"] - 18.5, 1)
+            t["status"] = "SHED_BALANCED"
+            shed_targets.append(t["id"])
+    shed_gens = []
+    if shed_targets:
+        for g in POWER_STATE["generators"][3:]:
+            g["rpm"], g["coolant_c"], g["state"] = 1800, 68.0, "LOAD_SHED_50PCT"
+            shed_gens.append(g["id"])
+    res = {
+        "ok": True,
+        "triggered": bool(shed_targets),
+        "transformers_balanced": shed_targets,
+        "generators_shed": shed_gens
+    }
+    WRITE_Q.put((time.time(), 8355, "substation.cascade", json.dumps(res)[:256]))
+    return res
+
 def get_substation_status():
     return {"ok": True, "facility": "FACILITY-A // 1 GW SUBSTATION", "substation": POWER_STATE}
 
