@@ -51,6 +51,7 @@ Write-Host "[OK] Error 43 / Error 12 Registry & MSI Patch Complete. Reboot Guest
         },
         "error_43_and_12_remediation": {
             "script_path": "infra_blueprints/nvidia_error43_fixer.ps1",
+            "ps1_script": ps1_script,
             "error_43_causes": ["Hypervisor CPUID leaf 0x40000000 detected", "Missing multifunction='on' on VGA + HDMI Audio", "Missing <rom bar='on'/> or clean VBIOS"],
             "error_12_causes": ["32-bit PCI MMIO exhaustion -> Enable Above 4G Decoding & 64-bit MMIO (64GB)"],
         },

@@ -19,6 +19,7 @@ MODULES = [
     "gpu_partitioning_vws_engine.py",
     "system_overview_aggregator.py",
     "single_gpu_parsec_seal.py",
+    "egpu_error43_stream_engine.py",
 ]
 
 def generate_sealed_receipt():

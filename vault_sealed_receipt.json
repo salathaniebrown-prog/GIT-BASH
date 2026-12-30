@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "ts": 1798673686,
+  "ts": 1798673703,
   "seal_status": "CRYPTOGRAPHICALLY_SEALED_FOREVER",
   "node": "GREENSBORO-MASTER-CONTROL-01",
-  "bundle_sha256": "da8ed3a337594bd5fa7d1689a24319d46621e4c7118cbb3a449089599df0b6e0",
-  "module_count": 11,
+  "bundle_sha256": "baaf6177fb8a8143ce2c56a4ebc83282493ad4b311a22946c5c3c108828a682f",
+  "module_count": 12,
   "module_sha256_manifest": {
     "server.py": "ae4e2315dc272384855a3e479056d5e2508f50a47d9ca2d28e371a185d4d2b22",
     "vault_sync_guardian.py": "1bdfcbde8f4ba2e4d529353fc1c6a6165e5565f2833b6ce0f80afba137b6d48d",
@@ -16,7 +16,8 @@
     "vfio_gpu_desktop_engine.py": "528c15b04fe3c9a2d8d54ee2b62d9ffd8f180d0eab99c2788f6ef48ad99be395",
     "gpu_partitioning_vws_engine.py": "ec7cf80ff54165e61686fe40d1a2722ed6fd44ca6c2446d5882db3e068539c4b",
     "system_overview_aggregator.py": "ff1ef81dc50caa6e5f85ea6d086f5115f0e17961a62ee742dbd86a274a6790f7",
-    "single_gpu_parsec_seal.py": "22c922d2c70ac61a25827a144d1e20c7c9b43d42f40aaa2766b8df64a66111f7"
+    "single_gpu_parsec_seal.py": "ce14a574d9275569fe7cff55adb1a846bc3d503ba766aeaa19a1c471ceeeed19",
+    "egpu_error43_stream_engine.py": "8f22fb4849e3ba35adbc91344199c793c0dc09a8cfad55fbcf81d71de2060994"
   },
   "single_gpu_and_parsec": {
     "preflight_gate": "REQUIRED: VM state == 'shut off' AND active checkpoints/snapshots == 0 before PCIe GPU-P / VFIO assignment",
