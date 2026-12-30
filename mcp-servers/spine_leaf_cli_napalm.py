@@ -10,95 +10,152 @@ def build_spine_leaf_cli_payload():
 
     vendor_clis = {
         "cisco_nxos": {
-            "platform": "Cisco Nexus 93180YC-FX3 (NX-OS 10.4)",
-            "commit_safety": "checkpoint pre-fabric-upg -> configure terminal -> rollback running-config checkpoint pre-fabric-upg",
+            "platform": "Cisco Nexus 93180YC-FX3 (NX-OS 10.4 — BGP EVPN / VXLAN VTEP)",
+            "commit_safety": "checkpoint pre-evpn-vxlan -> configure terminal -> rollback running-config checkpoint pre-evpn-vxlan",
             "commands": [
                 "hostname LEAF-01-NXOS",
                 "feature ospf",
                 "feature bgp",
-                "feature lacp",
-                "feature vpc",
-                "vlan 10,20,30,99",
-                "  name PROD-VM-FABRIC",
-                "vpc domain 10",
-                "  peer-switch",
-                "  peer-keepalive destination 10.255.255.2 source 10.255.255.1",
-                "interface port-channel10",
-                "  description EPYC-SERVER-BOND0-TRUNK",
-                "  switchport mode trunk",
-                "  switchport trunk allowed vlan 10,20,30",
-                "  vpc 10",
-                "interface Ethernet1/1-2",
-                "  channel-group 10 mode active",
+                "feature interface-vlan",
+                "feature vn-segment-vlan-based",
+                "feature nv overlay",
+                "nv overlay evpn",
+                "fabric forwarding anycast-gateway-mac 0000.2222.3333",
+                "vlan 10",
+                "  name PROD-VM-VXLAN",
+                "  vn-segment 10010",
+                "vlan 999",
+                "  name L3-VNI-TENANT-ASTRA",
+                "  vn-segment 50999",
+                "interface Vlan10",
                 "  no shutdown",
+                "  vrf member ASTRA-VRF",
+                "  ip address 10.88.10.1/24",
+                "  fabric forwarding mode anycast-gateway",
+                "interface nve1",
+                "  no shutdown",
+                "  host-reachability protocol bgp",
+                "  source-interface loopback1",
+                "  member vni 10010",
+                "    ingress-replication protocol bgp",
+                "  member vni 50999 associate-vrf",
+                "router bgp 65101",
+                "  router-id 10.255.0.11",
+                "  neighbor 10.255.0.1 remote-as 65000",
+                "    update-source loopback0",
+                "    ebgp-multihop 2",
+                "    address-family l2vpn evpn",
+                "      send-community extended",
             ],
         },
         "juniper_junos": {
-            "platform": "Juniper QFX5120-48Y / EX4400 Virtual Chassis (Junos OS 23.4)",
+            "platform": "Juniper QFX5120-48Y Virtual Chassis (Junos OS 23.4 — EVPN-VXLAN)",
             "navigation_modes": [
-                "cli -> operational mode (user@switch>)",
-                "configure (or configure exclusive / configure private) -> edit mode (user@switch#)",
-                "edit interfaces xe-0/0/1 -> up / top -> show | compare -> commit check -> commit confirmed 5 -> commit",
+                "cli -> operational (>) -> configure exclusive (#) -> show | compare -> commit confirmed 5 -> commit",
             ],
             "commands": [
                 "set system host-name LEAF-01-JUNOS",
                 "set virtual-chassis preprovisioned",
                 "set virtual-chassis member 0 role routing-engine serial-number SN-QFX-001",
                 "set virtual-chassis member 1 role routing-engine serial-number SN-QFX-002",
-                "set vlans PROD-VM vlan-id 10",
-                "set vlans STORAGE-ZFS vlan-id 20",
-                "set vlans MGMT-OOB vlan-id 99",
-                "set chassis aggregated-devices ethernet device-count 16",
-                "set interfaces ae10 aggregated-ether-options lacp active",
-                "set interfaces ae10 unit 0 family ethernet-switching interface-mode trunk",
-                "set interfaces ae10 unit 0 family ethernet-switching vlan members [ PROD-VM STORAGE-ZFS MGMT-OOB ]",
-                "set interfaces xe-0/0/1 ether-options 802.3ad ae10",
-                "set interfaces xe-1/0/1 ether-options 802.3ad ae10",
+                "set interfaces lo0 unit 0 family inet address 10.255.0.12/32",
+                "set protocols bgp group UNDERLAY-EBGP type external",
+                "set protocols bgp group UNDERLAY-EBGP family inet unicast",
+                "set protocols bgp group UNDERLAY-EBGP export EXPORT-LO0",
+                "set protocols bgp group OVERLAY-EVPN type internal",
+                "set protocols bgp group OVERLAY-EVPN local-address 10.255.0.12",
+                "set protocols bgp group OVERLAY-EVPN family evpn signaling",
+                "set protocols bgp group OVERLAY-EVPN local-as 65102",
+                "set protocols evpn encapsulation vxlan",
+                "set protocols evpn extended-vni-list all",
+                "set switch-options vtep-source-interface lo0.0",
+                "set switch-options route-distinguisher 10.255.0.12:1",
+                "set switch-options vrf-target target:65000:10010",
+                "set vlans PROD-VM-VXLAN vlan-id 10",
+                "set vlans PROD-VM-VXLAN vxlan vni 10010",
+                "set vlans PROD-VM-VXLAN l3-interface irb.10",
+                "set interfaces irb unit 10 family inet address 10.88.10.1/24",
             ],
         },
         "arista_eos": {
-            "platform": "Arista DCS-7050CX3-32S Spine / 7050SX3 Leaf (EOS 4.31)",
-            "commit_safety": "configure session fabric-upg -> show session-config diffs -> commit timer 00:05:00",
+            "platform": "Arista DCS-7050CX3-32S Spine / 7050SX3 Leaf (EOS 4.31 — EVPN/VXLAN)",
+            "commit_safety": "configure session evpn-upg -> show session-config diffs -> commit timer 00:05:00",
             "commands": [
                 "hostname SPINE-01-EOS",
-                "vlan 10,20,30,99",
-                "mlag configuration",
-                "  domain-id SPINE-MLAG-01",
-                "  local-interface Vlan4094",
-                "  peer-address 10.255.254.2",
-                "  peer-link Port-Channel1000",
-                "interface Port-Channel10",
-                "  description LEAF-DOWNLINK-MLAG",
-                "  switchport mode trunk",
-                "  switchport trunk allowed vlan 10,20,30,99",
-                "  mlag 10",
-                "interface Ethernet1-2",
-                "  channel-group 10 mode active",
+                "service routing protocols model multi-agent",
+                "ip virtual-router mac-address 00:1c:73:00:00:99",
+                "vlan 10",
+                "  name PROD-VM-VXLAN",
+                "interface Loopback0",
+                "  ip address 10.255.0.1/32",
+                "interface Loopback1",
+                "  ip address 10.255.1.1/32",
+                "interface Vlan10",
+                "  vrf ASTRA-VRF",
+                "  ip address virtual 10.88.10.1/24",
+                "interface Vxlan1",
+                "  vxlan source-interface Loopback1",
+                "  vxlan udp-port 4789",
+                "  vxlan vlan 10 vni 10010",
+                "  vxlan vrf ASTRA-VRF vni 50999",
+                "router bgp 65000",
+                "  router-id 10.255.0.1",
+                "  neighbor LEAF-EVPN-PEERS peer group",
+                "  neighbor LEAF-EVPN-PEERS update-source Loopback0",
+                "  neighbor LEAF-EVPN-PEERS ebgp-multihop 3",
+                "  neighbor LEAF-EVPN-PEERS send-community extended",
+                "  address-family evpn",
+                "    neighbor LEAF-EVPN-PEERS activate",
+                "  vlan 10",
+                "    rd 10.255.0.1:10010",
+                "    route-target both 65000:10010",
             ],
         },
     }
 
-    napalm_script = (
-        "from napalm import get_network_driver\n\n"
-        "INVENTORY = [\n"
-        "    {'driver': 'nxos', 'host': '10.88.1.11', 'user': 'netops', 'cfg': 'nxos_leaf01.cfg'},\n"
-        "    {'driver': 'junos', 'host': '10.88.1.12', 'user': 'netops', 'cfg': 'junos_vc01.cfg'},\n"
-        "    {'driver': 'eos', 'host': '10.88.1.13', 'user': 'netops', 'cfg': 'eos_spine01.cfg'},\n"
-        "]\n\n"
-        "def deploy_with_diff_guard(node, password, dry_run=True):\n"
-        "    drv = get_network_driver(node['driver'])\n"
-        "    with drv(hostname=node['host'], username=node['user'], password=password) as dev:\n"
-        "        dev.load_merge_candidate(filename=node['cfg'])\n"
-        "        diff = dev.compare_config()\n"
-        "        if dry_run or not diff:\n"
-        "            dev.discard_config()\n"
-        "            return {'host': node['host'], 'status': 'DRY_RUN_DIFF_VERIFIED', 'diff': diff}\n"
-        "        dev.commit_config()\n"
-        "        return {'host': node['host'], 'status': 'COMMITTED', 'diff': diff}\n"
+    inventory_yaml = (
+        "# Greensboro Spine-Leaf Clos Fabric — Multi-Vendor NAPALM Inventory\n"
+        "# Safe: Local infrastructure blueprint only (zero workflow overwrites)\n"
+        "fabric_site: GREENSBORO-DC-CLOS-01\n"
+        "underlay_protocol: eBGP-Unnumbered-Loopback\n"
+        "overlay_protocol: BGP-L2VPN-EVPN-VXLAN\n"
+        "devices:\n"
+        "  - hostname: spine-01-eos.greensboro.local\n"
+        "    mgmt_ip: 10.88.1.1\n"
+        "    role: spine\n"
+        "    napalm_driver: eos\n"
+        "    asn: 65000\n"
+        "    loopback0: 10.255.0.1/32\n"
+        "    vtep_loopback1: 10.255.1.1/32\n"
+        "    transport: https_eapi\n"
+        "  - hostname: spine-02-eos.greensboro.local\n"
+        "    mgmt_ip: 10.88.1.2\n"
+        "    role: spine\n"
+        "    napalm_driver: eos\n"
+        "    asn: 65000\n"
+        "    loopback0: 10.255.0.2/32\n"
+        "    vtep_loopback1: 10.255.1.2/32\n"
+        "    transport: https_eapi\n"
+        "  - hostname: leaf-01-nxos.greensboro.local\n"
+        "    mgmt_ip: 10.88.1.11\n"
+        "    role: leaf-vpc-pair-a\n"
+        "    napalm_driver: nxos\n"
+        "    asn: 65101\n"
+        "    loopback0: 10.255.0.11/32\n"
+        "    vtep_loopback1: 10.255.1.11/32\n"
+        "    vnis: [10010, 10020, 50999]\n"
+        "  - hostname: leaf-02-junos.greensboro.local\n"
+        "    mgmt_ip: 10.88.1.12\n"
+        "    role: leaf-virtual-chassis\n"
+        "    napalm_driver: junos\n"
+        "    asn: 65102\n"
+        "    loopback0: 10.255.0.12/32\n"
+        "    vtep_loopback1: 10.255.0.12/32\n"
+        "    vnis: [10010, 10020, 50999]\n"
     )
 
     BLUEPRINT_DIR.mkdir(parents=True, exist_ok=True)
-    (BLUEPRINT_DIR / "napalm_spine_leaf_deploy.py").write_text(napalm_script, encoding="utf-8")
+    (BLUEPRINT_DIR / "napalm_inventory.yml").write_text(inventory_yaml, encoding="utf-8")
 
     if DB_PATH.exists():
         try:
@@ -110,7 +167,7 @@ def build_spine_leaf_cli_payload():
             )
             conn.execute(
                 "INSERT INTO network_fabric_cli_audit (ts, vendors, status) VALUES (?, ?, ?)",
-                (ts, len(vendor_clis), "SPINE_LEAF_NAPALM_READY"),
+                (ts, len(vendor_clis), "EVPN_VXLAN_VTEP_INVENTORY_SYNCED"),
             )
             conn.execute(
                 "DELETE FROM network_fabric_cli_audit WHERE id NOT IN ("
@@ -124,9 +181,14 @@ def build_spine_leaf_cli_payload():
     return {
         "ok": True,
         "ts": ts,
-        "fabric": "GREENSBORO-SPINE-LEAF-CLOS-01",
+        "fabric": "GREENSBORO-SPINE-LEAF-EVPN-VXLAN-01",
+        "topology": {
+            "spines": ["spine-01-eos (AS65000)", "spine-02-eos (AS65000)"],
+            "leaves": ["leaf-01-nxos (AS65101 / VTEP .11)", "leaf-02-junos-vc (AS65102 / VTEP .12)"],
+            "vnis": {"L2VNI_PROD_VM": 10010, "L2VNI_ZFS_STORAGE": 10020, "L3VNI_ASTRA_VRF": 50999},
+        },
         "vendors": vendor_clis,
-        "napalm_automation_script": "infra_blueprints/napalm_spine_leaf_deploy.py",
+        "inventory_file": "infra_blueprints/napalm_inventory.yml",
     }
 
 if __name__ == "__main__":
