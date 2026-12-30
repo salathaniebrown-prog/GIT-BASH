@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "ts": 1798672969,
+  "seal_status": "CRYPTOGRAPHICALLY_SEALED_FOREVER",
+  "node": "GREENSBORO-MASTER-CONTROL-01",
+  "bundle_sha256": "f35042f6efabff0a717d2db89dd36eacfcadee4d4bfef524353c09b7b024bf18",
+  "module_count": 11,
+  "module_sha256_manifest": {
+    "server.py": "6e97376a4736d0322104823abc5f17d3daaf087017bb204e94aafc43d60d73e9",
+    "vault_sync_guardian.py": "1bdfcbde8f4ba2e4d529353fc1c6a6165e5565f2833b6ce0f80afba137b6d48d",
+    "vm_coinbase_bridge.py": "2bd473f98bb81112b16f33098475d4ee4676045d861227cdf0c56b20cfd1e31a",
+    "proxmox_mmu_datacenter.py": "6b8c95a79972693a947a8fe525ee9edca09b899852364e61ca83213f3bf08df6",
+    "proxmox_ops_oracle_engine.py": "7cfc17d0049eb235c2d3d70d576079e978155045524821603fec69448fdb8b56",
+    "mdt_grpc_telemetry.py": "c8dc55087f605399c66159c7faa8f110b914ff768e6ef56fc363a5069b6a2e67",
+    "spine_leaf_cli_napalm.py": "372d330f3c7566df5eb4b35335e380abba26592ffb008548f0a012c5996fb029",
+    "vfio_gpu_desktop_engine.py": "528c15b04fe3c9a2d8d54ee2b62d9ffd8f180d0eab99c2788f6ef48ad99be395",
+    "gpu_partitioning_vws_engine.py": "ec7cf80ff54165e61686fe40d1a2722ed6fd44ca6c2446d5882db3e068539c4b",
+    "system_overview_aggregator.py": "ff1ef81dc50caa6e5f85ea6d086f5115f0e17961a62ee742dbd86a274a6790f7",
+    "single_gpu_parsec_seal.py": "0b050b7e01e4ac913790e7726cf8afa91983c6fed6bf5bddc9ad5e233e80ad6c"
+  },
+  "single_gpu_and_parsec": {
+    "preflight_gate": "REQUIRED: VM state == 'shut off' AND active checkpoints/snapshots == 0 before PCIe GPU-P / VFIO assignment",
+    "hyperv_driver_copy": "robocopy C:\\Windows\\System32\\DriverStore\\FileRepository \\\\GUEST_VM\\C$\\Windows\\System32\\HostDriverStore\\FileRepository /E /Z",
+    "parsec_remote_gaming": {
+      "virtual_display": "Parsec Virtual Display Driver (VDD) 4K@120Hz / 1440p@240Hz + WDDM Indirect Display",
+      "codec_pipeline": "HEVC (H.265) 10-bit 4:4:4 Hardware NVENC (RTX 5090 Dual NVENC) | UDP 8000-8010",
+      "config_flags": "encoder_bitrate=50 | encoder_min_qp=18 | app_lan_quality=3 | virtual_gamepad=1"
+    },
+    "linux_single_gpu_hooks": "infra_blueprints/libvirt_single_gpu_hooks.sh"
+  }
+}

@@ -170,11 +170,14 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(_body)
             return
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt', '/api/network/fabric-cli', '/api/network/napalm-audit', '/api/network/ansible-playbook', '/api/virtualization/vfio-gpu', '/api/virtualization/vfio-xml', '/api/virtualization/iommu-scan', '/api/system/overview', '/api/virtualization/gpu-vws'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt', '/api/network/fabric-cli', '/api/network/napalm-audit', '/api/network/ansible-playbook', '/api/virtualization/vfio-gpu', '/api/virtualization/vfio-xml', '/api/virtualization/iommu-scan', '/api/system/overview', '/api/virtualization/gpu-vws', '/api/virtualization/single-gpu-seal'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
-            if _vpath == '/api/virtualization/gpu-vws':
+            if _vpath == '/api/virtualization/single-gpu-seal':
+                from single_gpu_parsec_seal import generate_sealed_receipt
+                _payload = generate_sealed_receipt()
+            elif _vpath == '/api/virtualization/gpu-vws':
                 from gpu_partitioning_vws_engine import build_gpu_vws_payload
                 _payload = build_gpu_vws_payload()
             elif _vpath == '/api/system/overview':
