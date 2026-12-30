@@ -1,9 +1,10 @@
-import os, time, json, hmac, hashlib, sqlite3, shutil, socket, threading
+import os, time, json, hmac, hashlib, sqlite3, shutil, socket, threading, urllib.request
 from pathlib import Path
 
 BASE = Path.home() / "projects" / "GIT-BASH"
 SNAP_DIR = BASE / ".vault_snapshots"
 QUAR_DIR = BASE / ".vault_quarantine"
+ALERT_LOG = QUAR_DIR / "quarantine_alerts.jsonl"
 KEY_ARCHIVE_DIR = BASE / ".vault_keys_archive"
 KEY_FILE = BASE / ".vault_hmac_key"
 MANIFEST_PATH = BASE / "vault_sync_manifest.json"
@@ -13,14 +14,11 @@ MIRRORS = [
     Path.home() / "live-command-center",
     Path.home() / "alstra-workspace-live-command-center",
     Path.home() / "eagle-eyes",
-    Path.home() / "salathaniebrown-prog",
-    Path.home() / "salathanielbrown-prog",
-    Path.home() / "projects" / "salathaniebrown-prog",
-    Path.home() / "projects" / "salathanielbrown-prog",
 ]
 
 MESH_PORTS = [8080, 8090, 8099, 8311, 8321, 8323, 8350, 8355, 8366, 8460, 8462, 8464, 8466, 8468, 8470, 8472]
 KEY_MAX_AGE_SEC = 86400
+LEDGER_MAX_ROWS = 1000
 _WATCHDOG_STARTED = False
 
 def get_hmac_key(auto_rotate=True):
@@ -82,6 +80,30 @@ def probe_mesh_ports():
                 active.append(p)
     return active
 
+def emit_quarantine_alert(ts, events, merkle):
+    QUAR_DIR.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "ts": ts,
+        "severity": "CRITICAL_DRIFT_RESTORED",
+        "node": "GREENSBORO-EARTH-CLONE-01",
+        "merkle_root": merkle,
+        "events": events,
+    }
+    with open(ALERT_LOG, "a", encoding="utf-8") as f:
+        f.write(json.dumps(payload) + "\n")
+    webhook_url = os.environ.get("VAULT_ALERT_WEBHOOK", "").strip()
+    if webhook_url:
+        try:
+            req = urllib.request.Request(
+                webhook_url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            urllib.request.urlopen(req, timeout=3).close()
+        except Exception:
+            pass
+
 def run_vault_sync(enforce_restore=True, auto_rotate=True):
     SNAP_DIR.mkdir(parents=True, exist_ok=True)
     QUAR_DIR.mkdir(parents=True, exist_ok=True)
@@ -113,10 +135,14 @@ def run_vault_sync(enforce_restore=True, auto_rotate=True):
     sig = hmac.new(key, f"{ts}:{root}".encode(), hashlib.sha256).hexdigest()
     active_ports = probe_mesh_ports()
 
+    if quarantined:
+        emit_quarantine_alert(ts, quarantined, root)
+
     primary_db = BASE / "astra_datalab.db"
     if not primary_db.exists() and dbs:
         primary_db = dbs[0]
 
+    ledger_rows = 0
     if primary_db.exists():
         conn = sqlite3.connect(str(primary_db), timeout=10)
         conn.execute("PRAGMA journal_mode=WAL;")
@@ -130,6 +156,12 @@ def run_vault_sync(enforce_restore=True, auto_rotate=True):
             "INSERT INTO vault_sync_ledger (ts, merkle_root, hmac_sig, db_count, status) VALUES (?, ?, ?, ?, ?)",
             (ts, root, sig, len(entries), status),
         )
+        conn.execute(
+            "DELETE FROM vault_sync_ledger WHERE id NOT IN ("
+            "SELECT id FROM vault_sync_ledger ORDER BY id DESC LIMIT ?)",
+            (LEDGER_MAX_ROWS,),
+        )
+        ledger_rows = conn.execute("SELECT COUNT(*) FROM vault_sync_ledger").fetchone()[0]
         conn.commit()
         conn.close()
 
@@ -140,6 +172,8 @@ def run_vault_sync(enforce_restore=True, auto_rotate=True):
         "key_fingerprint": key_fp,
         "merkle_root": root,
         "hmac_sig": sig,
+        "ledger_retained_rows": ledger_rows,
+        "ledger_max_rows": LEDGER_MAX_ROWS,
         "quarantined_events": quarantined,
         "earth_clone_mesh": {
             "active_ports": active_ports,
