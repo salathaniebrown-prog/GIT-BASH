@@ -1469,6 +1469,33 @@ async function toggleCommerceMatrix(){
 }
 </script>
 
+
+<div id="baseEurcBar" style="position:fixed;top:104px;left:8px;background:rgba(6,24,44,0.95);border:1px solid #2563eb;border-radius:6px;padding:6px 9px;font-family:monospace;font-size:11px;color:#dbeafe;z-index:9999;">
+  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+    <span style="color:#60a5fa;font-weight:700;">BASE L2 EURC // eRPC FRANKFURT (0.144ms RTT)</span>
+    <button onclick="runBaseEurcTopup()" style="background:#1d4ed8;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">EIP-3009 EURC TOP-UP + VAT</button>
+    <button onclick="toggleBaseEurcSpec()" style="background:#0f766e;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">FRA VPS + UNLIMITED RPC</button>
+  </div>
+  <pre id="baseEurcOut" style="display:none;max-width:90vw;max-height:210px;overflow:auto;margin-top:6px;background:#030b18;padding:6px;border:1px solid #1d4ed8;font-size:10px;white-space:pre-wrap;"></pre>
+</div>
+<script>
+async function runBaseEurcTopup(){
+  const out = document.getElementById('baseEurcOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:90,method:'base.erpc_topup',params:{eurc:25.00,agent:'claude-agent-01'}})});
+  const j = await r.json();
+  out.textContent = 'BASE L2 EIP-3009 EURC + VAT RECEIPT -> ' + JSON.stringify(j.result || j, null, 2);
+}
+async function toggleBaseEurcSpec(){
+  const out = document.getElementById('baseEurcOut');
+  out.style.display = out.style.display==='none' ? 'block' : 'none';
+  if(out.style.display==='block'){
+    const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:91,method:'base.status',params:{}})});
+    const j = await r.json();
+    out.textContent = JSON.stringify(j.result || j, null, 2);
+  }
+}
+</script>
+
 </body></html>
 <script>
 (function(){

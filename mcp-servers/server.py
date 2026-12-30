@@ -1,3 +1,4 @@
+import socket
 import json, os, pathlib, sys, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -15,6 +16,7 @@ def _safe_load(mod_name, fn_name):
         return lambda method, params=None: None
 
 HANDLERS = [
+    _safe_load("vm_base_l2_erpc_eurc", "handle_base_erpc_rpc"),
     _safe_load("vm_global_commerce_polygon_cloud", "handle_commerce_polygon_rpc"),
     _safe_load("vm_x402_agentic_settlements", "handle_x402_rpc"),
     _safe_load("vm_immutable_db_backup", "handle_backup_rpc"),
@@ -82,7 +84,10 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         p = self.path.split("?")[0]
         if p.startswith("/api/") or p in ("/health", "/status", "/metrics"):
-            if "/api/commerce" in p:
+            if "/api/base" in p or "/api/erpc" in p or "/api/eurc" in p:
+            self._send_json(200, _dispatch("base.status", {}))
+            return
+        if "/api/commerce" in p:
                 self._send_json(200, _dispatch("commerce.matrix", {}))
             elif "/api/x402" in p:
                 self._send_json(200, _dispatch("x402.status", {}))
@@ -111,6 +116,12 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
 
 class ReusableThreadingHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
+    def server_bind(self):
+        try:
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+        except Exception:
+            pass
+        super().server_bind()
 
 def serve_port(port):
     try:
