@@ -1,11 +1,11 @@
 {
-  "ts": 1798665240,
+  "ts": 1798668895,
   "node": "GREENSBORO-EARTH-CLONE-01",
   "posture": "ZERO_TRUST_WATCHDOG_30S_ACTIVE",
   "key_fingerprint": "399d23d6792f402c",
-  "merkle_root": "4f5af753e1eee93c8bf452e4cd780cd8edb94bcc125604f85f7072546c7c810d",
-  "hmac_sig": "c4b951a2ee6fd2677813a86097d1e74b9961bf24b25974d18bcbf789cdfec380",
-  "ledger_retained_rows": 198,
+  "merkle_root": "446d115313c2ea9db604017366d9b377d790ef01b02e8b96ba6c9272ee316356",
+  "hmac_sig": "8a07559793bb16739590f66c9040ec3c9356de5d9bac2483126d3badaa4e2e6e",
+  "ledger_retained_rows": 311,
   "ledger_max_rows": 1000,
   "quarantined_events": [],
   "earth_clone_mesh": {
@@ -32,62 +32,62 @@
   "databases": [
     {
       "name": "astra_datalab.db",
-      "sha256": "46d348985dba9496f03bac25c26ac3ec5515187838f3117a26635051f3895d75",
-      "bytes": 26071040,
+      "sha256": "72edd689eb747bb14ae4a5764793ccb1406997482231eeff84d735e642036631",
+      "bytes": 26095616,
       "integrity": "OK"
     },
     {
       "name": "astra_kernel_wal.db",
-      "sha256": "79b0dfa35da958abaa98dccd38d4b2914ceefd7c660af5f147557bc6d2fbde1c",
+      "sha256": "659a0e2f5be10ca05177d3ceacfd4e50c03a18ba7095e6b7c7393446fdbc5b9c",
       "bytes": 196608,
       "integrity": "OK"
     },
     {
       "name": "astra_v343_worlds.db",
-      "sha256": "419c1646ad58b31ebcc2fc89bff376d3679f4b28b4c5628c4b2da4b24515706e",
-      "bytes": 22540288,
+      "sha256": "f66673ca6ec6310c52ce7565269732c417a6178398ef9e92791cc2d765c32f76",
+      "bytes": 22585344,
       "integrity": "OK"
     },
     {
       "name": "astra_vdc_floor.db",
-      "sha256": "cea28ffdbf8197e44c969fa34fa16fde955623bffb6a6caa1b1a45d028e16409",
+      "sha256": "1aae97c553b2e1713c20b5357addf7189057ba3d998250a4b0e88e0fd675e78d",
       "bytes": 98304,
       "integrity": "OK"
     },
     {
       "name": "astra_vdc_unified.db",
-      "sha256": "1387bd55d3479a2bf5482db1143c53ccd5701d5d94db3c9eb83046da3ca1ab20",
+      "sha256": "dead4977c78889dc5829009701b261990f69c01e7faf8d009c3da76177fad12a",
       "bytes": 49152,
       "integrity": "OK"
     },
     {
       "name": "crypto_platform.db",
-      "sha256": "f154638954d30c270b84f3ee38940db723d1d42b73042f3c9d4dab2d18663aff",
+      "sha256": "9f5d23302a45797a6e1fe3fba13580f38ead696eae8e2e2a76a591ed06ab9981",
       "bytes": 159744,
       "integrity": "OK"
     },
     {
       "name": "nasa_compute_v1163.db",
-      "sha256": "8f3ac435fc8bbfebe1482a412eec70bba34a20763e161b80197a5667a08e88f7",
+      "sha256": "a0fb2b5f8c3c24bee7f78319d82eb6e8183291e5f51c73ee947d8d046a9d2d38",
       "bytes": 12288,
       "integrity": "OK"
     },
     {
       "name": "telemetry_control.db",
-      "sha256": "7f49f5d51b6010746197ed26443996d43ced6d52ea12f42611db23fa19a728e8",
+      "sha256": "6f2e585f82b9ce86d04182774d73e3a5137bc7f176603c8682a2c9381658f11b",
       "bytes": 28672,
       "integrity": "OK"
     },
     {
       "name": "vdc_hsm_wal.db",
-      "sha256": "93df6bcdf5d62abfd9809b33c065beaa5e5c205dd125dc36aa16f5b78abbd3ff",
+      "sha256": "d1557977b92c6a2ad0b7f6f8f2b25b3eaa90b66b32c7b33a8166e4e979b5161d",
       "bytes": 360448,
       "integrity": "OK"
     },
     {
       "name": "vdc_ledger.db",
-      "sha256": "ce3e5f0248e16af102d12d686dbdcbae8cce0ef50aab24748a88532fda0d8db8",
-      "bytes": 663552,
+      "sha256": "cab603349e5df0d9673f3b33b52f627b6693b58a5236c88dfb2091852c0548d1",
+      "bytes": 667648,
       "integrity": "OK"
     }
   ]
