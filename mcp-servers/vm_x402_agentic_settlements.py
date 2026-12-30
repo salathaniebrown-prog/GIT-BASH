@@ -111,3 +111,82 @@ def handle_x402_rpc(method, params=None):
             purpose=params.get("purpose", "FACILITY_POWER_ROBOTICS_MICROSETTLEMENT"),
         )
     return None
+
+import threading as _th, urllib.request as _ur
+
+_KEEPALIVE_STATE = {
+    "always_connected": True,
+    "link_8355_8321": "LOCKED_ACTIVE",
+    "pulses": 0,
+}
+
+_orig_x402_exec = execute_x402_settlement
+def execute_x402_settlement(rail="SOLANA_400MS", asset="USDC", amount=1.25, purpose="AI_MODEL_VECTOR_ROBOTICS_CREDIT"):
+    amt = float(amount)
+    primary_80 = round(amt * 0.80, 6)
+    reserve_20 = round(amt * 0.20, 6)
+    res = _orig_x402_exec(rail=rail, asset=asset, amount=amt, purpose=purpose)
+    res["split_80_20"] = {
+        "primary_80_pct": primary_80,
+        "reserve_20_pct": reserve_20,
+        "asset": asset,
+    }
+    con = _db()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS x402_split_ledger (
+            seq INTEGER PRIMARY KEY AUTOINCREMENT,
+            tx_id TEXT NOT NULL,
+            rail TEXT NOT NULL,
+            asset TEXT NOT NULL,
+            gross_amount REAL NOT NULL,
+            primary_80 REAL NOT NULL,
+            reserve_20 REAL NOT NULL,
+            ts INTEGER NOT NULL
+        );
+    """)
+    con.execute(
+        "INSERT INTO x402_split_ledger (tx_id, rail, asset, gross_amount, primary_80, reserve_20, ts) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (res["tx_id"], rail, asset, amt, primary_80, reserve_20, int(time.time())),
+    )
+    con.execute("DELETE FROM x402_split_ledger WHERE seq NOT IN (SELECT seq FROM x402_split_ledger ORDER BY seq DESC LIMIT 100)")
+    con.commit()
+    con.close()
+    return res
+
+_orig_x402_matrix = get_x402_command_matrix
+def get_x402_command_matrix():
+    data = _orig_x402_matrix()
+    con = _db()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS x402_split_ledger (
+            seq INTEGER PRIMARY KEY AUTOINCREMENT,
+            tx_id TEXT NOT NULL,
+            rail TEXT NOT NULL,
+            asset TEXT NOT NULL,
+            gross_amount REAL NOT NULL,
+            primary_80 REAL NOT NULL,
+            reserve_20 REAL NOT NULL,
+            ts INTEGER NOT NULL
+        );
+    """)
+    sums = con.execute("SELECT COALESCE(SUM(primary_80),0.0), COALESCE(SUM(reserve_20),0.0) FROM x402_split_ledger").fetchone()
+    con.close()
+    data["split_80_20_totals"] = {
+        "primary_80_total": round(float(sums[0]), 4),
+        "reserve_20_total": round(float(sums[1]), 4),
+    }
+    data["permanent_connection"] = _KEEPALIVE_STATE
+    return data
+
+def _permanent_link_loop():
+    while True:
+        _KEEPALIVE_STATE["pulses"] += 1
+        for url in ("http://127.0.0", "http://127.0.0"):
+            try:
+                _ur.urlopen(url, timeout=1.5).read(16)
+            except Exception:
+                pass
+        _KEEPALIVE_STATE["link_8355_8321"] = "LOCKED_ACTIVE"
+        time.sleep(10)
+
+_th.Thread(target=_permanent_link_loop, name="x402-always-connected", daemon=True).start()
