@@ -167,3 +167,25 @@ def _v1069_mesh_ui_wrap(self):
         self.wfile.write = _inj_m
     return _orig_mesh_ui_1069(self)
 H.do_GET = _v1069_mesh_ui_wrap
+
+
+def _start_47990_bridge():
+    import threading, http.server, socketserver, json, pathlib
+    class _H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def do_GET(self):
+            vp = pathlib.Path.home() / "projects/GIT-BASH/state/sunshine_net_profile.json"
+            cfg = json.loads(vp.read_text()) if vp.exists() else {"bitrate_mbps": 85, "max_mbps": 150, "fps": 120}
+            html = f"<html><body style=background:#040b14;color:#00ffcc;font-family:monospace;padding:24px><h2>ASTRA SUNSHINE BRIDGE :47990</h2><p>Bitrate Ceiling: {cfg.get('bitrate_mbps')} / 150 Mbps @ {cfg.get('fps')} FPS</p><p>Note: Host Sunshine WebUI uses <b>https://&lt;HOST_LAN_IP&gt;:47990</b></p></body></html>".encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
+    try:
+        srv = socketserver.ThreadingTCPServer(("0.0.0.0", 47990), _H)
+        srv.allow_reuse_address = True
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+    except Exception:
+        pass
+_start_47990_bridge()
