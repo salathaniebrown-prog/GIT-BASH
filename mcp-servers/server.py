@@ -12,11 +12,11 @@ from vm_bim import export_bim_20mw_usda, export_master_package, get_bim_status, 
 from vm_twin_cx import export_cx_certificate, get_twin_cx_status, optimize_ai_cooling, run_cx_level
 from vm_peering_mep import get_peering_and_mep, toggle_auto_mep, toggle_peering_mode
 from vm_tandem import apply_tandem_filter, get_tandem_status, import_tandem_cad
-from vm_guard import lock_main_baseline, run_host_guard, verify_main_baseline
 from vm_infinite import deep_compact_memory_and_disk, get_infinite_scale
+from vm_guard import lock_main_baseline, run_host_guard, verify_main_baseline
 
 UI_FILE = Path(__file__).parent / "vm_ui.html"
-READ_ONLY_METHODS = {"vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status", "tandem.status", "infinite.scale"}
+READ_ONLY_METHODS = {"vm.inspect", "frontier.capsules", "frontier.diff", "frontier.receipt", "frontier.csv", "dcim.status", "substation.status", "substation.export", "dcim.export_usda", "bim.status", "bim.export_usda", "bim.master_export", "twin.status", "twin.cx_export", "twin.peering_status", "tandem.status", "infinite.scale", "guard.status", "guard.verify"}
 
 def auto_maintenance_loop():
     while True:
@@ -87,7 +87,4 @@ def dispatch_rpc(m, params):
     if m == "guard.heal": return run_host_guard(auto_heal=True)
     if m == "guard.lock": return lock_main_baseline()
     if m == "guard.verify": return verify_main_baseline()
-            verify_main_baseline()
-            run_host_guard(auto_heal=True)
-            verify_main_baseline()
     return {"ok": True, "mounted": params.get("target", "")}
