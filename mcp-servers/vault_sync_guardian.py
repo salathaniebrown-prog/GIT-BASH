@@ -92,6 +92,13 @@ def emit_quarantine_alert(ts, events, merkle):
     with open(ALERT_LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(payload) + "\n")
     webhook_url = os.environ.get("VAULT_ALERT_WEBHOOK", "").strip()
+    if not webhook_url:
+        env_file = Path.home() / ".astra_sentinel.env"
+        if env_file.exists():
+            for line in env_file.read_text(encoding="utf-8").splitlines():
+                if line.strip().startswith("VAULT_ALERT_WEBHOOK="):
+                    webhook_url = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    break
     if webhook_url:
         try:
             req = urllib.request.Request(
