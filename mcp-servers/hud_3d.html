@@ -2566,5 +2566,30 @@ async function toggleX402V2Tiers(){
 }
 </script>
 
+
+<div id="triAgentCouncilBar" style="position:fixed;top:168px;left:8px;background:rgba(12,18,32,0.95);border:1px solid #10b981;border-radius:6px;padding:6px 9px;font-family:monospace;font-size:11px;color:#d1fae5;z-index:9999;">
+  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+    <span style="color:#34d399;font-weight:700;">BUILDER + TRADER + SKEPTIC AI COUNCIL</span>
+    <button onclick="runTriAgentMerge()" style="background:#059669;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">RUN MERGED WORKFLOW</button>
+    <button onclick="toggleTriAgentMap()" style="background:#1d4ed8;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">CONTEXT CONNECTORS</button>
+  </div>
+  <pre id="triAgentOut" style="display:none;max-width:90vw;max-height:210px;overflow:auto;margin-top:6px;background:#040812;padding:6px;border:1px solid #059669;font-size:10px;white-space:pre-wrap;"></pre>
+</div>
+<script>
+async function runTriAgentMerge(){
+  const out = document.getElementById('triAgentOut'); out.style.display='block';
+  const r = await (await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:120,method:'agents.merge_workflow',params:{intent:'AUTONOMOUS_DC_BUILD_AND_SETTLE',budget_usdc:2.50}})})).json();
+  out.textContent = 'TRI-AGENT CONSENSUS EXECUTED -> ' + JSON.stringify(j = r.result || r, null, 2);
+}
+async function toggleTriAgentMap(){
+  const out = document.getElementById('triAgentOut');
+  out.style.display = out.style.display==='none' ? 'block' : 'none';
+  if(out.style.display==='block'){
+    const r = await (await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:121,method:'agents.status',params:{}})})).json();
+    out.textContent = JSON.stringify(r.result || r, null, 2);
+  }
+}
+</script>
+
 </body>
 </html>

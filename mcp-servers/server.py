@@ -15,6 +15,7 @@ def _safe_load(mod_name, fn_name):
         return lambda method, params=None: None
 
 HANDLERS = [
+    _safe_load("vm_tri_agent_mesh", "handle_tri_agent_rpc"),
     _safe_load("vm_x402_advanced_upgrades", "handle_x402_v2_rpc"),
     _safe_load("vm_circle_facilitator_nanopay", "handle_circle_facilitator_rpc"),
     _safe_load("vm_base_l2_erpc_eurc", "handle_base_erpc_rpc"),
@@ -85,7 +86,10 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         p = self.path.split("?")[0]
         if p.startswith("/api/") or p in ("/health", "/status", "/metrics"):
-            if "/api/x402/v2" in p or "/api/x402/tiers" in p:
+            if "/api/agents" in p:
+            self._send_json(200, _dispatch("agents.status", {}))
+            return
+        if "/api/x402/v2" in p or "/api/x402/tiers" in p:
             self._send_json(200, _dispatch("x402.v2_matrix", {}))
             return
         if "/api/circle" in p or "/api/nanopay" in p or "/api/cctp" in p:
