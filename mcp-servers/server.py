@@ -108,6 +108,11 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         port = self.server.server_address[1]
         p = self.path.split("?")[0]
+        if p == "/api/disk":
+            st = os.statvfs(str(pathlib.Path.home()))
+            free_gb = round((st.f_bavail * st.f_frsize) / (1024 ** 3), 2)
+            self._send_json(200, {"ok": True, "free_gb": free_gb, "floor_gb": 1.5})
+            return
         if p in GET_RPC_ROUTES:
             m, prm = GET_RPC_ROUTES[p]
             self._send_json(200, _dispatch(m, prm))
