@@ -37,3 +37,34 @@ def apply_termux_stability():
     t = threading.Thread(target=_watchdog, name="astra-oom-guard", daemon=True)
     t.start()
     return {"ok": True, "pid": os.getpid(), "gc_threshold": gc.get_threshold()}
+
+import pathlib as _pl, shutil as _sh
+
+def trim_telemetry_log(max_bytes=5 * 1024 * 1024, keep_bytes=512 * 1024):
+    log_file = _pl.Path.home() / "projects/GIT-BASH/telemetry/dc_backend_multi.log"
+    if not log_file.exists():
+        return
+    size = log_file.stat().st_size
+    if size >= max_bytes:
+        bak_file = log_file.with_suffix(".log.1")
+        try:
+            _sh.copy2(log_file, bak_file)
+            with open(log_file, "rb") as f:
+                f.seek(max(0, size - keep_bytes))
+                tail = f.read()
+            with open(log_file, "wb") as f:
+                f.write(b"--- [LOG ROTATED AT 5MB CAP -> .log.1] ---\n" + tail)
+        except Exception:
+            pass
+
+_orig_apply = apply_termux_stability
+def apply_termux_stability():
+    res = _orig_apply()
+    trim_telemetry_log()
+    def _log_guard():
+        while True:
+            time.sleep(30)
+            trim_telemetry_log()
+    threading.Thread(target=_log_guard, name="astra-log-rotator", daemon=True).start()
+    res["log_cap_mb"] = 5
+    return res
