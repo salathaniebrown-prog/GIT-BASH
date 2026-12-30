@@ -1,0 +1,14 @@
+{
+  "platform": "ASTRA-POWERHOUSE-DC-CRYPTO-V1",
+  "node": "GREENSBORO-MASTER-CONTROL-01",
+  "sealed_timestamp": "2026-12-30T23:41:55Z",
+  "subsystems": [
+    "merkle_hmac_vault_watchdog_30s",
+    "coinbase_advanced_vm_bot_guard",
+    "proxmox_ve_epyc_512gb_zfs_oracle_autoupgrade",
+    "mdt_grpc_protobuf_prometheus_metrics",
+    "bgp_evpn_vxlan_napalm_ansible_clos",
+    "rtx5090_vfio_hyperv_gpup_esxi_vws_error43_glsl"
+  ],
+  "seal_verification": {"ok": true, "ts": 1798674115, "verified": true, "status": "SEAL_INTACT_100PCT", "modules_checked": 12, "bundle_sha256": "baaf6177fb8a8143ce2c56a4ebc83282493ad4b311a22946c5c3c108828a682f", "mismatches": []}
+}
