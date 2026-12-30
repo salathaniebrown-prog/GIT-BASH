@@ -28,6 +28,9 @@ class AstraRPCHandler(BaseHTTPRequestHandler):
         if any(k in self.path for k in ("/api/tokens", "/api/crypto", "/api/claim", "/tokens")):
             self._send_json(200, handle_zt_crypto_rpc("tokens.status", {}))
             return
+        if "/api/x402" in self.path:
+            self._send_json(200, handle_x402_rpc("x402.status", {}))
+            return
         if "/api/security" in self.path:
             self._send_json(200, handle_zt_crypto_rpc("security.stack", {}))
             return
@@ -54,7 +57,9 @@ class AstraRPCHandler(BaseHTTPRequestHandler):
         params = req.get("params", {})
         rid = req.get("id", 1)
 
-        res = handle_backup_rpc(method, params)
+        res = handle_x402_rpc(method, params)
+        if res is None:
+            res = handle_backup_rpc(method, params)
         if res is None:
             res = handle_backup_rpc(method, params)
         if res is None:

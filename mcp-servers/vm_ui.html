@@ -1401,6 +1401,40 @@ async function toggleWormSpec(){
 }
 </script>
 
+
+<div id="x402AgenticBar" style="position:fixed;top:40px;left:8px;background:rgba(10,16,36,0.94);border:1px solid #38bdf8;border-radius:6px;padding:6px 9px;font-family:monospace;font-size:11px;color:#e0f2fe;z-index:9999;">
+  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+    <span style="color:#38bdf8;font-weight:700;">x402 M2M (LF/VISA/MC/STRIPE)</span>
+    <button onclick="runX402Solana()" style="background:#0284c7;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">SOLANA 402-&gt;200</button>
+    <button onclick="runX402Algorand()" style="background:#0d9488;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">ALGO AVM PAYOUT</button>
+    <button onclick="toggleX402Matrix()" style="background:#4f46e5;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">VIRTUALS GATEWAY</button>
+  </div>
+  <pre id="x402AgenticOut" style="display:none;max-width:90vw;max-height:210px;overflow:auto;margin-top:6px;background:#040814;padding:6px;border:1px solid #0284c7;font-size:10px;white-space:pre-wrap;"></pre>
+</div>
+<script>
+async function runX402Solana(){
+  const out = document.getElementById('x402AgenticOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:70,method:'x402.settle',params:{rail:'SOLANA_400MS',asset:'USDC',amount:1.25,purpose:'MODELS_VECTORS_ROBOTICS_CREDIT'}})});
+  const j = await r.json();
+  out.textContent = 'SOLANA M2M SETTLEMENT -> ' + JSON.stringify(j.result || j, null, 2);
+}
+async function runX402Algorand(){
+  const out = document.getElementById('x402AgenticOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:71,method:'x402.algorand_payout',params:{amount:0.50}})});
+  const j = await r.json();
+  out.textContent = 'ALGORAND AVM ATOMIC PAYOUT -> ' + JSON.stringify(j.result || j, null, 2);
+}
+async function toggleX402Matrix(){
+  const out = document.getElementById('x402AgenticOut');
+  out.style.display = out.style.display==='none' ? 'block' : 'none';
+  if(out.style.display==='block'){
+    const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:72,method:'x402.status',params:{}})});
+    const j = await r.json();
+    out.textContent = JSON.stringify(j.result || j, null, 2);
+  }
+}
+</script>
+
 </body></html>
 <script>
 (function(){
