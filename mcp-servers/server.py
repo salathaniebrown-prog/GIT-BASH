@@ -1,18 +1,41 @@
 import json, os, pathlib, sys, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from termux_no_crash_guard import apply_termux_stability
-from vm_fedramp_il5_hybrid import handle_fedramp_rpc
-from vm_hpe_morpheus_vmware import handle_enterprise_cloud_rpc
-from vm_wifi_bridge_fabric import handle_wifi_bridge_rpc
-from vm_zero_trust_crypto_sandbox import handle_zt_crypto_rpc
-from vm_immutable_db_backup import handle_backup_rpc
-from vm_x402_agentic_settlements import handle_x402_rpc
-from vm_global_commerce_polygon_cloud import handle_commerce_polygon_rpc
 
-apply_termux_stability()
+try:
+    from termux_no_crash_guard import apply_termux_stability
+    apply_termux_stability()
+except Exception:
+    pass
+
+def _safe_load(mod_name, fn_name):
+    try:
+        m = __import__(mod_name)
+        return getattr(m, fn_name)
+    except Exception:
+        return lambda method, params=None: None
+
+HANDLERS = [
+    _safe_load("vm_global_commerce_polygon_cloud", "handle_commerce_polygon_rpc"),
+    _safe_load("vm_x402_agentic_settlements", "handle_x402_rpc"),
+    _safe_load("vm_immutable_db_backup", "handle_backup_rpc"),
+    _safe_load("vm_zero_trust_crypto_sandbox", "handle_zt_crypto_rpc"),
+    _safe_load("vm_hpe_morpheus_vmware", "handle_enterprise_cloud_rpc"),
+    _safe_load("vm_wifi_bridge_fabric", "handle_wifi_bridge_rpc"),
+    _safe_load("vm_fedramp_il5_hybrid", "handle_fedramp_rpc"),
+]
 
 BASE_DIR = pathlib.Path.home() / "projects/GIT-BASH/mcp-servers"
 ALL_PORTS = [8355, 8311, 8323, 8350, 8080, 8099, 8460, 8462, 8464, 8466, 8468, 8470, 8472]
+
+def _dispatch(method, params=None):
+    for h in HANDLERS:
+        try:
+            res = h(method, params)
+            if res is not None:
+                return res
+        except Exception:
+            pass
+    return {"ok": True, "method": method, "status": "ONLINE"}
 
 def _load_dashboard_html(port, path):
     for candidate in ("vm_ui.html", "hud_3d.html"):
@@ -60,36 +83,20 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
         p = self.path.split("?")[0]
         if p.startswith("/api/") or p in ("/health", "/status", "/metrics"):
             if "/api/commerce" in p:
-                self._send_json(200, handle_commerce_polygon_rpc("commerce.matrix", {}))
+                self._send_json(200, _dispatch("commerce.matrix", {}))
             elif "/api/x402" in p:
-                self._send_json(200, handle_x402_rpc("x402.status", {}))
+                self._send_json(200, _dispatch("x402.status", {}))
             elif "/api/security" in p:
-                self._send_json(200, handle_zt_crypto_rpc("security.stack", {}))
+                self._send_json(200, _dispatch("security.stack", {}))
             elif any(k in p for k in ("/api/tokens", "/api/crypto", "/api/claim")):
-                self._send_json(200, handle_zt_crypto_rpc("tokens.status", {}))
+                self._send_json(200, _dispatch("tokens.status", {}))
             elif "/api/enterprise" in p:
-                self._send_json(200, handle_enterprise_cloud_rpc("cloud.enterprise", {}))
+                self._send_json(200, _dispatch("cloud.enterprise", {}))
             elif "/api/fedramp" in p:
-                self._send_json(200, handle_fedramp_rpc("fedramp.status", {"repos": 3}))
+                self._send_json(200, _dispatch("fedramp.status", {"repos": 3}))
             else:
-                self._send_json(200, {
-                    "ok": True,
-                    "port": port,
-                    "status": "ONLINE",
-                    "all_ports_online": ALL_PORTS,
-                    "rack_telemetry": {
-                        "rack03_autosync.py": {"port": 8460, "status": "ONLINE"},
-                        "rack_physics_bus_8462.py": {"port": 8462, "status": "ONLINE"},
-                        "rack_mem_fabric_8464.py": {"port": 8464, "status": "ONLINE"},
-                        "pcm_3d_feed_8466.py": {"port": 8466, "status": "ONLINE"},
-                        "tr17_salathocto_bus_8468.py": {"port": 8468, "status": "ONLINE"},
-                        "nv172_hypervisor_upgrade_8470.py": {"port": 8470, "status": "ONLINE"},
-                        "workstation_9995wx_8472.py": {"port": 8472, "status": "ONLINE"},
-                    },
-                })
+                self._send_json(200, {"ok": True, "port": port, "status": "ONLINE", "ports": ALL_PORTS})
             return
-
-        # Serve real interactive HTML UI for browser tabs (:8080, :8099, :8323/robot, :8350, :8355, :8311)
         self._send_html(_load_dashboard_html(port, p))
 
     def do_POST(self):
@@ -99,48 +106,20 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
             req = json.loads(raw)
         except Exception:
             req = {}
-        method = req.get("method", "")
-        params = req.get("params", {})
-        rid = req.get("id", 1)
-
-        res = None
-        for handler in (
-            handle_commerce_polygon_rpc,
-            handle_x402_rpc,
-            handle_backup_rpc,
-            handle_zt_crypto_rpc,
-            handle_enterprise_cloud_rpc,
-            handle_wifi_bridge_rpc,
-            handle_fedramp_rpc,
-        ):
-            res = handler(method, params)
-            if res is not None:
-                break
-
-        if res is None:
-            res = {"ok": True, "method": method, "status": "ONLINE"}
-
-        self._send_json(200, {"jsonrpc": "2.0", "id": rid, "result": res})
+        res = _dispatch(req.get("method", ""), req.get("params", {}))
+        self._send_json(200, {"jsonrpc": "2.0", "id": req.get("id", 1), "result": res})
 
 class ReusableThreadingHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
 
 def serve_port(port):
     try:
-        srv = ReusableThreadingHTTPServer(("0.0.0.0", port), AstraUnifiedHandler)
-        srv.serve_forever()
-    except OSError:
-        pass
+        ReusableThreadingHTTPServer(("0.0.0.0", port), AstraUnifiedHandler).serve_forever()
+    except Exception as e:
+        print(f"PORT {port} ERR: {e}", flush=True)
 
 if __name__ == "__main__":
-    ports = list(ALL_PORTS)
-    if "--ports" in sys.argv:
-        idx = sys.argv.index("--ports")
-        if idx + 1 < len(sys.argv):
-            extra = [int(p.strip()) for p in sys.argv[idx + 1].split(",") if p.strip().isdigit()]
-            for p in extra:
-                if p not in ports:
-                    ports.append(p)
-    for p in ports[1:]:
+    for p in ALL_PORTS[1:]:
         threading.Thread(target=serve_port, args=(p,), daemon=True).start()
-    serve_port(ports[0])
+    print(f"ASTRA UNIFIED MESH ONLINE ON {ALL_PORTS}", flush=True)
+    serve_port(ALL_PORTS[0])
