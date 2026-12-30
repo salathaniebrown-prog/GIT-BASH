@@ -94,3 +94,4 @@ exports/active_cockpit_3d_url.txt
 .vault_snapshots/
 .vault_quarantine/
 .vault_keys_archive/
+vault_sync_manifest.json
