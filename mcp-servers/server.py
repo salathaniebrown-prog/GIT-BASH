@@ -15,6 +15,7 @@ def _safe_load(mod_name, fn_name):
         return lambda method, params=None: None
 
 HANDLERS = [
+    _safe_load("vm_virtual_memory_cxl", "handle_vmem_cxl_rpc"),
     _safe_load("vm_tri_agent_mesh", "handle_tri_agent_rpc"),
     _safe_load("vm_x402_advanced_upgrades", "handle_x402_v2_rpc"),
     _safe_load("vm_circle_facilitator_nanopay", "handle_circle_facilitator_rpc"),
@@ -29,6 +30,8 @@ HANDLERS = [
 ]
 
 GET_RPC_ROUTES = {
+    "/api/vmem": ("vmem.status", {}),
+    "/api/cxl": ("vmem.status", {}),
     "/api/agents": ("agents.status", {}),
     "/api/x402/v2": ("x402.v2_matrix", {}),
     "/api/x402/tiers": ("x402.v2_matrix", {}),

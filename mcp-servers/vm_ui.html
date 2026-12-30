@@ -1591,6 +1591,33 @@ setInterval(async ()=>{
 }, 5000);
 </script>
 
+
+<div id="vmemCxlBar" style="position:fixed;top:230px;left:8px;background:rgba(14,16,36,0.95);border:1px solid #f43f5e;border-radius:6px;padding:5px 9px;font-family:monospace;font-size:11px;color:#ffe4e6;z-index:9999;">
+  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+    <span style="color:#fb7185;font-weight:700;">aXXo VMEM // MMU-TLB // DEMAND PAGE // CXL 3.0</span>
+    <button onclick="runVmemOp('vmem.tlb_walk')" style="background:#e11d48;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">TLB WALK (P/D BITS)</button>
+    <button onclick="runVmemOp('vmem.demand_page')" style="background:#d97706;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">DEMAND PAGE FAULT</button>
+    <button onclick="runVmemOp('vmem.cxl_pool')" style="background:#4f46e5;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">CXL 3.0 POOL</button>
+    <button onclick="toggleVmemSpec()" style="background:#0f766e;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">MMU + OOM SPEC</button>
+  </div>
+  <pre id="vmemCxlOut" style="display:none;max-width:90vw;max-height:210px;overflow:auto;margin-top:6px;background:#080614;padding:6px;border:1px solid #e11d48;font-size:10px;white-space:pre-wrap;"></pre>
+</div>
+<script>
+async function runVmemOp(m){
+  const out = document.getElementById('vmemCxlOut'); out.style.display='block';
+  const r = await (await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:130,method:m,params:{}})})).json();
+  out.textContent = 'MMU / CXL TELEMETRY -> ' + JSON.stringify(r.result || r, null, 2);
+}
+async function toggleVmemSpec(){
+  const out = document.getElementById('vmemCxlOut');
+  out.style.display = out.style.display==='none' ? 'block' : 'none';
+  if(out.style.display==='block'){
+    const r = await (await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:131,method:'vmem.status',params:{}})})).json();
+    out.textContent = JSON.stringify(r.result || r, null, 2);
+  }
+}
+</script>
+
 </body></html>
 <script>
 (function(){
