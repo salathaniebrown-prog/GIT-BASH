@@ -3722,3 +3722,101 @@ async function dlCxCert(fmt){
   a.click();
 }
 </script>
+<script>
+const _prevDcim4 = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcim4();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.peering_status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return;
+  const pr = res.peering, mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'DC-BETA PEERING (PIEDMONT-EAST)',
+    '(' + pr.mode + ' | RTT: ' + pr.rtt_ms + 'ms | ' + pr.replicated_pb + 'PB Synced)',
+    null,
+    [
+      ['ACTIVE-ACTIVE', '#10b981', '#022c22', () => setPeerMode('ACTIVE_ACTIVE_SYNC')],
+      ['FAILOVER DR', '#f59e0b', '#020617', () => setPeerMode('FAILOVER_DR_BETA')]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function setPeerMode(mode){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.peering',params:{mode}})});
+  openDcimModal();
+  pollTelemetry();
+}
+
+const _prevTwin2 = openTwinCxModal;
+openTwinCxModal = async function(){
+  await _prevTwin2();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.peering_status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return;
+  const ml = res.mep_closed_loop, mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'AUTO THERMAL->MEP LOOP [' + (ml.enabled ? 'ON' : 'OFF') + ']',
+    '(Aisle: ' + ml.iot_aisle_c + 'C -> EC Fans: ' + ml.ec_fan_pct + '% / ' + ml.ec_fan_rpm + ' RPM)',
+    null,
+    [
+      ['AUTO ON', '#10b981', '#022c22', () => setAutoMep(true)],
+      ['MANUAL', '#334155', '#fff', () => setAutoMep(false)]
+    ]
+  ), mb.children[2] || null);
+};
+
+async function setAutoMep(enabled){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.auto_mep',params:{enabled}})});
+  openTwinCxModal();
+  pollTelemetry();
+}
+</script>
+<script>
+const _prevDcim4 = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcim4();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.peering_status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return;
+  const pr = res.peering, mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'DC-BETA PEERING (PIEDMONT-EAST)',
+    '(' + pr.mode + ' | RTT: ' + pr.rtt_ms + 'ms | ' + pr.replicated_pb + 'PB Synced)',
+    null,
+    [
+      ['ACTIVE-ACTIVE', '#10b981', '#022c22', () => setPeerMode('ACTIVE_ACTIVE_SYNC')],
+      ['FAILOVER DR', '#f59e0b', '#020617', () => setPeerMode('FAILOVER_DR_BETA')]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function setPeerMode(mode){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.peering',params:{mode}})});
+  openDcimModal();
+  pollTelemetry();
+}
+
+const _prevTwin2 = openTwinCxModal;
+openTwinCxModal = async function(){
+  await _prevTwin2();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.peering_status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return;
+  const ml = res.mep_closed_loop, mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'AUTO THERMAL->MEP LOOP [' + (ml.enabled ? 'ON' : 'OFF') + ']',
+    '(Aisle: ' + ml.iot_aisle_c + 'C -> EC Fans: ' + ml.ec_fan_pct + '% / ' + ml.ec_fan_rpm + ' RPM)',
+    null,
+    [
+      ['AUTO ON', '#10b981', '#022c22', () => setAutoMep(true)],
+      ['MANUAL', '#334155', '#fff', () => setAutoMep(false)]
+    ]
+  ), mb.children[2] || null);
+};
+
+async function setAutoMep(enabled){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'twin.auto_mep',params:{enabled}})});
+  openTwinCxModal();
+  pollTelemetry();
+}
+</script>
