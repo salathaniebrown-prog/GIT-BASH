@@ -3377,3 +3377,24 @@ async function subCascade(surge){
   pollTelemetry();
 }
 </script>
+<script>
+const _prevDcim2 = openDcimModal;
+openDcimModal = async function(){
+  await _prevDcim2();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'dcim.status',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok || !res.optical_mpoe || !res.ae_storage) return;
+  const mb = document.getElementById('mBody');
+  const m = res.optical_mpoe, st = res.ae_storage;
+
+  const opt = document.createElement('div');
+  opt.style.cssText = 'background:#020617;border:1px solid #38bdf8;padding:7px;border-radius:4px;margin-bottom:8px;color:#7dd3fc';
+  opt.textContent = m.trunk + ' | ' + m.bandwidth_tbps + ' Tb/s | Loss: ' + m.optical_loss_db + ' dB | ' + m.span;
+  mb.insertBefore(opt, mb.children[2] || null);
+
+  const stor = document.createElement('div');
+  stor.style.cssText = 'background:#020617;border:1px solid #a855f7;padding:7px;border-radius:4px;margin-bottom:8px;color:#d8b4fe';
+  stor.textContent = 'STORAGE: ' + st.active_datasets_pb + '/' + st.raw_capacity_pb + ' PB (' + st.usable_pb + ' PB Usable) | ' + st.codec + ' (' + st.compression_ratio + ')';
+  mb.insertBefore(stor, mb.children[3] || null);
+};
+</script>
