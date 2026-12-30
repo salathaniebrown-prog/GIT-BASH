@@ -1,0 +1,63 @@
+---
+# Greensboro Clos Spine-Leaf BGP EVPN / VXLAN VTEP Deployment Playbook
+# Safe declarative blueprint — zero CI workflow overwrites
+- name: Deploy Greensboro Clos Spine-Leaf EVPN/VXLAN Underlay & Overlay
+  hosts: greensboro_clos_fabric
+  gather_facts: false
+  vars:
+    evpn_asn_spine: 65000
+    l2_vni_prod: 10010
+    l3_vni_astra: 50999
+    anycast_gw_mac: "0000.2222.3333"
+
+  tasks:
+    - name: Pre-flight TCP reachability check (SSH 22 / NETCONF 830 / eAPI 443)
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: "{{ 830 if napalm_driver == 'junos' else 443 }}"
+        timeout: 3
+      delegate_to: localhost
+      ignore_errors: true
+      register: preflight_probe
+
+    - name: Configure Arista EOS Spine BGP EVPN & VXLAN VTEP
+      arista.eos.eos_config:
+        save_when: modified
+        lines:
+          - service routing protocols model multi-agent
+          - ip virtual-router mac-address 00:1c:73:00:00:99
+          - vlan 10
+          - "  name PROD-VM-VXLAN"
+          - interface Vxlan1
+          - "  vxlan source-interface Loopback1"
+          - "  vxlan udp-port 4789"
+          - "  vxlan vlan 10 vni {{ l2_vni_prod }}"
+          - "  vxlan vrf ASTRA-VRF vni {{ l3_vni_astra }}"
+      when: napalm_driver == 'eos' and preflight_probe is succeeded
+
+    - name: Configure Cisco NX-OS Leaf vPC + BGP EVPN / NVE1 VTEP
+      cisco.nxos.nxos_config:
+        save_when: modified
+        lines:
+          - feature bgp
+          - feature vn-segment-vlan-based
+          - feature nv overlay
+          - nv overlay evpn
+          - "fabric forwarding anycast-gateway-mac {{ anycast_gw_mac }}"
+          - interface nve1
+          - "  host-reachability protocol bgp"
+          - "  source-interface loopback1"
+          - "  member vni {{ l2_vni_prod }}"
+          - "    ingress-replication protocol bgp"
+      when: napalm_driver == 'nxos' and preflight_probe is succeeded
+
+    - name: Configure Juniper Junos Virtual Chassis EVPN-VXLAN (Commit Confirmed 5m)
+      junipernetworks.junos.junos_config:
+        confirm: 5
+        lines:
+          - set protocols evpn encapsulation vxlan
+          - set protocols evpn extended-vni-list all
+          - set switch-options vtep-source-interface lo0.0
+          - "set vlans PROD-VM-VXLAN vlan-id 10"
+          - "set vlans PROD-VM-VXLAN vxlan vni {{ l2_vni_prod }}"
+      when: napalm_driver == 'junos' and preflight_probe is succeeded
