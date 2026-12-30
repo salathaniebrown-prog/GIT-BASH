@@ -166,6 +166,12 @@ def serve_port(port):
     except Exception as e:
         print(f"PORT {port} ERR: {e}", flush=True)
 
+try:
+    from vault_sync_guardian import start_vault_watchdog
+    start_vault_watchdog(30)
+except Exception:
+    pass
+
 if __name__ == "__main__":
     for p in ALL_PORTS[1:]:
         threading.Thread(target=serve_port, args=(p,), daemon=True).start()

@@ -1,9 +1,10 @@
-import os, time, json, hmac, hashlib, sqlite3, shutil, socket
+import os, time, json, hmac, hashlib, sqlite3, shutil, socket, threading
 from pathlib import Path
 
 BASE = Path.home() / "projects" / "GIT-BASH"
 SNAP_DIR = BASE / ".vault_snapshots"
 QUAR_DIR = BASE / ".vault_quarantine"
+KEY_ARCHIVE_DIR = BASE / ".vault_keys_archive"
 KEY_FILE = BASE / ".vault_hmac_key"
 MANIFEST_PATH = BASE / "vault_sync_manifest.json"
 
@@ -12,14 +13,36 @@ MIRRORS = [
     Path.home() / "live-command-center",
     Path.home() / "alstra-workspace-live-command-center",
     Path.home() / "eagle-eyes",
+    Path.home() / "salathaniebrown-prog",
+    Path.home() / "salathanielbrown-prog",
+    Path.home() / "projects" / "salathaniebrown-prog",
+    Path.home() / "projects" / "salathanielbrown-prog",
 ]
 
 MESH_PORTS = [8080, 8090, 8099, 8311, 8321, 8323, 8350, 8355, 8366, 8460, 8462, 8464, 8466, 8468, 8470, 8472]
+KEY_MAX_AGE_SEC = 86400
+_WATCHDOG_STARTED = False
 
-def get_hmac_key():
+def get_hmac_key(auto_rotate=True):
+    KEY_ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     if not KEY_FILE.exists():
         KEY_FILE.write_bytes(os.urandom(32))
+    elif auto_rotate and (time.time() - KEY_FILE.stat().st_mtime) > KEY_MAX_AGE_SEC:
+        rotate_hmac_key()
     return KEY_FILE.read_bytes()
+
+def rotate_hmac_key():
+    KEY_ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+    ts = int(time.time())
+    if KEY_FILE.exists():
+        shutil.copy2(KEY_FILE, KEY_ARCHIVE_DIR / f"vault_hmac_{ts}.key.bak")
+    new_key = os.urandom(32)
+    KEY_FILE.write_bytes(new_key)
+    key_fp = hashlib.sha256(new_key).hexdigest()[:16]
+    res = run_vault_sync(enforce_restore=True, auto_rotate=False)
+    res["key_rotated"] = True
+    res["key_fingerprint"] = key_fp
+    return res
 
 def hash_file(path):
     h = hashlib.sha256()
@@ -59,22 +82,12 @@ def probe_mesh_ports():
                 active.append(p)
     return active
 
-def run_vault_sync(enforce_restore=True):
+def run_vault_sync(enforce_restore=True, auto_rotate=True):
     SNAP_DIR.mkdir(parents=True, exist_ok=True)
     QUAR_DIR.mkdir(parents=True, exist_ok=True)
-    key = get_hmac_key()
+    key = get_hmac_key(auto_rotate=auto_rotate)
+    key_fp = hashlib.sha256(key).hexdigest()[:16]
     ts = int(time.time())
-
-    prev_hashes = {}
-    if MANIFEST_PATH.exists():
-        try:
-            old = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-            sig_check = hmac.new(key, f"{old.get('ts')}:{old.get('merkle_root')}".encode(), hashlib.sha256).hexdigest()
-            if hmac.compare_digest(sig_check, str(old.get("hmac_sig", ""))):
-                for d in old.get("databases", []):
-                    prev_hashes[d["name"]] = d["sha256"]
-        except Exception:
-            pass
 
     dbs = sorted(BASE.glob("*.db"))
     entries = []
@@ -123,7 +136,8 @@ def run_vault_sync(enforce_restore=True):
     manifest = {
         "ts": ts,
         "node": "GREENSBORO-EARTH-CLONE-01",
-        "posture": "ZERO_TRUST_DRIFT_SHIELD_ACTIVE",
+        "posture": "ZERO_TRUST_WATCHDOG_30S_ACTIVE",
+        "key_fingerprint": key_fp,
         "merkle_root": root,
         "hmac_sig": sig,
         "quarantined_events": quarantined,
@@ -147,6 +161,21 @@ def run_vault_sync(enforce_restore=True):
 
     manifest["synced_mirrors"] = synced_repos
     return manifest
+
+def start_vault_watchdog(interval_sec=30):
+    global _WATCHDOG_STARTED
+    if _WATCHDOG_STARTED:
+        return
+    _WATCHDOG_STARTED = True
+    def _loop():
+        while True:
+            try:
+                run_vault_sync(enforce_restore=True, auto_rotate=True)
+            except Exception:
+                pass
+            time.sleep(interval_sec)
+    t = threading.Thread(target=_loop, name="VaultWatchdog30s", daemon=True)
+    t.start()
 
 if __name__ == "__main__":
     print(json.dumps(run_vault_sync(), indent=2))
