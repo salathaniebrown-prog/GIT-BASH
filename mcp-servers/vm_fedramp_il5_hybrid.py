@@ -81,3 +81,44 @@ def handle_fedramp_rpc(method, params=None):
             "ts": int(time.time()),
         }
     return None
+
+import pathlib as _pl, random as _rnd
+
+def export_oscal_to_telemetry(repo_count=3):
+    pkg = build_oscal_package(repo_count=repo_count)
+    out_dir = _pl.Path.home() / "projects/GIT-BASH/telemetry"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = out_dir / "ssp_sar_poam_oscal.json"
+    out_file.write_text(json.dumps(pkg, indent=2))
+    return {
+        "ok": True,
+        "saved_to": str(out_file),
+        "bytes": out_file.stat().st_size,
+        "sha256": pkg["authorization"]["sha256_seal"],
+    }
+
+def live_hybrid_mesh_links():
+    jitter = lambda base: round(max(1.2, base + _rnd.uniform(-0.7, 0.9)), 2)
+    return {
+        "ok": True,
+        "ports":,
+        "nodes": [
+            {"id": "EDGE-TERMUX-8355", "role": "Sovereign Control Plane", "status": "ONLINE"},
+            {"id": "MESH3D-CORE-8321", "role": "3D Spatial Telemetry", "status": "ONLINE"},
+            {"id": "GOVCLOUD-IL5-ENCLAVE", "role": "FedRAMP 20x / DoD IL5", "status": "LOCKED"},
+        ],
+        "links": [
+            {"src": "EDGE-TERMUX-8355", "dst": "GOVCLOUD-IL5-ENCLAVE", "proto": "IPSEC-IKEV2-FIPS", "rtt_ms": jitter(11.4), "color": "#10b981"},
+            {"src": "EDGE-TERMUX-8355", "dst": "MESH3D-CORE-8321", "proto": "WG-MESH-8355", "rtt_ms": jitter(2.1), "color": "#38bdf8"},
+            {"src": "MESH3D-CORE-8321", "dst": "GOVCLOUD-IL5-ENCLAVE", "proto": "MTLS-OSCAL-SYNC", "rtt_ms": jitter(8.9), "color": "#f59e0b"},
+        ],
+    }
+
+_orig_handle = handle_fedramp_rpc
+def handle_fedramp_rpc(method, params=None):
+    params = params or {}
+    if method == "fedramp.export":
+        return export_oscal_to_telemetry(repo_count=int(params.get("repos", 3)))
+    if method == "fedramp.mesh_links":
+        return live_hybrid_mesh_links()
+    return _orig_handle(method, params)

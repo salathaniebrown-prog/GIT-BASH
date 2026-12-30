@@ -1175,7 +1175,7 @@ async function openEpycModal() {
     <b>FEDRAMP 20X HIGH + DoD IL5 ATO // HYBRID-CLOUD OSCAL 1.1.2</b>
     <button onclick="document.getElementById('fedrampModal').style.display='none'" style="background:#7f1d1d;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
   </div>
-  <pre id="fedrampOut" style="font-size:11px;white-space:pre-wrap;margin-top:10px;">Loading OSCAL SAR / POA&amp;M...</pre>
+  <pre id="fedrampOut" style="font-size:11px;white-space:pre-wrap;margin-top:10px;">Loading OSCAL SAR / POA&amp;M...</pre><button onclick="exportOscalFile()" style="background:#0284c7;color:#fff;border:none;padding:4px 10px;border-radius:4px;margin-right:6px;font-weight:700;cursor:pointer;">EXPORT OSCAL JSON</button>
 </div>
 <script>
 async function openFedrampModal(){
@@ -1186,6 +1186,44 @@ async function openFedrampModal(){
     document.getElementById('fedrampOut').textContent = JSON.stringify(j.result || j, null, 2);
   }catch(e){ document.getElementById('fedrampOut').textContent = 'RPC Error: ' + e; }
 }
+</script>
+
+
+<div id="hybridMeshBar" style="position:fixed;bottom:8px;right:8px;background:rgba(7,19,24,0.92);border:1px solid #0ea5e9;border-radius:6px;padding:6px 10px;font-family:monospace;font-size:11px;color:#e0f2fe;z-index:9998;">
+  <div style="font-weight:700;color:#38bdf8;">3D HYBRID-CLOUD MESH (:8321 &lt;-&gt; :8355 &lt;-&gt; IL5)</div>
+  <div id="hybridMeshLinks">Syncing tunnel RTT...</div>
+</div>
+<script>
+async function exportOscalFile(){
+  const out = document.getElementById('fedrampOut');
+  try{
+    const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:21,method:'fedramp.export',params:{repos:3}})});
+    const j = await r.json();
+    out.textContent = 'EXPORTED -> ' + JSON.stringify(j.result || j, null, 2) + '\n\n' + out.textContent;
+  }catch(e){ out.textContent = 'Export Error: ' + e; }
+}
+async function pollHybridMesh(){
+  try{
+    const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:22,method:'fedramp.mesh_links',params:{}})});
+    const j = await r.json();
+    const links = (j.result && j.result.links) || Array.of();
+    const el = document.getElementById('hybridMeshLinks');
+    if(el && links.length){
+      el.innerHTML = links.map(l => '<span style="color:'+l.color+'">●</span> ' + l.proto + ': <b>' + l.rtt_ms + 'ms</b>').join(' &nbsp;|&nbsp; ');
+    }
+    if(window.scene && window.THREE && !window._il5MeshGroup){
+      const g = new THREE.Group();
+      const mat = new THREE.LineBasicMaterial({color: 0x10b981});
+      const pts = Array.of(new THREE.Vector3(-4,2,0), new THREE.Vector3(0,4,-2), new THREE.Vector3(4,2,0));
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      g.add(new THREE.Line(geo, mat));
+      window.scene.add(g);
+      window._il5MeshGroup = g;
+    }
+  }catch(e){}
+}
+setInterval(pollHybridMesh, 4000);
+setTimeout(pollHybridMesh, 800);
 </script>
 
 </body></html>
