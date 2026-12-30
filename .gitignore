@@ -88,3 +88,9 @@ governance/*.ndjson
 telemetry/edge_ipsec_bundle/active_spi.json
 telemetry/edge_ipsec_bundle/dc_beta_outbox.jsonl
 exports/active_cockpit_3d_url.txt
+
+# Vault live keys, snapshots & quarantine (keep local only)
+.vault_hmac_key
+.vault_snapshots/
+.vault_quarantine/
+.vault_keys_archive/
