@@ -1169,6 +1169,25 @@ async function openEpycModal() {
 }
 </script>
 
+<button id="btnFedrampIL5" onclick="openFedrampModal()" style="background:#064e3b;color:#6ee7b7;border:1px solid #10b981;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">FEDRAMP 20X / IL5 ATO</button>
+<div id="fedrampModal" style="display:none;position:fixed;inset:8% 6%;background:#071318;border:1px solid #10b981;border-radius:8px;padding:14px;z-index:9999;color:#d1fae5;font-family:monospace;overflow:auto;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #065f46;padding-bottom:8px;">
+    <b>FEDRAMP 20X HIGH + DoD IL5 ATO // HYBRID-CLOUD OSCAL 1.1.2</b>
+    <button onclick="document.getElementById('fedrampModal').style.display='none'" style="background:#7f1d1d;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+  </div>
+  <pre id="fedrampOut" style="font-size:11px;white-space:pre-wrap;margin-top:10px;">Loading OSCAL SAR / POA&amp;M...</pre>
+</div>
+<script>
+async function openFedrampModal(){
+  document.getElementById('fedrampModal').style.display='block';
+  try{
+    const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:20,method:'fedramp.oscal',params:{repos:3}})});
+    const j = await r.json();
+    document.getElementById('fedrampOut').textContent = JSON.stringify(j.result || j, null, 2);
+  }catch(e){ document.getElementById('fedrampOut').textContent = 'RPC Error: ' + e; }
+}
+</script>
+
 </body></html>
 <script>
 (function(){

@@ -1,3 +1,6 @@
+from vm_fedramp_il5_hybrid import handle_fedramp_rpc, build_oscal_package
+from vm_hyperscale_co_design import HyperscaleCoDesignEngine
+hyper_engine = HyperscaleCoDesignEngine()
 from vm_cfd_neural import CfdNeuralSurrogateEngine
 cfd_engine = CfdNeuralSurrogateEngine()
 from vm_cooling_tiers import CoolingTiersController
@@ -125,4 +128,7 @@ def dispatch_rpc(m, params):
     if m == "cooling.auto": return cooling_ctrl.auto_stage(params.get("kw_per_rack", 90.0), params.get("racks", 240), params.get("ambient_c", 25.0))
     if m == "cfd.status": return cfd_engine.get_state()
     if m == "cfd.run": return cfd_engine.run_pipeline(params.get("mesh", "FINE"), params.get("kw_per_rack", 85.0), params.get("inlet_ms", 3.6), params.get("supply_c", 20.5), bool(params.get("neural", True)))
+    if m == "hyper.status": return hyper_engine.get_state()
+    if m == "hyper.coldplate": return hyper_engine.optimize_cold_plate(params.get("tdp_watts", 1200), params.get("flow_lpm", 5.2), params.get("fin_pitch_um", 150))
+    if m == "hyper.scale": return hyper_engine.scale_cluster(params.get("gpus", 200000), params.get("kw_per_rack", 132.0))
     return {"ok": True, "mounted": params.get("target", "")}
