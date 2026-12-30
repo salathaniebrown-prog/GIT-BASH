@@ -53,3 +53,21 @@ def run_cx_level(lvl_code="L5"):
     res = {"ok": True, "cx_verified": ran, "redundancy": "2N+1 MEP / 0.0ms UPS"}
     WRITE_Q.put((time.time(), 8355, "twin.cx_test", json.dumps(res)[:256]))
     return res
+
+def export_cx_certificate(fmt="json"):
+    ts = round(time.time(), 2)
+    th = TWIN_CX["ai_thermal"]
+    if fmt == "csv":
+        rows = ["timestamp,facility,level,stage_name,status,score,mhe_peak_c,ec_fan_rpm"]
+        for c in TWIN_CX["cx_levels"]:
+            rows.append(f'{ts},FACILITY-A-20MW-1GW,{c["lvl"]},{c["name"]},{c["status"]},{c["score"]}%,{th["predicted_peak_c"]},{th["ec_fan_rpm"]}')
+        return {"ok": True, "csv": "\n".join(rows) + "\n"}
+    return {
+        "ok": True,
+        "schema": "ASTRA_COMMISSIONING_IST_CERT_V1",
+        "issued_ts": ts,
+        "geo": "36.0726 N, 79.7920 W (GREENSBORO-WEST)",
+        "platform": TWIN_CX["platform"],
+        "ai_thermal": th,
+        "cx_levels": TWIN_CX["cx_levels"]
+    }
