@@ -128,11 +128,19 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _vpath = self.path.split('?')[0]
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
-            if _vpath == '/api/coinbase/bot/status':
+            if _vpath == '/api/coinbase/bot/simulate':
+                from urllib.parse import parse_qs as _pqs
+                from vm_coinbase_bridge import evaluate_bot_order
+                _qs = _pqs(self.path.split('?', 1)[1]) if '?' in self.path else {}
+                _pair = _qs.get('pair', ['BTC-USD'])[0]
+                _side = _qs.get('side', ['BUY'])[0]
+                _usd = float(_qs.get('usd', ['25.0'])[0])
+                _payload = {'ok': True, 'simulation': evaluate_bot_order(_pair, _side, _usd)}
+            elif _vpath == '/api/coinbase/bot/status':
                 from vm_coinbase_bridge import get_bot_status
                 _payload = get_bot_status()
             elif _vpath == '/api/coinbase/sync':
