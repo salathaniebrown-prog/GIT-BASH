@@ -1,3 +1,8 @@
+from vm_ras_cxl import RasCxlController
+from vm_phys_twin import PhysicsOpenUsdTwin
+ras_cxl = RasCxlController()
+phys_twin = PhysicsOpenUsdTwin()
+from vm_ras_cxl import RasCxlController
 #!/usr/bin/env python3
 import argparse, gc, json, os, signal, sqlite3, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
