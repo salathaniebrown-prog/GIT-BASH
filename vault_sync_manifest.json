@@ -1,0 +1,59 @@
+{
+  "ts": 1798659116,
+  "node": "GREENSBORO-EARTH-CLONE-01",
+  "protection": "ACTIVE_WAL_HMAC_MERKLE",
+  "merkle_root": "d5bae1983cfaa4b7c5f1bacbf13f895a7a1161ba6aa7f4151905eeb4071d2651",
+  "hmac_sig": "fc9757630eaf45309a17aa885f2ad5794de9575d4fb10c16cc0723b7147f3d95",
+  "databases": [
+    {
+      "name": "astra_datalab.db",
+      "sha256": "c35f5a6c8d20c8292713d574c706388b30835b13bd8bd27e13d6d0d5dc77f528",
+      "bytes": 26025984
+    },
+    {
+      "name": "astra_kernel_wal.db",
+      "sha256": "79b0dfa35da958abaa98dccd38d4b2914ceefd7c660af5f147557bc6d2fbde1c",
+      "bytes": 196608
+    },
+    {
+      "name": "astra_v343_worlds.db",
+      "sha256": "7f2bf81678383f93fbada549b8db1198d7ee41c19de9656295003833f891b646",
+      "bytes": 22462464
+    },
+    {
+      "name": "astra_vdc_floor.db",
+      "sha256": "90a915d904e824185e802ca0dbd6808da12443bc6eb87bdd1bf2f6d66904b88e",
+      "bytes": 98304
+    },
+    {
+      "name": "astra_vdc_unified.db",
+      "sha256": "1387bd55d3479a2bf5482db1143c53ccd5701d5d94db3c9eb83046da3ca1ab20",
+      "bytes": 49152
+    },
+    {
+      "name": "crypto_platform.db",
+      "sha256": "f154638954d30c270b84f3ee38940db723d1d42b73042f3c9d4dab2d18663aff",
+      "bytes": 159744
+    },
+    {
+      "name": "nasa_compute_v1163.db",
+      "sha256": "8f3ac435fc8bbfebe1482a412eec70bba34a20763e161b80197a5667a08e88f7",
+      "bytes": 12288
+    },
+    {
+      "name": "telemetry_control.db",
+      "sha256": "2514d27e38852865cdeaf14ef2cfda5a2c1adfa473cc699c140efb885a3326a4",
+      "bytes": 28672
+    },
+    {
+      "name": "vdc_hsm_wal.db",
+      "sha256": "93df6bcdf5d62abfd9809b33c065beaa5e5c205dd125dc36aa16f5b78abbd3ff",
+      "bytes": 360448
+    },
+    {
+      "name": "vdc_ledger.db",
+      "sha256": "ce3e5f0248e16af102d12d686dbdcbae8cce0ef50aab24748a88532fda0d8db8",
+      "bytes": 663552
+    }
+  ]
+}
