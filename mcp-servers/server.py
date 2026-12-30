@@ -28,6 +28,26 @@ HANDLERS = [
     _safe_load("vm_fedramp_il5_hybrid", "handle_fedramp_rpc"),
 ]
 
+GET_RPC_ROUTES = {
+    "/api/agents": ("agents.status", {}),
+    "/api/x402/v2": ("x402.v2_matrix", {}),
+    "/api/x402/tiers": ("x402.v2_matrix", {}),
+    "/api/circle": ("circle.facilitator_status", {}),
+    "/api/nanopay": ("circle.facilitator_status", {}),
+    "/api/cctp": ("circle.facilitator_status", {}),
+    "/api/base": ("base.status", {}),
+    "/api/erpc": ("base.status", {}),
+    "/api/eurc": ("base.status", {}),
+    "/api/commerce": ("commerce.matrix", {}),
+    "/api/x402": ("x402.status", {}),
+    "/api/security": ("security.stack", {}),
+    "/api/tokens": ("tokens.status", {}),
+    "/api/crypto": ("tokens.status", {}),
+    "/api/claim": ("tokens.status", {}),
+    "/api/enterprise": ("cloud.enterprise", {}),
+    "/api/fedramp": ("fedramp.status", {"repos": 3}),
+}
+
 BASE_DIR = pathlib.Path.home() / "projects/GIT-BASH/mcp-servers"
 ALL_PORTS = [8355, 8311, 8323, 8350, 8080, 8099, 8460, 8462, 8464, 8466, 8468, 8470, 8472]
 
@@ -49,7 +69,7 @@ def _load_dashboard_html(port, path):
             banner = f"""
 <div id="portUnifiedStrip" style="position:fixed;bottom:0;left:0;right:0;background:rgba(4,12,24,0.96);border-top:1px solid #10b981;padding:4px 10px;font-family:monospace;font-size:11px;color:#6ee7b7;z-index:99999;display:flex;justify-content:space-between;flex-wrap:wrap;">
   <span><b>NODE :{port}{path}</b> // ALL 13 PORTS ONLINE (8080 · 8099 · 8311 · 8321 · 8323/robot · 8325 · 8350 · 8355 · 8460-8472)</span>
-  <span>CIRCLE FACILITATOR · NANOPAY · CCTP · BASE EURC · x402/POLYGON · FEDRAMP IL5 [ONLINE]</span>
+  <span>TRI-AGENT COUNCIL · CIRCLE/x402 V2 · BASE EURC · POLYGON · FEDRAMP IL5 [ONLINE]</span>
 </div>
 """
             return html.replace("</body>", banner + "\n</body>", 1) if "</body>" in html else (html + banner)
@@ -85,31 +105,12 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         port = self.server.server_address[1]
         p = self.path.split("?")[0]
+        if p in GET_RPC_ROUTES:
+            m, prm = GET_RPC_ROUTES[p]
+            self._send_json(200, _dispatch(m, prm))
+            return
         if p.startswith("/api/") or p in ("/health", "/status", "/metrics"):
-            if "/api/agents" in p:
-            self._send_json(200, _dispatch("agents.status", {}))
-            return
-        if "/api/x402/v2" in p or "/api/x402/tiers" in p:
-            self._send_json(200, _dispatch("x402.v2_matrix", {}))
-            return
-        if "/api/circle" in p or "/api/nanopay" in p or "/api/cctp" in p:
-                self._send_json(200, _dispatch("circle.facilitator_status", {}))
-            elif "/api/base" in p or "/api/erpc" in p or "/api/eurc" in p:
-                self._send_json(200, _dispatch("base.status", {}))
-            elif "/api/commerce" in p:
-                self._send_json(200, _dispatch("commerce.matrix", {}))
-            elif "/api/x402" in p:
-                self._send_json(200, _dispatch("x402.status", {}))
-            elif "/api/security" in p:
-                self._send_json(200, _dispatch("security.stack", {}))
-            elif any(k in p for k in ("/api/tokens", "/api/crypto", "/api/claim")):
-                self._send_json(200, _dispatch("tokens.status", {}))
-            elif "/api/enterprise" in p:
-                self._send_json(200, _dispatch("cloud.enterprise", {}))
-            elif "/api/fedramp" in p:
-                self._send_json(200, _dispatch("fedramp.status", {"repos": 3}))
-            else:
-                self._send_json(200, {"ok": True, "port": port, "status": "ONLINE", "ports": ALL_PORTS})
+            self._send_json(200, {"ok": True, "port": port, "status": "ONLINE", "ports": ALL_PORTS})
             return
         self._send_html(_load_dashboard_html(port, p))
 

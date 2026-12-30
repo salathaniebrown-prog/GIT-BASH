@@ -1574,6 +1574,23 @@ async function toggleTriAgentMap(){
 }
 </script>
 
+
+<div id="triAgentLiveBadge" style="position:fixed;top:200px;left:8px;background:rgba(6,22,28,0.95);border:1px solid #34d399;border-radius:6px;padding:5px 9px;font-family:monospace;font-size:10px;color:#a7f3d0;z-index:9999;">
+  <b>7-MODEL MESH // TRI-AGENT STREAM:</b> <span id="triAgentStreamTxt">Builder(qwen3/gemini) -> Trader(x402 80/20) -> Skeptic(IL5/WAL) [ACTIVE]</span>
+</div>
+<script>
+setInterval(async ()=>{
+  try{
+    const r = await (await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:125,method:'agents.status',params:{}})})).json();
+    const runs = r.result?.recent_merged_runs || Array.of();
+    const el = document.getElementById('triAgentStreamTxt');
+    if(el && runs.length){
+      el.textContent = `LAST SEAL [${runs[0].run_id}] ${runs[0].intent} -> ${runs[0].skeptic}`;
+    }
+  }catch(e){}
+}, 5000);
+</script>
+
 </body></html>
 <script>
 (function(){
