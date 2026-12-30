@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "ts": 1798672969,
+  "ts": 1798672987,
   "seal_status": "CRYPTOGRAPHICALLY_SEALED_FOREVER",
   "node": "GREENSBORO-MASTER-CONTROL-01",
-  "bundle_sha256": "f35042f6efabff0a717d2db89dd36eacfcadee4d4bfef524353c09b7b024bf18",
+  "bundle_sha256": "6b8371bc936742dc02848f8a034154ebf70ffd17736e1c224f9e9763f57f896d",
   "module_count": 11,
   "module_sha256_manifest": {
-    "server.py": "6e97376a4736d0322104823abc5f17d3daaf087017bb204e94aafc43d60d73e9",
+    "server.py": "14c1d9ffa6749ae24329af0faabc668a240f435a1e2a46b12f0b30907fc1d3d4",
     "vault_sync_guardian.py": "1bdfcbde8f4ba2e4d529353fc1c6a6165e5565f2833b6ce0f80afba137b6d48d",
     "vm_coinbase_bridge.py": "2bd473f98bb81112b16f33098475d4ee4676045d861227cdf0c56b20cfd1e31a",
     "proxmox_mmu_datacenter.py": "6b8c95a79972693a947a8fe525ee9edca09b899852364e61ca83213f3bf08df6",
@@ -16,7 +16,7 @@
     "vfio_gpu_desktop_engine.py": "528c15b04fe3c9a2d8d54ee2b62d9ffd8f180d0eab99c2788f6ef48ad99be395",
     "gpu_partitioning_vws_engine.py": "ec7cf80ff54165e61686fe40d1a2722ed6fd44ca6c2446d5882db3e068539c4b",
     "system_overview_aggregator.py": "ff1ef81dc50caa6e5f85ea6d086f5115f0e17961a62ee742dbd86a274a6790f7",
-    "single_gpu_parsec_seal.py": "0b050b7e01e4ac913790e7726cf8afa91983c6fed6bf5bddc9ad5e233e80ad6c"
+    "single_gpu_parsec_seal.py": "22c922d2c70ac61a25827a144d1e20c7c9b43d42f40aaa2766b8df64a66111f7"
   },
   "single_gpu_and_parsec": {
     "preflight_gate": "REQUIRED: VM state == 'shut off' AND active checkpoints/snapshots == 0 before PCIe GPU-P / VFIO assignment",

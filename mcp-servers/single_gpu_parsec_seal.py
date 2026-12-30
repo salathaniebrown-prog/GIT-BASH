@@ -99,3 +99,27 @@ modprobe vfio-pci
 
 if __name__ == "__main__":
     print(json.dumps(generate_sealed_receipt(), indent=2))
+
+def verify_sealed_receipt():
+    if not RECEIPT_PATH.exists():
+        return {"ok": False, "verified": False, "reason": "RECEIPT_MISSING"}
+    saved = json.loads(RECEIPT_PATH.read_text(encoding="utf-8"))
+    expected_map = saved.get("module_sha256_manifest", {})
+    mismatches = []
+    for mod, exp_hash in expected_map.items():
+        fp = MCP_DIR / mod
+        if not fp.exists():
+            mismatches.append({"module": mod, "issue": "MISSING"})
+            continue
+        actual = hashlib.sha256(fp.read_bytes()).hexdigest()
+        if actual != exp_hash:
+            mismatches.append({"module": mod, "issue": "HASH_DRIFT"})
+    return {
+        "ok": True,
+        "ts": int(time.time()),
+        "verified": len(mismatches) == 0,
+        "status": "SEAL_INTACT_100PCT" if not mismatches else "SEAL_DRIFT_DETECTED",
+        "modules_checked": len(expected_map),
+        "bundle_sha256": saved.get("bundle_sha256"),
+        "mismatches": mismatches,
+    }
