@@ -128,7 +128,35 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _vpath = self.path.split('?')[0]
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts'):
+            import json as _json, sqlite3 as _sql
+            from pathlib import Path as _P
+            from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
+            if _vpath == '/api/vault/rotate':
+                _payload = rotate_hmac_key()
+            elif _vpath == '/api/vault/ledger':
+                _db = _P.home() / 'projects' / 'GIT-BASH' / 'astra_datalab.db'
+                _rows = []
+                if _db.exists():
+                    _c = _sql.connect(f'file:{_db}?mode=ro', uri=True, timeout=5)
+                    _rows = [dict(zip(['id','ts','merkle_root','hmac_sig','db_count','status'], r)) for r in _c.execute('SELECT id, ts, merkle_root, hmac_sig, db_count, status FROM vault_sync_ledger ORDER BY id DESC LIMIT 15').fetchall()]
+                    _c.close()
+                _payload = {'ok': True, 'ledger': _rows}
+            elif _vpath == '/api/vault/alerts':
+                _alerts = []
+                if ALERT_LOG.exists():
+                    _lines = ALERT_LOG.read_text(encoding='utf-8').splitlines()[-20:]
+                    _alerts = [_json.loads(x) for x in _lines if x.strip()]
+                _payload = {'ok': True, 'alert_count': len(_alerts), 'alerts': _alerts}
+            else:
+                _payload = run_vault_sync()
+            _raw = _json.dumps(_payload).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(_raw)))
+            self.end_headers()
+            self.wfile.write(_raw)
+            return
             import sqlite3
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key
