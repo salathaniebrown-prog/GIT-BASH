@@ -1,0 +1,40 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: "astra-mdt-grpc-collector"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["127.0.0.1:8355", "127.0.0.1:8090", "127.0.0.1:8099"]
+        labels:
+          site: "greensboro-dc-01"
+          transport: "grpc-protobuf-mdt"
+
+  - job_name: "proxmox-pve-nodes"
+    metrics_path: "/pve"
+    params:
+      module: ["default"]
+      cluster: ["1"]
+      node: ["1"]
+    static_configs:
+      - targets:
+          - "192.168.1.101"
+          - "192.168.1.102"
+        labels:
+          site: "greensboro-dc-02"
+          hardware: "epyc-512gb"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: "127.0.0.1:9221"
+
+# --- GRAFANA DATA SOURCE VERIFICATION & REGEX HOST FILTERING ---
+# 1. Grafana Data Source URL: http://127.0.0.1:9090 (Access: Server / Default)
+# 2. Verify Data Flow (PromQL): up{job=~"astra-mdt-grpc-collector|proxmox-pve-nodes"}
+# 3. Filter Specific Host Subsets via Regex (=~):
+#    - EPYC Cluster Subset: node_memory_MemAvailable_bytes{instance=~"192\\.168\\.1\\.10[1-2].*"}
+#    - Local Termux Cockpit: process_resident_memory_bytes{instance=~"127\\.0\\.0\\.1:(8355|8090|8099)"}

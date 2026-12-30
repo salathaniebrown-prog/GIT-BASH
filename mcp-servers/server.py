@@ -128,11 +128,14 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _vpath = self.path.split('?')[0]
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
-            if _vpath == '/api/proxmox/ops':
+            if _vpath == '/api/telemetry/mdt':
+                from mdt_grpc_telemetry import build_mdt_telemetry_state
+                _payload = build_mdt_telemetry_state()
+            elif _vpath == '/api/proxmox/ops':
                 from proxmox_ops_oracle_engine import build_proxmox_oracle_ops
                 _payload = build_proxmox_oracle_ops()
             elif _vpath == '/api/proxmox/mmu':
