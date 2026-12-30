@@ -11,6 +11,8 @@ def load_sentinel_env():
         "COINBASE_API_SECRET": os.environ.get("COINBASE_API_SECRET", "").strip(),
         "COINBASE_ACCOUNT_ID": os.environ.get("COINBASE_ACCOUNT_ID", "").strip(),
         "COINBASE_SANDBOX_MODE": os.environ.get("COINBASE_SANDBOX_MODE", "true").strip(),
+        "COINBASE_MAX_ORDER_USD": os.environ.get("COINBASE_MAX_ORDER_USD", "50.0").strip(),
+        "COINBASE_ALLOWED_PAIRS": os.environ.get("COINBASE_ALLOWED_PAIRS", "BTC-USD,ETH-USD,SOL-USD").strip(),
     }
     if ENV_FILE.exists():
         for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
@@ -65,6 +67,58 @@ def record_sync_event(ts, mode, status, btc_price, account_count):
     conn.commit()
     conn.close()
 
+def evaluate_bot_order(product_id, side, usd_amount):
+    cfg = load_sentinel_env()
+    sandbox = cfg["COINBASE_SANDBOX_MODE"].lower() == "true"
+    max_usd = float(cfg["COINBASE_MAX_ORDER_USD"] or 50.0)
+    allowed = [p.strip().upper() for p in cfg["COINBASE_ALLOWED_PAIRS"].split(",") if p.strip()]
+    pair = product_id.strip().upper()
+
+    if pair not in allowed:
+        return {"approved": False, "reason": f"PAIR_BLOCKED:{pair}", "allowed_pairs": allowed}
+    if float(usd_amount) <= 0 or float(usd_amount) > max_usd:
+        return {"approved": False, "reason": f"EXCEEDS_MAX_ORDER_USD:{usd_amount}>{max_usd}", "max_order_usd": max_usd}
+    if not sandbox and (not cfg["COINBASE_API_KEY"] or not cfg["COINBASE_API_SECRET"]):
+        return {"approved": False, "reason": "MISSING_LIVE_CREDENTIALS"}
+
+    return {
+        "approved": True,
+        "execution_mode": "SANDBOX_SIMULATED" if sandbox else "LIVE_GUARDED",
+        "product_id": pair,
+        "side": side.upper(),
+        "usd_amount": float(usd_amount),
+        "max_order_usd": max_usd,
+    }
+
+def get_bot_status():
+    cfg = load_sentinel_env()
+    sandbox = cfg["COINBASE_SANDBOX_MODE"].lower() == "true"
+    max_usd = float(cfg["COINBASE_MAX_ORDER_USD"] or 50.0)
+    allowed = [p.strip().upper() for p in cfg["COINBASE_ALLOWED_PAIRS"].split(",") if p.strip()]
+    recent_runs = []
+    if DB_PATH.exists():
+        try:
+            conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, timeout=5)
+            rows = conn.execute(
+                "SELECT id, ts, mode, status, btc_usd, accounts FROM coinbase_vm_sync_ledger ORDER BY id DESC LIMIT 5"
+            ).fetchall()
+            conn.close()
+            recent_runs = [dict(zip(["id", "ts", "mode", "status", "btc_usd", "accounts"], r)) for r in rows]
+        except Exception:
+            pass
+    return {
+        "ok": True,
+        "ts": int(time.time()),
+        "vm_host": socket.gethostname(),
+        "guard_posture": "SANDBOX_LOCKED" if sandbox else "LIVE_CAP_ENFORCED",
+        "sandbox_lock": sandbox,
+        "max_order_usd": max_usd,
+        "allowed_pairs": allowed,
+        "credentials_loaded": bool(cfg["COINBASE_API_KEY"] and cfg["COINBASE_API_SECRET"]),
+        "sample_guard_check": evaluate_bot_order("BTC-USD", "BUY", min(10.0, max_usd)),
+        "recent_sync_ledger": recent_runs,
+    }
+
 def sync_coinbase_vm():
     ts = int(time.time())
     cfg = load_sentinel_env()
@@ -93,7 +147,6 @@ def sync_coinbase_vm():
         record_sync_event(ts, res["mode"], "AWAITING_CDP_KEYS", 0.0, 0)
         return res
 
-    # Primary path: Official coinbase-advanced-py SDK
     if sdk_installed:
         try:
             from coinbase.rest import RESTClient
@@ -119,7 +172,6 @@ def sync_coinbase_vm():
     else:
         sdk_err = "SDK_NOT_INSTALLED"
 
-    # Fallback path: Direct CDP ES256 JWT Bearer Request (v2 Platform or v3 Brokerage)
     host = "https://coinbase.com" if account_id else "https://coinbase.com"
     path = f"/platform/v2/accounts/{account_id}" if account_id else "/api/v3/brokerage/accounts"
     token = build_cdp_jwt(api_key, api_secret, "GET", host, path)
@@ -171,4 +223,4 @@ def sync_coinbase_vm():
         return res
 
 if __name__ == "__main__":
-    print(json.dumps(sync_coinbase_vm(), indent=2))
+    print(json.dumps({"sync": sync_coinbase_vm(), "bot_guard": get_bot_status()}, indent=2))
