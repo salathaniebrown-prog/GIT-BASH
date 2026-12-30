@@ -3437,3 +3437,83 @@ async function dlUsdaTwin(){
   pollTelemetry();
 }
 </script>
+<script>
+(function(){
+  const hdrBtns = document.querySelector('h1').parentElement.querySelector('div');
+  const bimBtn = document.createElement('button');
+  bimBtn.textContent = 'BIM 20MW';
+  bimBtn.style.cssText = 'background:#06b6d4;color:#020617;font-size:10px';
+  bimBtn.onclick = openBimModal;
+  hdrBtns.prepend(bimBtn);
+})();
+
+async function openBimModal(){
+  const mb = document.getElementById('mBody');
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('mTitle').textContent = '20 MW DATA CENTER // BIM 3D & IOT DIGITAL TWIN';
+  mb.textContent = 'Loading BIM LOD-500 MEP corridors, IoT sensors & 6-phase build sequence...';
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.status',params:{}})});
+  const res = (await r.json()).result;
+  mb.innerHTML = '';
+  if(!res.ok){ mb.textContent = 'BIM data unavailable'; return; }
+  const b = res.bim, iot = res.iot_twin;
+
+  mb.appendChild(mkRow(
+    b.lod,
+    '(' + b.clash_status + ')',
+    null,
+    [
+      ['CLASH AUDIT', '#10b981', '#022c22', runBimAudit],
+      ['EXPORT .USDA', '#38bdf8', '#020617', dlBimUsda]
+    ]
+  ));
+
+  const iotBox = document.createElement('div');
+  iotBox.style.cssText = 'background:#020617;border:1px solid #06b6d4;padding:7px;border-radius:4px;margin:8px 0;color:#67e8f9';
+  iotBox.textContent = 'IOT DIGITAL TWIN (' + iot.active_sensors + ' Sensors) | Cold Aisle: ' + iot.cold_aisle_c + 'C | Hot Aisle: ' + iot.hot_aisle_c + 'C | Pressure: ' + iot.differential_pressure_pa + ' Pa | Vib: ' + iot.slab_vibration_mm_s + ' mm/s';
+  mb.appendChild(iotBox);
+
+  const h1 = document.createElement('b'); h1.style.color='#f59e0b'; h1.textContent='20 MW LAND-TO-SERVER CONSTRUCTION SEQUENCE (ACTIVE: PHASE 0' + b.current_phase + ')'; mb.appendChild(h1);
+  b.phases_20mw.forEach(ph => {
+    const done = ph.phase <= b.current_phase;
+    mb.appendChild(mkRow(
+      (done ? '[BUILT] ' : '[PENDING] ') + ph.name,
+      '(' + ph.mw + ' MW | ' + ph.pct + '%)',
+      null,
+      [['STEP TO P0' + ph.phase, done ? '#10b981' : '#334155', done ? '#022c22' : '#fff', () => setBimPhase(ph.phase)]]
+    ));
+    const d = document.createElement('div');
+    d.style.cssText = 'font-size:10px;color:#94a3b8;padding:2px 0 6px 4px';
+    d.textContent = ph.desc;
+    mb.appendChild(d);
+  });
+
+  const h2 = document.createElement('b'); h2.style.cssText='display:block;margin-top:6px;color:#a855f7'; h2.textContent='3D BIM MEP ROUTING & CLEARANCE VERIFICATION'; mb.appendChild(h2);
+  b.mep_corridors.forEach(c => {
+    mb.appendChild(mkRow(c.id, '(Clearance: ' + c.clearance_mm + 'mm | Clashes: ' + c.clashes + ' | ' + c.status + ')', null, []));
+  });
+}
+
+async function setBimPhase(phase){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.phase',params:{phase}})});
+  openBimModal();
+  pollTelemetry();
+}
+
+async function runBimAudit(){
+  await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.clash_audit',params:{}})});
+  openBimModal();
+  pollTelemetry();
+}
+
+async function dlBimUsda(){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.export_usda',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('BIM USDA export failed');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([res.usda], {type: 'text/plain'}));
+  a.download = 'dc_20mw_bim_phase.usda';
+  a.click();
+  pollTelemetry();
+}
+</script>
