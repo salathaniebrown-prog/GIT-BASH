@@ -128,6 +128,48 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _vpath = self.path.split('?')[0]
+        if _vpath == '/metrics':
+            from proxmox_mmu_datacenter import read_proc_mem_dstat
+            from proxmox_ops_oracle_engine import get_live_storage_and_inodes
+            from mdt_grpc_telemetry import sample_top_processes
+            from vault_sync_guardian import probe_mesh_ports
+            _m = read_proc_mem_dstat()
+            _s = get_live_storage_and_inodes()
+            _p = sample_top_processes(1)
+            _ports = probe_mesh_ports()
+            _top_cpu = _p[0]['cpu_pct'] if _p else 0.0
+            _top_rss = _p[0]['rss_mb'] if _p else 0.0
+            _lines = [
+                '# HELP astra_host_ram_used_mb Live host RAM used in megabytes',
+                '# TYPE astra_host_ram_used_mb gauge',
+                f'astra_host_ram_used_mb{{node="greensboro-dc-01"}} {_m.get("host_ram_used_mb", 0)}',
+                '# HELP astra_host_ram_avail_mb Live host RAM available in megabytes',
+                '# TYPE astra_host_ram_avail_mb gauge',
+                f'astra_host_ram_avail_mb{{node="greensboro-dc-01"}} {_m.get("host_ram_avail_mb", 0)}',
+                '# HELP astra_mmu_minor_page_faults_total Total MMU minor page faults',
+                '# TYPE astra_mmu_minor_page_faults_total counter',
+                f'astra_mmu_minor_page_faults_total{{node="greensboro-dc-01"}} {_m.get("page_faults_minor", 0)}',
+                '# HELP astra_storage_free_gb Free disk space in gigabytes',
+                '# TYPE astra_storage_free_gb gauge',
+                f'astra_storage_free_gb{{node="greensboro-dc-01"}} {_s.get("free_gb", 0)}',
+                '# HELP astra_earth_clone_active_ports Active local mesh TCP ports',
+                '# TYPE astra_earth_clone_active_ports gauge',
+                f'astra_earth_clone_active_ports{{node="greensboro-dc-01"}} {len(_ports)}',
+                '# HELP astra_htop_top_process_cpu_pct Top process CPU percentage',
+                '# TYPE astra_htop_top_process_cpu_pct gauge',
+                f'astra_htop_top_process_cpu_pct{{node="greensboro-dc-01"}} {_top_cpu}',
+                '# HELP astra_htop_top_process_rss_mb Top process RSS memory in MB',
+                '# TYPE astra_htop_top_process_rss_mb gauge',
+                f'astra_htop_top_process_rss_mb{{node="greensboro-dc-01"}} {_top_rss}',
+                ''
+            ]
+            _body = '\n'.join(_lines).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8')
+            self.send_header('Content-Length', str(len(_body)))
+            self.end_headers()
+            self.wfile.write(_body)
+            return
         if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P

@@ -1,0 +1,166 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Host RAM Used vs Available (MB) \u2014 Regex Host Filter",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "astra_host_ram_used_mb{instance=~\"$host_subset\"}",
+          "legendFormat": "RAM Used ({{instance}})",
+          "refId": "A"
+        },
+        {
+          "expr": "astra_host_ram_avail_mb{instance=~\"$host_subset\"}",
+          "legendFormat": "RAM Avail ({{instance}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "MMU Minor Page Fault Rate (faults/sec)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "rate(astra_mmu_minor_page_faults_total{instance=~\"$host_subset\"}[1m])",
+          "legendFormat": "MMU Faults/s ({{instance}})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Free Disk Capacity (GB)",
+      "type": "stat",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "astra_storage_free_gb{instance=~\"$host_subset\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Active Earth-Clone Mesh Ports",
+      "type": "stat",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 6,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "astra_earth_clone_active_ports{instance=~\"$host_subset\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Top htop Process CPU (%)",
+      "type": "gauge",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "astra_htop_top_process_cpu_pct{instance=~\"$host_subset\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Top htop Process RSS Memory (MB)",
+      "type": "gauge",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "astra_htop_top_process_rss_mb{instance=~\"$host_subset\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [
+    "proxmox",
+    "epyc",
+    "mdt-grpc",
+    "mmu",
+    "greensboro"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "host_subset",
+        "label": "Host Subset (=~ Regex)",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "query": "label_values(up, instance)",
+        "regex": "/^(127\\.0\\.0\\.1:(8355|8090|8099)|192\\.168\\.1\\.10[1-2].*)$/",
+        "includeAll": true,
+        "multi": true,
+        "refresh": 2,
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "title": "ASTRA Proxmox EPYC 512GB + gRPC MDT + MMU Telemetry",
+  "uid": "astra-epyc-mdt-mmu-v1",
+  "version": 1
+}
