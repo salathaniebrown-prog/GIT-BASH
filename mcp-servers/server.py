@@ -170,11 +170,15 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(_body)
             return
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt', '/api/network/fabric-cli', '/api/network/napalm-audit', '/api/network/ansible-playbook', '/api/virtualization/vfio-gpu'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt', '/api/network/fabric-cli', '/api/network/napalm-audit', '/api/network/ansible-playbook', '/api/virtualization/vfio-gpu', '/api/virtualization/vfio-xml'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
-            if _vpath == '/api/virtualization/vfio-gpu':
+            if _vpath == '/api/virtualization/vfio-xml':
+                from pathlib import Path as _XP
+                _xf = _XP.home() / 'projects/GIT-BASH/infra_blueprints/win11_q35_vfio_gpu.xml'
+                _payload = {'ok': True, 'xml': _xf.read_text() if _xf.exists() else ''}
+            elif _vpath == '/api/virtualization/vfio-gpu':
                 from vfio_gpu_desktop_engine import build_vfio_gpu_payload
                 _payload = build_vfio_gpu_payload()
             elif _vpath == '/api/network/ansible-playbook':
