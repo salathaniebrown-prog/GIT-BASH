@@ -1245,6 +1245,25 @@ async function openEnterpriseModal(){
 }
 </script>
 
+<button onclick="openEnterpriseModal()" style="background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px;">HPE MORPHEUS // VMWARE vSAN</button>
+<div id="entCloudModal" style="display:none;position:fixed;inset:8% 6%;background:#071024;border:1px solid #3b82f6;border-radius:8px;padding:14px;z-index:9999;color:#dbeafe;font-family:monospace;overflow:auto;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d4ed8;padding-bottom:8px;">
+    <b>HPE PRIVATE CLOUD + MORPHEUS CMP // VMWARE vSPHERE 8 + vSAN ESA</b>
+    <button onclick="document.getElementById('entCloudModal').style.display='none'" style="background:#7f1d1d;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
+  </div>
+  <pre id="entCloudOut" style="font-size:11px;white-space:pre-wrap;margin-top:10px;">Loading HPE Morpheus &amp; VMware vSAN telemetry...</pre>
+</div>
+<script>
+async function openEnterpriseModal(){
+  document.getElementById('entCloudModal').style.display='block';
+  try{
+    const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:30,method:'cloud.enterprise',params:{}})});
+    const j = await r.json();
+    document.getElementById('entCloudOut').textContent = JSON.stringify(j.result || j, null, 2);
+  }catch(e){ document.getElementById('entCloudOut').textContent = 'RPC Error: ' + e; }
+}
+</script>
+
 </body></html>
 <script>
 (function(){
