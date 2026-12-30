@@ -1,5 +1,4 @@
-import socket
-import json, os, pathlib, sys, threading
+import json, os, pathlib, socket, sys, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 try:
@@ -16,6 +15,7 @@ def _safe_load(mod_name, fn_name):
         return lambda method, params=None: None
 
 HANDLERS = [
+    _safe_load("vm_circle_facilitator_nanopay", "handle_circle_facilitator_rpc"),
     _safe_load("vm_base_l2_erpc_eurc", "handle_base_erpc_rpc"),
     _safe_load("vm_global_commerce_polygon_cloud", "handle_commerce_polygon_rpc"),
     _safe_load("vm_x402_agentic_settlements", "handle_x402_rpc"),
@@ -47,7 +47,7 @@ def _load_dashboard_html(port, path):
             banner = f"""
 <div id="portUnifiedStrip" style="position:fixed;bottom:0;left:0;right:0;background:rgba(4,12,24,0.96);border-top:1px solid #10b981;padding:4px 10px;font-family:monospace;font-size:11px;color:#6ee7b7;z-index:99999;display:flex;justify-content:space-between;flex-wrap:wrap;">
   <span><b>NODE :{port}{path}</b> // ALL 13 PORTS ONLINE (8080 · 8099 · 8311 · 8321 · 8323/robot · 8325 · 8350 · 8355 · 8460-8472)</span>
-  <span>FEDRAMP IL5 · HPE/VMWARE · BR0/WI-FI · NUTANIX/TELEPORT · VEEAM WORM · x402/POLYGON [ONLINE]</span>
+  <span>CIRCLE FACILITATOR · NANOPAY · CCTP · BASE EURC · x402/POLYGON · FEDRAMP IL5 [ONLINE]</span>
 </div>
 """
             return html.replace("</body>", banner + "\n</body>", 1) if "</body>" in html else (html + banner)
@@ -84,10 +84,11 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         p = self.path.split("?")[0]
         if p.startswith("/api/") or p in ("/health", "/status", "/metrics"):
-            if "/api/base" in p or "/api/erpc" in p or "/api/eurc" in p:
-            self._send_json(200, _dispatch("base.status", {}))
-            return
-        if "/api/commerce" in p:
+            if "/api/circle" in p or "/api/nanopay" in p or "/api/cctp" in p:
+                self._send_json(200, _dispatch("circle.facilitator_status", {}))
+            elif "/api/base" in p or "/api/erpc" in p or "/api/eurc" in p:
+                self._send_json(200, _dispatch("base.status", {}))
+            elif "/api/commerce" in p:
                 self._send_json(200, _dispatch("commerce.matrix", {}))
             elif "/api/x402" in p:
                 self._send_json(200, _dispatch("x402.status", {}))
