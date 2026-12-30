@@ -114,3 +114,79 @@ def handle_enterprise_cloud_rpc(method, params=None):
         _STATE["recent_jobs"].append(ev)
         return {"ok": True, "rebalance": ev}
     return _orig_cloud_rpc(method, params)
+
+import json as _js, pathlib as _pl, sqlite3 as _sq
+
+_DB_PATH = _pl.Path.home() / "projects/GIT-BASH/telemetry/astra_datalab.db"
+
+def _db_conn():
+    _DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    con = _sq.connect(str(_DB_PATH), timeout=30.0)
+    con.execute("PRAGMA journal_mode=WAL;")
+    con.execute("PRAGMA synchronous=NORMAL;")
+    con.execute("PRAGMA busy_timeout=30000;")
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS enterprise_cloud_state (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            active_vms INTEGER NOT NULL,
+            drs_score_pct REAL NOT NULL,
+            vmotion_migrations INTEGER NOT NULL
+        );
+    """)
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS enterprise_cloud_jobs (
+            seq INTEGER PRIMARY KEY AUTOINCREMENT,
+            job_id TEXT NOT NULL,
+            action TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            ts INTEGER NOT NULL
+        );
+    """)
+    con.execute("""
+        INSERT OR IGNORE INTO enterprise_cloud_state (id, active_vms, drs_score_pct, vmotion_migrations)
+        VALUES (1, 184, 98.4, 12);
+    """)
+    con.commit()
+    return con
+
+def _load_db_state():
+    try:
+        con = _db_conn()
+        row = con.execute("SELECT active_vms, drs_score_pct, vmotion_migrations FROM enterprise_cloud_state WHERE id=1").fetchone()
+        if row:
+            _STATE["active_vms"], _STATE["drs_score_pct"], _STATE["vmotion_migrations"] = int(row[0]), float(row[1]), int(row[2])
+        jobs = con.execute("SELECT payload_json FROM enterprise_cloud_jobs ORDER BY seq DESC LIMIT 5").fetchall()
+        _STATE["recent_jobs"] = [_js.loads(r[0]) for r in reversed(jobs)]
+        con.close()
+    except Exception:
+        pass
+
+def _save_db_state(job_obj=None):
+    try:
+        con = _db_conn()
+        con.execute(
+            "UPDATE enterprise_cloud_state SET active_vms=?, drs_score_pct=?, vmotion_migrations=? WHERE id=1",
+            (_STATE["active_vms"], _STATE["drs_score_pct"], _STATE["vmotion_migrations"]),
+        )
+        if job_obj:
+            con.execute(
+                "INSERT INTO enterprise_cloud_jobs (job_id, action, payload_json, ts) VALUES (?, ?, ?, ?)",
+                (job_obj["job_id"], job_obj["action"], _js.dumps(job_obj), int(job_obj["ts"])),
+            )
+            con.execute("DELETE FROM enterprise_cloud_jobs WHERE seq NOT IN (SELECT seq FROM enterprise_cloud_jobs ORDER BY seq DESC LIMIT 100)")
+        con.commit()
+        con.close()
+    except Exception:
+        pass
+
+_load_db_state()
+
+_prev_cloud_rpc = handle_enterprise_cloud_rpc
+def handle_enterprise_cloud_rpc(method, params=None):
+    _load_db_state()
+    res = _prev_cloud_rpc(method, params)
+    if method == "cloud.provision" and res and res.get("ok"):
+        _save_db_state(res.get("job"))
+    elif method == "cloud.rebalance" and res and res.get("ok"):
+        _save_db_state(res.get("rebalance"))
+    return res
