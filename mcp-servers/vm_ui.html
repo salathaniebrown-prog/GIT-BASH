@@ -1233,6 +1233,29 @@ setTimeout(pollHybridMesh, 800);
     <button onclick="document.getElementById('entCloudModal').style.display='none'" style="background:#7f1d1d;color:#fff;border:none;padding:4px 10px;border-radius:4px;">X</button>
   </div>
   <pre id="entCloudOut" style="font-size:11px;white-space:pre-wrap;margin-top:10px;">Loading HPE Morpheus &amp; VMware vSAN telemetry...</pre>
+<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+  <button onclick="runMorpheusProvision()" style="background:#059669;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-weight:700;cursor:pointer;">+ PROVISION HPE/MORPHEUS VM</button>
+  <button onclick="runVsphereRebalance()" style="background:#2563eb;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-weight:700;cursor:pointer;">vSPHERE DRS / vMOTION REBALANCE</button>
+</div>
+<script>
+async function runMorpheusProvision(){
+  const out = document.getElementById('entCloudOut');
+  try{
+    const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:31,method:'cloud.provision',params:{vcpu:32,ram_gb:256,nvme_tb:2.0}})});
+    const j = await r.json();
+    out.textContent = 'PROVISIONED -> ' + JSON.stringify(j.result || j, null, 2) + '\n\n' + out.textContent;
+  }catch(e){ out.textContent = 'RPC Error: ' + e; }
+}
+async function runVsphereRebalance(){
+  const out = document.getElementById('entCloudOut');
+  try{
+    const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:32,method:'cloud.rebalance',params:{}})});
+    const j = await r.json();
+    out.textContent = 'DRS REBALANCED -> ' + JSON.stringify(j.result || j, null, 2) + '\n\n' + out.textContent;
+  }catch(e){ out.textContent = 'RPC Error: ' + e; }
+}
+</script>
+
 </div>
 <script>
 async function openEnterpriseModal(){

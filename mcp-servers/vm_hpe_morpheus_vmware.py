@@ -62,3 +62,55 @@ def handle_enterprise_cloud_rpc(method, params=None):
             "ts": int(time.time()),
         }
     return None
+
+import random as _rnd
+
+_STATE = {
+    "active_vms": 184,
+    "drs_score_pct": 98.4,
+    "vmotion_migrations": 12,
+    "recent_jobs": [],
+}
+
+_orig_cloud_stack = get_enterprise_cloud_stack
+def get_enterprise_cloud_stack():
+    data = _orig_cloud_stack()
+    data["hpe_private_cloud_morpheus"]["morpheus_automation"]["active_vms"] = _STATE["active_vms"]
+    data["vmware_enterprise_stack"]["vsphere_compute"]["drs_balance_pct"] = _STATE["drs_score_pct"]
+    data["vmware_enterprise_stack"]["vsphere_compute"]["vmotion_migrations"] = _STATE["vmotion_migrations"]
+    data["recent_jobs"] = _STATE["recent_jobs"][-5:]
+    return data
+
+_orig_cloud_rpc = handle_enterprise_cloud_rpc
+def handle_enterprise_cloud_rpc(method, params=None):
+    params = params or {}
+    if method == "cloud.provision":
+        _STATE["active_vms"] += 1
+        job = {
+            "job_id": str(uuid.uuid4())[:13],
+            "action": "MORPHEUS_PROVISION_VM",
+            "stack": params.get("stack", "HPE-Synergy-vSphere8-vSAN-ESA"),
+            "name": params.get("name", f"astra-gpu-node-{_STATE['active_vms']}"),
+            "vcpu": int(params.get("vcpu", 32)),
+            "ram_gb": int(params.get("ram_gb", 256)),
+            "nvme_tb": float(params.get("nvme_tb", 2.0)),
+            "state": "DEPLOYED_READY",
+            "ts": int(time.time()),
+        }
+        _STATE["recent_jobs"].append(job)
+        return {"ok": True, "active_vms": _STATE["active_vms"], "job": job}
+    if method == "cloud.rebalance":
+        _STATE["vmotion_migrations"] += _rnd.randint(2, 5)
+        _STATE["drs_score_pct"] = round(min(99.9, _STATE["drs_score_pct"] + _rnd.uniform(0.2, 0.6)), 2)
+        ev = {
+            "job_id": str(uuid.uuid4())[:13],
+            "action": "VSPHERE_DRS_VMOTION_REBALANCE",
+            "drs_balance_pct": _STATE["drs_score_pct"],
+            "vmotion_migrations": _STATE["vmotion_migrations"],
+            "vsan_resync_ms": round(_rnd.uniform(0.14, 0.24), 2),
+            "state": "BALANCED",
+            "ts": int(time.time()),
+        }
+        _STATE["recent_jobs"].append(ev)
+        return {"ok": True, "rebalance": ev}
+    return _orig_cloud_rpc(method, params)
