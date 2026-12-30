@@ -3977,3 +3977,27 @@ async function openGuardModal(heal){
   mb.appendChild(mkRow('EXPOSED INTERFACES (0.0.0.0)', res.exposed_ports.length ? '[' + res.exposed_ports.join(', ') + ']' : 'NONE (0 EXPOSED)', null, []));
 }
 </script>
+<script>
+const _prevGuardOpen = openGuardModal;
+openGuardModal = async function(heal){
+  await _prevGuardOpen(heal);
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'guard.verify',params:{}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return;
+  const mb = document.getElementById('mBody');
+  const ok = res.status === 'MAIN_LOCKED_INTACT';
+  mb.insertBefore(mkRow(
+    'MAIN BASELINE [' + res.status + ']',
+    '(Seal: ' + res.baseline_seal + ' | Drift: ' + res.tampered_files.length + ')',
+    null,
+    [
+      ['VERIFY MAIN', '#0284c7', '#fff', () => openGuardModal(false)],
+      ['SEAL MAIN LOCK', '#a855f7', '#fff', async () => {
+        await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'guard.lock',params:{}})});
+        openGuardModal(false);
+        pollTelemetry();
+      }]
+    ]
+  ), mb.children[1] || null);
+};
+</script>
