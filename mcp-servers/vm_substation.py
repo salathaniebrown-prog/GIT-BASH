@@ -36,67 +36,6 @@ def adjust_transformer_tap(xfmr_id, delta):
             return res
     return {"ok": False, "error": f"Unknown transformer: {xfmr_id}"}
 
-def control_generator(gen_id, action):
-    for g in POWER_STATE["generators"]:
-        if g["id"] == gen_id:
-            if action == "START":
-                g["rpm"], g["coolant_c"], g["state"] = 1800, 82.4, "ONLINE_SYNCHRONIZED"
-            elif action == "SHED":
-                g["rpm"], g["coolant_c"], g["state"] = 1800, 68.0, "LOAD_SHED_50PCT"
-            elif action == "STOP":
-                g["rpm"], g["coolant_c"], g["state"] = 0, 38.0, "STANDBY_PREHEATED"
-            res = {"ok": True, "gen": gen_id, "action": action, "state": g["state"], "rpm": g["rpm"]}
-            WRITE_Q.put((time.time(), 8355, "substation.gen", json.dumps(res)[:256]))
-            return res
-    return {"ok": False, "error": f"Unknown generator: {gen_id}"}
-
-def export_compliance(fmt="json"):
-    from vm_dcim import get_dcim_state
-    dcim = get_dcim_state()
-    ts = round(time.time(), 2)
-    if fmt == "csv":
-        rows = ["timestamp,facility,subsystem,asset_id,status,metric_1,metric_2"]
-        for t in POWER_STATE["transformers"]:
-            rows.append(f'{ts},FACILITY-A-1GW,TRANSFORMER,{t["id"]},{t["status"]},{t["tap"]},load={t["load_pct"]}%')
-        for g in POWER_STATE["generators"]:
-            rows.append(f'{ts},FACILITY-A-1GW,GENERATOR,{g["id"]},{g["state"]},rpm={g["rpm"]},fuel={g["fuel_pct"]}%')
-        for n in dcim.get("nodes", []):
-            rows.append(f'{ts},FACILITY-A-1GW,DCIM_NODE,{n["id"]},{n["power"]},{n["rack"]},lat={n["disk_lat_ms"]}ms')
-        return {"ok": True, "csv": "\n".join(rows) + "\n"}
-    return {
-        "ok": True,
-        "schema": "ASTRA_FACILITY_A_COMPLIANCE_V1",
-        "issued_ts": ts,
-        "geo": "36.1048 N, 79.9352 W (NC-68 / PTI-GSO AIRPORT CORRIDOR)",
-        "substation": POWER_STATE,
-        "dcim": dcim
-    }
-
-def run_load_shed_cascade(force_surge=False):
-    shed_targets = []
-    for t in POWER_STATE["transformers"]:
-        if force_surge:
-            t["load_pct"] = 94.5
-        tap_val = float(t["tap"].replace("pu", ""))
-        limit_pct = round(85.0 * tap_val, 1)
-        if t["load_pct"] > limit_pct:
-            t["load_pct"] = round(t["load_pct"] - 18.5, 1)
-            t["status"] = "SHED_BALANCED"
-            shed_targets.append(t["id"])
-    shed_gens = []
-    if shed_targets:
-        for g in POWER_STATE["generators"][3:]:
-            g["rpm"], g["coolant_c"], g["state"] = 1800, 68.0, "LOAD_SHED_50PCT"
-            shed_gens.append(g["id"])
-    res = {
-        "ok": True,
-        "triggered": bool(shed_targets),
-        "transformers_balanced": shed_targets,
-        "generators_shed": shed_gens
-    }
-    WRITE_Q.put((time.time(), 8355, "substation.cascade", json.dumps(res)[:256]))
-    return res
-
 def get_substation_status():
     return {"ok": True, "facility": "FACILITY-A // 1 GW SUBSTATION", "substation": POWER_STATE}
 
