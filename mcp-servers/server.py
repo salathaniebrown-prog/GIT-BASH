@@ -56,6 +56,8 @@ class AstraRPCHandler(BaseHTTPRequestHandler):
 
         res = handle_backup_rpc(method, params)
         if res is None:
+            res = handle_backup_rpc(method, params)
+        if res is None:
             res = handle_zt_crypto_rpc(method, params)
         if res is None:
             res = handle_enterprise_cloud_rpc(method, params)
