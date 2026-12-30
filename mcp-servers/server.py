@@ -1,3 +1,4 @@
+from vm_ws_otel_bridge import handle_bridge_rpc, start_ws_feed
 from opennebula_orchestrator import handle_one_rpc
 from spine_leaf_vxc import handle_fabric_rpc
 import base64, threading
