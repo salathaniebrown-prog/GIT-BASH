@@ -68,3 +68,28 @@ def apply_termux_stability():
     threading.Thread(target=_log_guard, name="astra-log-rotator", daemon=True).start()
     res["log_cap_mb"] = 5
     return res
+
+import sqlite3 as _sq
+
+def checkpoint_sqlite_wal(max_wal_bytes=4 * 1024 * 1024):
+    db_path = _pl.Path.home() / "projects/GIT-BASH/telemetry/astra_datalab.db"
+    wal_path = _pl.Path(str(db_path) + "-wal")
+    if db_path.exists() and wal_path.exists() and wal_path.stat().st_size >= max_wal_bytes:
+        try:
+            con = _sq.connect(str(db_path), timeout=2.0)
+            con.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+            con.close()
+        except Exception:
+            pass
+
+_prev_apply = apply_termux_stability
+def apply_termux_stability():
+    res = _prev_apply()
+    checkpoint_sqlite_wal()
+    def _wal_guard():
+        while True:
+            time.sleep(30)
+            checkpoint_sqlite_wal()
+    threading.Thread(target=_wal_guard, name="astra-wal-cap", daemon=True).start()
+    res["wal_cap_mb"] = 4
+    return res
