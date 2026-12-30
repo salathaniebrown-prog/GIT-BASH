@@ -24,6 +24,24 @@ class AstraRPCHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._send_json(200, {"ok": True})
 
+    def do_POST(self):
+        n = int(self.headers.get('Content-Length', 0))
+        raw = self.rfile.read(n).decode('utf-8') if n else '{}'
+        try:
+            req = json.loads(raw)
+        except Exception:
+            req = {}
+        res = handle_fedramp_rpc(req.get('method', ''), req.get('params', {}))
+        if res is None:
+            res = {'ok': True, 'method': req.get('method', ''), 'status': 'ACTIVE'}
+        body = json.dumps({'jsonrpc': '2.0', 'id': req.get('id', 1), 'result': res}).encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         if self.path.startswith("/api/enterprise"):
             self._send_json(200, handle_enterprise_cloud_rpc("cloud.enterprise", {}))
