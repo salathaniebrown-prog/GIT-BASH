@@ -1435,6 +1435,40 @@ async function toggleX402Matrix(){
 }
 </script>
 
+
+<div id="polyCommerceBar" style="position:fixed;top:72px;left:8px;background:rgba(17,12,38,0.94);border:1px solid #a855f7;border-radius:6px;padding:6px 9px;font-family:monospace;font-size:11px;color:#f3e8ff;z-index:9999;">
+  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+    <span style="color:#c084fc;font-weight:700;">AWS/GCP/AZURE // VISA/MC/AMEX // CIRCLE // POLYGON</span>
+    <button onclick="runPolygonUsdcCheckout()" style="background:#7e22ce;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">USDC CHECKOUT (POLYGON)</button>
+    <button onclick="runAgentApiMeter()" style="background:#2563eb;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">METER CLOUD API</button>
+    <button onclick="toggleCommerceMatrix()" style="background:#0f766e;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">CDP + LF MATRIX</button>
+  </div>
+  <pre id="polyCommerceOut" style="display:none;max-width:90vw;max-height:210px;overflow:auto;margin-top:6px;background:#080514;padding:6px;border:1px solid #7e22ce;font-size:10px;white-space:pre-wrap;"></pre>
+</div>
+<script>
+async function runPolygonUsdcCheckout(){
+  const out = document.getElementById('polyCommerceOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:80,method:'commerce.checkout_usdc',params:{stack:'STRIPE+SHOPIFY+CIRCLE_USDC',rail:'POLYGON_POS',amount:5.00}})});
+  const j = await r.json();
+  out.textContent = 'CIRCLE USDC -> POLYGON SETTLED -> ' + JSON.stringify(j.result || j, null, 2);
+}
+async function runAgentApiMeter(){
+  const out = document.getElementById('polyCommerceOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:81,method:'polygon.micro_tx',params:{stack:'AWS+GCP+AZURE_API_GATEWAY',rail:'POLYGON_AGGLAYER',amount:0.25}})});
+  const j = await r.json();
+  out.textContent = 'CLOUD API METERED -> ' + JSON.stringify(j.result || j, null, 2);
+}
+async function toggleCommerceMatrix(){
+  const out = document.getElementById('polyCommerceOut');
+  out.style.display = out.style.display==='none' ? 'block' : 'none';
+  if(out.style.display==='block'){
+    const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:82,method:'commerce.matrix',params:{}})});
+    const j = await r.json();
+    out.textContent = JSON.stringify(j.result || j, null, 2);
+  }
+}
+</script>
+
 </body></html>
 <script>
 (function(){
