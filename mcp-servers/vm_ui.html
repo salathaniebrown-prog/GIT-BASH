@@ -3517,3 +3517,86 @@ async function dlBimUsda(){
   pollTelemetry();
 }
 </script>
+<script>
+let bimPhase = 6;
+(function(){
+  const gl2 = cv.getContext('webgl');
+  if(!gl2) return;
+  const vs2 = 'attribute vec3 p;uniform vec2 r;uniform float zoom;void main(){float cy=cos(r.y),sy=sin(r.y);vec3 a=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);float cx=cos(r.x),sx=sin(r.x);vec3 q=vec3(a.x,a.y*cx-a.z*sx,a.y*sx+a.z*cx);gl_Position=vec4(q.x*0.75*zoom,q.y*1.25*zoom,q.z*0.5,1.0+q.z*0.4);gl_PointSize=4.0;}';
+  const fs2 = 'precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
+  const sh = (t,s)=>{const o=gl2.createShader(t);gl2.shaderSource(o,s);gl2.compileShader(o);return o;};
+  const pr2 = gl2.createProgram();gl2.attachShader(pr2,sh(gl2.VERTEX_SHADER,vs2));gl2.attachShader(pr2,sh(gl2.FRAGMENT_SHADER,fs2));gl2.linkProgram(pr2);
+  const bBuf = gl2.createBuffer(), loc2 = gl2.getAttribLocation(pr2,'p'), uR2 = gl2.getUniformLocation(pr2,'r'), uZ2 = gl2.getUniformLocation(pr2,'zoom'), uC2 = gl2.getUniformLocation(pr2,'col');
+
+  function buildStageVerts(ph){
+    const v = [];
+    for(let i=-4;i<=4;i++){ const k=i*0.14; v.push(k,-0.32,-0.56, k,-0.32,0.56, -0.56,-0.32,k, 0.56,-0.32,k); }
+    if(ph>=2){
+      const y0=-0.32, y1=0.18, x=0.52, z=0.42;
+      v.push(-x,y0,-z, x,y0,-z, x,y0,-z, x,y0,z, x,y0,z, -x,y0,z, -x,y0,z, -x,y0,-z);
+      v.push(-x,y1,-z, x,y1,-z, x,y1,-z, x,y1,z, x,y1,z, -x,y1,z, -x,y1,z, -x,y1,-z);
+      v.push(-x,y0,-z,-x,y1,-z, x,y0,-z,x,y1,-z, x,y0,z,x,y1,z, -x,y0,z,-x,y1,z);
+    }
+    if(ph>=3){
+      for(let s=-1;s<=1;s+=2){ const bx=s*0.64; v.push(bx,-0.32,-0.25, bx,-0.05,-0.25, bx,-0.05,-0.25, bx,-0.05,0.25, bx,-0.05,0.25, bx,-0.32,0.25); }
+    }
+    if(ph>=4){
+      for(let r=-1;r<=1;r++){ const rz=r*0.24; v.push(-0.48,0.12,rz, 0.48,0.12,rz); }
+    }
+    if(ph>=5){
+      for(let r=-1;r<=1;r++){
+        for(let c=-3;c<=3;c++){
+          const rx=c*0.13, rz=r*0.24, h=(ph>=6)?0.06:-0.08;
+          v.push(rx,-0.32,rz, rx,h,rz);
+        }
+      }
+    }
+    return new Float32Array(v);
+  }
+
+  function overlayLoop(){
+    gl2.useProgram(pr2);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, bBuf);
+    gl2.enableVertexAttribArray(loc2);
+    gl2.vertexAttribPointer(loc2,3,gl2.FLOAT,false,0,0);
+    gl2.uniform2f(uR2,rotX,rotY);
+    gl2.uniform1f(uZ2,zoom);
+    const verts = buildStageVerts(bimPhase);
+    gl2.bufferData(gl2.ARRAY_BUFFER, verts, gl2.DYNAMIC_DRAW);
+    gl2.uniform4f(uC2, bimPhase>=6?0.02:0.96, bimPhase>=6?0.71:0.62, bimPhase>=6?0.83:0.04, 0.9);
+    gl2.drawArrays(gl2.LINES, 0, verts.length/3);
+    requestAnimationFrame(overlayLoop);
+  }
+  overlayLoop();
+})();
+
+const _prevBimOpen2 = openBimModal;
+openBimModal = async function(){
+  await _prevBimOpen2();
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.status',params:{}})});
+  const res = (await r.json()).result;
+  if(res.ok && res.bim) bimPhase = res.bim.current_phase;
+  const mb = document.getElementById('mBody');
+  mb.insertBefore(mkRow(
+    'MASTER ENGINEERING PACKAGE',
+    '(BIM + Substation + DCIM)',
+    null,
+    [
+      ['MASTER JSON', '#10b981', '#022c22', () => dlMasterPkg('json')],
+      ['MASTER CSV', '#f59e0b', '#020617', () => dlMasterPkg('csv')]
+    ]
+  ), mb.children[1] || null);
+};
+
+async function dlMasterPkg(fmt){
+  const r = await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'bim.master_export',params:{fmt}})});
+  const res = (await r.json()).result;
+  if(!res.ok) return alert('Master export failed');
+  const content = fmt === 'csv' ? res.csv : JSON.stringify(res, null, 2);
+  const mime = fmt === 'csv' ? 'text/csv' : 'application/json';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = 'astra_master_engineering_pkg_' + Date.now() + '.' + fmt;
+  a.click();
+}
+</script>
