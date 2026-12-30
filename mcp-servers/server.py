@@ -64,6 +64,27 @@ def _dispatch(method, params=None):
             pass
     return {"ok": True, "method": method, "status": "ONLINE"}
 
+
+def _get_syshealth():
+    st = os.statvfs(str(pathlib.Path.home()))
+    free_gb = round((st.f_bavail * st.f_frsize) / (1024 ** 3), 2)
+    ram_pct = 0.0
+    avail_mb = 0.0
+    try:
+        info = {}
+        with open("/proc/meminfo") as f:
+            for line in f:
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    info[k.strip()] = int(v.strip().split()[0])
+        tot = max(info.get("MemTotal", 1), 1)
+        avail = info.get("MemAvailable", 0)
+        avail_mb = round(avail / 1024.0, 1)
+        ram_pct = round(100.0 * (1.0 - (avail / tot)), 1)
+    except Exception:
+        pass
+    return {"ok": True, "free_gb": free_gb, "floor_gb": 1.5, "ram_used_pct": ram_pct, "ram_avail_mb": avail_mb, "ram_ceil_pct": 78.0}
+
 def _load_dashboard_html(port, path):
     for candidate in ("vm_ui.html", "hud_3d.html"):
         fp = BASE_DIR / candidate
@@ -108,10 +129,8 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         port = self.server.server_address[1]
         p = self.path.split("?")[0]
-        if p == "/api/disk":
-            st = os.statvfs(str(pathlib.Path.home()))
-            free_gb = round((st.f_bavail * st.f_frsize) / (1024 ** 3), 2)
-            self._send_json(200, {"ok": True, "free_gb": free_gb, "floor_gb": 1.5})
+        if p in ("/api/disk", "/api/syshealth"):
+            self._send_json(200, _get_syshealth())
             return
         if p in GET_RPC_ROUTES:
             m, prm = GET_RPC_ROUTES[p]
