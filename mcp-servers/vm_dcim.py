@@ -136,3 +136,54 @@ def generate_ue5_usda():
     out_file.write_text(usda)
     WRITE_Q.put((time.time(), 8355, "dcim.export_usda", str(out_file)))
     return {"ok": True, "path": str(out_file), "usda": usda}
+
+OPT_AE_SIM = {"loss_db": 1.18, "ratio": 4.8, "raw_pb": 24.0}
+
+def simulate_optical_ae(loss_delta=0.0, ratio=None):
+    if loss_delta == "reset":
+        OPT_AE_SIM["loss_db"] = 1.18
+    else:
+        OPT_AE_SIM["loss_db"] = round(max(0.45, min(6.50, OPT_AE_SIM["loss_db"] + float(loss_delta))), 2)
+    if ratio is not None:
+        OPT_AE_SIM["ratio"] = round(float(ratio), 1)
+    usable = round(min(OPT_AE_SIM["raw_pb"], 4.5 * OPT_AE_SIM["ratio"]), 2)
+    res = {
+        "ok": True,
+        "optical_loss_db": OPT_AE_SIM["loss_db"],
+        "link_health": "NOMINAL" if OPT_AE_SIM["loss_db"] < 2.5 else "HIGH_ATTENUATION",
+        "ae_ratio": f"{OPT_AE_SIM['ratio']}:1",
+        "usable_pb": usable
+    }
+    WRITE_Q.put((time.time(), 8355, "dcim.opt_ae", json.dumps(res)[:256]))
+    return res
+
+def generate_ue5_usda():
+    from vm_substation import get_substation_status
+    dc = get_dcim_state()
+    sub = get_substation_status().get("substation", {})
+    rep_dir = Path.home() / "projects/GIT-BASH/reports"
+    rep_dir.mkdir(parents=True, exist_ok=True)
+    out_file = rep_dir / "facility_a_1gw_twin.usda"
+
+    rack_prims = []
+    for idx, n in enumerate(dc.get("nodes", [])):
+        rack_prims.append(
+            f'        def Xform "{n["id"].replace("-", "_")}" (\n'
+            f'            customData = {{ string rack = "{n["rack"]}"; string power = "{n["power"]}"; double kw = {n["kw"]}; double lat_ms = {n["disk_lat_ms"]}; }}\n'
+            f'        ) {{ double3 xformOp:translate = ({idx * 4.5}, 0.0, 0.0); uniform token[] xformOpOrder = ["xformOp:translate"]; }}'
+        )
+
+    usda = (
+        '#usda 1.0\n(\n    defaultPrim = "FacilityA_1GW_Twin"\n    metersPerUnit = 1.0\n    upAxis = "Z"\n)\n\n'
+        'def Xform "FacilityA_1GW_Twin" (\n'
+        f'    customData = {{ string geo = "36.0726N_79.7920W_Greensboro"; double capacity_mw = 1000.0; string grid_feed = "{sub.get("grid_feed", "LOCKED")}"; double optical_loss_db = {OPT_AE_SIM["loss_db"]}; string ae_ratio = "{OPT_AE_SIM["ratio"]}:1"; }}\n'
+        ')\n{\n'
+        '    def Xform "Substation_230kV_Yard" { double3 xformOp:translate = (-45.0, 0.0, 0.0); uniform token[] xformOpOrder = ["xformOp:translate"]; }\n'
+        '    def Xform "UPS_ZeroDrop_Bank_120MWh" { double3 xformOp:translate = (-20.0, 0.0, 0.0); uniform token[] xformOpOrder = ["xformOp:translate"]; }\n'
+        '    def Xform "Diesel_Standby_6x_24MW" { double3 xformOp:translate = (-20.0, 25.0, 0.0); uniform token[] xformOpOrder = ["xformOp:translate"]; }\n'
+        '    def Xform "MPOE_3000_Strand_DWDM" { double3 xformOp:translate = (0.0, -18.0, 0.0); uniform token[] xformOpOrder = ["xformOp:translate"]; }\n'
+        '    def Xform "Compute_Hall_Alpha"\n    {\n' + "\n".join(rack_prims) + '\n    }\n}\n'
+    )
+    out_file.write_text(usda)
+    WRITE_Q.put((time.time(), 8355, "dcim.export_usda", str(out_file)))
+    return {"ok": True, "path": str(out_file), "usda": usda}
