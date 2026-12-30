@@ -93,3 +93,30 @@ def apply_termux_stability():
     threading.Thread(target=_wal_guard, name="astra-wal-cap", daemon=True).start()
     res["wal_cap_mb"] = 4
     return res
+
+import subprocess as _sp
+
+def check_disk_reclaim(min_free_gb=1.5):
+    try:
+        st = os.statvfs(str(_pl.Path.home()))
+        free_gb = (st.f_bavail * st.f_frsize) / (1024 ** 3)
+        if free_gb < min_free_gb:
+            script = _pl.Path.home() / "projects/GIT-BASH/mcp-servers/storage_auto_reclaim.sh"
+            if script.exists():
+                _sp.run(["bash", str(script)], timeout=15, check=False)
+        return round(free_gb, 2)
+    except Exception:
+        return -1.0
+
+_prev_disk_apply = apply_termux_stability
+def apply_termux_stability():
+    res = _prev_disk_apply()
+    free_gb = check_disk_reclaim(1.5)
+    def _disk_guard():
+        while True:
+            time.sleep(60)
+            check_disk_reclaim(1.5)
+    threading.Thread(target=_disk_guard, name="astra-disk-reclaim", daemon=True).start()
+    res["free_disk_gb"] = free_gb
+    res["disk_floor_gb"] = 1.5
+    return res
