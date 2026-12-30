@@ -1,11 +1,12 @@
-# Greensboro Spine-Leaf Clos Fabric — Multi-Vendor NAPALM Inventory
-# Safe: Local infrastructure blueprint only (zero workflow overwrites)
+# Greensboro Spine-Leaf Clos Fabric — Live LAN NAPALM Inventory
+# Auto-anchored to local subnet: 192.168.1.0/24 (zero workflow overwrites)
 fabric_site: GREENSBORO-DC-CLOS-01
+lan_subnet: 192.168.1.0/24
 underlay_protocol: eBGP-Unnumbered-Loopback
 overlay_protocol: BGP-L2VPN-EVPN-VXLAN
 devices:
   - hostname: spine-01-eos.greensboro.local
-    mgmt_ip: 10.88.1.1
+    mgmt_ip: 192.168.1.11
     role: spine
     napalm_driver: eos
     asn: 65000
@@ -13,7 +14,7 @@ devices:
     vtep_loopback1: 10.255.1.1/32
     transport: https_eapi
   - hostname: spine-02-eos.greensboro.local
-    mgmt_ip: 10.88.1.2
+    mgmt_ip: 192.168.1.12
     role: spine
     napalm_driver: eos
     asn: 65000
@@ -21,7 +22,7 @@ devices:
     vtep_loopback1: 10.255.1.2/32
     transport: https_eapi
   - hostname: leaf-01-nxos.greensboro.local
-    mgmt_ip: 10.88.1.11
+    mgmt_ip: 192.168.1.21
     role: leaf-vpc-pair-a
     napalm_driver: nxos
     asn: 65101
@@ -29,10 +30,10 @@ devices:
     vtep_loopback1: 10.255.1.11/32
     vnis: [10010, 10020, 50999]
   - hostname: leaf-02-junos.greensboro.local
-    mgmt_ip: 10.88.1.12
+    mgmt_ip: 192.168.1.22
     role: leaf-virtual-chassis
     napalm_driver: junos
     asn: 65102
     loopback0: 10.255.0.12/32
-    vtep_loopback1: 10.255.0.12/32
+    vtep_loopback1: 10.255.1.12/32
     vnis: [10010, 10020, 50999]

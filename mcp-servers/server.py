@@ -170,11 +170,21 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(_body)
             return
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt', '/api/network/fabric-cli', '/api/network/napalm-audit'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt', '/api/network/fabric-cli', '/api/network/napalm-audit', '/api/network/ansible-playbook'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
-            if _vpath == '/api/network/napalm-audit':
+            if _vpath == '/api/network/ansible-playbook':
+                from pathlib import Path as _AP
+                _pb = _AP.home() / 'projects' / 'GIT-BASH' / 'infra_blueprints' / 'ansible_evpn_deploy.yml'
+                _inv = _AP.home() / 'projects' / 'GIT-BASH' / 'infra_blueprints' / 'napalm_inventory.yml'
+                _payload = {
+                    'ok': True,
+                    'playbook_file': 'infra_blueprints/ansible_evpn_deploy.yml',
+                    'yaml': _pb.read_text(encoding='utf-8') if _pb.exists() else '# Playbook not found',
+                    'inventory': _inv.read_text(encoding='utf-8') if _inv.exists() else '# Inventory not found',
+                }
+            elif _vpath == '/api/network/napalm-audit':
                 from spine_leaf_cli_napalm import run_napalm_evpn_audit
                 _payload = run_napalm_evpn_audit()
             elif _vpath == '/api/network/fabric-cli':
