@@ -54,7 +54,9 @@ class AstraRPCHandler(BaseHTTPRequestHandler):
         params = req.get("params", {})
         rid = req.get("id", 1)
 
-        res = handle_zt_crypto_rpc(method, params)
+        res = handle_backup_rpc(method, params)
+        if res is None:
+            res = handle_zt_crypto_rpc(method, params)
         if res is None:
             res = handle_enterprise_cloud_rpc(method, params)
         if res is None:

@@ -1367,6 +1367,40 @@ setInterval(syncTokensSafe, 4000);
 setTimeout(syncTokensSafe, 500);
 </script>
 
+
+<div id="wormBackupBar" style="position:fixed;top:8px;right:8px;background:rgba(15,23,42,0.94);border:1px solid #f59e0b;border-radius:6px;padding:6px 9px;font-family:monospace;font-size:11px;color:#fef3c7;z-index:9999;">
+  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+    <span style="color:#fbbf24;font-weight:700;">3-2-1-1-0 // CBT // WORM</span>
+    <button onclick="runCbtWormBackup()" style="background:#d97706;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">+ CBT WORM SNAP</button>
+    <button onclick="runSureBackupLab()" style="background:#059669;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">SUREBACKUP TEST</button>
+    <button onclick="toggleWormSpec()" style="background:#1d4ed8;color:#fff;border:none;padding:2px 7px;border-radius:4px;font-weight:700;cursor:pointer;">VEEAM / AZURE SPEC</button>
+  </div>
+  <pre id="wormBackupOut" style="display:none;max-width:90vw;max-height:210px;overflow:auto;margin-top:6px;background:#090d16;padding:6px;border:1px solid #b45309;font-size:10px;white-space:pre-wrap;"></pre>
+</div>
+<script>
+async function runCbtWormBackup(){
+  const out = document.getElementById('wormBackupOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:60,method:'backup.run_cbt',params:{}})});
+  const j = await r.json();
+  out.textContent = 'CBT + AZURE COMPLIANCE WORM -> ' + JSON.stringify(j.result || j, null, 2);
+}
+async function runSureBackupLab(){
+  const out = document.getElementById('wormBackupOut'); out.style.display='block';
+  const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:61,method:'backup.surebackup_test',params:{}})});
+  const j = await r.json();
+  out.textContent = 'ISOLATED RECOVERY VERIFIED -> ' + JSON.stringify(j.result || j, null, 2);
+}
+async function toggleWormSpec(){
+  const out = document.getElementById('wormBackupOut');
+  out.style.display = out.style.display==='none' ? 'block' : 'none';
+  if(out.style.display==='block'){
+    const r = await fetch('http://localhost:8355/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:62,method:'backup.status',params:{}})});
+    const j = await r.json();
+    out.textContent = JSON.stringify(j.result || j, null, 2);
+  }
+}
+</script>
+
 </body></html>
 <script>
 (function(){
