@@ -170,11 +170,14 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(_body)
             return
-        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt', '/api/network/fabric-cli'):
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger', '/api/vault/alerts', '/api/vault/alerts/clear', '/api/coinbase/sync', '/api/coinbase/bot/status', '/api/coinbase/bot/simulate', '/api/proxmox/mmu', '/api/proxmox/ops', '/api/telemetry/mdt', '/api/network/fabric-cli', '/api/network/napalm-audit'):
             import json as _json, sqlite3 as _sql
             from pathlib import Path as _P
             from vault_sync_guardian import run_vault_sync, rotate_hmac_key, ALERT_LOG
-            if _vpath == '/api/network/fabric-cli':
+            if _vpath == '/api/network/napalm-audit':
+                from spine_leaf_cli_napalm import run_napalm_evpn_audit
+                _payload = run_napalm_evpn_audit()
+            elif _vpath == '/api/network/fabric-cli':
                 from spine_leaf_cli_napalm import build_spine_leaf_cli_payload
                 _payload = build_spine_leaf_cli_payload()
             elif _vpath == '/api/telemetry/mdt':
