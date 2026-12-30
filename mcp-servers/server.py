@@ -127,6 +127,26 @@ class AstraUnifiedHandler(BaseHTTPRequestHandler):
         self._send_json(200, {"ok": True})
 
     def do_GET(self):
+        _vpath = self.path.split('?')[0]
+        if _vpath in ('/api/vault/sync', '/api/vault/rotate', '/api/vault/ledger'):
+            import sqlite3
+            from pathlib import Path as _P
+            from vault_sync_guardian import run_vault_sync, rotate_hmac_key
+            if _vpath == '/api/vault/rotate':
+                self._send_json(rotate_hmac_key())
+                return
+            elif _vpath == '/api/vault/ledger':
+                _db = _P.home() / 'projects' / 'GIT-BASH' / 'astra_datalab.db'
+                _rows = []
+                if _db.exists():
+                    _c = sqlite3.connect(f'file:{_db}?mode=ro', uri=True, timeout=5)
+                    _rows = [dict(zip(['id','ts','merkle_root','hmac_sig','db_count','status'], r)) for r in _c.execute('SELECT id, ts, merkle_root, hmac_sig, db_count, status FROM vault_sync_ledger ORDER BY id DESC LIMIT 15').fetchall()]
+                    _c.close()
+                self._send_json({'ok': True, 'ledger': _rows})
+                return
+            else:
+                self._send_json(run_vault_sync())
+                return
         port = self.server.server_address[1]
         p = self.path.split("?")[0]
         if p in ("/api/disk", "/api/syshealth"):
