@@ -1,0 +1,14 @@
+title: Sovereign Lab Command & Telemetry
+theme: dark
+color: slate
+headerStyle: clean
+layout:
+  Telemetry Spine:
+    style: row
+    columns: 3
+  Core Infrastructure:
+    style: row
+    columns: 4
+  Media & Archive:
+    style: row
+    columns: 3

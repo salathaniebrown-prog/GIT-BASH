@@ -1,0 +1,35 @@
+- Telemetry Spine:
+    - Shell-Catcher Defense DC:
+        href: http://localhost:8329
+        description: CNSA 2.0 AEAD & Merkle Chain
+    - 3D Spatial Cockpit:
+        href: http://localhost:8321
+        description: WebGL Mesh Telemetry
+    - Forensic WAL Vault:
+        href: http://127.0.0.1:8090
+        description: Isolated Enclave ENC-04
+
+- Core Infrastructure:
+    - Dockge YAML Manager:
+        href: http://localhost:5001
+        description: Live Compose Stack Editor
+    - AdGuard Home:
+        href: http://localhost:3001
+        description: Network DNS Sinkhole
+    - Vaultwarden:
+        href: http://localhost:8222
+        description: Self-Hosted Credential Vault
+    - Uptime Kuma:
+        href: http://localhost:3002
+        description: Service Health & Alerts
+
+- Media & Archive:
+    - Immich Photos:
+        href: http://localhost:2283
+        description: Self-Hosted Photo & ML Index
+    - Paperless-ngx:
+        href: http://localhost:8010
+        description: Automated OCR & Consume Sync
+    - Jellyfin Media:
+        href: http://localhost:8096
+        description: Hardware-Accelerated Media Stream
