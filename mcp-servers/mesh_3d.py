@@ -109,6 +109,15 @@ a+=0.008;requestAnimationFrame(loop);}}loop();
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
+        if self.path.startswith('/api/mem_disk'):
+            from scripts.mem_disk_tuner import tune_now, get_mem_disk_stats
+            res = tune_now() if 'tune=1' in self.path else get_mem_disk_stats()
+            body = __import__('json').dumps(res).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path == '/api/space_gpu':
             from scripts.space_gpu_bridge import get_unified_space_gpu
             body = __import__('json').dumps(get_unified_space_gpu()).encode()
