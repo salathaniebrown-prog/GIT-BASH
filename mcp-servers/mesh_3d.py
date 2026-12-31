@@ -103,11 +103,20 @@ a+=0.008;requestAnimationFrame(loop);}}loop();
   pull();
 })();
 </script>
+<script src="/static/js/pentagon_sc_core.js"></script>
 </body></html>""".encode()
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
+        from scripts.pentagon_sc_telemetry import get_pentagon_telemetry
+        if self.path == '/api/pentagon_telemetry':
+            body = __import__('json').dumps(get_pentagon_telemetry()).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path == "/shell-catcher":
             import pathlib as _pldc
             body = (_pldc.Path.home() / "projects/shell-catcher/ui/shell_catcher_dc.html").read_bytes()
