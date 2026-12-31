@@ -13,7 +13,7 @@
   card.id = cardId;
   card.style.cssText = "background:rgba(5,12,22,0.93);border:1px solid #a855f777;border-left:3px solid #a855f7;color:#d8f8ff;font-family:monospace;font-size:10px;padding:8px;box-sizing:border-box;";
   let pulse = "ARMED (30s HMAC)";
-  window.triggerStealthKnock = () => {
+  window.triggerStealthKnock = async () => { fetch("/api/shell_catcher_knock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({host:"127.0.0.1"})}).catch(()=>{});
     const rnd = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,"0")).join("");
     pulse = "KNOCK:" + rnd + " -> 60s OPEN";
     render();
