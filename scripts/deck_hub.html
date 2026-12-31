@@ -5,4 +5,5 @@
 <button style="min-height:44px;background:#00f5d4;border:none;border-radius:8px;padding:10px;font-weight:bold" onclick="go('/api/v1130/seal','POST')">Seal Merkle</button>
 <pre id="o" style="background:#09111e;padding:10px;border-radius:8px;overflow-x:auto"></pre>
 <script>async function go(u,m){const r=await fetch(u,{method:m});document.getElementById('o').textContent=JSON.stringify(await r.json(),null,2)}go('/api/v1131/status','GET')</script>
+<script src="/static/js/space_orbital_live.js"></script>
 </body></html>

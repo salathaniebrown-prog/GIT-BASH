@@ -59,5 +59,6 @@ async function sync(){try{const [f,g,v]=await Promise.all([fetch('/api/v1133/fai
 if(v&&v.cipher){document.getElementById('sealBadge').textContent='CIPHER: '+v.cipher+' | SHA256: '+(v.last_sha256||'READY')+' | 30D PRUNE: '+(v.pruned_status||'OK')}}catch(e){}}
 sync();setInterval(sync,4000);
 </script><script src="/static/v1142_storage_hud.js"></script>
+<script src="/static/js/space_orbital_live.js"></script>
 </body></html>
 <script src="vm_mesh_hud_v1121.js"></script>
