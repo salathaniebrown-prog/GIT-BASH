@@ -20,7 +20,7 @@ def main():
 
     try:
         req = urllib.request.Request(
-            "http://127.0.0",
+            f"http://{__import__('os').getenv('REMOTE_GPU_HOST', '127.0.0.1')}:8085/v1/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json"}
         )

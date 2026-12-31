@@ -109,6 +109,22 @@ a+=0.008;requestAnimationFrame(loop);}}loop();
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
+        if self.path == '/api/space_gpu':
+            from scripts.space_gpu_bridge import get_unified_space_gpu
+            body = __import__('json').dumps(get_unified_space_gpu()).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path == '/api/solar_telemetry':
+            from scripts.solar_telemetry_bridge import get_solar_telemetry
+            body = __import__('json').dumps(get_solar_telemetry()).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(body)
+            return
         from scripts.pentagon_sc_telemetry import get_pentagon_telemetry
         if self.path == '/api/pentagon_telemetry':
             body = __import__('json').dumps(get_pentagon_telemetry()).encode()
