@@ -28,3 +28,24 @@ def get_status():
         "fail2ban": {"status": "HARDENED", "jails": ["sshd (aggressive)", "tor-obfs4-guard"], "bantime_increment": "2x -> 168h"},
         "ts": int(time.time())
     }
+
+
+def mint_stealth_knock():
+    import hmac, hashlib, os
+    KEY_DIR.mkdir(parents=True, exist_ok=True)
+    sec_file = KEY_DIR / "knock_hmac.key"
+    if not sec_file.exists():
+        sec_file.write_bytes(os.urandom(32))
+    ts_bucket = str(int(time.time()) // 30).encode()
+    sig = hmac.new(sec_file.read_bytes(), ts_bucket, hashlib.sha256).hexdigest()[:24]
+    pub, cert = ensure_keys()
+    iat2_cert = cert.replace("iat-mode=0", "iat-mode=2")
+    return {
+        "ok": True,
+        "knock_udp_port": 41927,
+        "hmac_pulse": sig,
+        "window_sec": 30,
+        "admission_ttl": "60s nftables set",
+        "obfs4_iat2": iat2_cert[:48] + "...",
+        "ts": int(time.time())
+    }

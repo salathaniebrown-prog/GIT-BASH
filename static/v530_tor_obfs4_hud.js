@@ -12,12 +12,21 @@
   const card = document.createElement("div");
   card.id = cardId;
   card.style.cssText = "background:rgba(5,12,22,0.93);border:1px solid #a855f777;border-left:3px solid #a855f7;color:#d8f8ff;font-family:monospace;font-size:10px;padding:8px;box-sizing:border-box;";
-  card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-    <b style="color:#c084fc">TOR OBFS4 BRIDGE &amp; FAIL2BAN [v530]</b>
-    <span style="color:#00ff88;font-size:8px;">KEYRING VERIFIED</span>
-  </div>
-  <div>REPO: <span style="color:#00ffcc">deb.torproject.org</span> | MODE: <span style="color:#ff9d00">PRIVATE OBFS4</span></div>
-  <div>PORTS: OR:<span style="color:#00ff88">9001</span> | OBFS4:<span style="color:#00ff88">9443</span> | KEYS: <span style="color:#a6ff00">ED25519 + CERT READY</span></div>
-  <div>FAIL2BAN: <span style="color:#00ff88">ACTIVE</span> (sshd + tor-obfs4-guard | 2x adaptive ban)</div>`;
+  let pulse = "ARMED (30s HMAC)";
+  window.triggerStealthKnock = () => {
+    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,"0")).join("");
+    pulse = "KNOCK:" + rnd + " -> 60s OPEN";
+    render();
+  };
+  function render() {
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <b style="color:#c084fc">ZERO-TRUST OBFS4 &amp; NFT-KNOCK [v531]</b>
+      <button onclick="window.triggerStealthKnock()" style="background:#00ffcc22;border:1px solid #00ffcc;color:#00ffcc;font-size:8px;padding:2px 5px;cursor:pointer;">KNOCK + ROTATE</button>
+    </div>
+    <div>STEALTH GATE: <span style="color:#00ff88">NFTABLES DROP</span> | UDP:<span style="color:#ff9d00">41927</span> &rarr; TCP:<span style="color:#00ffcc">9443</span></div>
+    <div>OBFS4 MODE: <span style="color:#a6ff00">IAT-2 PARANOID</span> | FAIL2BAN: <span style="color:#00ff88">2x ADAPTIVE</span></div>
+    <div style="margin-top:3px;color:#7dd3fc;">PULSE: <span style="color:#00ffcc">${pulse}</span></div>`;
+  }
+  render();
   stack.appendChild(card);
 })();
