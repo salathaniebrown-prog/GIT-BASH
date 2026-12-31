@@ -45,6 +45,16 @@ class AirgapVaultHandler(BaseHTTPRequestHandler):
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS"); self.send_header("Access-Control-Allow-Headers", "Content-Type"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def do_OPTIONS(self): self._send(200, {"ok": True})
     def do_GET(self):
+        if self.path.split("?")[0] == "/shell-catcher":
+            import pathlib as _pldc
+            body = (_pldc.Path.home() / "projects/shell-catcher/ui/shell_catcher_dc.html").read_bytes()
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if self.path.split("?")[0] == "/api/shell_catcher_dc":
+            import sys as _sdc, pathlib as _pldc, json as _jdc
+            _sdc.path.insert(0, str(_pldc.Path.home() / "projects/shell-catcher"))
+            import shell_catcher_dc_v536 as _scdc
+            out = _jdc.dumps(_scdc.get_dashboard_state()).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
         if self.path.startswith('/api/v1163/nasa_compute'):
             import sys, json
             sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
@@ -73,6 +83,14 @@ class AirgapVaultHandler(BaseHTTPRequestHandler):
             self._send(200, {"version": "v731", "quorum_policy": "2-of-3 EAL6+", "signers": QUORUM_SIGNERS, "eal6_enclave": dict(zip(("device","fingerprint","counter","attestation"), enc)), "recent_psbts": psbts})
         else: self._send(404, {"error": "not_found"})
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/shell_catcher_dc":
+            import sys as _sdc, pathlib as _pldc, json as _jdc
+            _sdc.path.insert(0, str(_pldc.Path.home() / "projects/shell-catcher"))
+            import shell_catcher_dc_v536 as _scdc
+            ln = int(self.headers.get("Content-Length", 0))
+            raw = _jdc.loads(self.rfile.read(ln).decode("utf-8", "ignore") or "{}") if ln else {}
+            out = _jdc.dumps(_scdc.seal_event(raw.get("event", "UI_SEAL"), raw.get("mode", "CNSA-2.0-AEAD"))).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
         p = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if self.path == "/api/vault/psbt/create": self._send(200, create_unsigned_psbt(p.get("dc_zone", "DC-ALPHA-GREENSBORO"), p.get("to_addr", "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"), float(p.get("amount_btc", 0.25))))
         elif self.path in ("/api/vault/psbt/cosign", "/api/vault/psbt/verify"): self._send(200, cosign_quorum_psbt(p.get("psbt_id", ""), p.get("signer_node", "KS3-AIRGAP"), p.get("sig_payload", p.get("signed_ur", "ur:crypto-psbt/signed"))))

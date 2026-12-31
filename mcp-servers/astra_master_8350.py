@@ -195,6 +195,16 @@ class MasterHandler(BaseHTTPRequestHandler):
         return
 
     def do_GET(self):
+        if self.path.split("?")[0] == "/shell-catcher":
+            import pathlib as _pldc
+            body = (_pldc.Path.home() / "projects/shell-catcher/ui/shell_catcher_dc.html").read_bytes()
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if self.path.split("?")[0] == "/api/shell_catcher_dc":
+            import sys as _sdc, pathlib as _pldc, json as _jdc
+            _sdc.path.insert(0, str(_pldc.Path.home() / "projects/shell-catcher"))
+            import shell_catcher_dc_v536 as _scdc
+            out = _jdc.dumps(_scdc.get_dashboard_state()).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
         if self.path in ("/", "/index.html") and "application/json" not in self.headers.get("Accept", "") and "json" not in self.path:
             from plugins_v623.v1164_visual_port_ui_and_8330_guard import render_visual_port_html
             html = render_visual_port_html(self.server.server_address[1]).encode("utf-8")

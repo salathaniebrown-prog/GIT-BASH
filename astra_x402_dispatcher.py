@@ -121,6 +121,16 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
+        if self.path.split("?")[0] == "/shell-catcher":
+            import pathlib as _pldc
+            body = (_pldc.Path.home() / "projects/shell-catcher/ui/shell_catcher_dc.html").read_bytes()
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if self.path.split("?")[0] == "/api/shell_catcher_dc":
+            import sys as _sdc, pathlib as _pldc, json as _jdc
+            _sdc.path.insert(0, str(_pldc.Path.home() / "projects/shell-catcher"))
+            import shell_catcher_dc_v536 as _scdc
+            out = _jdc.dumps(_scdc.get_dashboard_state()).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
         if self.path.startswith('/api/v1163/nasa_compute'):
             import sys, json
             sys.path.insert(0, os.path.expanduser('~/projects/GIT-BASH'))
@@ -151,6 +161,14 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not_found"})
 
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/shell_catcher_dc":
+            import sys as _sdc, pathlib as _pldc, json as _jdc
+            _sdc.path.insert(0, str(_pldc.Path.home() / "projects/shell-catcher"))
+            import shell_catcher_dc_v536 as _scdc
+            ln = int(self.headers.get("Content-Length", 0))
+            raw = _jdc.loads(self.rfile.read(ln).decode("utf-8", "ignore") or "{}") if ln else {}
+            out = _jdc.dumps(_scdc.seal_event(raw.get("event", "UI_SEAL"), raw.get("mode", "CNSA-2.0-AEAD"))).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
         if self.path == "/api/dispatch":
             pay = self.headers.get("X-PAYMENT", "").strip()
             if not pay:
