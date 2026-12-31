@@ -1,0 +1,26 @@
+{
+  "alstra-main-armor": [
+    "/data/data/com.termux/files/home/astra-enterprise-core/main_armor_watchdog.py"
+  ],
+  "alstra-full-cockpit": [
+    "/data/data/com.termux/files/home/astra-enterprise-core/alstra_full_cockpit.py"
+  ],
+  "cloudflared": [
+    "/data/data/com.termux/files/usr/bin/cloudflared",
+    "tunnel",
+    "--no-autoupdate",
+    "--url",
+    "http://127.0.0.1:8090",
+    "--name",
+    "salathanie-tunnel"
+  ],
+  "alstra-ws-8230": [
+    "/data/data/com.termux/files/home/astra-enterprise-core/ws_telemetry_8230.py"
+  ],
+  "astra-vivid-ports": [
+    "/data/data/com.termux/files/home/astra-enterprise-core/vivid_ports_server.py"
+  ],
+  "salathanie-gw-8090": [
+    "/data/data/com.termux/files/home/alstra_unified_8090_gateway.py"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "v1129",
+  "asset": "DC-HALL-RACK-ALPHA",
+  "pdu_kw": 64.2,
+  "inlet_c": 24.8,
+  "hvac_dt": 6.4,
+  "k8s_cpu": 52.0,
+  "degradation_prob": 0.28,
+  "status": "NOMINAL",
+  "receipt": "4d04d810110475f8",
+  "thermal_alert": false,
+  "ts": 1798162549.0903852
+}
